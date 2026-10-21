@@ -1,0 +1,19 @@
+# Vorschau-Renderings und Zwischenstände
+vorschau/
+thumbnails*.jpg
+unpacked/
+*-unpacked/
+
+# Office-Sperrdateien
+~$*
+.~lock.*#
+
+# Node / Python
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+
+# System
+.DS_Store
+Thumbs.db
