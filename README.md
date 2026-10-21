@@ -19,12 +19,14 @@ Fazit-Fläche. Dazu laufen automatische Animationen (ohne Klick) für Frontpfeil
 python3 werkzeuge/bilder_laden.py suchen   # Kandidaten von Wikimedia Commons suchen
 python3 werkzeuge/bilder_laden.py laden    # Bilder + Bildnachweise nach bilder/ laden
 python3 werkzeuge/praesentation_bauen.py   # jom-kippur-krieg-1973.pptx bauen
+python3 werkzeuge/feinschliff.py jom-kippur-krieg-1973.pptx jom-kippur-krieg-1973.pptx
+                                           # Feinschliff: runde Porträts, Beschriftungen, Kanten
 python3 werkzeuge/morph_einbauen.py jom-kippur-krieg-1973.pptx jom-kippur-krieg-1973.pptx
                                            # Morph-Übergänge und Animationen einbauen
 ```
 
-`morph_einbauen.py` arbeitet auf jeder fertigen Fassung des Decks (auch auf nachträglich mit Bildern
-ergänzten) und erwartet die Formnamen, die `praesentation_bauen.py` vergibt. Die Objekte außerhalb
+`feinschliff.py` und `morph_einbauen.py` arbeiten auf jeder fertigen Fassung des Decks (auch auf nachträglich mit Bildern
+ergänzten) und erwarten die Formnamen, die `praesentation_bauen.py` vergibt. Die Objekte außerhalb
 der Folienfläche (links bzw. unterhalb) sind Absicht: Von dort gleiten sie per Morph herein oder hinaus.
 
 - Optional `bilder/auswahl.json` anlegen, um je Motiv eine bestimmte Commons-Datei festzulegen,

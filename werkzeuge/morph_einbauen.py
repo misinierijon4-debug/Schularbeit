@@ -29,7 +29,7 @@ from pptx.util import Emu, Inches
 
 NAVY = "1B2A41"
 ROST = "B5532B"
-GRAU_NAV = "9AA3AF"
+GRAU_NAV = "8A94A3"
 WEISS = "FFFFFF"
 FONT = "Calibri"
 
