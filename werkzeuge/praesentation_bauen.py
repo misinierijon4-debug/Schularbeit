@@ -263,9 +263,14 @@ def notizen(folie, text):
 
 # ---------------------------------------------------------------------- Fotos
 
+def fotodatei(motiv):
+    n = NACHWEISE.get(motiv)
+    return BILDER / n.get("datei", f"{motiv}.jpg") if n else None
+
+
 def zuschneiden(motiv, verhaeltnis):
     """Schneidet das Foto auf das Seitenverhältnis des Bildrahmens zu (keine Verzerrung)."""
-    bild = ImageOps.exif_transpose(Image.open(BILDER / f"{motiv}.jpg")).convert("RGB")
+    bild = ImageOps.exif_transpose(Image.open(fotodatei(motiv))).convert("RGB")
     w, h = bild.size
     nw, nh = (int(h * verhaeltnis), h) if w / h > verhaeltnis else (w, int(w / verhaeltnis))
     fx, fy = FOKUS.get(motiv, (0.5, 0.5))
@@ -281,7 +286,7 @@ def zuschneiden(motiv, verhaeltnis):
 
 
 def foto(folie, motiv, x, y, w, h, beschreibung, rund=False):
-    if (BILDER / f"{motiv}.jpg").exists() and motiv in NACHWEISE:
+    if motiv in NACHWEISE and fotodatei(motiv).exists():
         bild = folie.shapes.add_picture(str(zuschneiden(motiv, w / h)), E(x), E(y), E(w), E(h))
         if rund:
             bild.auto_shape_type = MSO_SHAPE.OVAL
