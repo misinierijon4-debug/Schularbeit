@@ -23,7 +23,11 @@ python3 werkzeuge/feinschliff.py jom-kippur-krieg-1973.pptx jom-kippur-krieg-197
                                            # Feinschliff: runde Porträts, Beschriftungen, Kanten
 python3 werkzeuge/morph_einbauen.py jom-kippur-krieg-1973.pptx jom-kippur-krieg-1973.pptx
                                            # Morph-Übergänge und Animationen einbauen
+python3 werkzeuge/notizen_aktualisieren.py sprechertext.md jom-kippur-krieg-1973.pptx jom-kippur-krieg-1973.pptx
+                                           # Vortragstext aus sprechertext.md in die Notizen übernehmen
 ```
+
+Der Vortragstext steht getrennt nach Sprechern in [sprechertext.md](sprechertext.md).
 
 `feinschliff.py` und `morph_einbauen.py` arbeiten auf jeder fertigen Fassung des Decks (auch auf nachträglich mit Bildern
 ergänzten) und erwarten die Formnamen, die `praesentation_bauen.py` vergibt. Die Objekte außerhalb
