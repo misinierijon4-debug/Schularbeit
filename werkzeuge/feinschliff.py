@@ -10,7 +10,8 @@ Aufruf:
     Antwortzeile des „Warum?“-Balkens einzeilig.
   * Folien 5/6: Länder- und Seebeschriftungen frei von Grenz- und Flusslinien.
   * Folie 7: DEFCON-Stufen auf die volle Fotobreite verteilt.
-  * Folie 10: Oktober-Fläche durch schlanke Zeitklammern ersetzt, damit keine Texte angeschnitten werden.
+  * Folie 10: Oktober-Fläche durch schlanke Zeitklammern ersetzt, damit keine Texte angeschnitten werden
+    (Sprechernotiz entsprechend angepasst).
 """
 
 import sys
@@ -162,6 +163,11 @@ def folie10(f):
     stil = spaeter._element.find(qn("p:style"))
     if stil is not None:
         stil.getparent().remove(stil)
+    notiz = f.notes_slide.notes_text_frame
+    for absatz in notiz.paragraphs:
+        for lauf in absatz.runs:
+            lauf.text = lauf.text.replace("Links, hell hinterlegt, der Oktober 1973",
+                                          "Links, unter der roten Linie, der Oktober 1973")
     setze(form(f, "Oktober 1973"), x=0.60, y=1.90)
     setze(form(f, "1973 bis 1982"), x=5.43, y=1.90)
 
