@@ -1,69 +1,63 @@
 # Sprechertext Erijon – Der Jom-Kippur-Krieg 1973
 
 Reihenfolge im Vortrag: Folie 1 Erijon → Folie 2 Koray → Folien 3–6 Erijon → Folien 7–10 Koray →
-Folie 11 erst Erijon, dann Koray → Folie 12 Koray. Gesamtdauer ca. 15–16 Minuten (je ca. 7,5–8 Minuten).
+Folie 11 erst Erijon, dann Koray → Folie 12 Koray. Gesamtdauer ca. 11–12 Minuten (je ca. 6 Minuten).
 
 ---
 
 
-### Folie 1 – Titel (ca. 45 Sekunden)
+### Folie 1 – Titel (ca. 30 Sekunden)
 
 Hallo zusammen! Koray und ich, Erijon, stellen euch heute den Jom-Kippur-Krieg von 1973 vor.
 
-Im Oktober 1973 griffen Ägypten und Syrien Israel überraschend an – ausgerechnet an Jom Kippur, dem höchsten jüdischen Feiertag. Der Krieg dauerte keine drei Wochen, hatte aber große Folgen: Er brachte die USA und die Sowjetunion an den Rand einer direkten Konfrontation, löste die erste Ölkrise aus und ebnete den Weg zum ersten Frieden zwischen Israel und einem arabischen Staat. Genau diesen Bogen schlägt auch unser Untertitel: Krieg, Ölkrise und der Weg nach Camp David. Die Karte zeigt die beiden Fronten: den Suezkanal und die Golanhöhen.
+Im Oktober 1973 griffen Ägypten und Syrien Israel überraschend an – ausgerechnet an Jom Kippur, dem höchsten jüdischen Feiertag. Der Krieg dauerte keine drei Wochen, brachte aber die Supermächte an den Rand einer Konfrontation, löste die Ölkrise aus und führte am Ende zum Frieden zwischen Israel und Ägypten. Die Karte zeigt die beiden Fronten: Suezkanal und Golanhöhen.
 
 Koray stellt euch jetzt den Ablauf vor.
 
 *(→ Koray übernimmt Folie 2)*
 
-### Folie 3 – Vorgeschichte (ca. 1,5 Minuten)
+### Folie 3 – Vorgeschichte (ca. 1 Minute)
 
-Um den Krieg zu verstehen, müssen wir ins Jahr 1967 zurück. Im Sechstagekrieg besiegte Israel Ägypten, Jordanien und Syrien und besetzte den Sinai, den Gazastreifen, das Westjordanland mit Ost-Jerusalem und die Golanhöhen – auf der Karte rötlich markiert. Seitdem verlief die Front zu Ägypten direkt am Suezkanal.
+Alles beginnt 1967: Im Sechstagekrieg besetzte Israel den Sinai, den Gazastreifen, das Westjordanland und die Golanhöhen – auf der Karte rötlich markiert.
 
-Die arabischen Staaten antworteten im September 1967 in Khartum mit den „drei Nein“: kein Frieden, keine Anerkennung, keine Verhandlungen mit Israel. Im November forderte die UN-Resolution 242 Israels Rückzug aus besetzten Gebieten und im Gegenzug sichere Grenzen für alle Staaten der Region – das Prinzip „Land gegen Frieden“.
+Die arabischen Staaten antworteten in Khartum mit den „drei Nein“: kein Frieden, keine Anerkennung, keine Verhandlungen. Die UN-Resolution 242 forderte dagegen „Land gegen Frieden“: Rückzug Israels gegen sichere Grenzen für alle.
 
-Von 1969 bis 1970 führte Ägypten am Suezkanal den Zermürbungskrieg, der im August 1970 mit einem Waffenstillstand endete. Danach herrschte „weder Krieg noch Frieden“. Diplomatische Versuche – auch ein Angebot Sadats von 1971 für ein Teilabkommen am Kanal – scheiterten. 1972 wies Sadat die sowjetischen Militärberater aus und bereitete gemeinsam mit Syrien einen neuen Krieg vor.
+Nach dem Zermürbungskrieg am Suezkanal 1969 bis 1970 herrschte „weder Krieg noch Frieden“. Die Diplomatie scheiterte, und ab 1972 plante Sadat mit Syrien einen neuen Krieg.
 
-### Folie 4 – Akteure und Kriegsziele (ca. 1,5 Minuten)
+### Folie 4 – Akteure und Kriegsziele (ca. 1 Minute)
 
-Anwar as-Sadat war seit 1970 Präsident Ägyptens. Er wollte keinen vollständigen Sieg – dafür war seine Armee zu schwach –, sondern einen begrenzten Krieg: den Stillstand aufbrechen, die Ehre der Armee wiederherstellen und so Verhandlungen über den Sinai erzwingen. Hafis al-Assad, seit 1971 Präsident Syriens, wollte die Golanhöhen militärisch zurückerobern.
+Ägyptens Präsident Anwar as-Sadat wollte keinen totalen Sieg, sondern einen begrenzten Krieg, um Verhandlungen über den Sinai zu erzwingen. Syriens Präsident Hafis al-Assad wollte die Golanhöhen zurückerobern.
 
-In Israel regierte Golda Meir, Verteidigungsminister war Mosche Dajan, der Held des Sechstagekriegs. Israel fühlte sich durch die besetzten Gebiete als Puffer sicher und hielt einen arabischen Angriff für unwahrscheinlich.
+In Israel regierten Golda Meir und Verteidigungsminister Mosche Dajan. Sie fühlten sich durch die besetzten Gebiete sicher und hielten einen Angriff für unwahrscheinlich.
 
-Im Hintergrund standen die Supermächte: Die Sowjetunion lieferte Waffen an Ägypten und Syrien, die USA unter Nixon und Kissinger unterstützten Israel. Beide wollten ihren Einfluss sichern, aber keinen direkten Zusammenstoß.
+Dahinter standen die Supermächte: Die Sowjetunion belieferte Ägypten und Syrien, die USA unterstützten Israel.
 
-Warum also der Angriff? Erstens wegen der Demütigung von 1967, zweitens weil die Diplomatie festgefahren war, und drittens, weil Sadat vor allem die USA zwingen wollte, sich um eine Lösung zu kümmern.
+Die Gründe für den Angriff: die Demütigung von 1967, der diplomatische Stillstand und Sadats Ziel, vor allem die USA zum Handeln zu zwingen.
 
-### Folie 5 – Überraschungsangriff am 6. Oktober 1973 (ca. 1,5 Minuten)
+### Folie 5 – Überraschungsangriff am 6. Oktober 1973 (ca. 1 Minute)
 
-Am 6. Oktober 1973 gegen 14 Uhr begann der Angriff – an Jom Kippur, wenn in Israel das öffentliche Leben fast vollständig ruht. Gleichzeitig war Ramadan; in der arabischen Welt spricht man deshalb vom Oktober- oder Ramadan-Krieg.
+Am 6. Oktober 1973 gegen 14 Uhr begann der Angriff – an Jom Kippur, wenn in Israel fast alles ruht. Israels Geheimdienst hatte Hinweise, hielt einen Angriff aber für unwahrscheinlich.
 
-Israels Geheimdienst hatte Hinweise, hielt aber an seiner Annahme fest, Ägypten werde nicht angreifen, solange es in der Luft unterlegen sei, und Syrien nicht ohne Ägypten. Erst am Morgen des 6. Oktober war klar, dass der Krieg kommt. Golda Meir verzichtete auf einen Präventivschlag – auch, damit Israel international nicht als Angreifer dasteht.
+Links die Sinai-Front: Ägyptische Truppen überquerten den Suezkanal und durchbrachen die israelische Bar-Lev-Linie. Sowjetische Raketen fügten Israel schwere Verluste zu.
 
-Links seht ihr die Sinai-Front: Ägyptische Truppen überquerten den Suezkanal, spülten mit Wasserwerfern Breschen in die Sandwälle der israelischen Bar-Lev-Linie und fügten Israel mit sowjetischen Raketen schwere Verluste zu.
+Rechts die Golan-Front: Rund 1.400 syrische Panzer trafen auf nur etwa 180 israelische. Die Syrer kamen bis kurz vor den See Genezareth – für Israel die gefährlichsten Tage seit seiner Gründung.
 
-Rechts die Golan-Front: Rund 1.400 syrische Panzer griffen an, Israel hatte dort anfangs nur etwa 180. Die Syrer stießen bis kurz vor den See Genezareth vor – für Israel die gefährlichsten Tage seit seiner Gründung.
-
-### Folie 6 – Wendepunkt und Kriegsende (ca. 1,5 Minuten)
+### Folie 6 – Wendepunkt und Kriegsende (ca. 1 Minute)
 
 Dann wendete sich das Blatt, weil Israel seine Reservisten mobilisiert hatte.
 
-Auf dem Golan wurden die Syrer bis zum 10. Oktober zurückgedrängt, danach rückten israelische Truppen bis etwa 40 Kilometer vor Damaskus vor – das zeigen die blauen Pfeile.
+Auf dem Golan drängte Israel die Syrer zurück und rückte bis etwa 40 Kilometer vor Damaskus vor. Im Sinai überquerten israelische Truppen in der Nacht zum 16. Oktober selbst den Suezkanal und schlossen bis zum 24. Oktober die 3. ägyptische Armee ein.
 
-Im Sinai scheiterte am 14. Oktober eine große ägyptische Panzeroffensive. In der Nacht zum 16. Oktober überquerten israelische Truppen unter Ariel Sharon selbst den Suezkanal – bei Deversoir, genau zwischen der 2. und der 3. ägyptischen Armee. Bis zum 24. Oktober schlossen sie die 3. Armee ein.
-
-Am 22. Oktober forderte die UN-Resolution 338, ein gemeinsamer Vorschlag der USA und der Sowjetunion, eine sofortige Waffenruhe und Friedensverhandlungen. Die Waffenruhe wurde zunächst gebrochen, die Kämpfe endeten erst am 25. Oktober.
-
-Militärisch stand Israel am Ende besser da, aber rund 2.650 israelische Soldaten fielen. Die arabischen Verluste waren deutlich höher; die Schätzungen reichen von etwa 8.000 bis über 15.000 Toten.
+Die UN-Resolution 338 forderte am 22. Oktober eine Waffenruhe, am 25. Oktober endeten die Kämpfe. Israel stand militärisch besser da, verlor aber rund 2.650 Soldaten, die arabische Seite deutlich mehr.
 
 Damit übergebe ich an Koray.
 
 *(→ Koray übernimmt Folien 7–10)*
 
-### Folie 11 – Bedeutung bis heute, erster Teil (ca. 45 Sekunden)
+### Folie 11 – Bedeutung bis heute, erster Teil (ca. 30 Sekunden)
 
-Was bleibt? Für Israel war der Krieg ein Schock: Der Glaube an die eigene Unbesiegbarkeit zerbrach. Bis heute gilt er als Beispiel für Geheimdienstversagen – nach dem Überfall der Hamas am 7. Oktober 2023, fast genau 50 Jahre später, wurde oft an 1973 erinnert.
+Was bleibt? Für Israel war der Krieg ein Schock: Der Mythos der Unbesiegbarkeit zerbrach. Nach dem Hamas-Überfall am 7. Oktober 2023 wurde oft an 1973 erinnert.
 
-Für Ägypten war der Krieg militärisch kein Sieg, politisch aber ein Erfolg: Ägypten bekam den Sinai zurück, und der Frieden mit Israel hält seit 1979. Der 6. Oktober wird dort bis heute als Tag der Streitkräfte gefeiert.
+Für Ägypten war er militärisch kein Sieg, politisch aber ein Erfolg: Es bekam den Sinai zurück, und der Frieden mit Israel hält seit 1979.
 
 *(→ Koray übernimmt den zweiten Teil von Folie 11)*
