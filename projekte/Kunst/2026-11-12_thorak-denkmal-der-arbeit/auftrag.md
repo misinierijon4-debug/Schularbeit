@@ -6,7 +6,7 @@
 | Klassenstufe / Schulform | **Annahme:** Oberstufe (Aufgaben in der Sie-Form) – bitte bestätigen |
 | Thema | Josef Thorak (1889–1952): „Denkmal der Arbeit“ (Autobahndenkmal), Entwürfe 1938–41 |
 | Art der Arbeit | Schriftliche Werkanalyse (Beschreibung, Analyse, Interpretation) |
-| Vortragsdauer / Umfang | nicht vorgegeben; **Annahme:** ca. 2 000 Wörter (5 getippte Seiten plus Quellen) |
+| Vortragsdauer / Umfang | nicht vorgegeben; **Annahme:** ca. 1 500 Wörter (4 getippte Seiten plus Quellen) |
 | Abgabe- bzw. Vortragstermin | nicht genannt |
 | Format | **Annahme:** Fließtext, als `.docx` und `.pdf` |
 | Einzel- oder Gruppenarbeit | Einzelarbeit (Annahme) |
