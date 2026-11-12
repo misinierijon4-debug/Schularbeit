@@ -42,6 +42,7 @@ mitgeben, dann passt das Ergebnis am besten.
 | `theme-factory` | 10 fertige Farb- und Schrift-Themes für Folien & Dokumente | Anthropic (Apache 2.0) |
 | `canvas-design` | Plakate und Grafiken als PNG/PDF | Anthropic (Apache 2.0) |
 | `learn` | Themen wirklich verstehen (Erklärmodus) | Anthropic (Apache 2.0) |
+| `humanizer` | Texte von typischen KI-Mustern befreien, damit sie natürlich klingen | [blader/humanizer](https://github.com/blader/humanizer) v4.0.0 (MIT) |
 
 Zusätzlich nutzt Claude die eingebauten Office-Skills **`pptx`**, **`docx`**, **`pdf`**
 und **`xlsx`**. Diese sind Teil von Claude selbst (nicht frei weiterverteilbar) und

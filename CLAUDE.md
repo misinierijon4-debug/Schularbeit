@@ -52,7 +52,11 @@ Ordner- und Dateinamen: ohne Leerzeichen und Umlaute (`ae`, `oe`, `ue`, `ss`), z
    Farben/Schriften ggf. mit `theme-factory`; Plakate mit `canvas-design`;
    Word/PDF-Handouts mit den `docx`- bzw. `pdf`-Skills.
 5. **Sprechtext & Handout** → Skill `handout-und-sprechtext`.
-6. **Qualitätskontrolle** → Skill `qualitaets-check`. Nichts gilt als fertig, bevor dieser
+6. **Stil glätten** → Skill `humanizer` auf alle Fließtexte (Ausarbeitung, Handout,
+   Sprechernotizen): typische KI-Muster entfernen, ohne Fakten, Zahlen oder Quellen zu ändern.
+   Gibt der Nutzer eine eigene Schreibprobe, deren Ton treffen. Deutsche Regeln gehen vor:
+   Anführungszeichen „…“ bleiben, Gedankenstriche nur sparsam.
+7. **Qualitätskontrolle** → Skill `qualitaets-check`. Nichts gilt als fertig, bevor dieser
    Check komplett durchlaufen ist (inkl. visueller Kontrolle der gerenderten Folien).
 
 ## Qualitätsstandards (nicht verhandelbar)
