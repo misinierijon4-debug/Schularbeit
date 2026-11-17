@@ -1,0 +1,98 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8">
+<style>
+:root{--bg1:#0d1726;--bg2:#16263d;--sand:#e8b04b;--sand2:#f4d9a4;--red:#d9634a;--ink:#f3eee6;--mute:#9fb0c6;--card:#1c2f4a;--line:#2d4566}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;font-family:Inter,sans-serif;color:var(--ink);
+ background:radial-gradient(ellipse at 75% 20%,#1f3556 0%,var(--bg2) 35%,var(--bg1) 100%)}
+#tl{position:absolute;left:90px;right:90px;top:46px;height:60px}
+#tl .bar{position:absolute;left:0;right:0;top:26px;height:4px;background:var(--line);border-radius:2px}
+#tl .fill{position:absolute;left:0;top:26px;height:4px;background:linear-gradient(90deg,#c58b2c,var(--sand));border-radius:2px}
+#tl .tick{position:absolute;top:38px;font:500 17px "JetBrains Mono";color:var(--mute);transform:translateX(-50%)}
+#tl .dot{position:absolute;top:19px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--sand);box-shadow:0 0 0 6px rgba(232,176,75,.25),0 0 24px rgba(232,176,75,.7)}
+#tl .yr{position:absolute;top:-14px;font:700 22px "JetBrains Mono";color:var(--sand);transform:translateX(-50%)}
+#chap{position:absolute;left:90px;top:128px;font:600 22px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--sand)}
+#stage{position:absolute;left:90px;right:90px;top:170px;bottom:60px}
+.new{opacity:var(--p);transform:translateY(calc((1 - var(--p)) * 34px))}
+h2{font:800 62px "Inter Display",Inter;letter-spacing:-.01em;margin-bottom:34px}
+.item{display:flex;align-items:flex-start;gap:30px;margin-bottom:24px}
+.badge{flex:0 0 auto;min-width:200px;text-align:center;padding:10px 18px;border-radius:14px;background:rgba(232,176,75,.14);border:2px solid var(--sand);
+ font:700 30px "JetBrains Mono";color:var(--sand)}
+.itxt{font:500 38px/1.3 Inter;padding-top:6px}
+.note{margin-top:20px;padding:22px 30px 22px 96px;border-radius:18px;background:linear-gradient(90deg,rgba(217,99,74,.22),rgba(217,99,74,.08));
+ border-left:8px solid var(--red);font:600 34px/1.35 Inter;position:relative}
+.note:before{content:"!";position:absolute;left:28px;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;background:var(--red);
+ color:#fff;font:800 32px/46px Inter;text-align:center}
+.title{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.title h1{font:900 118px/1.05 "Inter Display",Inter;letter-spacing:-.02em;max-width:1500px}
+.title h1 span{color:var(--sand)}
+.title p{margin-top:30px;font:500 44px Inter;color:var(--mute)}
+.title .note{max-width:1350px;margin-top:70px;text-align:left}
+.big{height:100%;display:flex;flex-direction:column;justify-content:center;padding-left:40px}
+.big .k{font:700 44px "JetBrains Mono";color:var(--sand);letter-spacing:.08em;text-transform:uppercase}
+.big .t{font:900 96px/1.08 "Inter Display",Inter;max-width:1550px;margin-top:22px}
+.big .rule{width:220px;height:10px;background:var(--red);margin-top:44px;border-radius:5px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:44px}
+.col{background:rgba(28,47,74,.75);border:2px solid var(--line);border-radius:22px;padding:28px 32px;min-height:560px}
+.col h3{font:800 40px Inter;margin-bottom:22px;padding-bottom:16px;border-bottom:3px solid var(--sand);color:var(--sand)}
+.col.r h3{color:#f08a72;border-color:#f08a72}
+.ci{font:500 33px/1.32 Inter;margin-bottom:20px;padding-left:30px;position:relative}
+.ci:before{content:"";position:absolute;left:0;top:15px;width:13px;height:13px;border-radius:50%;background:var(--sand)}
+.col.r .ci:before{background:#f08a72}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:26px 34px}
+.term{background:rgba(28,47,74,.8);border:2px solid var(--line);border-left:8px solid var(--sand);border-radius:18px;padding:22px 28px}
+.term b{display:block;font:800 36px Inter;color:var(--sand2);margin-bottom:8px}
+.term span{font:500 29px/1.3 Inter;color:#dbe3ee}
+.dgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:26px}
+.dt{background:rgba(28,47,74,.85);border:2px solid var(--line);border-radius:20px;padding:24px;text-align:center}
+.dt b{display:block;font:800 60px "JetBrains Mono";color:var(--sand)}
+.dt span{font:600 28px/1.25 Inter}
+#foot{position:absolute;left:90px;right:90px;bottom:26px;display:flex;justify-content:space-between;font:500 18px Inter;color:#6f84a0}
+#spk{display:none;position:absolute;right:90px;top:122px;padding:8px 18px;border-radius:30px;background:var(--red);font:700 20px Inter;letter-spacing:.08em}
+</style></head><body>
+<div id="tl"><div class="bar"></div><div class="fill"></div></div>
+<div id="chap"></div><div id="spk">TIPP</div>
+<div id="stage"></div>
+<div id="foot"><span>Die arabische Welt seit 1945 · Lernvideo zur Kursarbeit</span><span id="pg"></span></div>
+<script>
+const Y0=1895,Y1=2025, X=y=>((Math.min(Math.max(y,Y0),Y1)-Y0)/(Y1-Y0)*100);
+const tl=document.getElementById('tl');
+[1900,1920,1940,1960,1980,2000,2020].forEach(y=>{const t=document.createElement('div');t.className='tick';t.style.left=X(y)+'%';t.textContent=y;tl.appendChild(t)});
+const dot=document.createElement('div');dot.className='dot';tl.appendChild(dot);
+const yr=document.createElement('div');yr.className='yr';tl.appendChild(yr);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function el(a,isNew){
+  const c=isNew?' new':'';
+  switch(a.t){
+    case 'title': return `<div class="${c}"><h1>${esc(a.h).replace('seit 1945','<span>seit 1945</span>')}</h1><p>${esc(a.s)}</p></div>`;
+    case 'item': return `<div class="item${c}"><div class="badge">${esc(a.date)}</div><div class="itxt">${esc(a.txt)}</div></div>`;
+    case 'note': return `<div class="note${c}">${esc(a.txt)}</div>`;
+    case 'big': return `<div class="${c}"><div class="k">${esc(a.year)}</div><div class="t">${esc(a.txt)}</div><div class="rule"></div></div>`;
+    case 'left': case 'right': return `<div class="ci${c}">${esc(a.txt)}</div>`;
+    case 'term': return `<div class="term${c}"><b>${esc(a.k)}</b><span>${esc(a.d)}</span></div>`;
+    case 'date': return `<div class="dt${c}"><b>${esc(a.date)}</b><span>${esc(a.txt)}</span></div>`;
+  }
+}
+window.show=function(sc,step,p,year,sceneNew,page){
+  document.body.style.setProperty('--p',p);
+  document.getElementById('chap').textContent=sc.chapter;
+  document.getElementById('spk').style.display=(sc.steps[step].voice==='t')?'block':'none';
+  document.getElementById('pg').textContent=page;
+  if(year){dot.style.left=X(year)+'%';yr.style.left=X(year)+'%';yr.textContent=year;tl.querySelector('.fill').style.width=X(year)+'%';dot.style.display=yr.style.display='block'}
+  else{dot.style.display=yr.style.display='none';tl.querySelector('.fill').style.width='0'}
+  const adds=[];sc.steps.slice(0,step+1).forEach((s,i)=>{if(s.add)adds.push([s.add,sceneNew||i===step])});
+  let h='';const L=sc.layout;
+  const heading=sc.heading?`<h2 class="${sceneNew?'new':''}">${esc(sc.heading)}</h2>`:'';
+  if(L==='title'){h=`<div class="title">${adds.map(a=>el(...a)).join('')}</div>`}
+  else if(L==='big'){h=`<div class="big">${adds.map(a=>el(...a)).join('')}</div>`}
+  else if(L==='list'){h=heading+adds.map(a=>el(...a)).join('')}
+  else if(L==='compare'){
+    const l=adds.filter(a=>a[0].t==='left'),r=adds.filter(a=>a[0].t==='right'),n=adds.filter(a=>a[0].t==='note');
+    h=heading+`<div class="cols ${sceneNew?'new':''}"><div class="col"><h3>${esc(sc.cols[0])}</h3>${l.map(a=>el(...a)).join('')}</div><div class="col r"><h3>${esc(sc.cols[1])}</h3>${r.map(a=>el(...a)).join('')}</div></div>`+n.map(a=>el(...a)).join('');
+  }
+  else if(L==='terms'){h=heading+`<div class="grid">${adds.filter(a=>a[0].t==='term').map(a=>el(...a)).join('')}</div>`}
+  else if(L==='dates'){h=heading+`<div class="dgrid">${adds.map(a=>el(...a)).join('')}</div>`}
+  document.getElementById('stage').innerHTML=h;
+  // ganze neue Szene: inneres .new in .new nicht doppelt
+  if(sceneNew) document.querySelectorAll('.new .new').forEach(e=>e.classList.remove('new'));
+}
+</script></body></html>
