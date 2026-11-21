@@ -130,7 +130,7 @@ html{scroll-behavior:smooth}
     <span class="chip" id="cd" hidden></span>
     <span class="chip red">Nur Taschenrechner, keine Formelsammlung</span>
   </div>
-  <p class="muted">Alles hier stammt aus deiner Themenliste und deinen Übungsblättern. Wo etwas nicht aus den Blättern kommt, steht es dabei.</p>
+  <p class="muted">Alles hier stammt aus deiner Themenliste, deinen Übungsblättern und deiner Mitschrift. Wo etwas nicht aus den Blättern kommt, steht es dabei.</p>
   <nav class="plan" aria-label="Ablauf">
     <a href="#formeln"><b>1 · 10 min</b><span>Formeln einprägen</span></a>
     <a href="#erkennen"><b>2 · 5 min</b><span>Welche Methode?</span></a>
@@ -173,15 +173,15 @@ html{scroll-behavior:smooth}
 
     <div class="card" style="grid-column:1/-1">
       <h3>Kombinatorik: k aus n ziehen</h3>
+      <p class="note">Wie in deiner Mitschrift: 5 Kugeln, 3 Ziehungen. TR = Taste auf dem Taschenrechner.</p>
       <div class="tbl"><table>
-        <tr><th></th><th>mit Zurücklegen</th><th>ohne Zurücklegen</th></tr>
-        <tr><th>mit Reihenfolge</th>
-          <td>n<sup>k</sup> <span class="tag">K 1.1</span></td>
-          <td>n · (n−1) · … · (n−k+1) <span class="tag">K 2.1</span><br>alle n anordnen: n! <span class="tag">K 2.2</span></td></tr>
-        <tr><th>ohne Reihenfolge</th>
-          <td><span class="bi"><span>n+k−1</span><span>k</span></span> <span class="tag warn">nicht in deinen Blättern</span></td>
-          <td><span class="bi"><span>n</span><span>k</span></span> <span class="tag">K 3.1–3.3</span></td></tr>
+        <tr><th>Fall</th><th>Formel</th><th>TR</th><th>Beispiel n = 5</th><th>Aufgaben</th></tr>
+        <tr><td class="k">① mit Zurücklegen<br>(mit Reihenfolge)</td><td>n<sup>k</sup></td><td>x<sup>y</sup></td><td>5<sup>3</sup> = 125</td><td><span class="tag">K 1.1</span></td></tr>
+        <tr><td class="k">② ohne Zurücklegen,<br>mit Reihenfolge</td><td>n·(n−1)·…·(n−k+1)<br>= <span class="fr"><span>n!</span><span>(n−k)!</span></span></td><td>nPr</td><td>5·4·3 = 60</td><td><span class="tag">K 2.1</span></td></tr>
+        <tr><td class="k">③ alle ziehen = <b>Permutation</b><br>(Anordnung)</td><td>n!</td><td>x!</td><td>5! = 120</td><td><span class="tag">K 2.2</span></td></tr>
+        <tr><td class="k">④ ohne Zurücklegen,<br>ohne Reihenfolge („mit einem Griff“)</td><td><span class="bi"><span>n</span><span>k</span></span> = <span class="fr"><span>n!</span><span>(n−k)! · k!</span></span></td><td>nCr</td><td><span class="fr"><span>5·4·3</span><span>3·2·1</span></span> = 10</td><td><span class="tag">K 3.1–3.3</span></td></tr>
       </table></div>
+      <p class="err"><b>Fehler in deiner Mitschrift bei ④:</b> Dort steht n! / ((n−k<b>+1</b>) · k!). Richtig ist <b>n! / ((n−k)! · k!)</b>. Probe: 5! / (2! · 3!) = 120 / 12 = 10 ✓. Das „+1“ gehört nur in die Produktform n·(n−1)·…·(n−k+1).</p>
       <ul>
         <li><b>Produktregel</b> für verschiedene „Urnen“ (Hemd, Hose, Schuhe …): n<sub>1</sub> · n<sub>2</sub> · … · n<sub>k</sub> <span class="tag">K 1.2, 1.3</span></li>
         <li>Zwei Fragen zum Einordnen: <b>Zählt die Reihenfolge?</b> (Fahne: ja · gleichberechtigte Klassensprecher: nein) <b>Darf sich etwas wiederholen?</b></li>
@@ -443,12 +443,13 @@ html{scroll-behavior:smooth}
     <li><span><b>Bei gleichberechtigten Personen die Reihenfolge mitzählen.</b> Dann kommt das Doppelte raus. <em>K 3.1</em></span></li>
     <li><span><b>P<sub>Z</sub>(V) mit P<sub>V</sub>(Z) verwechseln.</b> Wer ist die Bedingung? <em>Lea: 40 % ≠ 80 %</em></span></li>
     <li><span><b>Prozent nicht umrechnen.</b> p = 0,03, nicht 3. <em>Medikament</em></span></li>
+    <li><span><b>Beim Binomialkoeffizienten (n−k+1) statt (n−k)! in den Nenner schreiben.</b> Richtig: n! / ((n−k)! · k!). Am sichersten mit nCr rechnen. <em>deine Mitschrift ④</em></span></li>
     <li><span><b>Bei Zahlen die 0 an der ersten Stelle vergessen.</b> Dort stehen nur 9 Ziffern. <em>K 1.3</em></span></li>
     <li><span><b>Brüche falsch in Prozent umrechnen.</b> Kurz mit dem Taschenrechner prüfen. <em>Urne e: Fehler auf dem Lösungsblatt</em></span></li>
   </ul>
 </section>
 
-<footer>Grundlage: Themenliste zur Kursarbeit (23.11.26), Klett-Trainingsblätter „Bedingte Wahrscheinlichkeit“ und „Kombinatorik“ (2015), „Übungen zu mehrstufigen Zufallsexperimenten“ (matheportal.wordpress.com), Aufgaben „Medikament“ und „Alkoholtest“ mit deinen Notizen. Alle Lösungen nachgerechnet.</footer>
+<footer>Grundlage: Themenliste zur Kursarbeit (23.11.26), Klett-Trainingsblätter „Bedingte Wahrscheinlichkeit“ und „Kombinatorik“ (2015), „Übungen zu mehrstufigen Zufallsexperimenten“ (matheportal.wordpress.com), Aufgaben „Medikament“ und „Alkoholtest“ mit deinen Notizen, Mitschrift „Erarbeitung kombinatorischer Verfahren“. Alle Lösungen nachgerechnet.</footer>
 </div>
 
 <script>

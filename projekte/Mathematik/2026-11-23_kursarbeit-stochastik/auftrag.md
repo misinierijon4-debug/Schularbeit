@@ -19,6 +19,8 @@ Binomialkoeffizient · bedingte Wahrscheinlichkeit · Vierfeldertafel · unabhä
 ## Hinweise
 - Lösungsblatt Urne, Teil e: 9/16 wird dort als 62,5 % angegeben, richtig sind 56,25 %.
 - Zum fairen Spiel gibt es keine Probeaufgabe, nur die Regel steht auf der Lernseite.
+- Mitschrift „Erarbeitung kombinatorischer Verfahren“: allgemeine Formel bei ④ falsch notiert ((n−k+1) statt (n−k)!), richtig: n!/((n−k)!·k!).
+- Ziehen ohne Reihenfolge mit Zurücklegen wurde im Unterricht nicht behandelt.
 
 ## Ergebnis
 `Lernseite.html`: Formeln, Methodenwahl, Schnelltest mit allen Probeaufgaben, Fallen
