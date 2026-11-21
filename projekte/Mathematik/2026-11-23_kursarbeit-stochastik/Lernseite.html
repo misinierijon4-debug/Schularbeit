@@ -1,0 +1,501 @@
+<title>Kursarbeit Stochastik</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,750&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: Karoheft-Seite – eine Spalte zum schnellen Durcharbeiten, Füller-Blau für Inhalt, Rotstift für Fallen */
+:root{
+  --paper:#fbfcfe; --grid:rgba(40,90,180,.075); --card:#ffffff; --line:#d6ddec;
+  --ink:#17233a; --muted:#59657e; --blue:#1d4ed8; --blue-soft:#e8eefc;
+  --red:#c42f3b; --red-soft:#fcebec; --green:#1d7a49; --green-soft:#e3f3ea;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0f1522; --grid:rgba(140,170,255,.06); --card:#151d2e; --line:#2a3550;
+  --ink:#e5eaf5; --muted:#9ba7c1; --blue:#86a8ff; --blue-soft:#1a2645;
+  --red:#ff7f88; --red-soft:#3a1d24; --green:#62d29a; --green-soft:#14301f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0f1522; --grid:rgba(140,170,255,.06); --card:#151d2e; --line:#2a3550;
+  --ink:#e5eaf5; --muted:#9ba7c1; --blue:#86a8ff; --blue-soft:#1a2645;
+  --red:#ff7f88; --red-soft:#3a1d24; --green:#62d29a; --green-soft:#14301f; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:20px 20px;color:var(--ink);font:16px/1.55 var(--f-body);}
+.wrap{max-width:860px;margin:0 auto;padding-block:28px 64px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));
+  display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(2rem,6vw,3rem);font-weight:750;letter-spacing:-.01em}
+h2{font-size:1.5rem;font-weight:750}
+h3{font-size:1.05rem;font-weight:600}
+p{margin:0}
+.eyebrow{font:500 .75rem/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+.muted{color:var(--muted)}
+section{display:flex;flex-direction:column;gap:16px}
+.sec-head{display:flex;flex-direction:column;gap:6px}
+
+/* Kopf */
+header.top{display:flex;flex-direction:column;gap:12px}
+.meta{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:500 .8rem/1 var(--f-mono);padding:7px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
+.chip.blue{background:var(--blue-soft);border-color:transparent;color:var(--blue)}
+.chip.red{background:var(--red-soft);border-color:transparent;color:var(--red)}
+.plan{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:4px}
+.plan a{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit;text-decoration:none}
+.plan a:hover,.plan a:focus-visible{border-color:var(--blue)}
+.plan b{font:500 .8rem var(--f-mono);color:var(--blue)}
+.plan span{font-size:.9rem}
+@media (max-width:620px){.plan{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Formelkarten */
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:680px){.cards{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
+.card li::marker{color:var(--muted)}
+.f{display:block;background:var(--blue-soft);border-radius:6px;padding:8px 10px;font-variant-numeric:tabular-nums;overflow-x:auto}
+.tag{display:inline-block;font:500 .72rem/1.3 var(--f-mono);color:var(--muted);border:1px dashed var(--line);border-radius:4px;padding:1px 6px;margin-left:2px;white-space:nowrap}
+.tag.warn{color:var(--red);border-color:var(--red)}
+.note{font-size:.88rem;color:var(--muted)}
+
+/* Mathe-Satz */
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.9em;line-height:1.15;margin:0 .15em}
+.fr>span:last-child{border-top:1.5px solid currentColor;padding-top:1px}
+.bi{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.85em;line-height:1.1;padding:0 .4em;margin:0 .1em;
+  border-left:1.5px solid currentColor;border-right:1.5px solid currentColor;border-radius:.7em/50%}
+.ov{text-decoration:overline}
+sub{font-size:.72em}
+
+/* Tabellen */
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.92rem}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:center}
+th{font-weight:600;background:var(--blue-soft)}
+td.k{text-align:left}
+td.hl{color:var(--blue);font-weight:600}
+
+/* Methoden-Erkennung */
+.which{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}
+.which div{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;padding:10px 14px;border-top:1px solid var(--line)}
+.which div:first-child{border-top:0}
+.which q{quotes:"„" "“";font-style:italic}
+.which b{color:var(--blue);font-weight:600}
+@media (max-width:560px){.which div{grid-template-columns:1fr;gap:2px}}
+
+/* Aufgaben */
+.block{display:flex;flex-direction:column;gap:10px}
+.block>h3{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.block>h3 small{font:500 .75rem var(--f-mono);color:var(--muted)}
+.task{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.task .q{display:flex;gap:10px}
+.task .id{font:500 .78rem/1.9 var(--f-mono);color:var(--blue);flex:none;min-width:3.2em}
+.task .q>div{min-width:0;display:flex;flex-direction:column;gap:6px}
+details{border-top:1px dashed var(--line);padding-top:8px}
+summary{cursor:pointer;font-weight:600;color:var(--blue);font-size:.92rem;width:max-content;max-width:100%}
+summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:3px}
+details.hint summary{color:var(--muted)}
+details>div{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.ans{font-weight:600}
+.err{background:var(--red-soft);color:var(--red);border-radius:6px;padding:8px 10px;font-size:.92rem}
+.own{background:var(--green-soft);color:var(--green);border-radius:6px;padding:8px 10px;font-size:.92rem}
+.tree{overflow-x:auto}
+.tree svg{display:block;max-width:100%;height:auto}
+.tl{stroke:var(--muted);stroke-width:1.2;fill:none}
+.tp{font:500 11.5px var(--f-mono);fill:var(--blue);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.tn{font:600 14px var(--f-body);fill:var(--ink)}
+.te{font:500 11.5px var(--f-mono);fill:var(--muted)}
+.tr{fill:var(--ink)}
+
+/* Fallen */
+.traps{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.traps li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.traps li::before{content:"✗";color:var(--red);font-weight:700}
+.traps em{font-style:normal;color:var(--muted);font-size:.88rem}
+footer{font-size:.82rem;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+</style>
+
+<div class="wrap">
+
+<header class="top">
+  <span class="eyebrow">Mathematik GK · MSS 13</span>
+  <h1>Kursarbeit Stochastik</h1>
+  <div class="meta">
+    <span class="chip blue">Montag, 23.11.26</span>
+    <span class="chip" id="cd" hidden></span>
+    <span class="chip red">Nur Taschenrechner, keine Formelsammlung</span>
+  </div>
+  <p class="muted">Alles hier stammt aus deiner Themenliste und deinen Übungsblättern. Wo etwas nicht aus den Blättern kommt, steht es dabei.</p>
+  <nav class="plan" aria-label="Ablauf">
+    <a href="#formeln"><b>1 · 10 min</b><span>Formeln einprägen</span></a>
+    <a href="#erkennen"><b>2 · 5 min</b><span>Welche Methode?</span></a>
+    <a href="#test"><b>3 · 35 min</b><span>Schnelltest</span></a>
+    <a href="#fallen"><b>4 · 5 min</b><span>Fallen lesen</span></a>
+  </nav>
+</header>
+
+<!-- ============ FORMELN ============ -->
+<section id="formeln">
+  <div class="sec-head">
+    <span class="eyebrow">Teil 1</span>
+    <h2>Formeln, die du im Kopf haben musst</h2>
+    <p class="muted">Am Ende einmal ohne Hilfe auf ein Blatt schreiben. Was fehlt, nochmal ansehen.</p>
+  </div>
+  <div class="cards">
+
+    <div class="card">
+      <h3>Grundlagen</h3>
+      <ul>
+        <li><b>Zufallsversuch:</b> Ergebnis nicht vorhersagbar; alle möglichen Ergebnisse bilden die Ergebnismenge Ω.</li>
+        <li><b>Laplace-Versuch</b> (alle Ergebnisse gleich wahrscheinlich):
+          <span class="f">P(E) = <span class="fr"><span>Anzahl günstige</span><span>Anzahl mögliche</span></span></span></li>
+        <li><b>Relative Häufigkeit</b> = <span class="fr"><span>absolute Häufigkeit</span><span>Gesamtzahl</span></span>
+          <br><span class="note">z. B. Lea: an jedem 20. Tag → <span class="fr"><span>1</span><span>20</span></span> = 5 %</span></li>
+        <li><b>Gegenereignis:</b> P(<span class="ov">E</span>) = 1 − P(E)</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Baumdiagramm</h3>
+      <ul>
+        <li><b>Produktregel:</b> entlang eines Pfades <b>multiplizieren</b>.</li>
+        <li><b>Summenregel:</b> passende Pfade <b>addieren</b>.</li>
+        <li>Äste aus einem Punkt ergeben zusammen 1 (100 %).</li>
+        <li>Ab der 2. Stufe stehen <b>bedingte</b> Wahrscheinlichkeiten an den Ästen, z. B. P<sub>X</sub>(Y).</li>
+        <li>Mit Zurücklegen: Wahrscheinlichkeiten bleiben auf jeder Stufe gleich.</li>
+      </ul>
+    </div>
+
+    <div class="card" style="grid-column:1/-1">
+      <h3>Kombinatorik: k aus n ziehen</h3>
+      <div class="tbl"><table>
+        <tr><th></th><th>mit Zurücklegen</th><th>ohne Zurücklegen</th></tr>
+        <tr><th>mit Reihenfolge</th>
+          <td>n<sup>k</sup> <span class="tag">K 1.1</span></td>
+          <td>n · (n−1) · … · (n−k+1) <span class="tag">K 2.1</span><br>alle n anordnen: n! <span class="tag">K 2.2</span></td></tr>
+        <tr><th>ohne Reihenfolge</th>
+          <td><span class="bi"><span>n+k−1</span><span>k</span></span> <span class="tag warn">nicht in deinen Blättern</span></td>
+          <td><span class="bi"><span>n</span><span>k</span></span> <span class="tag">K 3.1–3.3</span></td></tr>
+      </table></div>
+      <ul>
+        <li><b>Produktregel</b> für verschiedene „Urnen“ (Hemd, Hose, Schuhe …): n<sub>1</sub> · n<sub>2</sub> · … · n<sub>k</sub> <span class="tag">K 1.2, 1.3</span></li>
+        <li>Zwei Fragen zum Einordnen: <b>Zählt die Reihenfolge?</b> (Fahne: ja · gleichberechtigte Klassensprecher: nein) <b>Darf sich etwas wiederholen?</b></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Binomialkoeffizient</h3>
+      <span class="f"><span class="bi"><span>n</span><span>k</span></span> = <span class="fr"><span>n!</span><span>k! · (n−k)!</span></span></span>
+      <ul>
+        <li>Anzahl der Möglichkeiten, k aus n <b>ohne Reihenfolge</b> auszuwählen.</li>
+        <li>Taschenrechner: Taste <b>nCr</b>, z. B. 30 nCr 2 = 435.</li>
+        <li><span class="bi"><span>n</span><span>0</span></span> = 1 und <span class="bi"><span>n</span><span>1</span></span> = n</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Bedingte Wahrscheinlichkeit</h3>
+      <span class="f">P<sub>B</sub>(A) = <span class="fr"><span>P(A ∩ B)</span><span>P(B)</span></span></span>
+      <ul>
+        <li>P<sub>B</sub>(A): Wahrscheinlichkeit für A, <b>wenn</b> B schon feststeht. Die Bedingung steht unten.</li>
+        <li>Signalwörter für die Bedingung: „wenn“, „unter den …“, „obwohl“, „ein Katzenliebhaber …“.</li>
+        <li>P<sub>B</sub>(A) ≠ P<sub>A</sub>(B). Lea: P<sub>Z</sub>(V) = 40 %, aber P<sub>V</sub>(Z) = 80 %.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Vierfeldertafel</h3>
+      <div class="tbl"><table>
+        <tr><th></th><th>A</th><th><span class="ov">A</span></th><th>Summe</th></tr>
+        <tr><th>B</th><td>P(A∩B)</td><td>P(<span class="ov">A</span>∩B)</td><td>P(B)</td></tr>
+        <tr><th><span class="ov">B</span></th><td>P(A∩<span class="ov">B</span>)</td><td>P(<span class="ov">A</span>∩<span class="ov">B</span>)</td><td>P(<span class="ov">B</span>)</td></tr>
+        <tr><th>Summe</th><td>P(A)</td><td>P(<span class="ov">A</span>)</td><td>1</td></tr>
+      </table></div>
+      <ul>
+        <li>Innen stehen „und“-Wahrscheinlichkeiten, am Rand die einzelnen.</li>
+        <li>Jede Zeile und Spalte geht auf. Fehlende Felder durch Subtrahieren füllen.</li>
+        <li>Passen die Angaben in <b>keinen</b> Baum, fang mit der Tafel an <span class="tag">B 4</span>.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Unabhängige Ereignisse</h3>
+      <span class="f">A, B unabhängig ⇔ P(A ∩ B) = P(A) · P(B)</span>
+      <ul>
+        <li>Gleichwertig: P<sub>B</sub>(A) = P(A). Die Bedingung ändert nichts.</li>
+        <li><b>Additionssatz</b> (aus deinen Notizen):<br>P(A ∪ B) = P(A) + P(B) − P(A ∩ B)</li>
+        <li class="note">Kontrolle mit den Zahlen aus B 2: P(A) = 80 %, P<sub>B</sub>(A) = 90 %. Also <b>nicht</b> unabhängig.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Binomialverteilung</h3>
+      <span class="f">P(X = k) = <span class="bi"><span>n</span><span>k</span></span> · p<sup>k</sup> · (1−p)<sup>n−k</sup></span>
+      <ul>
+        <li><b>Bernoulli-Kette:</b> n gleiche Durchgänge, nur Treffer oder kein Treffer, p bleibt gleich.</li>
+        <li>„mindestens 1“: <b>1 − P(X = 0)</b></li>
+        <li>„mindestens 2“: <b>1 − [P(X = 0) + P(X = 1)]</b></li>
+        <li>Prozent als Dezimalzahl einsetzen: 3 % → p = 0,03.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Erwartungswert und faires Spiel</h3>
+      <span class="f">E(X) = x<sub>1</sub>·P(X=x<sub>1</sub>) + x<sub>2</sub>·P(X=x<sub>2</sub>) + …</span>
+      <ul>
+        <li>Bedeutet: das Ergebnis im Durchschnitt, auf lange Sicht.</li>
+        <li>Bei der Binomialverteilung kurz: <b>μ = n · p</b> <span class="tag">M 3</span></li>
+        <li><b>Faires Spiel:</b> Erwartungswert des <b>Gewinns</b> = 0 (Gewinn = Auszahlung − Einsatz). Ist er &gt; 0, lohnt es sich für den Spieler; ist er &lt; 0, für den Anbieter.</li>
+      </ul>
+      <p class="note"><span class="tag warn">Faires Spiel: keine Probeaufgabe in deinen Blättern</span> Hier steht nur die Regel.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ ERKENNEN ============ -->
+<section id="erkennen">
+  <div class="sec-head">
+    <span class="eyebrow">Teil 2</span>
+    <h2>Welche Methode passt?</h2>
+  </div>
+  <div class="which">
+    <div><span>Die Aufgabe fragt nach der <q>Anzahl der Möglichkeiten</q></span><span><b>Kombinatorik</b>: Reihenfolge? Wiederholung?</span></div>
+    <div><span>Alle Ergebnisse gleich wahrscheinlich (Würfel, Lotto)</span><span><b>Laplace</b>: günstige durch mögliche, mit Kombinatorik zählen</span></div>
+    <div><span>Mehrere Stufen nacheinander (zweimal ziehen)</span><span><b>Baumdiagramm</b> mit Pfadregeln</span></div>
+    <div><span>Zwei Merkmale, Angaben in Prozent, <q>wenn</q> oder <q>unter den</q></span><span><b>Vierfeldertafel</b> plus P<sub>B</sub>(A)-Formel</span></div>
+    <div><span>n gleiche Versuche, gefragt ist <q>genau / mindestens k Treffer</q></span><span><b>Binomialverteilung</b></span></div>
+    <div><span><q>Im Durchschnitt</q>, <q>erwartet</q>, <q>auf lange Sicht</q></span><span><b>Erwartungswert</b> (bei Binomial: n · p)</span></div>
+    <div><span><q>Ist das Spiel fair?</q></span><span><b>E(Gewinn) = 0</b> prüfen</span></div>
+  </div>
+</section>
+
+<!-- ============ SCHNELLTEST ============ -->
+<section id="test">
+  <div class="sec-head">
+    <span class="eyebrow">Teil 3</span>
+    <h2>Schnelltest mit deinen Aufgaben</h2>
+    <p class="muted">Kurz im Kopf oder mit dem Taschenrechner lösen, dann aufklappen. Was sofort sitzt, überspringst du.</p>
+  </div>
+
+  <!-- Kombinatorik -->
+  <div class="block">
+    <h3>A · Kombinatorik <small>Klett-Trainingsblatt</small></h3>
+
+    <div class="task"><div class="q"><span class="id">K 1.1</span><div><p>Wie viele dreistellige Zahlen kann man mit drei Würfeln werfen?</p></div></div>
+      <details><summary>Lösung</summary><div><p>Reihenfolge zählt, Wiederholung erlaubt: 6 · 6 · 6 = 6³ = <span class="ans">216</span></p></div></details></div>
+
+    <div class="task"><div class="q"><span class="id">K 1.2</span><div><p>Kleiderschrank: 7 Hemden, 5 Hosen, 2 Paar Schuhe. Wie viele Tage kann man verschiedene Kombinationen tragen?</p></div></div>
+      <details><summary>Lösung</summary><div><p>Produktregel: 7 · 5 · 2 = <span class="ans">70</span></p>
+      <p class="note">Gemeint ist, dass jede Kombination nur einmal getragen wird. So rechnet es auch die Lösung auf dem Blatt.</p></div></details></div>
+
+    <div class="task"><div class="q"><span class="id">K 1.3</span><div><p>Wie viele Kennzeichen aus zwei Buchstaben und einer dreistelligen Zahl gibt es?</p></div></div>
+      <details class="hint"><summary>Tipp</summary><div><p>An der ersten Stelle der Zahl darf keine 0 stehen.</p></div></details>
+      <details><summary>Lösung</summary><div><p>26 · 26 · 9 · 10 · 10 = <span class="ans">608 400</span></p></div></details></div>
+
+    <div class="task"><div class="q"><span class="id">K 2.1</span><div><p>Dreifarbige Fahne, 8 Farben stehen zur Wahl, jeder Streifen hat eine andere Farbe.</p></div></div>
+      <details><summary>Lösung</summary><div><p>Ohne Zurücklegen, mit Reihenfolge: 8 · 7 · 6 = <span class="ans">336</span></p></div></details></div>
+
+    <div class="task"><div class="q"><span class="id">K 2.2</span><div><p>Pferderennen mit 10 Pferden: Wie viele mögliche Zieleinläufe gibt es?</p></div></div>
+      <details><summary>Lösung</summary><div><p>10! = <span class="ans">3 628 800</span></p></div></details></div>
+
+    <div class="task"><div class="q"><span class="id">K 2.3</span><div><p>Ein Würfel wird sechsmal geworfen. Wie wahrscheinlich ist es, dass alle sechs Augenzahlen vorkommen?</p></div></div>
+      <details><summary>Lösung</summary><div><p>Laplace: günstige 6! = 720, mögliche 6<sup>6</sup> = 46 656</p>
+      <p>P = <span class="fr"><span>720</span><span>46 656</span></span> ≈ <span class="ans">1,5 %</span></p></div></details></div>
+
+    <div class="task"><div class="q"><span class="id">K 3.1</span><div><p>30 Schüler, zwei <b>gleichberechtigte</b> Klassensprecher: Wie viele Paare sind möglich?</p></div></div>
+      <details><summary>Lösung</summary><div><p>Ohne Reihenfolge: <span class="bi"><span>30</span><span>2</span></span> = <span class="fr"><span>30 · 29</span><span>2</span></span> = <span class="ans">435</span></p></div></details></div>
+
+    <div class="task"><div class="q"><span class="id">K 3.2</span><div><p>Lotto „6 aus 49“: Wie viele Tipps sind möglich?</p></div></div>
+      <details><summary>Lösung</summary><div><p><span class="bi"><span>49</span><span>6</span></span> = <span class="ans">13 983 816</span></p></div></details></div>
+
+    <div class="task"><div class="q"><span class="id">K 3.3</span><div><p>Mit welcher Wahrscheinlichkeit hat man beim Lotto vier Richtige?</p></div></div>
+      <details class="hint"><summary>Tipp</summary><div><p>6 richtige und 43 falsche Kugeln: 4 aus den richtigen, 2 aus den falschen.</p></div></details>
+      <details><summary>Lösung</summary><div><p>P = <span class="fr"><span><span class="bi"><span>6</span><span>4</span></span> · <span class="bi"><span>43</span><span>2</span></span></span><span><span class="bi"><span>49</span><span>6</span></span></span></span> = <span class="fr"><span>15 · 903</span><span>13 983 816</span></span> ≈ <span class="ans">0,1 %</span></p></div></details></div>
+  </div>
+
+  <!-- Baumdiagramm -->
+  <div class="block">
+    <h3>B · Mehrstufig: Urne <small>matheportal</small></h3>
+    <div class="task"><div class="q"><span class="id">U 1</span><div>
+      <p>Urne mit 5 schwarzen, 4 roten, 3 weißen Kugeln. Zweimal ziehen <b>mit</b> Zurücklegen.</p>
+      <p>a) Baumdiagramm · b) zweimal rot · c) zuerst schwarz, dann weiß · d) insgesamt eine schwarze und eine weiße · e) keine weiße</p></div></div>
+      <details><summary>Lösung</summary><div>
+        <p>a) Jede Stufe: P(s) = <span class="fr"><span>5</span><span>12</span></span>, P(r) = <span class="fr"><span>4</span><span>12</span></span> = <span class="fr"><span>1</span><span>3</span></span>, P(w) = <span class="fr"><span>3</span><span>12</span></span> = <span class="fr"><span>1</span><span>4</span></span></p>
+        <div class="tree" data-tree="urne"></div>
+        <p>b) <span class="fr"><span>1</span><span>3</span></span> · <span class="fr"><span>1</span><span>3</span></span> = <span class="fr"><span>1</span><span>9</span></span> ≈ <span class="ans">11,11 %</span></p>
+        <p>c) <span class="fr"><span>5</span><span>12</span></span> · <span class="fr"><span>1</span><span>4</span></span> = <span class="fr"><span>5</span><span>48</span></span> ≈ <span class="ans">10,42 %</span></p>
+        <p>d) sw <b>oder</b> ws: 2 · <span class="fr"><span>5</span><span>48</span></span> = <span class="fr"><span>5</span><span>24</span></span> ≈ <span class="ans">20,83 %</span></p>
+        <p>e) <span class="fr"><span>9</span><span>12</span></span> · <span class="fr"><span>9</span><span>12</span></span> = <span class="fr"><span>9</span><span>16</span></span> = <span class="ans">56,25 %</span></p>
+        <p class="err"><b>Fehler auf deinem Lösungsblatt:</b> Dort steht 9/16 = 0,625 = 62,5 %. Richtig ist 9/16 = 0,5625 = <b>56,25 %</b>. Der Ansatz auf dem Blatt stimmt, nur die Umrechnung nicht.</p>
+      </div></details></div>
+  </div>
+
+  <!-- Bedingte -->
+  <div class="block">
+    <h3>C · Bedingte Wahrscheinlichkeit und Vierfeldertafel <small>Klett-Trainingsblatt</small></h3>
+
+    <div class="task"><div class="q"><span class="id">B 1</span><div>
+      <p>200 Personen, H: „mag Hunde“, K: „mag Katzen“.</p>
+      <p>a) Was bedeuten P<sub>H</sub>(K) und P<sub><span class="ov">K</span></sub>(H)?<br>
+      b) Wie schreibt man: (i) ein Katzenliebhaber mag Hunde · (ii) jemand mag beides · (iii) jemand mag Katzen, obwohl er Hunde nicht mag?</p></div></div>
+      <details><summary>Lösung</summary><div>
+        <p>a) P<sub>H</sub>(K): Ein Hundeliebhaber mag auch Katzen. · P<sub><span class="ov">K</span></sub>(H): Jemand mag Hunde, obwohl er Katzen nicht mag.</p>
+        <p>b) (i) P<sub>K</sub>(H) · (ii) P(H ∩ K) · (iii) P<sub><span class="ov">H</span></sub>(K)</p>
+      </div></details></div>
+
+    <div class="task"><div class="q"><span class="id">B 2</span><div>
+      <p>Vervollständige die Tafel und berechne P<sub>B</sub>(A), P<sub>B</sub>(<span class="ov">A</span>), P<sub><span class="ov">B</span></sub>(A), P<sub><span class="ov">B</span></sub>(<span class="ov">A</span>), P<sub>A</sub>(B), P<sub>A</sub>(<span class="ov">B</span>), P<sub><span class="ov">A</span></sub>(B), P<sub><span class="ov">A</span></sub>(<span class="ov">B</span>).</p>
+      <div class="tbl"><table>
+        <tr><th></th><th>A</th><th><span class="ov">A</span></th><th>Summe</th></tr>
+        <tr><th>B</th><td>54 %</td><td></td><td></td></tr>
+        <tr><th><span class="ov">B</span></th><td></td><td>14 %</td><td>40 %</td></tr>
+        <tr><th>Summe</th><td></td><td>20 %</td><td>100 %</td></tr>
+      </table></div></div></div>
+      <details><summary>Lösung</summary><div>
+        <div class="tbl"><table>
+          <tr><th></th><th>A</th><th><span class="ov">A</span></th><th>Summe</th></tr>
+          <tr><th>B</th><td>54 %</td><td class="hl">6 %</td><td class="hl">60 %</td></tr>
+          <tr><th><span class="ov">B</span></th><td class="hl">26 %</td><td>14 %</td><td>40 %</td></tr>
+          <tr><th>Summe</th><td class="hl">80 %</td><td>20 %</td><td>100 %</td></tr>
+        </table></div>
+        <p>P<sub>B</sub>(A) = <span class="fr"><span>54</span><span>60</span></span> = <b>90 %</b> · P<sub>B</sub>(<span class="ov">A</span>) = <span class="fr"><span>6</span><span>60</span></span> = <b>10 %</b></p>
+        <p>P<sub><span class="ov">B</span></sub>(A) = <span class="fr"><span>26</span><span>40</span></span> = <b>65 %</b> · P<sub><span class="ov">B</span></sub>(<span class="ov">A</span>) = <b>35 %</b></p>
+        <p>P<sub>A</sub>(B) = <span class="fr"><span>54</span><span>80</span></span> = <b>67,5 %</b> · P<sub>A</sub>(<span class="ov">B</span>) = <b>32,5 %</b></p>
+        <p>P<sub><span class="ov">A</span></sub>(B) = <span class="fr"><span>6</span><span>20</span></span> = <b>30 %</b> · P<sub><span class="ov">A</span></sub>(<span class="ov">B</span>) = <b>70 %</b></p>
+      </div></details></div>
+
+    <div class="task"><div class="q"><span class="id">B 3</span><div>
+      <div class="tree" data-tree="xy"></div>
+      <p>a) Welche bedingten Wahrscheinlichkeiten kann man direkt ablesen?<br>
+      b) Berechne P(Y), P<sub>Y</sub>(X), P<sub>Y</sub>(<span class="ov">X</span>), P(<span class="ov">Y</span>), P<sub><span class="ov">Y</span></sub>(X), P<sub><span class="ov">Y</span></sub>(<span class="ov">X</span>).</p></div></div>
+      <details class="hint"><summary>Tipp</summary><div><p>Für b) den Baum „umdrehen“: Pfadwerte addieren, dann durch P(Y) teilen.</p></div></details>
+      <details><summary>Lösung</summary><div>
+        <p>a) P<sub>X</sub>(Y) = 40 % · P<sub>X</sub>(<span class="ov">Y</span>) = 60 % · P<sub><span class="ov">X</span></sub>(Y) = 65 % · P<sub><span class="ov">X</span></sub>(<span class="ov">Y</span>) = 35 %</p>
+        <p>b) P(Y) = 24 % + 26 % = <b>50 %</b> · P<sub>Y</sub>(X) = <span class="fr"><span>24</span><span>50</span></span> = <b>48 %</b> · P<sub>Y</sub>(<span class="ov">X</span>) = <b>52 %</b></p>
+        <p>P(<span class="ov">Y</span>) = <b>50 %</b> · P<sub><span class="ov">Y</span></sub>(X) = <span class="fr"><span>36</span><span>50</span></span> = <b>72 %</b> · P<sub><span class="ov">Y</span></sub>(<span class="ov">X</span>) = <b>28 %</b></p>
+      </div></details></div>
+
+    <div class="task"><div class="q"><span class="id">B 4</span><div>
+      <p>Lea verschläft an jedem 20. Schultag (V), an jedem 10. Tag kommt sie zu spät (Z). Ihr Zuspätkommen beruht in 40 % der Fälle auf dem Verschlafen.</p>
+      <p>a) Gegebene Werte in zwei Bäume eintragen (I: zuerst V, II: zuerst Z) · b) Warum zuerst eine Vierfeldertafel? · c) Vierfeldertafel · d) Wie wahrscheinlich ist es, dass Lea … zu spät kommt, wenn sie verschläft? … nicht verschlafen hat, wenn sie nicht zu spät ist? … zu spät kommt, obwohl sie nicht verschlafen hat?</p></div></div>
+      <details class="hint"><summary>Tipp</summary><div><p>„40 % des Zuspätkommens“ ist P<sub>Z</sub>(V), nicht P<sub>V</sub>(Z). Damit: P(V ∩ Z) = 10 % · 40 % = 4 %.</p></div></details>
+      <details><summary>Lösung</summary><div>
+        <p>a) Gegeben: P(V) = 5 %, P(Z) = 10 %, P<sub>Z</sub>(V) = 40 %.</p>
+        <p>b) In keinen der beiden Bäume lassen sich alle Angaben eintragen.</p>
+        <div class="tbl"><table>
+          <tr><th></th><th>V</th><th><span class="ov">V</span></th><th>Summe</th></tr>
+          <tr><th>Z</th><td class="hl">4 %</td><td>6 %</td><td>10 %</td></tr>
+          <tr><th><span class="ov">Z</span></th><td>1 %</td><td>89 %</td><td>90 %</td></tr>
+          <tr><th>Summe</th><td>5 %</td><td>95 %</td><td>100 %</td></tr>
+        </table></div>
+        <p>d) P<sub>V</sub>(Z) = <span class="fr"><span>4</span><span>5</span></span> = <b>80 %</b> (Baum I) · P<sub><span class="ov">Z</span></sub>(<span class="ov">V</span>) = <span class="fr"><span>89</span><span>90</span></span> ≈ <b>99 %</b> (Baum II) · P<sub><span class="ov">V</span></sub>(Z) = <span class="fr"><span>6</span><span>95</span></span> ≈ <b>6 %</b> (Baum I)</p>
+        <p class="muted">Baum I (zuerst V):</p>
+        <div class="tree" data-tree="leaI"></div>
+        <p class="muted">Baum II (zuerst Z):</p>
+        <div class="tree" data-tree="leaII"></div>
+      </div></details></div>
+  </div>
+
+  <!-- Binomial -->
+  <div class="block">
+    <h3>D · Binomialverteilung und Erwartungswert <small>deine Übungsblätter</small></h3>
+
+    <div class="task"><div class="q"><span class="id">M</span><div>
+      <p>Ein Medikament verursacht bei 3 von 100 Patienten Nebenwirkungen. 5 Patienten werden zufällig ausgewählt.</p>
+      <p>1) Wie wahrscheinlich sind Nebenwirkungen bei keinem Patienten? · 2) bei mindestens 2 Patienten? · 3) Mit wie vielen Fällen ist bei 100 Patienten im Durchschnitt zu rechnen?</p></div></div>
+      <details><summary>Lösung</summary><div>
+        <p>n = 5, p = 0,03, 1 − p = 0,97</p>
+        <p>1) P(X = 0) = <span class="bi"><span>5</span><span>0</span></span> · 0,97<sup>5</sup> ≈ <span class="ans">0,8587</span></p>
+        <p>2) P(X ≥ 2) = 1 − [P(X=0) + P(X=1)] = 1 − [0,97<sup>5</sup> + <span class="bi"><span>5</span><span>1</span></span> · 0,03 · 0,97<sup>4</sup>] ≈ <span class="ans">0,0085</span></p>
+        <p>3) μ = n · p = 100 · 0,03 = <span class="ans">3</span></p>
+      </div></details></div>
+
+    <div class="task"><div class="q"><span class="id">A</span><div>
+      <p>5 % der kontrollierten Fahrer sind positiv auf Alkohol getestet (A), 10 % nicht angeschnallt (B). Die Verstöße treten unabhängig voneinander auf. 5 Fahrer werden kontrolliert.</p>
+      <p>1) Wie wahrscheinlich ist es, dass genau 3 Fahrer einen der Verstöße begangen haben? · 2) mindestens einer?</p></div></div>
+      <details class="hint"><summary>Tipp</summary><div><p>Erst p für <b>einen</b> Fahrer bestimmen: Wie wahrscheinlich ist A oder B? Dann binomial mit n = 5.</p></div></details>
+      <details><summary>Lösung</summary><div>
+        <p>p = P(A ∪ B) = 0,05 + 0,1 − 0,05 · 0,1 = <b>0,145</b> · 1 − p = 0,855</p>
+        <p>1) P(X = 3) = <span class="bi"><span>5</span><span>3</span></span> · 0,145<sup>3</sup> · 0,855<sup>2</sup> ≈ <span class="ans">0,0223</span></p>
+        <p>2) P(X ≥ 1) = 1 − P(X = 0) = 1 − 0,855<sup>5</sup> ≈ <span class="ans">0,543</span></p>
+        <p class="own"><b>Zu deiner Notiz „entweder A oder B“:</b> P(A ∪ B) heißt „A <b>oder</b> B <b>oder beide</b>“, also mindestens ein Verstoß. Ein „entweder … oder“ würde Fahrer mit beiden Verstößen ausschließen. Gerechnet wird hier mit „mindestens einer“, und so steht es auch in der Lösung.</p>
+      </div></details></div>
+  </div>
+</section>
+
+<!-- ============ FALLEN ============ -->
+<section id="fallen">
+  <div class="sec-head">
+    <span class="eyebrow">Teil 4</span>
+    <h2>Fallen aus deinen Aufgaben</h2>
+  </div>
+  <ul class="traps">
+    <li><span><b>„mindestens 1“ direkt ausrechnen</b> statt 1 − P(X = 0). <em>Alkoholtest 2</em></span></li>
+    <li><span><b>Bei „mindestens 2“ nur P(X = 0) abziehen.</b> Auch P(X = 1) muss weg. <em>Medikament 2</em></span></li>
+    <li><span><b>P(A ∪ B) = P(A) + P(B)</b> ohne „− P(A ∩ B)“. Sonst zählst du Fahrer mit beiden Verstößen doppelt. <em>Alkoholtest</em></span></li>
+    <li><span><b>„zuerst s, dann w“ mit „eine s und eine w“ verwechseln.</b> Beim zweiten zählen beide Reihenfolgen, also ×2. <em>Urne c/d</em></span></li>
+    <li><span><b>Bei gleichberechtigten Personen die Reihenfolge mitzählen.</b> Dann kommt das Doppelte raus. <em>K 3.1</em></span></li>
+    <li><span><b>P<sub>Z</sub>(V) mit P<sub>V</sub>(Z) verwechseln.</b> Wer ist die Bedingung? <em>Lea: 40 % ≠ 80 %</em></span></li>
+    <li><span><b>Prozent nicht umrechnen.</b> p = 0,03, nicht 3. <em>Medikament</em></span></li>
+    <li><span><b>Bei Zahlen die 0 an der ersten Stelle vergessen.</b> Dort stehen nur 9 Ziffern. <em>K 1.3</em></span></li>
+    <li><span><b>Brüche falsch in Prozent umrechnen.</b> Kurz mit dem Taschenrechner prüfen. <em>Urne e: Fehler auf dem Lösungsblatt</em></span></li>
+  </ul>
+</section>
+
+<footer>Grundlage: Themenliste zur Kursarbeit (23.11.26), Klett-Trainingsblätter „Bedingte Wahrscheinlichkeit“ und „Kombinatorik“ (2015), „Übungen zu mehrstufigen Zufallsexperimenten“ (matheportal.wordpress.com), Aufgaben „Medikament“ und „Alkoholtest“ mit deinen Notizen. Alle Lösungen nachgerechnet.</footer>
+</div>
+
+<script>
+(function(){
+  // Countdown
+  try{
+    var exam=new Date(2026,10,23), t=new Date(); t.setHours(0,0,0,0);
+    var d=Math.round((exam-t)/864e5), el=document.getElementById('cd');
+    if(d>=0){el.textContent = d===0 ? 'Heute ist die Kursarbeit' : d===1 ? 'Morgen' : 'Noch '+d+' Tage'; el.hidden=false;}
+  }catch(e){}
+
+  // Baumdiagramme
+  var trees={
+    urne:{children:['s','r','w'].map(function(a){var P={s:'5/12',r:'1/3',w:'1/4'};
+      return {label:a,p:P[a],children:['s','r','w'].map(function(b){return {label:b,p:P[b],end:a+b};})};})},
+    xy:{children:[
+      {label:'X',p:'60 %',children:[{label:'Y',p:'40 %',end:'24 %'},{label:'~Y',p:'60 %',end:'36 %'}]},
+      {label:'~X',p:'40 %',children:[{label:'Y',p:'65 %',end:'26 %'},{label:'~Y',p:'35 %',end:'14 %'}]}]},
+    leaI:{children:[
+      {label:'V',p:'5 %',children:[{label:'Z',p:'80 %',end:'4 %'},{label:'~Z',p:'20 %',end:'1 %'}]},
+      {label:'~V',p:'95 %',children:[{label:'Z',p:'≈ 6,3 %',end:'6 %'},{label:'~Z',p:'≈ 93,7 %',end:'89 %'}]}]},
+    leaII:{children:[
+      {label:'Z',p:'10 %',children:[{label:'V',p:'40 %',end:'4 %'},{label:'~V',p:'60 %',end:'6 %'}]},
+      {label:'~Z',p:'90 %',children:[{label:'V',p:'≈ 1,1 %',end:'1 %'},{label:'~V',p:'≈ 98,9 %',end:'89 %'}]}]}
+  };
+  function lab(t){return t.charAt(0)==='~' ? '<tspan text-decoration="overline">'+t.slice(1)+'</tspan>' : t;}
+  function render(spec){
+    var i=0, X=[14,140,310], R=spec.children.length>2?32:28, out='';
+    (function lay(n,dep){n.dep=dep;
+      if(!n.children){n.y=14+i*R+R/2;i++;}
+      else{n.children.forEach(function(c){lay(c,dep+1);});n.y=(n.children[0].y+n.children[n.children.length-1].y)/2;}
+    })(spec,0);
+    var H=i*R+28;
+    (function draw(n){
+      var x=X[n.dep];
+      if(n.children) n.children.forEach(function(c){
+        var x1=x+(n.dep?12:4), x2=X[c.dep]-12;
+        out+='<line class="tl" x1="'+x1+'" y1="'+n.y+'" x2="'+x2+'" y2="'+c.y+'"/>';
+        var t=n.dep?0.68:0.5;out+='<text class="tp" text-anchor="middle" x="'+(x1+t*(x2-x1))+'" y="'+(n.y+t*(c.y-n.y)-4)+'">'+c.p+'</text>';
+        draw(c);
+      });
+      if(n.dep===0) out+='<circle class="tr" cx="'+x+'" cy="'+n.y+'" r="3.5"/>';
+      if(n.label) out+='<text class="tn" text-anchor="middle" x="'+x+'" y="'+(n.y+5)+'">'+lab(n.label)+'</text>';
+      if(n.end) out+='<text class="te" x="'+(x+18)+'" y="'+(n.y+4)+'">'+n.end+'</text>';
+    })(spec);
+    return '<svg viewBox="0 0 400 '+H+'" width="400" role="img" aria-label="Baumdiagramm">'+out+'</svg>';
+  }
+  document.querySelectorAll('[data-tree]').forEach(function(el){el.innerHTML=render(trees[el.getAttribute('data-tree')]);});
+})();
+</script>
