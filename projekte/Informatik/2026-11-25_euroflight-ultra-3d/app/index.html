@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#05090f">
+<title>EuroFlight Ultra 3D</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="app"></div>
+
+<!-- Ladebildschirm -->
+<div id="loading">
+  <div class="logo">EuroFlight <b>Ultra 3D</b></div>
+  <div class="spinner"></div>
+  <div id="load-text">Starte …</div>
+  <noscript>Bitte JavaScript aktivieren.</noscript>
+</div>
+
+<!-- Startbildschirm -->
+<div id="start" class="overlay">
+  <div class="panel start-panel scroll">
+    <div class="logo">EuroFlight <b>Ultra 3D</b></div>
+    <p class="sub">Flugsimulator für ganz Europa · 14 Flugzeuge · 28 Großflughäfen · 4 Wettermodi</p>
+    <label>Flugzeug<select id="start-ac"></select></label>
+    <label>Flughafen<select id="start-ap"></select></label>
+    <div class="row2">
+      <label>Start<select id="start-mode"><option value="runway">Auf der Startbahn</option><option value="approach">Im Endanflug (5 NM)</option></select></label>
+      <label>Wetter / Tageszeit<select id="start-wx"></select></label>
+    </div>
+    <button id="start-go" class="primary">✈ Flug starten</button>
+    <div class="keys">
+      <b>Tastatur:</b> W/S oder ↑/↓ Nicken · A/D oder ←/→ Rollen · Q/E Seitenruder · Shift/Strg Schub ·
+      G Fahrwerk · F Klappen · B Bremse · X Luftbremse · C Kamera · Z Autopilot · M Karte · H Hangar · V Wetter · T Zeitraffer · L Licht · P Pause<br>
+      <b>Touch:</b> links Steuerknüppel, rechts Schubregler und Tasten · Wischen auf dem Bild dreht die Kamera · Zwei Finger zoomen
+    </div>
+  </div>
+</div>
+
+<!-- Flug-HUD -->
+<div id="hud">
+  <div id="topbar">
+    <div class="cell"><small>IAS kn</small><b id="t-ias">0</b><i id="t-mach"></i></div>
+    <div class="cell"><small>Höhe ft</small><b id="t-alt">0</b></div>
+    <div class="cell"><small>V/S ft/min</small><b id="t-vs">0</b></div>
+    <div class="cell"><small>Kurs</small><b id="t-hdg">000°</b></div>
+    <div class="cell hide-s"><small>GS kn</small><b id="t-gs">0</b></div>
+    <div class="cell"><b id="t-ap" class="pill">AP AUS</b></div>
+    <div class="cell hide-s"><small>Ziel</small><b id="t-dest">Kein Ziel</b></div>
+    <div class="cell flags hide-s" id="t-flags"></div>
+    <div class="cell"><b id="t-warp" class="pill">1×</b></div>
+    <div class="cell hide-s"><small id="t-view">3D-Cockpit</small><i id="t-fps">60 FPS</i></div>
+  </div>
+  <div id="warn"></div>
+  <div id="toast"></div>
+  <div id="mini-pfd"></div>
+
+  <div id="stick"><div class="ring"></div><div id="stick-knob"></div><span class="lbl">STEUERKNÜPPEL</span></div>
+
+  <div id="apctl">
+    <div><span>HDG</span><button data-act="aphdg-">−</button><button data-act="aphdg+">+</button></div>
+    <div><span>ALT</span><button data-act="apalt-">−</button><button data-act="apalt+">+</button></div>
+    <div><span>SPD</span><button data-act="apspd-">−</button><button data-act="apspd+">+</button></div>
+  </div>
+
+  <div id="right">
+    <div id="buttons">
+      <button data-act="gear" id="btn-gear"><span>⚙</span>Fahrwerk</button>
+      <button data-act="flaps"><span>⫽</span>Klappen</button>
+      <button data-act="brake"><span>⏹</span>Bremse</button>
+      <button data-act="spoiler"><span>⇈</span>Luftbremse</button>
+      <button data-act="view"><span>👁</span>Ansicht</button>
+      <button data-act="ap"><span>Ⓐ</span>Autopilot</button>
+      <button data-act="map"><span>🗺</span>Karte</button>
+      <button data-act="hangar"><span>✈</span>Hangar</button>
+      <button data-act="weather"><span>☁</span>Wetter</button>
+      <button data-act="warp"><span>⏩</span>Zeit</button>
+      <button data-act="lights"><span>💡</span>Licht</button>
+      <button data-act="pause"><span>⏸</span>Pause</button>
+    </div>
+    <div id="throttle">
+      <div id="thr-track"><div id="thr-ab">NB</div><div class="ticks"></div><div id="thr-handle"></div></div>
+      <div id="thr-val">0%</div>
+      <div class="lbl">SCHUB</div>
+    </div>
+  </div>
+  <button id="help-btn" data-act="help">?</button>
+</div>
+
+<!-- Karte -->
+<div id="map-modal" class="modal">
+  <div class="modal-head"><h2>Europa-Karte</h2><span class="hint">Flughafen antippen · ziehen zum Verschieben · zoomen mit zwei Fingern/Mausrad</span><button class="close">✕</button></div>
+  <div class="map-wrap">
+    <canvas id="map-canvas"></canvas>
+    <div class="map-tools"><button id="map-zoom-in">＋</button><button id="map-zoom-out">－</button><button id="map-center">◎</button></div>
+    <div id="ap-panel">
+      <div class="ap-title"><b id="ap-name"></b><button id="ap-close">✕</button></div>
+      <div id="ap-code"></div>
+      <select id="ap-rwy"></select>
+      <button id="ap-dest" class="primary">🎯 Als Ziel setzen (GPS/ILS)</button>
+      <button id="ap-takeoff">🛫 Sofort auf der Startbahn starten</button>
+      <button id="ap-approach">🛬 Landeanflug starten (5 NM)</button>
+    </div>
+  </div>
+</div>
+
+<!-- Hangar -->
+<div id="hangar-modal" class="modal">
+  <div class="modal-head"><h2>Hangar – Flugzeug wählen</h2><button class="close">✕</button></div>
+  <div id="hangar-grid" class="scroll"></div>
+</div>
+
+<!-- Wetter & Einstellungen -->
+<div id="weather-modal" class="modal small">
+  <div class="modal-head"><h2>Wetter, Tageszeit &amp; Einstellungen</h2><button class="close">✕</button></div>
+  <div class="scroll pad">
+    <div id="wx-buttons"></div>
+    <h3>Einstellungen</h3>
+    <label class="opt">Grafikqualität
+      <select id="opt-quality"><option value="hoch">Hoch (Desktop)</option><option value="mittel">Mittel (iPad)</option><option value="niedrig">Niedrig (Handy)</option></select>
+    </label>
+    <label class="opt"><input type="checkbox" id="opt-invert"> Nicken umkehren (W/↑ = Nase hoch)</label>
+    <label class="opt"><input type="checkbox" id="opt-sound"> Ton an</label>
+    <label class="opt"><input type="checkbox" id="opt-mini"> Mini-PFD in Außenansichten</label>
+  </div>
+</div>
+
+<!-- Hilfe -->
+<div id="help-modal" class="modal small">
+  <div class="modal-head"><h2>Kurzanleitung</h2><button class="close">✕</button></div>
+  <div class="scroll pad help">
+    <h3>Start</h3>
+    <p>Schub ganz nach oben (Shift oder Schubregler), bei Rotationsgeschwindigkeit (V<sub>R</sub>) sanft ziehen (S/↓ oder Knüppel nach unten). Nach dem Abheben Fahrwerk (G) einfahren, Klappen (F) auf 0°.</p>
+    <h3>Reiseflug</h3>
+    <p>Ziel auf der Karte (M) setzen und den Autopiloten (Z) einschalten: Er hält Kurs, Höhe und Geschwindigkeit, fliegt den Zielflughafen an, sinkt rechtzeitig, fängt Landekurs (LOC) und Gleitpfad (G/S) ein, fährt Klappen und Fahrwerk aus und landet automatisch. Mit dem Zeitraffer (T) bis 8× geht der Streckenflug schneller.</p>
+    <h3>Landung von Hand</h3>
+    <p>Klappen 30°, Fahrwerk aus, Anfluggeschwindigkeit halten. Die PAPI-Lichter links der Bahn zeigen den 3°-Gleitpfad: <b>2 rot + 2 weiß = genau richtig</b>, mehr Weiß = zu hoch, mehr Rot = zu tief. Kurz vor dem Aufsetzen Schub raus und leicht abfangen, danach Bremse (B) und Luftbremse (X).</p>
+    <h3>Warnungen</h3>
+    <p>STALL = Strömungsabriss: Nase senken, Schub geben. PULL UP = Bodennähe: hochziehen. Die Sprachansagen (z. B. „fifty, forty …“) sind wie im echten Cockpit auf Englisch.</p>
+    <h3>Ansichten</h3>
+    <p>C wechselt zwischen 3D-Cockpit, Außenansicht, Kabinen-/Flügelansicht und Tower-/Vorbeiflugkamera. Wischen dreht den Blick, Doppelklick setzt ihn zurück.</p>
+  </div>
+</div>
+
+<!-- Absturz -->
+<div id="crash" class="overlay">
+  <div class="panel crash-panel">
+    <h2>💥 Absturz</h2>
+    <p id="crash-reason"></p>
+    <button id="crash-restart" class="primary">Neu starten auf der Startbahn</button>
+    <button id="crash-approach">Landeanflug wiederholen</button>
+    <button id="crash-map">Karte öffnen</button>
+  </div>
+</div>
+<div id="busy">Lade Region …</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
