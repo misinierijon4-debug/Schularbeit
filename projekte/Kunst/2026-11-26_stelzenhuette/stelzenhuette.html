@@ -1,0 +1,919 @@
+<title>Stelzenhütte am See</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: Werkplan – oben das drehbare 3D-Modell mit Bauschritt-Regler, darunter Maßzeichnungen, Schablonen, Material, Anleitung */
+:root{
+  --bg:#eef2ee; --surface:#ffffff; --surface-2:#f6f8f5; --fg:#1b231f; --muted:#56635b; --line:#d3dbd4;
+  --wood:#a8662c; --wood-soft:#f3e4cf; --lake:#2b7a82; --lake-soft:#dcefee;
+  --d-sand:#e6d6b0; --d-water:#9ccfd2; --d-wood:#e4c695; --d-wood2:#c99a5d; --d-dark:#5d4330; --d-green:#86a35a; --d-stone:#a7a29a; --d-stroke:#2a312d; --d-paper:#fbfcfa;
+  --stage-a:#e5ece6; --stage-b:#cfdcd2;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121815; --surface:#1a221e; --surface-2:#161d1a; --fg:#e6ece7; --muted:#9aa89f; --line:#2c3832;
+    --wood:#e0a467; --wood-soft:#2e241a; --lake:#69bcc2; --lake-soft:#16292b;
+    --d-sand:#5e5440; --d-water:#2f6066; --d-wood:#8a6c45; --d-wood2:#6f5232; --d-dark:#2a1f17; --d-green:#55703a; --d-stone:#6c6964; --d-stroke:#dfe6e0; --d-paper:#18201c;
+    --stage-a:#1d2622; --stage-b:#141b18;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121815; --surface:#1a221e; --surface-2:#161d1a; --fg:#e6ece7; --muted:#9aa89f; --line:#2c3832;
+  --wood:#e0a467; --wood-soft:#2e241a; --lake:#69bcc2; --lake-soft:#16292b;
+  --d-sand:#5e5440; --d-water:#2f6066; --d-wood:#8a6c45; --d-wood2:#6f5232; --d-dark:#2a1f17; --d-green:#55703a; --d-stone:#6c6964; --d-stroke:#dfe6e0; --d-paper:#18201c;
+  --stage-a:#1d2622; --stage-b:#141b18;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.55;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:0 64px}
+.wrap{max-width:1120px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.12;margin:0}
+h1{font-size:clamp(2.1rem,5.4vw,3.6rem);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(1.45rem,3vw,1.95rem);font-weight:800;letter-spacing:-.01em}
+h3{font-size:1.1rem;font-weight:600}
+p{margin:0}
+.eyebrow{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--wood);font-weight:600}
+.mono{font-family:var(--f-mono)}
+.muted{color:var(--muted)}
+a{color:var(--lake)}
+:focus-visible{outline:2px solid var(--lake);outline-offset:2px}
+
+/* Kopf */
+header.top{padding-block:40px 24px;display:grid;gap:14px}
+header.top .lead{max-width:62ch;font-size:1.08rem;color:var(--muted)}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.fact{display:flex;flex-direction:column;gap:1px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.fact b{font-family:var(--f-mono);font-size:1rem;font-weight:600;font-variant-numeric:tabular-nums}
+.fact span{font-size:.75rem;color:var(--muted);letter-spacing:.04em}
+
+/* 3D-Bühne */
+.viewer{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.stage{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);
+  background:radial-gradient(120% 90% at 50% 20%, var(--stage-a), var(--stage-b));aspect-ratio:16/11;max-width:100%}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.views{position:absolute;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap}
+.btn{font:500 .82rem/1 var(--f-body);padding:8px 11px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.btn:hover{border-color:var(--wood)}
+.btn[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.zoom .btn{width:34px;height:34px;padding:0;font-size:1.1rem}
+.hint{position:absolute;left:12px;bottom:10px;right:12px;font-size:.76rem;color:var(--muted);pointer-events:none}
+.nogl{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--muted)}
+
+.side{display:grid;gap:12px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:10px}
+.stepbar{display:flex;align-items:center;gap:8px}
+.stepbar input{flex:1;accent-color:var(--wood);min-width:0}
+.stepnum{font-family:var(--f-mono);font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.steptitle{font-family:var(--f-display);font-weight:600;font-size:1.15rem}
+.info dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:.9rem}
+.info dt{color:var(--muted)}
+.info dd{margin:0;font-family:var(--f-mono);font-size:.84rem}
+.info .partname{font-family:var(--f-display);font-weight:600;font-size:1.1rem;color:var(--wood)}
+
+section{padding-top:56px;display:grid;gap:18px}
+.sechead{display:grid;gap:6px;max-width:70ch}
+.sechead p{color:var(--muted)}
+
+/* Zeichnungen */
+.sheet{background:var(--d-paper);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:8px;min-width:0}
+.sheet .cap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.85rem}
+.sheet .cap b{font-family:var(--f-display);font-size:1rem}
+.scroll{overflow-x:auto}
+.scroll svg{display:block;width:100%;min-width:540px;height:auto}
+.drawings{display:grid;gap:16px}
+.tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.tpl{background:var(--d-paper);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:6px;align-content:start}
+.tpl svg{width:100%;height:auto;display:block}
+.tpl .cap{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.tpl .cap b{font-family:var(--f-display)}
+.tag{font-family:var(--f-mono);font-size:.75rem;padding:2px 7px;border-radius:5px;background:var(--wood-soft);color:var(--wood);white-space:nowrap}
+
+svg text{font-family:var(--f-mono);fill:var(--d-stroke)}
+svg .lbl{font-family:var(--f-body);font-weight:600;font-size:11px;paint-order:stroke;stroke:var(--d-paper);stroke-width:3px;stroke-linejoin:round}
+svg .dt{font-size:10px}
+svg .dl{stroke:var(--d-stroke);stroke-width:.8;fill:none}
+svg .ext{stroke:var(--d-stroke);stroke-width:.5;stroke-dasharray:2 2;fill:none;opacity:.7}
+svg .o{stroke:var(--d-stroke);stroke-width:1;stroke-linejoin:round}
+svg .thin{stroke:var(--d-stroke);stroke-width:.5;opacity:.55;fill:none}
+svg .sand{fill:var(--d-sand)} svg .water{fill:var(--d-water)} svg .wood{fill:var(--d-wood)} svg .wood2{fill:var(--d-wood2)}
+svg .dark{fill:var(--d-dark)} svg .green{fill:var(--d-green)} svg .stone{fill:var(--d-stone)} svg .paper{fill:var(--d-paper)}
+svg .cut{fill:var(--d-paper);stroke:var(--d-stroke);stroke-width:1;stroke-dasharray:4 2}
+svg .hid{fill:none;stroke:var(--d-stroke);stroke-width:.8;stroke-dasharray:2.5 2}
+
+/* Material */
+.mat-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.92rem;min-width:620px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+td.qty{font-family:var(--f-mono);white-space:nowrap;font-variant-numeric:tabular-nums}
+td label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+td input[type=checkbox]{margin-top:4px;accent-color:var(--wood);width:16px;height:16px;flex:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:.88rem}
+
+/* Anleitung */
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+ol.steps li::before{content:counter(s);font-family:var(--f-display);font-weight:800;font-size:1.7rem;line-height:1;color:var(--wood);
+  width:52px;height:52px;display:grid;place-items:center;border-radius:10px;background:var(--wood-soft)}
+.stephead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.time{font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
+ol.steps ul{margin:8px 0 0;padding-left:1.1em;display:grid;gap:4px}
+ol.steps .show{margin-top:10px;justify-self:start}
+.stepbody{display:grid;gap:4px;min-width:0}
+
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:8px;align-content:start}
+.card ul{margin:0;padding-left:1.1em;display:grid;gap:5px}
+.warn{border-color:var(--wood)}
+.idea{background:var(--lake-soft);border-color:transparent}
+footer{padding-top:48px;font-size:.82rem;color:var(--muted)}
+
+@media (max-width:860px){
+  .viewer{grid-template-columns:minmax(0,1fr)}
+  .stage{aspect-ratio:4/4}
+}
+@media (max-width:480px){
+  ol.steps li{grid-template-columns:minmax(0,1fr)}
+  ol.steps li::before{width:40px;height:40px;font-size:1.3rem}
+}
+@media (prefers-reduced-motion: reduce){ *{scroll-behavior:auto!important} }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">Kunst · Architekturmodell · Bauplan</span>
+    <h1>Stelzenhütte am See</h1>
+    <p class="lead">Eine kleine Holzhütte auf Stelzen über einem gemalten See, mit Terrasse, Leiter und einer Rampe zum Ufer. Die Formen sind einfach (ein Kasten mit Satteldach), die Wirkung kommt durch die Höhe, das Wasser und echtes Naturmaterial.</p>
+    <div class="facts">
+      <div class="fact"><b>40 × 30 cm</b><span>Grundplatte</span></div>
+      <div class="fact"><b>ca. 21 cm</b><span>Gesamthöhe</span></div>
+      <div class="fact"><b>18 × 15 cm</b><span>Plattform</span></div>
+      <div class="fact"><b>6–7 × 90 min</b><span>Bauzeit + Trocknen</span></div>
+      <div class="fact"><b>Einsteiger</b><span>Schwierigkeit</span></div>
+    </div>
+  </header>
+
+  <div class="viewer" id="modell">
+    <div class="stage" id="stage">
+      <div class="views" role="group" aria-label="Ansicht wählen">
+        <button class="btn" data-view="iso" aria-pressed="true">Schräg</button>
+        <button class="btn" data-view="front" aria-pressed="false">Vorne</button>
+        <button class="btn" data-view="side" aria-pressed="false">Seite</button>
+        <button class="btn" data-view="top" aria-pressed="false">Oben</button>
+      </div>
+      <div class="zoom">
+        <button class="btn" id="zin" aria-label="Hineinzoomen">+</button>
+        <button class="btn" id="zout" aria-label="Herauszoomen">−</button>
+      </div>
+      <p class="hint">Ziehen zum Drehen · Mausrad oder zwei Finger zum Zoomen · Bauteil antippen für Maße</p>
+    </div>
+    <div class="side">
+      <div class="panel">
+        <span class="eyebrow">Bauschritt</span>
+        <div class="stepbar">
+          <button class="btn" id="prev" aria-label="Vorheriger Schritt">‹</button>
+          <input type="range" id="step" min="1" max="8" value="8" aria-label="Bauschritt">
+          <button class="btn" id="next" aria-label="Nächster Schritt">›</button>
+        </div>
+        <span class="stepnum" id="stepnum">Schritt 8 von 8</span>
+        <span class="steptitle" id="steptitle">Natur &amp; Details</span>
+        <p class="muted" id="stepdesc" style="font-size:.9rem"></p>
+      </div>
+      <div class="panel info" id="info" aria-live="polite">
+        <span class="eyebrow">Bauteil</span>
+        <p class="muted" style="font-size:.9rem">Tippe im Modell auf ein Bauteil, dann stehen hier Maße und Material.</p>
+      </div>
+    </div>
+  </div>
+
+  <section id="masse">
+    <div class="sechead">
+      <span class="eyebrow">Maßzeichnungen</span>
+      <h2>So liegt alles auf der Platte</h2>
+      <p>Alle Maße in Zentimetern. Die Draufsicht zeigt, wo du die Uferlinie und die sechs Stelzen anzeichnest. Die Vorderansicht zeigt die Höhen.</p>
+    </div>
+    <div class="drawings">
+      <div class="sheet">
+        <div class="cap"><b>Draufsicht</b><span class="muted">gestrichelte Kreise = Stelzen unter der Plattform</span></div>
+        <div class="scroll" id="svg-top"></div>
+      </div>
+      <div class="sheet">
+        <div class="cap"><b>Vorderansicht</b><span class="muted">Höhen ab Oberkante Grundplatte</span></div>
+        <div class="scroll" id="svg-front"></div>
+      </div>
+      <div class="sheet">
+        <div class="cap"><b>Stelzenpunkte zum Anzeichnen</b><span class="muted">gemessen von der linken und der hinteren Kante</span></div>
+        <div class="mat-wrap" style="border:0">
+          <table style="min-width:420px">
+            <thead><tr><th>Stelze</th><th>von links</th><th>von hinten</th></tr></thead>
+            <tbody>
+              <tr><td>hinten links / Mitte / rechts</td><td class="qty">5 · 13 · 21 cm</td><td class="qty">8,5 cm</td></tr>
+              <tr><td>vorne links / Mitte / rechts</td><td class="qty">5 · 13 · 21 cm</td><td class="qty">21,5 cm</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="schablonen">
+    <div class="sechead">
+      <span class="eyebrow">Schablonen</span>
+      <h2>Zuschnitt für Hütte und Plattform</h2>
+      <p>Diese Teile schneidest du aus 3 mm dicker Graupappe (oder Balsa- bzw. Sperrholz) und verkleidest sie danach mit Holzspateln. Gestrichelte Flächen werden herausgeschnitten.</p>
+    </div>
+    <div class="tpl-grid" id="tpls"></div>
+  </section>
+
+  <section id="material">
+    <div class="sechead">
+      <span class="eyebrow">Einkaufsliste</span>
+      <h2>Material</h2>
+      <p>Fast alles gibt es im Bastelladen oder Baumarkt, das Naturmaterial findest du draußen. Abhaken geht direkt hier, die Haken merkt sich nur dein Browser.</p>
+    </div>
+    <div class="mat-wrap">
+      <table>
+        <thead><tr><th>Material</th><th>Menge</th><th>Wofür</th></tr></thead>
+        <tbody id="matbody"></tbody>
+      </table>
+    </div>
+    <h3>Werkzeug</h3>
+    <div class="tools">
+      <span class="chip">Cutter + Schneidematte</span><span class="chip">Metalllineal &amp; Geodreieck</span><span class="chip">Bleistift</span>
+      <span class="chip">Feinsäge oder Seitenschneider</span><span class="chip">Schleifpapier (Körnung 120)</span><span class="chip">Holzleim (Weißleim)</span>
+      <span class="chip">Heißklebepistole</span><span class="chip">Wäscheklammern zum Festhalten</span><span class="chip">Pinsel</span>
+      <span class="chip">Bohrer 8 mm (mit der Lehrkraft)</span>
+    </div>
+  </section>
+
+  <section id="anleitung">
+    <div class="sechead">
+      <span class="eyebrow">Bauanleitung</span>
+      <h2>In acht Schritten zum Modell</h2>
+      <p>Die Reihenfolge ist wichtig: erst malen, dann bauen. Mit „Im Modell zeigen“ springt das 3D-Modell zu genau diesem Bauzustand.</p>
+    </div>
+    <ol class="steps" id="steps"></ol>
+  </section>
+
+  <section id="tipps">
+    <div class="sechead">
+      <span class="eyebrow">Tipps</span>
+      <h2>Damit es sauber wird</h2>
+    </div>
+    <div class="cols">
+      <div class="card">
+        <h3>Handwerk</h3>
+        <ul>
+          <li>Immer erst trocken anlegen, dann kleben.</li>
+          <li>Spatel schneiden: mit dem Cutter am Lineal mehrmals ritzen, dann über die Tischkante brechen und die Kante kurz schleifen.</li>
+          <li>Gleich lange Teile (Stelzen, Pfosten) mit Klebeband bündeln und zusammen schleifen.</li>
+          <li>Holzleim hält besser, braucht aber ca. 20 Minuten. Heißkleber nur zum schnellen Fixieren.</li>
+          <li>Leimreste sofort mit einem feuchten Tuch abwischen, sonst nimmt das Holz später keine Beize an.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Gestaltung</h3>
+        <ul>
+          <li>Wasser: in der Mitte dunkelblau, zum Ufer hin türkis und heller. Die Farben nass ineinander malen.</li>
+          <li>Wellen: farblosen Bastelleim oder Klarlack mit dem Pinsel auftupfen, so glänzt der See.</li>
+          <li>Tür und Fensterrahmen mit Kaffee, Tee oder verdünnter brauner Farbe dunkler färben, das gibt Kontrast.</li>
+          <li>Wenig Farbe am Holz: Der helle Holzton gegen das Blau und Grün wirkt am stärksten.</li>
+        </ul>
+      </div>
+      <div class="card warn">
+        <h3>Sicherheit</h3>
+        <ul>
+          <li>Cutter immer vom Körper weg führen, Klinge nach dem Schneiden einfahren.</li>
+          <li>Heißkleber wird über 100 °C heiß. Eine Schale Wasser bereitstellen.</li>
+          <li>Löcher bohren und Rundstäbe sägen nur zusammen mit der Lehrkraft.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="idee">
+    <div class="sechead">
+      <span class="eyebrow">Für die Präsentation</span>
+      <h2>Die Idee dahinter</h2>
+    </div>
+    <div class="cols">
+      <div class="card idea">
+        <h3>Gestaltungsidee</h3>
+        <p>Das Modell zeigt den Gegensatz zwischen gebauter Form und Natur: Die Hütte ist streng und rechtwinklig aus gleichen Holzleisten gebaut, um sie herum ist alles frei und unregelmäßig (Wasser, Steine, Zweige, Moos). Die Stelzen heben das Haus vom Boden ab und machen es leicht.</p>
+      </div>
+      <div class="card idea">
+        <h3>Vorbild aus der Geschichte</h3>
+        <p>Häuser auf Pfählen am Wasser gab es schon in der Jungsteinzeit, zum Beispiel am Bodensee. Die „Prähistorischen Pfahlbauten um die Alpen“ sind seit 2011 UNESCO-Welterbe. Im Pfahlbaumuseum Unteruhldingen kann man nachgebaute Pfahlbauhäuser ansehen.</p>
+      </div>
+      <div class="card">
+        <h3>Varianten, wenn noch Zeit ist</h3>
+        <ul>
+          <li><b>Winterversion:</b> Watte oder Backpulver mit Leim als Schnee, See als Eisfläche in Weiß-Hellblau.</li>
+          <li><b>Abendstimmung:</b> eine kleine LED-Teelicht-Kerze in die Hütte stellen, Fenster mit Butterbrotpapier hinterkleben.</li>
+          <li><b>Einfacher:</b> Rampe und Leiter weglassen, dafür einen geraden Steg ans Ufer.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>Maße sind Richtwerte für 3 mm dicke Pappe und Holzspatel von 15 × 1,8 cm. Wenn dein Material andere Maße hat, passe die Teile an und miss am Modell nach.</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+"use strict";
+/* ---------- Gemeinsame Daten ---------- */
+const D = 9.45;                 // Oberkante Deck (cm über Tisch); Grundplatte ist 1 cm dick
+const SHORE = [[26,0],[25,5],[27,10],[26.5,15],[27.5,21],[26.5,26],[27.5,30]];
+function catmull(pts, seg){
+  const out=[];
+  for(let i=0;i<pts.length-1;i++){
+    const p0=pts[i-1]||pts[i], p1=pts[i], p2=pts[i+1], p3=pts[i+2]||pts[i+1];
+    for(let s=0;s<seg;s++){
+      const t=s/seg,t2=t*t,t3=t2*t;
+      const f=k=>0.5*((2*p1[k])+(-p0[k]+p2[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t2+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t3);
+      out.push([f(0),f(1)]);
+    }
+  }
+  out.push(pts[pts.length-1]);
+  return out;
+}
+const shore = catmull(SHORE, 10);
+
+const STEPS = [
+  {t:"Grundplatte & See", time:"ca. 90 min + Trocknen",
+   d:"Uferlinie und Stelzenpunkte anzeichnen, Löcher bohren, See und Ufer gestalten.",
+   li:["Uferlinie nach der Draufsicht mit Bleistift aufzeichnen (bei ca. 25–28 cm von links, leicht wellig).",
+       "Die sechs Stelzenpunkte markieren (Tabelle oben) und mit der Lehrkraft 8-mm-Löcher bohren, ca. 1 cm tief.",
+       "See bemalen: Mitte dunkelblau, zum Ufer türkis. Ufer mit Holzleim einstreichen und Sand darüberstreuen.",
+       "Gut trocknen lassen, losen Sand abklopfen."]},
+  {t:"Stelzen setzen", time:"ca. 30 min",
+   d:"Sechs Rundstäbe, alle gleich lang, senkrecht einkleben.",
+   li:["6 Rundstäbe (Ø 8 mm) auf je 8 cm sägen: 1 cm steckt im Loch, 7 cm bleiben sichtbar.",
+       "Alle zusammen mit Klebeband bündeln und die Enden gemeinsam schleifen, damit sie gleich hoch sind.",
+       "Mit Holzleim einsetzen und mit dem Geodreieck senkrecht ausrichten.",
+       "Ohne Bohrer: Stelzen mit Heißkleber aufsetzen und unten einen kleinen Stein als Stütze ankleben."]},
+  {t:"Plattform bauen", time:"ca. 45 min",
+   d:"Die Plattform am Tisch vorbauen und dann auf die Stelzen setzen.",
+   li:["Trägerplatte 18 × 15 cm zuschneiden.",
+       "10 Holzspatel (15 cm) dicht nebeneinander als Dielen aufkleben. In der Mitte anfangen, damit es gerade wird.",
+       "Platte umdrehen und die zwei Tragbalken (18 cm) 1 cm vom vorderen und hinteren Rand aufkleben.",
+       "Trocknen lassen, dann die Plattform mit den Balken auf die Stelzen kleben. Mit einem Lineal prüfen, ob sie waagerecht ist."]},
+  {t:"Hütte: Wände", time:"ca. 2 × 90 min",
+   d:"Wände aus Pappe zuschneiden, flach verkleiden, dann zum Kasten zusammenkleben.",
+   li:["Schablonen auf Pappe übertragen und mit Cutter und Metalllineal ausschneiden, Tür und Fenster ebenfalls.",
+       "Jede Wand flach liegend mit 4 Reihen Spatelstücken verkleiden, das ist viel leichter als am fertigen Kasten.",
+       "Fenster- und Türausschnitte von hinten mit dem Cutter freischneiden.",
+       "Kasten zusammenkleben: Giebelwände außen, Vorder- und Rückwand dazwischen. Mit Wäscheklammern halten, bis der Leim trocken ist.",
+       "Hütte 1 cm vom linken und 1,5 cm vom hinteren Plattformrand aufkleben. Rechts und vorne bleibt die Terrasse frei."]},
+  {t:"Dach", time:"ca. 45 min",
+   d:"Zwei Dachplatten mit Spateln belegen und im 45°-Winkel aufsetzen.",
+   li:["Zwei Pappen 12 × 7 cm zuschneiden.",
+       "Je 7 Spatelstücke à 7 cm längs zur Dachschräge aufkleben.",
+       "Die Platten auf die Giebelspitzen setzen, links und rechts je 1 cm Überstand.",
+       "Oben eine Firstleiste (Balsaleiste oder gerader Zweig) aufkleben, sie deckt die Fuge ab."]},
+  {t:"Geländer & Leiter", time:"ca. 90 min",
+   d:"Pfosten aus Schaschlikspießen, zwei Querstangen, Leiter zum Wasser.",
+   li:["Pfosten auf 4 cm kürzen, Abstand ca. 3 cm. Löcher in den Dielen mit einer Prickelnadel vorstechen, dann einkleben.",
+       "Öffnungen frei lassen: vorne ca. 3 cm für die Leiter, rechts ca. 5 cm für die Rampe.",
+       "Zwei Querstangen ankleben: auf halber Höhe und oben.",
+       "Leiter flach auf kariertem Papier bauen: zwei Holme à 11 cm, Sprossen aus Zahnstochern (2,6 cm) im Abstand von 1,5 cm. Dann vorne an die Plattform lehnen und ankleben."]},
+  {t:"Rampe zum Ufer", time:"ca. 30 min",
+   d:"Schräger Steg von der Terrasse hinunter zum Ufer.",
+   li:["Zwei Balsaleisten (5 × 5 mm) auf 15,5 cm schneiden, die Enden schräg anschleifen.",
+       "8 Spatelstücke à 4,2 cm quer aufkleben, mit ca. 3 mm Lücke (Abstandshalter: ein Spatel hochkant).",
+       "Oben an die Plattformkante, unten auf das Ufer kleben.",
+       "In der Mitte zwei kurze Stützen (ca. 4 cm) darunter setzen."]},
+  {t:"Natur & Details", time:"ca. 90 min",
+   d:"Glänzendes Wasser, Steine, Schilf, Baum, Kanu, Feuerstelle.",
+   li:["See mit Klarlack oder farblosem Bastelleim überziehen, Wellen tupfen.",
+       "Kleine Steine entlang der Uferlinie kleben, Schilf aus Besenborsten oder Gräsern ins Wasser setzen.",
+       "Baum: einen verzweigten echten Zweig (ca. 15 cm) in ein Loch kleben, Krone aus Islandmoos.",
+       "Kanu aus Spatelstücken oder Rinde, Feuerstelle aus einem Steinkreis mit Zweigstückchen, kleiner Holzstapel auf der Terrasse."]}
+];
+
+const PARTS = {
+  base:{n:"Grundplatte",m:"40 × 30 cm, ca. 1 cm dick",w:"Sperrholz, MDF oder sehr dicke Graupappe",s:1},
+  water:{n:"See",m:"links, Uferlinie bei ca. 25–28 cm",w:"Acrylfarbe Blau/Türkis, darüber Klarlack",s:1},
+  stilt:{n:"Stelze (6×)",m:"Ø 8 mm · 8 cm lang, 7 cm sichtbar",w:"Rundstab aus Kiefer oder Buche",s:2},
+  beam:{n:"Tragbalken (2×)",m:"18 × 1 × 1 cm",w:"Vierkantleiste 10 × 10 mm",s:3},
+  plate:{n:"Trägerplatte",m:"18 × 15 cm, 3 mm dick",w:"Pappelsperrholz oder Graupappe",s:3},
+  deck:{n:"Diele (10×)",m:"15 × 1,8 cm",w:"Holzspatel",s:3},
+  wall:{n:"Wand (Unterbau)",m:"Vorder-/Rückwand 9,4 × 7 cm · Giebelwand 8 cm breit, 11 cm hoch",w:"Graupappe 3 mm",s:4},
+  clad:{n:"Verkleidung",m:"4 Reihen à 1,8 cm pro Wand",w:"Holzspatel, auf Wandbreite gekürzt",s:4},
+  door:{n:"Tür",m:"3 × 5 cm",w:"Spatelstücke senkrecht, dunkel gefärbt; Rahmen aus Schaschlikspießen",s:4},
+  window:{n:"Fenster",m:"vorne 3 × 2,5 cm · Giebel 2 × 2 cm",w:"Ausschnitt, Rahmen aus Zahnstochern",s:4},
+  roof:{n:"Dachplatte (2×)",m:"12 × 7 cm · Dachneigung 45°",w:"Graupappe + 7 Spatelstücke à 7 cm",s:5},
+  ridge:{n:"Firstleiste",m:"12,4 cm lang",w:"Balsaleiste 5 × 5 mm oder gerader Zweig",s:5},
+  rail:{n:"Geländer",m:"Pfosten 4 cm hoch, Abstand ca. 3 cm",w:"Schaschlikspieße Ø 3 mm",s:6},
+  ladder:{n:"Leiter",m:"Holme 11 cm · Sprossen 2,6 cm, Abstand 1,5 cm",w:"Schaschlikspieße + Zahnstocher",s:6},
+  ramp:{n:"Rampe",m:"15,5 cm lang, 4,2 cm breit · ca. 33° steil",w:"2 Balsaleisten 5 × 5 mm + 8 Spatelstücke",s:7},
+  rpost:{n:"Rampenstütze (2×)",m:"ca. 4 cm",w:"Rest vom Rundstab oder Zweigstück",s:7},
+  tree:{n:"Baum",m:"ca. 15 cm hoch",w:"echter Zweig, Krone aus Islandmoos",s:8},
+  stone:{n:"Ufersteine",m:"0,5–1 cm",w:"Kies oder Aquariensteine",s:8},
+  reed:{n:"Schilf",m:"3–5 cm hoch",w:"Besenborsten oder trockene Gräser",s:8},
+  boat:{n:"Kanu",m:"ca. 8 × 3 cm",w:"Spatelstücke, Kork oder Rinde",s:8},
+  fire:{n:"Feuerstelle",m:"Ø ca. 3 cm",w:"Steinkreis, Zweigstückchen, etwas Orange",s:8},
+  wood:{n:"Holzstapel",m:"ca. 4 × 2 cm",w:"kurze Zweigstücke",s:8},
+  bush:{n:"Busch",m:"ca. 3 cm",w:"Islandmoos",s:8}
+};
+
+const MATERIAL = [
+  ["Grundplatte Sperrholz/MDF, ca. 1 cm","1 × 40 × 30 cm","Untergrund"],
+  ["Holzspatel (Mundspatel) 15 × 1,8 cm","ca. 40 (Packung mit 50)","Dielen, Wandverkleidung, Dach, Rampe, Tür"],
+  ["Graupappe 3 mm","1 × A3 (oder 2 × A4)","Wände, Dachplatten, ggf. Trägerplatte"],
+  ["Pappelsperrholz 3 mm","18 × 15 cm","Trägerplatte (stabiler als Pappe)"],
+  ["Rundstab Ø 8 mm","1 × 1 m","6 Stelzen à 8 cm, 2 Rampenstützen"],
+  ["Vierkantleiste 10 × 10 mm","1 × 50 cm","2 Tragbalken à 18 cm"],
+  ["Balsaleiste 5 × 5 mm","1 × 50 cm","Rampenholme, Firstleiste"],
+  ["Schaschlikspieße Ø 3 mm","10–12 Stück","Geländer, Leiterholme, Türrahmen"],
+  ["Zahnstocher","1 Packung","Leitersprossen, Fensterrahmen"],
+  ["Acrylfarbe Blau, Türkis, Weiß (+ etwas Braun, Orange)","je 1 Tube","See, Tür, Feuer"],
+  ["Klarlack oder farbloser Bastelleim","1 kleine Flasche","glänzendes Wasser"],
+  ["Sand, kleine Steine, Zweige, Moos","sammeln","Ufer, Baum, Feuerstelle, Holzstapel"]
+];
+
+/* ---------- Bauanleitung & Material rendern ---------- */
+const stepsEl = document.getElementById("steps");
+STEPS.forEach((s,i)=>{
+  const li=document.createElement("li");
+  li.innerHTML = `<div class="stepbody"><div class="stephead"><h3>${s.t}</h3><span class="time">${s.time}</span></div>
+    <ul>${s.li.map(x=>`<li>${x}</li>`).join("")}</ul>
+    <button class="btn show" data-step="${i+1}">Im Modell zeigen</button></div>`;
+  stepsEl.appendChild(li);
+});
+let checks = {};
+try{ checks = JSON.parse(localStorage.getItem("stelzen-checks")||"{}"); }catch(e){ checks={}; }
+const mb=document.getElementById("matbody");
+MATERIAL.forEach((m,i)=>{
+  const tr=document.createElement("tr");
+  tr.innerHTML=`<td><label for="mat-${i}"><input type="checkbox" id="mat-${i}" ${checks[i]?"checked":""}><span>${m[0]}</span></label></td><td class="qty">${m[1]}</td><td>${m[2]}</td>`;
+  mb.appendChild(tr);
+});
+mb.addEventListener("change",e=>{
+  const id=e.target.id; if(!id||!id.startsWith("mat-")) return;
+  checks[id.slice(4)]=e.target.checked;
+  try{ localStorage.setItem("stelzen-checks",JSON.stringify(checks)); }catch(err){}
+});
+
+/* ---------- SVG-Zeichnungen ---------- */
+const f1 = n => String(Math.round(n*10)/10).replace(".",",");
+function tick(x,y){ return `<line class="dl" x1="${x-3}" y1="${y+3}" x2="${x+3}" y2="${y-3}"/>`; }
+function dimH(x1,x2,y,label,above=true){
+  return `<line class="dl" x1="${x1-4}" y1="${y}" x2="${x2+4}" y2="${y}"/>${tick(x1,y)}${tick(x2,y)}
+  <text class="dt" x="${(x1+x2)/2}" y="${above?y-4:y+12}" text-anchor="middle">${label}</text>`;
+}
+function dimV(x,y1,y2,label,left=true){
+  const tx = left? x-5 : x+12, ty=(y1+y2)/2;
+  return `<line class="dl" x1="${x}" y1="${y1-4}" x2="${x}" y2="${y2+4}"/>${tick(x,y1)}${tick(x,y2)}
+  <text class="dt" x="${tx}" y="${ty}" text-anchor="middle" transform="rotate(-90 ${tx} ${ty})">${label}</text>`;
+}
+const ext=(x1,y1,x2,y2)=>`<line class="ext" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+const pathOf = pts => pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
+
+// Draufsicht: 1 cm = 10 px, x nach rechts, z (Tiefe) nach unten (hinten oben)
+(function(){
+  const k=10, X=x=>x*k, Z=z=>z*k;
+  let s=`<svg viewBox="-80 -48 560 405" role="img" aria-label="Draufsicht der Grundplatte mit Maßen">`;
+  s+=`<rect class="sand o" x="0" y="0" width="400" height="300"/>`;
+  const wp=[[0,0],...shore.map(p=>[X(p[0]),Z(p[1])]),[0,300]];
+  s+=`<path class="water" d="${pathOf(wp)} Z"/>`;
+  s+=`<path class="thin" style="opacity:.9;stroke-width:1" d="${pathOf(shore.map(p=>[X(p[0]),Z(p[1])]))}"/>`;
+  // Schilf
+  [[24.4,3],[24.9,3.8],[25.6,27.4],[26.1,28.2],[2,2.4],[2.8,3]].forEach(([x,z])=>s+=`<circle class="green" cx="${X(x)}" cy="${Z(z)}" r="2.6"/>`);
+  // Kanu
+  s+=`<path class="wood2 o" d="M${X(1.5)} ${Z(26.3)} Q${X(5.5)} ${Z(24.7)} ${X(9.5)} ${Z(26.3)} Q${X(5.5)} ${Z(27.9)} ${X(1.5)} ${Z(26.3)} Z"/>`;
+  // Leiter
+  s+=`<rect class="wood o" x="${X(7.6)}" y="${Z(22.5)}" width="${X(2.2)}" height="${Z(1.7)}"/>`;
+  [23.1,23.7].forEach(z=>s+=`<line class="o" x1="${X(7.6)}" y1="${Z(z)}" x2="${X(9.8)}" y2="${Z(z)}"/>`);
+  // Plattform + Dielen
+  s+=`<rect class="wood o" x="${X(4)}" y="${Z(7.5)}" width="${X(18)}" height="${Z(15)}"/>`;
+  for(let i=1;i<10;i++) s+=`<line class="thin" x1="${X(4+i*1.8)}" y1="${Z(7.5)}" x2="${X(4+i*1.8)}" y2="${Z(22.5)}"/>`;
+  // Stelzen (verdeckt)
+  [5,13,21].forEach(x=>[8.5,21.5].forEach(z=>s+=`<circle class="hid" cx="${X(x)}" cy="${Z(z)}" r="4"/>`));
+  // Holzstapel
+  s+=`<rect class="wood2 o" x="${X(16.3)}" y="${Z(8.4)}" width="${X(3.6)}" height="${Z(1.6)}" rx="2"/>`;
+  // Dach
+  s+=`<rect class="wood2 o" x="${X(4)}" y="${Z(8.05)}" width="${X(12)}" height="${Z(9.9)}"/>`;
+  for(let i=1;i<7;i++) s+=`<line class="thin" style="opacity:.8" x1="${X(4+i*1.71)}" y1="${Z(8.05)}" x2="${X(4+i*1.71)}" y2="${Z(17.95)}"/>`;
+  s+=`<line class="o" style="stroke-width:2" x1="${X(4)}" y1="${Z(13)}" x2="${X(16)}" y2="${Z(13)}"/>`;
+  // Geländer
+  const rl=(a,b,c,d)=>s+=`<line class="o" style="stroke-width:2;stroke-linecap:round" x1="${X(a)}" y1="${Z(b)}" x2="${X(c)}" y2="${Z(d)}"/>`;
+  rl(4.3,22.2,7.3,22.2); rl(10.1,22.2,21.7,22.2); rl(21.7,22.2,21.7,17.4); rl(21.7,12.6,21.7,7.8); rl(15.6,7.8,21.7,7.8); rl(4.3,17.6,4.3,22.2);
+  // Rampe
+  s+=`<rect class="wood o" x="${X(22)}" y="${Z(12.9)}" width="${X(13)}" height="${Z(4.2)}"/>`;
+  for(let i=1;i<8;i++) s+=`<line class="thin" style="opacity:.8" x1="${X(22+i*1.6)}" y1="${Z(12.9)}" x2="${X(22+i*1.6)}" y2="${Z(17.1)}"/>`;
+  // Baum, Busch, Feuerstelle
+  s+=`<circle class="green o" cx="${X(36)}" cy="${Z(6)}" r="${3.2*k}" style="opacity:.92"/><circle class="dark" cx="${X(36)}" cy="${Z(6)}" r="4"/>`;
+  s+=`<circle class="green o" cx="${X(38.4)}" cy="${Z(21)}" r="15"/>`;
+  s+=`<circle class="stone o" cx="${X(34)}" cy="${Z(24)}" r="${1.7*k}"/><circle class="sand" cx="${X(34)}" cy="${Z(24)}" r="${1.0*k}"/><circle fill="#e0702a" cx="${X(34)}" cy="${Z(24)}" r="4"/>`;
+  // Beschriftungen
+  const L=(x,z,t,a="middle")=>s+=`<text class="lbl" x="${X(x)}" y="${Z(z)}" text-anchor="${a}">${t}</text>`;
+  L(13,4.2,"See"); L(31.5,9,"Ufer"); L(10,15.3,"Hütte"); L(18.8,19.6,"Terrasse"); L(28.5,15.4,"Rampe");
+  L(36,11.2,"Baum"); L(34,27.6,"Feuerstelle"); L(10.6,26.7,"Kanu","start"); L(10.6,24,"Leiter","start");
+  // Maße
+  s+=dimH(0,400,-26,"40");
+  s+=dimV(-58,0,300,"30");
+  s+=ext(X(4),Z(22.5),X(4),330)+ext(X(22),Z(22.5),X(22),330)+ext(X(35),Z(17.1),X(35),330);
+  s+=dimH(0,X(4),326,"4",false)+dimH(X(4),X(22),326,"Plattform 18",false)+dimH(X(22),X(35),326,"Rampe 13",false);
+  s+=ext(X(4),Z(7.5),-30,Z(7.5))+ext(X(4),Z(22.5),-30,Z(22.5));
+  s+=dimV(-26,0,Z(7.5),"7,5")+dimV(-26,Z(7.5),Z(22.5),"Plattform 15")+dimV(-26,Z(22.5),300,"7,5");
+  s+=`</svg>`;
+  document.getElementById("svg-top").innerHTML=s;
+})();
+
+// Vorderansicht: 1 cm = 10 px, Y nach oben
+(function(){
+  const k=10, X=x=>x*k, Y=y=>250-y*k;
+  let s=`<svg viewBox="-80 -8 560 310" role="img" aria-label="Vorderansicht mit Höhenmaßen">`;
+  // Baum
+  s+=`<path class="dark" d="M${X(35.45)} ${Y(1)} L${X(35.7)} ${Y(13)} L${X(36.3)} ${Y(13)} L${X(36.55)} ${Y(1)} Z"/>`;
+  [[36,15.5,3],[38.4,13.6,2.3],[33.7,13.8,2.3],[36.4,17.4,2]].forEach(([x,y,r])=>s+=`<circle class="green o" cx="${X(x)}" cy="${Y(y)}" r="${r*k}"/>`);
+  s+=`<circle class="green o" cx="${X(38.4)}" cy="${Y(1.9)}" r="13"/>`;
+  // Platte + Wasser
+  s+=`<rect class="wood2 o" x="0" y="${Y(1)}" width="400" height="${k}"/>`;
+  s+=`<rect class="sand" x="${X(26.5)}" y="${Y(1.15)}" width="${X(13.5)}" height="2"/>`;
+  s+=`<rect class="water" x="0" y="${Y(1.3)}" width="${X(26.5)}" height="3"/>`;
+  // Stelzen
+  [5,13,21].forEach(x=>s+=`<rect class="wood2 o" x="${X(x-.4)}" y="${Y(8)}" width="${X(.8)}" height="${X(7)}"/>`);
+  // Balken, Platte, Deck
+  s+=`<rect class="wood2 o" x="${X(4)}" y="${Y(9)}" width="${X(18)}" height="${k}"/>`;
+  s+=`<rect class="wood o" x="${X(4)}" y="${Y(D)}" width="${X(18)}" height="${X(D-9)}"/>`;
+  // Hütte Vorderwand
+  s+=`<rect class="wood o" x="${X(5)}" y="${Y(D+7)}" width="${X(10)}" height="${X(7)}"/>`;
+  for(let r=1;r<4;r++) s+=`<line class="thin" style="opacity:.8" x1="${X(5)}" y1="${Y(D+r*1.75)}" x2="${X(15)}" y2="${Y(D+r*1.75)}"/>`;
+  s+=`<rect class="dark o" x="${X(10.5)}" y="${Y(D+5)}" width="${X(3)}" height="${X(5)}"/>`;
+  s+=`<rect class="dark o" x="${X(6.5)}" y="${Y(D+5.5)}" width="${X(3)}" height="${X(2.5)}"/>`;
+  s+=`<line class="o" stroke="var(--d-wood)" style="stroke:var(--d-wood)" x1="${X(8)}" y1="${Y(D+5.5)}" x2="${X(8)}" y2="${Y(D+3)}"/>`;
+  // Dach (vordere Dachfläche von vorn gesehen)
+  s+=`<rect class="wood2 o" x="${X(4)}" y="${Y(20.55)}" width="${X(12)}" height="${X(20.55-15.4)}"/>`;
+  for(let i=1;i<7;i++) s+=`<line class="thin" style="opacity:.8" x1="${X(4+i*1.71)}" y1="${Y(20.55)}" x2="${X(4+i*1.71)}" y2="${Y(15.4)}"/>`;
+  s+=`<rect class="dark o" x="${X(3.8)}" y="${Y(20.95)}" width="${X(12.4)}" height="4"/>`;
+  // Geländer vorne
+  const posts=[4.3,7.3,10.1,13.0,15.9,18.8,21.7];
+  posts.forEach(x=>s+=`<line class="o" style="stroke-width:2.4;stroke:var(--d-wood2)" x1="${X(x)}" y1="${Y(D)}" x2="${X(x)}" y2="${Y(D+4)}"/>`);
+  [[4.3,7.3],[10.1,21.7]].forEach(([a,b])=>[D+2,D+3.9].forEach(h=>s+=`<line class="o" style="stroke-width:2.4;stroke:var(--d-wood2)" x1="${X(a)}" y1="${Y(h)}" x2="${X(b)}" y2="${Y(h)}"/>`));
+  // Rampe
+  const ry=x=>D-(D-1)*(x-22)/13;
+  s+=`<path class="wood o" d="M${X(22)} ${Y(D+.15)} L${X(35)} ${Y(1.15)} L${X(35)} ${Y(.75)} L${X(35)} ${Y(1)} L${X(22)} ${Y(D-.6)} Z"/>`;
+  s+=`<rect class="wood2 o" x="${X(27.7)}" y="${Y(ry(28)-.55)}" width="${X(.6)}" height="${X(ry(28)-.55-1)}"/>`;
+  // Leiter
+  [7.6,9.8].forEach(x=>s+=`<line class="o" style="stroke-width:3;stroke:var(--d-wood2)" x1="${X(x)}" y1="${Y(1.25)}" x2="${X(x)}" y2="${Y(D+2.6)}"/>`);
+  [2.5,4,5.5,7,8.5].forEach(y=>s+=`<line class="o" style="stroke-width:2;stroke:var(--d-wood2)" x1="${X(7.6)}" y1="${Y(y)}" x2="${X(9.8)}" y2="${Y(y)}"/>`);
+  // Kanu + Feuerstelle
+  s+=`<path class="wood2 o" d="M${X(1.5)} ${Y(2.2)} Q${X(5.5)} ${Y(.9)} ${X(9.5)} ${Y(2.2)} Z"/>`;
+  [32.6,33.4,34.2,35].forEach(x=>s+=`<ellipse class="stone o" cx="${X(x)}" cy="${Y(1.25)}" rx="4.5" ry="3"/>`);
+  s+=`<path fill="#e0702a" d="M${X(33.4)} ${Y(1.3)} L${X(34)} ${Y(2.6)} L${X(34.6)} ${Y(1.3)} Z"/>`;
+  // Maße
+  s+=ext(0,Y(1),-62,Y(1))+ext(X(4),Y(D),-30,Y(D))+ext(X(10),Y(20.45),-62,Y(20.45));
+  s+=dimV(-26,Y(D),Y(1),"8,5");
+  s+=dimV(-58,Y(20.45),Y(1),"19,5");
+  s+=dimV(X(23.4),Y(8),Y(1),"Stelze 7",false);
+  s+=ext(X(4),Y(21),X(4),Y(23.9))+ext(X(16),Y(21),X(16),Y(22.6))+ext(X(22),Y(D+4),X(22),Y(23.9));
+  s+=dimH(X(4),X(16),Y(22.5),"Dach 12");
+  s+=dimH(X(4),X(22),Y(23.8),"Plattform 18");
+  s+=`<text class="dt" x="${X(29.6)}" y="${Y(7.4)}" text-anchor="middle" transform="rotate(33 ${X(29.6)} ${Y(7.4)})">Rampe 15,5 · ca. 33°</text>`;
+  s+=`<text class="dt" x="${X(16.6)}" y="${Y(D+5.2)}">Wand 7</text>`;
+  s+=dimH(0,400,275,"40",false);
+  s+=`</svg>`;
+  document.getElementById("svg-front").innerHTML=s;
+})();
+
+// Schablonen (1 cm = 12 px)
+(function(){
+  const k=12;
+  const T=[];
+  // Vorderwand
+  (function(){
+    const w=9.4,h=7, W=w*k,H=h*k;
+    let s=`<svg viewBox="-42 -30 ${W+70} ${H+62}">`;
+    s+=`<rect class="wood o" x="0" y="0" width="${W}" height="${H}"/>`;
+    s+=`<rect class="cut" x="${1.2*k}" y="${(h-5.5)*k}" width="${3*k}" height="${2.5*k}"/>`;
+    s+=`<rect class="cut" x="${5.2*k}" y="${2*k}" width="${3*k}" height="${5*k}"/>`;
+    s+=dimH(0,W,-12,"9,4");
+    s+=dimV(-14,0,H,"7");
+    s+=dimH(0,1.2*k,H+14,"1,2",false)+dimH(1.2*k,4.2*k,H+14,"3",false)+dimH(5.2*k,8.2*k,H+14,"3",false)+dimH(8.2*k,W,H+14,"1,2",false);
+    s+=dimV(W+14,2*k,H,"5",false);
+    s+=`<text class="dt" style="font-size:8px" x="${2.7*k}" y="${(h-4.05)*k}" text-anchor="middle">Fenster</text>`;
+    s+=`<text class="dt" x="${6.7*k}" y="${4.9*k}" text-anchor="middle">Tür</text>`;
+    s+=dimV(1.0*k,(h-3)*k,H,"3",false);
+    s+=`</svg>`;
+    T.push(["Vorderwand","1×",s,"Fenster 3 × 2,5 cm, Unterkante 3 cm über dem Boden. Tür 3 × 5 cm."]);
+  })();
+  // Rückwand
+  (function(){
+    const W=9.4*k,H=7*k;
+    let s=`<svg viewBox="-42 -30 ${W+70} ${H+62}"><rect class="wood o" x="0" y="0" width="${W}" height="${H}"/>`;
+    for(let r=1;r<4;r++) s+=`<line class="thin" x1="0" y1="${H-r*1.75*k}" x2="${W}" y2="${H-r*1.75*k}"/>`;
+    s+=dimH(0,W,-12,"9,4")+dimV(-14,0,H,"7");
+    s+=`<text class="dt" x="${W/2}" y="${H+22}" text-anchor="middle">dünne Linien = Spatelreihen</text></svg>`;
+    T.push(["Rückwand","1×",s,"Ohne Öffnungen. Vorder- und Rückwand sitzen zwischen den Giebelwänden."]);
+  })();
+  // Giebelwand
+  (function(){
+    const W=8*k,H=7*k,G=4*k;
+    let s=`<svg viewBox="-42 ${-G-30} ${W+70} ${H+G+62}">`;
+    s+=`<path class="wood o" d="M0 ${H} L0 0 L${W/2} ${-G} L${W} 0 L${W} ${H} Z"/>`;
+    s+=`<rect class="cut" x="${3*k}" y="${(7-5.5)*k}" width="${2*k}" height="${2*k}"/>`;
+    s+=dimH(0,W,H+14,"8",false);
+    s+=dimV(-14,0,H,"7");
+    s+=dimV(-30,-G,H,"11");
+    s+=dimV(W+14,-G,0,"4",false);
+    s+=ext(W/2,-G,W+18,-G)+ext(W,0,W+18,0)+ext(W/2,-G,-34,-G);
+    s+=`<text class="dt" x="${W/2}" y="${5.3*k}" text-anchor="middle">Fenster nur rechts</text>`;
+    s+=`<text class="dt" x="${W/2}" y="${-G*0.25}" text-anchor="middle">45°</text>`;
+    s+=`</svg>`;
+    T.push(["Giebelwand","2×",s,"Spitze genau in der Mitte. Das Fenster 2 × 2 cm (3,5 cm über dem Boden) nur in die rechte Wand schneiden."]);
+  })();
+  // Dachplatte
+  (function(){
+    const W=12*k,H=7*k;
+    let s=`<svg viewBox="-42 -30 ${W+60} ${H+52}"><rect class="wood2 o" x="0" y="0" width="${W}" height="${H}"/>`;
+    for(let i=1;i<7;i++) s+=`<line class="thin" style="opacity:.8" x1="${i*W/7}" y1="0" x2="${i*W/7}" y2="${H}"/>`;
+    s+=dimH(0,W,-12,"12")+dimV(-14,0,H,"7");
+    s+=`<text class="dt" x="${W/2}" y="${H+20}" text-anchor="middle">7 Spatelstücke à 7 cm</text></svg>`;
+    T.push(["Dachplatte","2×",s,"Die Spatel laufen von der Firstlinie zur Traufe (nach unten)."]);
+  })();
+  // Trägerplatte
+  (function(){
+    const W=18*k*.62,H=15*k*.62, kk=k*.62;
+    let s=`<svg viewBox="-42 -30 ${W+60} ${H+56}"><rect class="wood o" x="0" y="0" width="${W}" height="${H}"/>`;
+    for(let i=1;i<10;i++) s+=`<line class="thin" x1="${i*1.8*kk}" y1="0" x2="${i*1.8*kk}" y2="${H}"/>`;
+    [1,14].forEach(z=>s+=`<rect class="hid" x="0" y="${z*kk-kk/2}" width="${W}" height="${kk}"/>`);
+    s+=dimH(0,W,-12,"18")+dimV(-14,0,H,"15");
+    s+=`<text class="dt" x="${W/2}" y="${H+22}" text-anchor="middle">gestrichelt = Balken</text></svg>`;
+    T.push(["Trägerplatte","1×",s,"Oben 10 Spatel als Dielen, unten 2 Tragbalken je 1 cm vom Rand. (verkleinert gezeichnet)"]);
+  })();
+  document.getElementById("tpls").innerHTML = T.map(([n,q,s,c])=>`<div class="tpl"><div class="cap"><b>${n}</b><span class="tag">${q}</span></div>${s}<p class="muted" style="font-size:.84rem">${c}</p></div>`).join("");
+})();
+
+/* ---------- 3D-Modell ---------- */
+const stage=document.getElementById("stage");
+const stepInput=document.getElementById("step");
+let setStepVisible = ()=>{};
+let selectPart = ()=>{};
+
+function updateStepUI(n){
+  stepInput.value=n;
+  document.getElementById("stepnum").textContent=`Schritt ${n} von 8`;
+  document.getElementById("steptitle").textContent=STEPS[n-1].t;
+  document.getElementById("stepdesc").textContent=STEPS[n-1].d;
+  setStepVisible(n);
+}
+
+function init3D(){
+  if(!window.THREE) throw new Error("no three");
+  const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  stage.prepend(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(35, 1, 1, 400);
+  const root = new THREE.Group(); root.position.set(-20,0,-15); scene.add(root);
+  const G = {}; for(let i=1;i<=8;i++){ G[i]=new THREE.Group(); root.add(G[i]); }
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7a60, 0.72));
+  const sun = new THREE.DirectionalLight(0xfff4e6, 0.85);
+  sun.position.set(18, 42, 26); sun.castShadow = true;
+  sun.shadow.mapSize.set(2048,2048);
+  Object.assign(sun.shadow.camera,{left:-32,right:32,top:32,bottom:-32,near:1,far:120});
+  sun.shadow.bias = -0.0006;
+  scene.add(sun);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.18));
+
+  let seed=7; const rnd=()=>{ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
+  const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85,metalness:0},o||{}));
+  const mat={ mdf:M(0xbf9f72), sand:M(0xdcc89c), water:M(0x3a8b96,{roughness:.22,metalness:.12}), stilt:M(0x9a6a3d), beam:M(0xa5713f),
+    plate:M(0xc7a983), pappe:M(0x8e8a80), dark:M(0x5a3b26), glass:M(0x23343b,{roughness:.2,metalness:.25}), stick:M(0xc49763),
+    moss:M(0x5e7d38,{flatShading:true}), moss2:M(0x779440,{flatShading:true}), trunk:M(0x6a4a2e), stone:M(0x8e8a84,{flatShading:true}), stone2:M(0x6f6c68,{flatShading:true}),
+    reed:M(0xa39f55), boat:M(0xc98b2e), boatIn:M(0x7a5420), glow:M(0xff7a2a,{emissive:0xff4a10,emissiveIntensity:.9}) };
+  const spM=[0xe3c595,0xdcbb86,0xe8cc9e,0xd6b27b].map(c=>M(c,{roughness:.8}));
+  const sp=()=>spM[Math.floor(rnd()*spM.length)];
+
+  const shadowify=o=>{ o.traverse(c=>{ if(c.isMesh){ c.castShadow=true; c.receiveShadow=true; } }); return o; };
+  function add(o,step,part){ shadowify(o); if(part) o.userData.part=part; G[step].add(o); return o; }
+  function box(w,h,d,x,y,z,m,step,part){ const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m); o.position.set(x,y,z); return add(o,step,part); }
+  function cbox(g,w,h,d,x,y,z,m){ const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m); o.position.set(x,y,z); g.add(o); return o; }
+  function cyl(r1,r2,h,x,y,z,m,step,part,seg){ const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg||14),m); o.position.set(x,y,z); return add(o,step,part); }
+  function stick(a,b,r,m,step,part){
+    const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),len=A.distanceTo(B);
+    const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,8),m);
+    o.position.copy(A).add(B).multiplyScalar(.5);
+    o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());
+    return add(o,step,part);
+  }
+  function blob(r,x,y,z,m,step,part,sy){ const o=new THREE.Mesh(new THREE.IcosahedronGeometry(r,1),m); o.position.set(x,y,z); o.scale.y=sy||1; o.rotation.set(rnd()*3,rnd()*3,rnd()*3); return add(o,step,part); }
+
+  // 1 Grundplatte & See
+  const base=new THREE.Mesh(new THREE.BoxGeometry(40,1,30),[mat.mdf,mat.mdf,mat.sand,mat.mdf,mat.mdf,mat.mdf]);
+  base.position.set(20,.5,15); add(base,1,"base");
+  const ws=new THREE.Shape(); ws.moveTo(0,0); shore.forEach(([x,z])=>ws.lineTo(x,-z)); ws.lineTo(0,-30); ws.lineTo(0,0);
+  const water=new THREE.Mesh(new THREE.ExtrudeGeometry(ws,{depth:.25,bevelEnabled:false}),mat.water);
+  water.rotation.x=-Math.PI/2; water.position.y=1; add(water,1,"water"); water.castShadow=false;
+
+  // 2 Stelzen
+  [5,13,21].forEach(x=>[8.5,21.5].forEach(z=>cyl(.4,.4,7,x,4.5,z,mat.stilt,2,"stilt")));
+
+  // 3 Plattform
+  [8.5,21.5].forEach(z=>box(18,1,1,13,8.5,z,mat.beam,3,"beam"));
+  box(18,.3,15,13,9.15,15,mat.plate,3,"plate");
+  for(let i=0;i<10;i++) box(1.72,.15,15,4.9+i*1.8,9.375,15,sp(),3,"deck");
+
+  // 4 Hütte
+  [5.15,14.85].forEach(x=>box(.3,7,8,x,D+3.5,13,mat.pappe,4,"wall"));
+  [9.15,16.85].forEach(z=>box(9.4,7,.3,10,D+3.5,z,mat.pappe,4,"wall"));
+  const tri=(a,b,h)=>{ const s=new THREE.Shape(); s.moveTo(13-a,0); s.lineTo(13+a,0); s.lineTo(13,h); s.lineTo(13-a,0); return s; };
+  function gable(x0,depth,shape,m,part){ const o=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:false}),m); o.rotation.y=-Math.PI/2; o.position.set(x0,D+7,0); return add(o,4,part); }
+  gable(15.0,.3,tri(4,0,4),mat.pappe,"wall"); gable(5.3,.3,tri(4,0,4),mat.pappe,"wall");
+  gable(15.15,.15,tri(4.15,0,4.15),spM[0],"clad"); gable(5.0,.15,tri(4.15,0,4.15),spM[0],"clad");
+  for(let r=0;r<4;r++){
+    const y=D+.875+r*1.75;
+    box(10.3,1.72,.15,10,y,17.075,sp(),4,"clad");
+    box(10.3,1.72,.15,10,y,8.925,sp(),4,"clad");
+    box(.15,1.72,8.3,4.925,y,13,sp(),4,"clad");
+    box(.15,1.72,8.3,15.075,y,13,sp(),4,"clad");
+  }
+  // Tür
+  box(3,5,.12,12,D+2.5,17.2,mat.dark,4,"door");
+  box(.25,5.25,.25,10.4,D+2.62,17.25,mat.stick,4,"door"); box(.25,5.25,.25,13.6,D+2.62,17.25,mat.stick,4,"door"); box(3.45,.25,.25,12,D+5.12,17.25,mat.stick,4,"door");
+  const knob=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),mat.stick); knob.position.set(13,D+2.4,17.32); add(knob,4,"door");
+  // Fenster vorne
+  box(3,2.5,.1,8,D+4.25,17.18,mat.glass,4,"window");
+  box(3.4,.22,.22,8,D+5.6,17.26,mat.stick,4,"window"); box(3.4,.22,.22,8,D+2.9,17.26,mat.stick,4,"window");
+  box(.22,2.9,.22,6.4,D+4.25,17.26,mat.stick,4,"window"); box(.22,2.9,.22,9.6,D+4.25,17.26,mat.stick,4,"window");
+  box(.16,2.5,.16,8,D+4.25,17.26,mat.stick,4,"window");
+  // Fenster Giebel rechts
+  box(.1,2,2,15.18,D+4.5,13,mat.glass,4,"window");
+  box(.22,.22,2.4,15.26,D+5.6,13,mat.stick,4,"window"); box(.22,.22,2.4,15.26,D+3.4,13,mat.stick,4,"window");
+  box(.22,2.4,.22,15.26,D+4.5,11.9,mat.stick,4,"window"); box(.22,2.4,.22,15.26,D+4.5,14.1,mat.stick,4,"window");
+
+  // 5 Dach
+  const RY=D+11, c=Math.SQRT1_2;
+  [1,-1].forEach(sgn=>{
+    const g=new THREE.Group();
+    g.rotation.x=sgn*Math.PI/4;
+    g.position.set(10, RY-3.5*c+.15*c, 13+sgn*3.5*c+sgn*.15*c);
+    cbox(g,12,.3,7,0,0,0,mat.pappe);
+    for(let i=0;i<7;i++) cbox(g,1.62,.15,7.2,-5.4+i*1.8,.225,0,sp());
+    add(g,5,"roof");
+  });
+  const ridge=box(12.4,.55,.55,10,RY+.42,13,mat.beam,5,"ridge"); ridge.rotation.x=Math.PI/4;
+
+  // 6 Geländer & Leiter
+  function railing(x1,z1,x2,z2,n){
+    for(let i=0;i<n;i++){ const t=i/(n-1); cyl(.15,.15,4.1,x1+(x2-x1)*t,D+2.05,z1+(z2-z1)*t,mat.stick,6,"rail",6); }
+    [D+2,D+3.95].forEach(h=>stick([x1,h,z1],[x2,h,z2],.15,mat.stick,6,"rail"));
+  }
+  railing(4.3,22.2,7.3,22.2,2); railing(10.1,22.2,21.7,22.2,5);
+  railing(21.7,22.2,21.7,17.4,3); railing(21.7,12.6,21.7,7.8,3);
+  railing(15.6,7.8,21.7,7.8,3); railing(4.3,17.6,4.3,22.2,2);
+  const lb=[1.25,24.2], lt=[D+2.6,22.3];
+  const lz=y=>lb[1]+(y-lb[0])/(lt[0]-lb[0])*(lt[1]-lb[1]);
+  [7.6,9.8].forEach(x=>stick([x,lb[0],lb[1]],[x,lt[0],lt[1]],.17,mat.stick,6,"ladder"));
+  [2.5,4,5.5,7,8.5].forEach(y=>stick([7.6,y,lz(y)],[9.8,y,lz(y)],.11,spM[2],6,"ladder"));
+
+  // 7 Rampe
+  const dx=13, dy=1.0-D, L=Math.hypot(dx,dy), ang=Math.atan2(dy,dx);
+  const rg=new THREE.Group(); rg.position.set(22,D,15); rg.rotation.z=ang;
+  [-1.7,1.7].forEach(z=>cbox(rg,L,.5,.5,L/2,-.25,z,mat.beam));
+  for(let i=0;i<8;i++) cbox(rg,1.6,.15,4.2,.95+i*1.9,.075,0,sp());
+  add(rg,7,"ramp");
+  const ry28=D+dy*(6/13)-.55;
+  [13.3,16.7].forEach(z=>cyl(.32,.32,ry28-1,28,1+(ry28-1)/2,z,mat.stilt,7,"rpost"));
+
+  // 8 Natur & Details
+  cyl(.35,.6,13,36,7.5,6,mat.trunk,8,"tree",10);
+  stick([36,8.5,6],[38.6,12.6,7.3],.2,mat.trunk,8,"tree");
+  stick([36,9.8,6],[33.7,13,5],.2,mat.trunk,8,"tree");
+  stick([36,11.2,6],[36.5,14.2,3.7],.16,mat.trunk,8,"tree");
+  [[36,15.6,6,3],[38.5,13.6,7.2,2.3],[33.7,13.9,5.1,2.3],[36.6,13.8,3.5,2.1],[35.3,13.3,8.3,2.2],[36.3,17.7,6.2,2]]
+    .forEach(([x,y,z,r],i)=>blob(r,x,y,z,i%2?mat.moss2:mat.moss,8,"tree"));
+  [[38.4,1.9,21,1.5],[39,1.6,23,1.1],[37.4,1.5,22.4,1]].forEach(([x,y,z,r])=>blob(r,x,y,z,mat.moss,8,"bush",.8));
+  [[31,1.05,4,1.6],[38,1.05,12,1.4],[30.5,1.05,27,1.2]].forEach(([x,y,z,r])=>blob(r,x,y,z,mat.moss2,8,"bush",.18));
+  // Feuerstelle
+  for(let i=0;i<11;i++){ const a=i/11*Math.PI*2; const o=new THREE.Mesh(new THREE.DodecahedronGeometry(.42+rnd()*.12),i%2?mat.stone:mat.stone2); o.position.set(34+1.4*Math.cos(a),1.22,24+1.4*Math.sin(a)); o.scale.y=.65; o.rotation.set(rnd()*3,rnd()*3,rnd()*3); add(o,8,"fire"); }
+  [0,2.1,4.2].forEach(a=>stick([34+.75*Math.cos(a),1.1,24+.75*Math.sin(a)],[34,2.6,24],.12,mat.trunk,8,"fire"));
+  const glow=new THREE.Mesh(new THREE.SphereGeometry(.45,12,10),mat.glow); glow.position.set(34,1.35,24); add(glow,8,"fire"); glow.castShadow=false;
+  // Ufersteine
+  shore.forEach((p,i)=>{ if(i%2 || (p[1]>11.5&&p[1]<18.5)) return; const n=1+Math.floor(rnd()*2);
+    for(let j=0;j<n;j++){ const o=new THREE.Mesh(new THREE.DodecahedronGeometry(.3+rnd()*.35),rnd()>.5?mat.stone:mat.stone2); o.position.set(p[0]+.1+rnd()*1.1,1.12,p[1]+rnd()-.5); o.scale.y=.6; o.rotation.set(rnd()*3,rnd()*3,rnd()*3); add(o,8,"stone"); } });
+  // Schilf
+  function reeds(cx,cz,n){ for(let i=0;i<n;i++){ const bx=cx+rnd()*1.4-.7, bz=cz+rnd()*1.4-.7, h=3+rnd()*2.2; stick([bx,1.2,bz],[bx+rnd()*.8-.4,1.2+h,bz+rnd()*.8-.4],.06,mat.reed,8,"reed"); } }
+  reeds(24.4,3.2,9); reeds(25.8,27.8,9); reeds(2.4,2.6,7);
+  // Kanu
+  const bs=new THREE.Shape(); bs.moveTo(-4,0); bs.quadraticCurveTo(0,1.6,4,0); bs.quadraticCurveTo(0,-1.6,-4,0);
+  const hull=new THREE.Mesh(new THREE.ExtrudeGeometry(bs,{depth:.9,bevelEnabled:false}),mat.boat); hull.rotation.x=-Math.PI/2; hull.position.set(5.5,1.2,26.3); hull.rotation.z=.12; add(hull,8,"boat");
+  const inner=new THREE.Mesh(new THREE.ExtrudeGeometry(bs,{depth:.04,bevelEnabled:false}),mat.boatIn); inner.scale.set(.86,.78,1); inner.rotation.x=-Math.PI/2; inner.rotation.z=.12; inner.position.set(5.5,2.1,26.3); add(inner,8,"boat");
+  [-1.3,1.3].forEach(o=>{ const b=box(.35,.1,1.35,5.5+o*Math.cos(.12),2.16,26.3+o*Math.sin(.12),spM[1],8,"boat"); b.rotation.y=.12; });
+  const pad=box(5,.08,.4,5.6,2.24,26.2,spM[3],8,"boat"); pad.rotation.y=-.35;
+  // Holzstapel
+  [[6,0],[5,1],[4,2]].forEach(([n,row])=>{ for(let i=0;i<n;i++){ const o=cyl(.27,.27,1.6,16.65+row*.29+i*.58,D+.28+row*.5,9.2,mat.trunk,8,"wood",8); o.rotation.x=Math.PI/2; } });
+
+  /* Kamera */
+  const target=new THREE.Vector3(0,7,0);
+  const VIEWS={ iso:{th:.62,ph:1.0,r:74}, front:{th:0,ph:1.36,r:70}, side:{th:Math.PI/2,ph:1.3,r:66}, top:{th:0,ph:.06,r:72} };
+  const cur={th:-.4,ph:1.05,r:86}, goal=Object.assign({},VIEWS.iso);
+  const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let autorot=!reduce, last=performance.now();
+  function placeCam(){
+    const s=Math.sin(cur.ph);
+    camera.position.set(target.x+cur.r*s*Math.sin(cur.th), target.y+cur.r*Math.cos(cur.ph), target.z+cur.r*s*Math.cos(cur.th));
+    camera.lookAt(target);
+  }
+  function resize(){
+    const w=stage.clientWidth, h=stage.clientHeight; if(!w||!h) return;
+    renderer.setSize(w,h,false); camera.aspect=w/h;
+    camera.fov = w/h<1.05 ? 46 : 35; camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(stage); resize();
+
+  const viewBtns=[...stage.querySelectorAll("[data-view]")];
+  function setView(v){
+    autorot=false; Object.assign(goal,VIEWS[v]);
+    // kürzesten Drehweg wählen
+    const twoPi=Math.PI*2; while(goal.th-cur.th>Math.PI) goal.th-=twoPi; while(cur.th-goal.th>Math.PI) goal.th+=twoPi;
+    if(reduce) Object.assign(cur,goal);
+    viewBtns.forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.view===v)));
+  }
+  viewBtns.forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
+  const clampR=r=>Math.min(140,Math.max(28,r));
+  document.getElementById("zin").addEventListener("click",()=>{autorot=false; goal.r=clampR(goal.r/1.2); if(reduce) cur.r=goal.r;});
+  document.getElementById("zout").addEventListener("click",()=>{autorot=false; goal.r=clampR(goal.r*1.2); if(reduce) cur.r=goal.r;});
+
+  const el=renderer.domElement;
+  const ptrs=new Map(); let down=null, pinch0=0;
+  el.addEventListener("pointerdown",e=>{ el.setPointerCapture(e.pointerId); ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY}); down={x:e.clientX,y:e.clientY,moved:0};
+    if(ptrs.size===2){ const [a,b]=[...ptrs.values()]; pinch0=Math.hypot(a.x-b.x,a.y-b.y); } autorot=false; });
+  el.addEventListener("pointermove",e=>{ if(!ptrs.has(e.pointerId)) return; const p=ptrs.get(e.pointerId); const dx=e.clientX-p.x, dy=e.clientY-p.y; p.x=e.clientX; p.y=e.clientY;
+    if(down) down.moved+=Math.abs(dx)+Math.abs(dy);
+    if(ptrs.size===1){ goal.th-=dx*.008; goal.ph=Math.min(1.5,Math.max(.06,goal.ph-dy*.008)); cur.th=goal.th; cur.ph=goal.ph; viewBtns.forEach(b=>b.setAttribute("aria-pressed","false")); }
+    else if(ptrs.size===2){ const [a,b]=[...ptrs.values()]; const d=Math.hypot(a.x-b.x,a.y-b.y); if(pinch0){ goal.r=clampR(goal.r*pinch0/d); cur.r=goal.r; } pinch0=d; } });
+  const up=e=>{ const wasTap = down && down.moved<6 && ptrs.size===1; ptrs.delete(e.pointerId); if(ptrs.size<2) pinch0=0; if(wasTap) pick(e); if(!ptrs.size) down=null; };
+  el.addEventListener("pointerup",up); el.addEventListener("pointercancel",e=>{ptrs.delete(e.pointerId); down=null;});
+  el.addEventListener("wheel",e=>{ e.preventDefault(); autorot=false; goal.r=clampR(goal.r*(e.deltaY>0?1.1:1/1.1)); },{passive:false});
+
+  /* Auswahl */
+  const ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
+  const helper=new THREE.BoxHelper(undefined,0xd9822b); helper.visible=false; scene.add(helper);
+  const info=document.getElementById("info");
+  function showPart(key,obj){
+    const p=PARTS[key]; if(!p) return;
+    info.innerHTML=`<span class="eyebrow">Bauteil · Schritt ${p.s}</span><span class="partname">${p.n}</span>
+      <dl><dt>Maße</dt><dd>${p.m}</dd><dt>Material</dt><dd>${p.w}</dd></dl>`;
+    if(obj){ helper.setFromObject(obj); helper.visible=true; }
+  }
+  function pick(e){
+    const r=el.getBoundingClientRect();
+    ndc.set(((e.clientX-r.left)/r.width)*2-1, -((e.clientY-r.top)/r.height)*2+1);
+    ray.setFromCamera(ndc,camera);
+    const hits=ray.intersectObjects(root.children,true).filter(h=>{ let o=h.object; while(o){ if(o.visible===false) return false; o=o.parent; } return true; });
+    if(!hits.length){ helper.visible=false; return; }
+    let o=hits[0].object; while(o && !o.userData.part) o=o.parent;
+    if(o) showPart(o.userData.part,o);
+  }
+  selectPart=showPart;
+  setStepVisible=n=>{ for(let i=1;i<=8;i++) G[i].visible=i<=n; helper.visible=false; };
+
+  function loop(now){
+    const dt=Math.min(.05,(now-last)/1000); last=now;
+    if(autorot){ goal.th+=dt*.12; }
+    const a=reduce?1:Math.min(1,dt*6);
+    cur.th+=(goal.th-cur.th)*a; cur.ph+=(goal.ph-cur.ph)*a; cur.r+=(goal.r-cur.r)*a;
+    placeCam(); renderer.render(scene,camera);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+
+try{ init3D(); }
+catch(err){
+  const d=document.createElement("div"); d.className="nogl";
+  d.textContent="Das 3D-Modell lässt sich in diesem Browser nicht anzeigen. Die Maßzeichnungen und die Anleitung unten funktionieren trotzdem.";
+  stage.appendChild(d);
+}
+
+stepInput.addEventListener("input",()=>updateStepUI(+stepInput.value));
+document.getElementById("prev").addEventListener("click",()=>updateStepUI(Math.max(1,+stepInput.value-1)));
+document.getElementById("next").addEventListener("click",()=>updateStepUI(Math.min(8,+stepInput.value+1)));
+stepsEl.addEventListener("click",e=>{
+  const b=e.target.closest("[data-step]"); if(!b) return;
+  updateStepUI(+b.dataset.step);
+  document.getElementById("modell").scrollIntoView({behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth", block:"start"});
+});
+updateStepUI(8);
+})();
+</script>
