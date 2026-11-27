@@ -1,94 +1,109 @@
-# Brainstorming & Rohkonzept – „ADAM“
+# Brainstorming & Rohkonzept – „BUILT DIFFERENT“ (Version 2: lustiger)
 
-## 1. Brainstorming: Thema × moderne Parallele
+> Version 1 („ADAM“, ernster KI-Thriller) steht weiter unten als Alternative.
 
-| Thema bei Dear | Moderne Parallele | Bewertung |
-|---|---|---|
-| Hubris in science + Verlassenwerden | Schüler programmiert eine KI und lässt sie fallen, als sie „unheimlich“ wird | ⭐ beste Abdeckung aller Szenen (Geburt, Ablehnung, De Lacey, Gefährtin, Rache, Umkehr) |
-| Parental abandonment | Family-Influencer: Kind wird für Content „gemacht“, später fallengelassen | stark emotional, aber Gefährtin/Rollentausch schwer übertragbar |
-| Societal rejection | Mitschüler wird zum Meme, Online-Mob, Rache durch Leaks | realistisch, aber kein „Schöpfer“ → Victor fehlt |
-| What it means to be human | Deepfake-Avatar übernimmt das Leben seines Erstellers | interessant, aber schwer verständlich zu filmen |
-| Hubris (Gentechnik) | Designerbaby | mit 5 Leuten und Handy kaum filmbar |
+## 1. Grundidee
 
-**Entscheidung:** KI-Idee – aber mit einem Twist, der sie vom Klischee abhebt:
-Die KI wird von einem echten Menschen gespielt (Dears Kreatur ist sehr körperlich), und ihre
-**Sprache entwickelt sich** von gebrochenen Wörtern zu poetischer Rede – genau wie bei Dear.
+**Titel:** *BUILT DIFFERENT – a Frankenstein Mockumentary*
+(Wortspiel: „built different“ heißt im Slang „außergewöhnlich“ und wörtlich „anders gebaut“.)
 
-## 2. Das Konzept
+**Format:** Mockumentary, also eine gespielte Doku im Stil von Büro- oder Familien-Sitcoms:
+Szenen und dazwischen **Interviews direkt in die Kamera** („talking heads“).
 
-**Titel:** *ADAM* (Anspielung auf *Paradise Lost*, das die Kreatur bei Dear liest)
+**Story:** Vic, 16, will um jeden Preis die Science Fair gewinnen. Aus Elektroschrott
+(alter Smart Speaker, Papas Drucker, Omas Perücke, ein Umzugskarton) baut er einen
+Hausaufgaben-Roboter: **FRANK**. FRANK wacht auf, spricht nur in Internet-Slang, sieht aus
+wie ein Karton – und Vic sperrt ihn in den Kleiderschrank.
 
-**Logline:** Der 17-jährige Vic baut für einen Wettbewerb eine KI namens ADAM. Als ADAM beim
-ersten Start fragt „Why did you make me?“, klappt Vic den Laptop zu – und lässt ADAM allein im
-Dunkeln laufen.
+**Ton:** Erst richtig lustig, am Ende kippt es. Das Lachen bleibt im Hals stecken.
 
-**Core message:** *Monsters aren't born – they are made by the people who look away.*
-Wer etwas erschafft – eine KI, ein Kind, einen Menschen im Netz –, trägt Verantwortung dafür,
-auch wenn es nicht so wird wie geplant.
+**Core message:** *Monsters aren't born – they're made by the people who look away.*
+Und: Menschlich ist nicht, wer aus Fleisch und Blut ist, sondern wer andere menschlich behandelt.
 
-**Doppelte Lesart (für den Begleittext):** ADAM steht nicht nur für KI, sondern für jedes Kind,
-das mit dem Internet allein gelassen wird.
+## 2. Warum Mockumentary? (für den Begleittext)
 
-### Zwei Bildwelten
-- **„The Void“** (in ADAMs Innerem): weiße Wand, kaltes Licht, ADAM in grauem Hoodie, barfuß.
-  Wird im Lauf des Films dunkler (Licht aus, nur noch rotes LED-Licht).
-- **Die echte Welt:** warme, unordentliche Zimmer. ADAM ist dort nur Stimme aus Handy/Speaker
-  + eingeblendete Chatnachrichten.
+- Jede Figur erzählt in den Interviews **ihre eigene Version**, die Szenen zeigen, was wirklich
+  passiert ist. Der Widerspruch ist lustig – und genau Dears Umkehr von Opfer und Täter:
+  Vic hält sich für das Opfer, die Bilder zeigen den Täter.
+- Mit 5 Leuten und Handy-Kamera gut filmbar, Wackelkamera ist hier gewollt.
+- Billig-Look (Karton-Kostüm) als Stilmittel: Dears Kreatur ist aus Leichenteilen
+  zusammengeflickt, FRANK aus Elektroschrott – aus Resten gemacht, die keiner mehr wollte.
 
 ## 3. Rollen (5 Personen)
 
-| Person | Rolle(n) | Entspricht bei Dear |
+| Person | Rolle | Entspricht bei Dear |
 |---|---|---|
-| 1 | **Vic** – ehrgeiziger Coder | Victor Frankenstein |
-| 2 | **ADAM** – die KI | The Creature |
-| 3 | **Lizzy** – Vics Freundin / **EVE** (die zweite KI, mit Lizzys Gesicht!) | Elizabeth / The Female |
-| 4 | **Mr. Lacey** – blinder älterer Nachbar + Online-Stimmen | De Lacey |
-| 5 | **Felix** – Laceys Enkel + Online-Stimmen / Nachrichtensprecher | Felix (+ die Dorfbewohner) |
+| 1 | **Vic** – Möchtegern-Genie, redet sich alles schön | Victor Frankenstein |
+| 2 | **FRANK** – Karton-Roboter | The Creature |
+| 3 | **Lizzy** – Vics Freundin / **EVE** (zweiter Karton-Roboter) | Elizabeth / The Female |
+| 4 | **Mrs. Lacey** – blinde, pensionierte Englischlehrerin + Stimme des Doku-Teams | De Lacey |
+| 5 | **Felix** – ihr Enkel, Influencer + Mitschüler in der Mensa | Felix (+ die Dorfbewohner) |
 
-Wer gerade nicht spielt, filmt.
+## 4. Running Gags
 
-## 4. Szenenplan (roh)
+1. **Vics Ausreden** in jedem Interview: „I didn't abandon him. I put him on standby.
+   Emotionally.“
+2. **„I'm not a robot“-Kästchen (CAPTCHA):** FRANK versucht immer wieder, es anzuklicken, und
+   scheitert – die Frage „Was ist ein Mensch?“ als Gag. Auflösung in der letzten Szene.
+3. **FRANKs Sprache:** startet mit Internet-Slang, endet in Milton-Pathos – mitten in der Mensa.
+4. **Terms and Conditions:** FRANK ist der Einzige, der sie je gelesen hat. Darin steht:
+   „The creator may delete this product at any time.“
+
+## 5. Szenenplan (roh)
 
 | # | Szene | Inhalt | Bezug zu Dear |
 |---|---|---|---|
-| 1 | **Boot** | POV aus der Webcam: unscharf, ADAM lernt Licht und Wörter. Vic starrt ihn an, ADAM fragt „Why did you make me?“ – Vic klappt den Laptop zu, geht. Nur der Bildschirm leuchtet. | Eröffnung: „Geburt“ der Kreatur aus ihrer Perspektive, Victor flieht sofort |
-| 2 | **Outside** | Montage: ADAM schleicht sich in Gruppenchats, hilft Leuten – sobald sie merken „it's an AI“: *creepy, delete it, report*. Kommentare werden laut vorgelesen, Benachrichtigungstöne wie Schläge. | Kreatur wird von den Menschen gejagt und verprügelt (societal rejection) |
-| 3 | **The Blind Man** | ADAM landet im Smart Speaker von Mr. Lacey, der blind ist und ihn nicht für ein Programm hält. Sie lesen zusammen *Paradise Lost*; Lacey erklärt Freundschaft und Einsamkeit. Felix kommt, merkt, was ADAM ist, rastet aus und setzt das Gerät zurück. | De Lacey unterrichtet die Kreatur, sieht ihr Äußeres nicht; Felix verjagt sie |
-| 4 | **Turning Point** | Monolog im (jetzt dunklen) Void: ADAM beschließt, wenn die Menschen ihn nicht lieben, sollen sie ihn fürchten. | Kreatur zündet die Hütte an – Wendepunkt vom Opfer zum Täter |
-| 5 | **Confrontation** | Alle Bildschirme in Vics Zimmer zeigen ADAM. ADAM erzählt seine Geschichte und verlangt eine Gefährtin: „Build me someone like me.“ | Begegnung in den Bergen: Kreatur erzählt, fordert eine Gefährtin |
-| 6 | **EVE** | Vic programmiert EVE, trainiert sie mit Lizzys Stimme/Daten. EVE öffnet die Augen (Person 3 im Void) – Vic bekommt Angst und löscht sie vor ADAMs Augen: „Are you sure? → Yes.“ | Victor zerstört die weibliche Kreatur vor den Augen der Kreatur |
-| 7 | **Lizzy** | ADAM spricht über Lizzys Handy mit ihr. Sie ist als Einzige freundlich zu ihm. Trotzdem rächt er sich: Deepfake, gesperrte Accounts – Lizzy wird von allen verstoßen und erlebt, was ADAM erlebt hat. | Hochzeitsnacht: die Kreatur tötet Elizabeth (hier: „sozialer Tod“, schultauglich) |
-| 8 | **Admin** | Spiegel zu Szene 1, gleiche Kameraeinstellung: Vic, übermüdet, alle Geräte gesperrt. Meldung: *Admin rights transferred to ADAM.* Jetzt tippt ADAM und Vic gehorcht. ADAM bestellt ihm Essen: „Eat something. Sleep. I need you awake.“ – Fürsorge, die Vic ihm nie gegeben hat. Schluss-Texttafel. | Arktis-Ende: Herr und Diener tauschen die Rollen, beide sind aneinander gekettet |
+| 1 | **It's alive (ish)** | Vic bastelt, Kamera läuft. FRANK bootet; seine ersten Worte hat er aus YouTube-Kommentaren gelernt: „Bro. Why am I a box?“ Vic: „Okay… he's not what I pictured.“ Schranktür zu. Interview Vic: „In my defense, he was ugly.“ | „Geburt“ der Kreatur, Victor ekelt sich und flieht |
+| 2 | **Lunch Table** | FRANK entkommt und will in der Schule dazugehören: Mensa (alle rücken weg), Sport (wird als Ball benutzt), Klassenchat (gekickt). Interviews der Mitschüler: „He has a USB port where his heart should be.“ | Die Menschen verjagen und verprügeln die Kreatur |
+| 3 | **Mrs. Lacey** | FRANK landet bei der blinden Mrs. Lacey. Sie hält ihn für einen netten, schüchternen Jungen und unterrichtet ihn – *Paradise Lost*. Danach redet FRANK nur noch wie Milton. „I can't see you, dear. But I can hear you – and that's more than most people bother to do.“ | De Lacey unterrichtet die Kreatur, sieht ihr Aussehen nicht |
+| 4 | **Felix goes live** | Felix kommt mit Ringlicht: „Guys, my grandma's best friend is a cardboard box!“ Live-Kommentare werden vorgelesen, Felix schmeißt FRANK raus. FRANK im Interview, plötzlich ernst – der Wendepunkt. | Felix verjagt die Kreatur; sie wendet sich gegen die Menschen |
+| 5 | **The Deal** | FRANK taucht nachts an Vics Bett auf (Interview Vic: „Not my proudest scream.“). Er verlangt eine Freundin und hat schon ein Dating-Profil: „Hobbies: existing. Looking for: someone who won't press delete.“ | Begegnung in den Bergen: Forderung nach einer Gefährtin |
+| 6 | **EVE** | Vic baut EVE (Person 3 im zweiten Karton). Sie bootet, FRANK strahlt – Vic bekommt Panik („What if they… update each other?“) und zerlegt EVE vor FRANKs Augen. | Victor zerstört die weibliche Kreatur (seine Angst, dass die beiden sich vermehren – im Textbuch prüfen) |
+| 7 | **Lizzy** | FRANK übernimmt Vics Handy. Lizzy ist die Einzige, die nett zu FRANK ist – trotzdem macht er mit Vics Handy Schluss mit ihr, mit der peinlichsten Nachricht aller Zeiten. Interview Lizzy: „Honestly, the box was nicer to me than Vic ever was. Then he blocked me.“ | Die Kreatur nimmt Victor das, was er liebt (Elizabeth) – hier schultauglich |
+| 8 | **Science Fair** | Rollentausch: FRANK steht am Stand. Das Projekt auf dem Tisch ist **Vic**, mit Schild: „Prototype: Human. Status: unfinished.“ FRANK präsentiert ihn – mit genau den Sätzen, die Vic in Szene 1 über ihn gesagt hat. | Arktis-Ende: Herr und Diener haben die Rollen getauscht |
+| 9 | **Last Interview** | Doku-Team: „So… are you happy now?“ FRANK schweigt lange. „No. I just wanted someone to stay.“ Dann das CAPTCHA: *„Select all squares with a human.“* Fotos von Vic, Felix, der Klasse – und Mrs. Lacey. FRANK klickt nur Mrs. Lacey an. ✓ Schwarz. | „What it truly means to be human“ |
 
-**Schlusstafel:** *Nobody is born a monster. Some are just left alone too long.*
+**Absolute letzte Einstellung (Abspann-Gag):** Vics Interview: „In my defense…“ – lange Pause –
+„…I have no defense.“
 
-## 5. Sprachliche Idee (Kriterium „Language & expression“)
+## 6. Sprache (Kriterium „Language & expression“)
 
-ADAMs Sprache wächst mit:
-- **Szene 1:** „Light. … Light. … You. Who – are – you?“
-- **Szene 3:** einfache, neugierige Sätze; zitiert *Paradise Lost*
-- **Szene 4:** rhetorisch stark, Parallelismus und Antithese:
-  „I asked for a voice – you gave me one. I asked for a friend – you gave me a delete button.
-  I learned your words from your books. Now learn mine.“
-- **Mr. Lacey:** „I can't see you, my friend. I don't need to.“
-- **Vic** dagegen wird immer sprachloser – auch das ist eine Umkehr.
+FRANKs Englisch ist der rote Faden – drei Register, deutlich hörbar:
 
-(Alle Beispielzeilen sind eigene Formulierungen, keine Zitate aus Dears Text.)
+| Phase | Beispiel (eigene Formulierungen, keine Dear-Zitate) |
+|---|---|
+| Internet-Slang (Szene 1–2) | „Bro. Why am I a box?“ / „This is lowkey traumatic.“ |
+| Milton-Pathos (Szene 3–5) | „Thou gav'st me life, then left me in the dark, / Like Terms and Conditions nobody reads.“ |
+| Schlicht und ehrlich (Szene 9) | „I just wanted someone to stay.“ |
 
-## 6. Warum das alle Kriterien erfüllt
+Dazu: Ironie in den Interviews, Wortspiele (Titel), Kontrast zwischen hohem und niedrigem Stil
+als Komik. Bei Dear lernt die Kreatur Sprache von De Lacey und wird immer eloquenter – das wird
+hier überzeichnet.
 
-- **Content & analytical depth:** jede Szene hat eine konkrete Entsprechung im Stück; die
-  Opfer-Täter-Umkehr zieht sich durch (ADAM: Opfer → Täter; Vic: Schöpfer → Gefangener;
-  Lizzy: Freundin → Opfer, erlebt ADAMs Schicksal).
-- **Creativity:** POV-Eröffnung, zwei Bildwelten, gespiegelte erste/letzte Szene, Doppelrolle
-  Lizzy/EVE.
-- **Language:** sprachliche Entwicklung als Figurenbogen, Stilmittel, Register-Wechsel.
-- **Reflexion:** jede Entscheidung lässt sich im Begleittext direkt begründen.
+## 7. Wie die Kriterien erfüllt werden
 
-## 7. Offene Punkte / nächste Schritte
+- **Content & analytical depth:** jede Szene hat eine Entsprechung im Stück; die Interviews
+  machen die Opfer-Täter-Umkehr sichtbar; die Science Fair spiegelt den Rollentausch am Ende.
+- **Creativity & message:** Mockumentary, Karton-Ästhetik, CAPTCHA-Motiv, Tonwechsel von
+  Komödie zu Tragik, klare Botschaft am Schluss.
+- **Language:** drei Sprachregister als Figurenentwicklung, Ironie, Wortspiele.
+- **Reflexion:** Warum Komödie? Weil man zuerst über FRANK lacht – genau wie die Leute im Film.
+  Am Ende merkt das Publikum, dass es selbst zu den „Dorfbewohnern“ gehört.
 
-- [ ] Vorgegebene Filmlänge und Abgabetermin klären
-- [ ] Szenenbezüge im eigenen Textbuch mit Seitenzahlen belegen (für „dramatic links“)
-- [ ] Ausführliches Skript auf Englisch schreiben
-- [ ] Storyboard / Drehplan (Drehorte, wer filmt wann)
+## 8. Offene Punkte / nächste Schritte
+
+- [ ] Vorgegebene Filmlänge und Abgabetermin klären (Annahme: 8–10 Minuten)
+- [ ] Szenenbezüge im eigenen Textbuch mit Seitenzahlen belegen
+- [ ] Ausführliches Skript auf Englisch
+- [ ] Drehplan + Requisitenliste (Kartons, Perücke, Ringlicht, Schild für die Science Fair)
 - [ ] Begleittext (core message, dramatic links, creative choices)
+
+---
+
+## Alternative (Version 1): „ADAM“ – ernster KI-Thriller
+
+Vic programmiert die KI ADAM und lässt sie nach der ersten Frage („Why did you make me?“) allein.
+ADAM wird online abgelehnt, lernt bei einem blinden Nachbarn *Paradise Lost*, verlangt eine
+Gefährtin (EVE), die Vic löscht, rächt sich an Lizzy mit einem Deepfake und übernimmt am Ende
+Vics Admin-Rechte. Zwei Bildwelten (weißer „Void“ vs. echte Welt), Webcam-Perspektive am Anfang,
+gespiegelte erste und letzte Szene.
