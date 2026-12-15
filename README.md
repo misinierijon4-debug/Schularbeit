@@ -39,6 +39,7 @@ mitgeben, dann passt das Ergebnis am besten.
 | `recherche-quellen` | Seriöse Quellen finden, Fakten prüfen, richtig zitieren, Bildrechte | eigener Skill |
 | `handout-und-sprechtext` | Sprechernotizen, Karteikarten, Handout, mögliche Rückfragen | eigener Skill |
 | `qualitaets-check` | Abschluss-Checkliste vor jeder Abgabe | eigener Skill |
+| `morph-uebergaenge` | Morph-Übergänge in PowerPoint planen, einbauen und prüfen | eigener Skill |
 | `theme-factory` | 10 fertige Farb- und Schrift-Themes für Folien & Dokumente | Anthropic (Apache 2.0) |
 | `canvas-design` | Plakate und Grafiken als PNG/PDF | Anthropic (Apache 2.0) |
 | `learn` | Themen wirklich verstehen (Erklärmodus) | Anthropic (Apache 2.0) |
