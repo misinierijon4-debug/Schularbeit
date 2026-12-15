@@ -66,7 +66,8 @@ pres.defineSlideMaster({
     { placeholder: { options: { name: "body", type: "body", x: 0.6, y: 3.9, w: 6.9, h: 0.6, fontSize: 24, color: HELL.grauHell, valign: "top", align: "left", margin: 0 }, text: "" } },
   ],
 });
-const nummer = (farbe) => ({ x: 12.23, y: 7.0, w: 0.5, h: 0.3, fontSize: 11, color: farbe, align: "right" });
+// Seitenzahl: gleiche Mitte (y = 7,08) wie Namensschild und Quellenzeile, rechts bündig mit dem Titel
+const nummer = (farbe) => ({ x: 12.23, y: 6.93, w: 0.5, h: 0.3, fontSize: 12, color: farbe, align: "right", valign: "middle", margin: 0 });
 pres.defineSlideMaster({
   title: "Inhalt hell",
   background: { color: T.lt1 },
@@ -86,6 +87,16 @@ pres.defineSlideMaster({
 
 // ---------------------------------------------------------------- Hilfen
 const breite = (text, pt) => (text.length * pt * 0.49) / 72; // Calibri fett, grob
+// Genauere Textbreite: Zeichenbreiten von Calibri (gemessen an Carlito, metrisch gleich) in 1/1000 Geviert
+const ZEICHEN = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~äöüÄÖÜß–·„“…€→";
+const BREITE_NORMAL = [226,326,401,498,507,715,682,221,303,303,498,498,250,306,252,386,507,507,507,507,507,507,507,507,507,507,268,268,498,498,498,463,894,579,544,533,615,488,459,631,623,252,319,520,420,855,646,662,517,673,543,459,487,642,567,890,519,487,468,307,386,307,498,498,291,479,525,423,525,498,305,471,525,230,239,455,230,799,525,527,525,525,349,391,335,525,452,715,433,453,395,314,460,314,498,479,527,525,579,662,642,527,498,252,418,418,690,507,905];
+const BREITE_FETT = [226,326,438,498,507,729,705,233,312,312,498,498,258,306,267,430,507,507,507,507,507,507,507,507,507,507,276,276,498,498,498,463,898,606,561,529,630,488,459,637,631,267,331,547,423,874,659,676,532,686,563,473,495,653,591,906,551,520,478,325,430,325,498,498,300,494,537,418,537,503,316,474,537,246,255,480,246,813,537,538,537,537,355,399,347,537,473,745,459,474,397,344,475,344,498,494,538,537,606,676,653,555,498,268,435,435,711,507,905];
+function textBreite(text, pt, fett = false) {
+  const tab = fett ? BREITE_FETT : BREITE_NORMAL;
+  let summe = 0;
+  for (const z of text) { const i = ZEICHEN.indexOf(z); summe += i >= 0 ? tab[i] : 520; }
+  return (summe / 1000) * pt / 72;
+}
 const schatten = () => ({ type: "outer", color: "000000", blur: 6, offset: 2, angle: 90, opacity: 0.3 });
 
 async function icon(Komponente, farbe = "#FFFFFF") {
@@ -109,11 +120,24 @@ function sprecher(s, name) {
   });
 }
 
-function quelle(s, text, dunkel = false) {
-  s.addText(text, {
-    x: 2.1, y: 6.92, w: 10.0, h: 0.32, fontSize: 11, color: dunkel ? HELL.grauHell : HELL.grau,
-    align: "right", valign: "middle", margin: 0, isTextBox: true, objectName: "quelle",
-  });
+// Quellenzeile unten rechts (Text endet bei x = 12,1). Auf dunklen Kartenfolien liegt sie auf
+// einem dunklen Schild, damit sie nicht in den Kartenlinien untergeht; das Schild reicht auch
+// unter die Seitenzahl (die das Layout darüber setzt).
+function quelle(s, text, dunkel = false, mitNummer = true) {
+  const pt = 12;
+  if (dunkel) {
+    const links = 12.1 - textBreite(text, pt) - 0.15, rechts = mitNummer ? 12.88 : 12.25;
+    s.addText(text, {
+      shape: pres.shapes.ROUNDED_RECTANGLE, x: links, y: 6.92, w: rechts - links, h: 0.32, rectRadius: 0.08,
+      fill: { color: T.dk2, transparency: 10 }, fontSize: pt, color: HELL.grauHell,
+      align: "right", valign: "middle", margin: [0, (rechts - 12.1) * 72, 0, 0], objectName: "quelle",
+    });
+  } else {
+    s.addText(text, {
+      x: 2.1, y: 6.92, w: 10.0, h: 0.32, fontSize: pt, color: HELL.grau,
+      align: "right", valign: "middle", margin: 0, isTextBox: true, objectName: "quelle",
+    });
+  }
 }
 
 function karte(s, rahmen, extra = {}) {
@@ -307,7 +331,7 @@ async function bauen() {
   s.addText("Abid & Yehor · Erdkunde", { x: 0.6, y: 4.75, w: 6.9, h: 0.5, fontSize: 20, bold: true, color: C.background1, margin: 0, isTextBox: true, objectName: "namen" });
   markierungen(s, DE_GANZ, "uebersicht");
   sprecher(s, "Abid");
-  quelle(s, "Karte: eigene Darstellung, Daten: Natural Earth", true);
+  quelle(s, "Karte: eigene Darstellung, Daten: Natural Earth", true, false);
   notiz(s, "Abid", "0:15",
     "Hallo zusammen! Wir sind Abid und Yehor und sprechen heute über Standortfaktoren. " +
     "Auf der Karte seht ihr zwei Orte: den Star Park in Halle an der Saale und Eschborn bei Frankfurt. " +
@@ -466,7 +490,7 @@ async function bauen() {
   const verw = imDiagramm(0.92, 0.25, 1.45, 0.7);
   chip(s, "w_verwaltung", "Schnelle\nVerwaltung", "weich", verw.x, verw.y, 1.45, 0.7, 16);
   sprecher(s, "Abid");
-  quelle(s, "Quelle: Diercke Praxis SII, S. 63 (M4), nach Grabow u. a. 1995, verändert");
+  quelle(s, "Quelle: Diercke Praxis SII, S. 63 (M4, nach Grabow u. a. 1995), verändert");
   notiz(s, "Abid", "1:00",
     "Welche Faktoren wichtig sind, hängt von der Branche ab. Das Diagramm zeigt das Beispiel Hightech-Industrie, " +
     "nach einer Studie von Grabow und anderen aus dem Jahr 1995. Nach rechts steigt die Bedeutung für die Standortentscheidung, " +
@@ -561,7 +585,7 @@ async function bauen() {
     { text: "Lange Lieferketten sind anfällig, z. B. in der Corona-Pandemie.", options: { bullet: { indent: 18 } } },
   ], { x: 7.45, y: 4.6, w: 5.1, h: 2.0, fontSize: 18, color: C.text1, valign: "top", margin: 0, paraSpaceAfter: 6, isTextBox: true, objectName: "info_text" });
   sprecher(s, "Yehor");
-  quelle(s, "Quelle: Diercke Praxis SII, S. 63 (M6) · Karte: Natural Earth", true);
+  quelle(s, "Quelle: Diercke Praxis SII, S. 63 (M6) · Karte: eigene Darstellung, Daten: Natural Earth", true);
   notiz(s, "Yehor", "1:00",
     "Durch Internet, Welthandel und billigen Transport können Unternehmen heute Standorte auf der ganzen Welt vergleichen. " +
     "Das Buch spricht von einer Neubewertung der Standorte. Viele Firmen verlagern ihre Produktion ins Ausland " +
@@ -696,11 +720,25 @@ async function bauen() {
 
   // ------------------------------------------------------------ schreiben
   await pres.writeFile({ fileName: ZIEL });
+  await spracheDeutsch(ZIEL);
   const theme = sucheApplyTheme();
   if (theme) await theme(ZIEL, THEME);
   else console.warn("Hinweis: apply_theme.js aus dem pptx-Skill nicht gefunden – Theme-Farben bleiben Office-Standard.");
   const morph = path.join(REPO, ".claude/skills/morph-uebergaenge/scripts/add_morph.py");
   console.log(execFileSync("python3", [morph, ZIEL, "--plan", path.join(HIER, "morph-plan.json")], { encoding: "utf8" }));
+}
+
+// pptxgenjs schreibt überall lang="en-US" fest ein – dann prüft PowerPoint die Rechtschreibung
+// auf Englisch und unterstreicht jedes deutsche Wort. Hier auf Deutsch umstellen.
+async function spracheDeutsch(datei) {
+  const JSZip = require("jszip");
+  const zip = await JSZip.loadAsync(fs.readFileSync(datei));
+  for (const name of Object.keys(zip.files)) {
+    if (!name.startsWith("ppt/") || !name.endsWith(".xml")) continue;
+    const xml = await zip.file(name).async("string");
+    if (xml.includes('lang="en-US"')) zip.file(name, xml.replace(/lang="en-US"/g, 'lang="de-DE"'));
+  }
+  fs.writeFileSync(datei, await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
 }
 
 function sucheApplyTheme() {
