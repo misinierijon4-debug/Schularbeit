@@ -2,7 +2,7 @@
 
 Nicht ablesen, nur als Stütze nutzen. [Klick → …] = Folie weiterschalten.
 
-## Folie 1: 
+## Folie 1: Titelfolie
 
 ABID – ca. 0:15 min
 
