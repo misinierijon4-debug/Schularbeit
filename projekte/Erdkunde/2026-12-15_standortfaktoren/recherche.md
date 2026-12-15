@@ -88,6 +88,8 @@ Kürzel siehe `quellen.md`. Seitenangaben „S.“ beziehen sich auf das Schulbu
   Beschäftigte; Industrie (z. B. Smart Press Shop, Reifenhäuser Enka Tecnica), Logistik/E-Commerce
   (z. B. DHL Supply Chain, Fiege, Home24, Flaconi); **keine freien Flächen mehr**; angepasster
   Busverkehr zu den Schichtzeiten (Linie 341, Expresslinien X1/X2). [Q4]
+  - Vergleich für den Vortrag (eigene Rechnung): Fußballfeld 105 m × 68 m ≈ 0,71 ha →
+    230 ha ÷ 0,71 ha ≈ 320 Fußballfelder.
 - Aug. 2026: rund **3.500 Beschäftigte**, Unternehmen haben **über 700 Mio. €** investiert;
   25-Mio.-€-Programm zur Nacherschließung; Halle, Kabelsketal und Landsberg planen gemeinsam
   die nächste Ausbaustufe. [Q5]

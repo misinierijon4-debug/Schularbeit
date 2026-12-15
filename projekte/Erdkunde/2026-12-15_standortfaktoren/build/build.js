@@ -734,28 +734,42 @@ async function bauen() {
   // ------------------------------------------------------------ 14 Quellen
   s = pres.addSlide({ masterName: "Inhalt hell", sectionTitle: "Schluss" });
   s.addText("Quellen", { placeholder: "title" });
+  // Wortlaut und Reihenfolge wie in quellen.md [Q1]–[Q8] und [B1]–[B3] (dort zusätzlich die vollständigen
+  // URLs). Schema aus dem Skill recherche-quellen; kursiv = Titel bzw. Name der Zeitung.
   const QUELLEN = [
-    "Westermann (Hrsg.) (2021): Diercke Praxis SII – Arbeits- und Lernbuch, Qualifikationsphase. Braunschweig: Westermann, S. 62–64, 77.",
-    "Grabow, B. / Henckel, D. / Hollbach-Grömig, B. (1995): Weiche Standortfaktoren. Stuttgart: Kohlhammer (Schriften des Difu, Bd. 89).",
-    "Weber, A. (1909): Über den Standort der Industrien. Tübingen: Mohr.",
-    "Stadt Halle (Saale): Industriegebiet Star Park Halle A 14. halle.de, abgerufen am 15.12.2026.",
-    "WELT (07.08.2026): Star Park Halle: Drei Kommunen bündeln Kräfte für das nächste Wachstum. welt.de, abgerufen am 15.12.2026.",
-    "Wikipedia: Star Park (Lage/Koordinaten). de.wikipedia.org, abgerufen am 15.12.2026.",
-    "DIHK (2026): Gewerbesteuer-Hebesätze 2026. dihk.de, abgerufen am 15.12.2026.",
-    "Atif, E. (05.03.2026): Frankfurt, Eschborn, Offenbach: Standortwettbewerb soll Region leuchten lassen. hessenschau.de, abgerufen am 15.12.2026.",
+    ["Westermann (Hrsg., 2021): ", "Diercke Praxis SII – Arbeits- und Lernbuch, Ausgabe 2020, Qualifikationsphase", ". Braunschweig: Westermann, S. 62–64, 77."],
+    ["Grabow, Busso / Henckel, Dietrich / Hollbach-Grömig, Beate (1995): ", "Weiche Standortfaktoren", ". Stuttgart: Kohlhammer (Schriften des Deutschen Instituts für Urbanistik, Bd. 89)."],
+    ["Weber, Alfred (1909): ", "Über den Standort der Industrien. Erster Teil: Reine Theorie des Standorts", ". Tübingen: Mohr."],
+    ["Stadt Halle (o. J.): ", "Industriegebiet Star Park Halle A 14", ". halle.de (abgerufen am 15.12.2026)."],
+    ["WELT (07.08.2026): Star Park Halle: Drei Kommunen bündeln Kräfte für das nächste Wachstum. In: ", "welt.de", " (abgerufen am 15.12.2026)."],
+    ["DIHK (2026): ", "Gewerbesteuer-Hebesätze – Realsteuer-Hebesätze 2026 nach Bundesländern", ". dihk.de (abgerufen am 15.12.2026)."],
+    ["Atif, Emal (05.03.2026): Frankfurt, Eschborn, Offenbach: Standortwettbewerb soll Region leuchten lassen. In: ", "hessenschau.de", " (abgerufen am 15.12.2026)."],
+    ["Wikipedia (o. J.): ", "Star Park", ". de.wikipedia.org (abgerufen am 15.12.2026). Nur für die Lage auf der Karte genutzt."],
   ];
-  s.addText(QUELLEN.map((t, i) => ({ text: t, options: { bullet: { indent: 16 }, breakLine: i < QUELLEN.length - 1 } })), {
-    x: 0.6, y: 1.75, w: 12.13, h: 3.65, fontSize: 16, color: C.text1, valign: "top", margin: 0, paraSpaceAfter: 5, isTextBox: true, objectName: "quellen_text",
+  const quellenRuns = [];
+  QUELLEN.forEach(([vorn, titel, hinten], i) => {
+    quellenRuns.push({ text: vorn, options: { bullet: { indent: 16 } } });
+    quellenRuns.push({ text: titel, options: { italic: true } });
+    // „abgerufen am …“ mit geschützten Leerzeichen, damit das Datum nicht allein in die nächste Zeile rutscht
+    quellenRuns.push({ text: hinten.replace(/abgerufen am /g, "abgerufen am "), options: { breakLine: i < QUELLEN.length - 1 } });
   });
+  s.addText(quellenRuns, {
+    x: 0.6, y: 1.5, w: 12.13, h: 3.85, fontSize: 16, color: C.text1, valign: "top", margin: 0, paraSpaceAfter: 5, isTextBox: true, objectName: "quellen_text",
+  });
+  const ABBILDUNGEN = [
+    "Karten: eigene Darstellung, Daten: Natural Earth (gemeinfrei), naturalearthdata.com",
+    "Diagramme und Weber-Modell: eigene Darstellung nach Diercke Praxis SII, S. 63–64",
+    "Symbole: Material Design Icons (Google), Apache-Lizenz 2.0",
+  ];
   s.addText([
     { text: "Abbildungen", options: { bold: true, color: C.text2, breakLine: true } },
-    { text: "Karten: eigene Darstellung, Daten: Natural Earth (gemeinfrei), naturalearthdata.com · Diagramme und Weber-Modell: eigene Darstellung nach Diercke Praxis SII, S. 63–64 · Symbole: Material Design Icons (Google), Apache-Lizenz 2.0" },
-  ], { x: 0.6, y: 5.55, w: 12.13, h: 1.2, fontSize: 16, color: C.text1, valign: "top", margin: 0, isTextBox: true, objectName: "bildquellen" });
+    ...ABBILDUNGEN.map((t, i) => ({ text: t, options: { bullet: { indent: 16 }, breakLine: i < ABBILDUNGEN.length - 1 } })),
+  ], { x: 0.6, y: 5.45, w: 12.13, h: 1.3, fontSize: 16, color: C.text1, valign: "top", margin: 0, paraSpaceAfter: 5, isTextBox: true, objectName: "bildquellen" });
   s.addNotes("Quellenfolie – nur zeigen, wenn die Lehrkraft danach fragt.");
 
   // ------------------------------------------------------------ schreiben
   await pres.writeFile({ fileName: ZIEL });
-  await spracheDeutsch(ZIEL);
+  await nachbearbeiten(ZIEL);
   const theme = sucheApplyTheme();
   if (theme) await theme(ZIEL, THEME);
   else console.warn("Hinweis: apply_theme.js aus dem pptx-Skill nicht gefunden – Theme-Farben bleiben Office-Standard.");
@@ -763,15 +777,22 @@ async function bauen() {
   console.log(execFileSync("python3", [morph, ZIEL, "--plan", path.join(HIER, "morph-plan.json")], { encoding: "utf8" }));
 }
 
-// pptxgenjs schreibt überall lang="en-US" fest ein – dann prüft PowerPoint die Rechtschreibung
-// auf Englisch und unterstreicht jedes deutsche Wort. Hier auf Deutsch umstellen.
-async function spracheDeutsch(datei) {
+// Nachbearbeitung der von pptxgenjs geschriebenen Datei:
+// 1. pptxgenjs schreibt überall lang="en-US" fest ein – dann prüft PowerPoint die Rechtschreibung
+//    auf Englisch und unterstreicht jedes deutsche Wort. Hier auf Deutsch umstellen.
+// 2. Bei mehreren Läufen in einem Absatz (z. B. kursiver Titel in der Quellenliste) schreibt pptxgenjs
+//    vor jeden Lauf ein eigenes <a:pPr>. Erlaubt ist nur eines am Absatzanfang – die übrigen entfernen.
+async function nachbearbeiten(datei) {
   const JSZip = require("jszip");
   const zip = await JSZip.loadAsync(fs.readFileSync(datei));
   for (const name of Object.keys(zip.files)) {
     if (!name.startsWith("ppt/") || !name.endsWith(".xml")) continue;
-    const xml = await zip.file(name).async("string");
-    if (xml.includes('lang="en-US"')) zip.file(name, xml.replace(/lang="en-US"/g, 'lang="de-DE"'));
+    const alt = await zip.file(name).async("string");
+    const neu = alt
+      .replace(/lang="en-US"/g, 'lang="de-DE"')
+      .replace(/(<\/a:r>)<a:pPr\b[^>]*\/>/g, "$1")
+      .replace(/(<\/a:r>)<a:pPr\b[^>]*>.*?<\/a:pPr>/g, "$1");
+    if (neu !== alt) zip.file(name, neu);
   }
   fs.writeFileSync(datei, await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
 }
