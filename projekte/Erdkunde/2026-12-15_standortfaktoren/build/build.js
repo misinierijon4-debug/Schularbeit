@@ -163,24 +163,29 @@ function zoom(fx, fy, k, zx = W / 2, zy = H / 2) {
 }
 const punkt = (rahmen, ort) => ({ x: rahmen.x + ort.fx * rahmen.w, y: rahmen.y + ort.fy * rahmen.h });
 
-// Markierungen auf der Karte (liegen auch außerhalb der Folie, damit sie mit der Karte wandern)
+// Markierungen auf der Karte (liegen auch außerhalb der Folie, damit sie mit der Karte wandern).
+// Jede gibt ihren äußeren Radius (inkl. halber Randlinie) zurück – für den Abstand des Etiketts.
 function pin(s, id, p, d = 0.32, farbe = C.accent3) {
   s.addShape(pres.shapes.OVAL, { x: p.x - d / 2, y: p.y - d / 2, w: d, h: d, fill: { color: farbe }, line: { color: "FFFFFF", width: 2.25 }, shadow: schatten(), objectName: "!!" + id });
+  return d / 2 + 2.25 / 144;
 }
 function stadt(s, id, p, d = 0.18) {
   s.addShape(pres.shapes.OVAL, { x: p.x - d / 2, y: p.y - d / 2, w: d, h: d, fill: { color: "FFFFFF" }, line: { color: T.dk2, width: 2 }, objectName: "!!" + id });
+  return d / 2 + 2 / 144;
 }
 function flughafen(s, id, p, flugzeug, d = 0.4) {
   s.addShape(pres.shapes.OVAL, { x: p.x - d / 2, y: p.y - d / 2, w: d, h: d, fill: { color: T.dk2 }, line: { color: "FFFFFF", width: 1.5 }, objectName: "!!" + id });
   s.addImage({ data: flugzeug, x: p.x - d * 0.32, y: p.y - d * 0.32, w: d * 0.64, h: d * 0.64, objectName: "!!" + id + "_icon", altText: "Flughafen" });
+  return d / 2 + 1.5 / 144;
 }
-// Etikett: Lage relativ zum Punkt p ("links", "rechts", "oben", "unten")
-function etikett(s, id, text, p, lage, pt = 14) {
-  const w = breite(text, pt) + 0.3, h = 0.34, abstand = 0.24;
-  let x = p.x + abstand, y = p.y - h / 2;
-  if (lage === "links") x = p.x - abstand - w;
-  if (lage === "oben") { x = p.x - w / 2; y = p.y - abstand - h - 0.06; }
-  if (lage === "unten") { x = p.x - w / 2; y = p.y + abstand + 0.06; }
+// Etikett: Lage relativ zum Punkt p ("links", "rechts", "oben", "unten"); r = Radius der Markierung.
+// Sichtbarer Abstand zwischen Markierung und Etikett: 0,12" seitlich, 0,10" oben/unten.
+function etikett(s, id, text, p, lage, r, pt = 14) {
+  const w = breite(text, pt) + 0.3, h = 0.34, seite = r + 0.12, hoehe = r + 0.1;
+  let x = p.x + seite, y = p.y - h / 2;
+  if (lage === "links") x = p.x - seite - w;
+  if (lage === "oben") { x = p.x - w / 2; y = p.y - hoehe - h; }
+  if (lage === "unten") { x = p.x - w / 2; y = p.y + hoehe; }
   s.addText(text, {
     shape: pres.shapes.ROUNDED_RECTANGLE, x, y, w, h, rectRadius: 0.08,
     fill: { color: T.dk2, transparency: 10 }, color: C.background1, fontSize: pt, bold: true,
@@ -308,28 +313,28 @@ async function bauen() {
     const daten = art === "uebersicht" ? ORTE.de : ORTE.detail;
     const p = (ort) => punkt(rahmen, daten[ort]);
     if (art === "uebersicht") {
-      pin(s, "pin_starpark", p("starpark"));
-      pin(s, "pin_eschborn", p("eschborn"));
-      etikett(s, "lbl_starpark", "Star Park Halle", p("starpark"), "rechts");
-      etikett(s, "lbl_eschborn", "Eschborn", p("eschborn"), "rechts");
+      const r1 = pin(s, "pin_starpark", p("starpark"));
+      const r2 = pin(s, "pin_eschborn", p("eschborn"));
+      etikett(s, "lbl_starpark", "Star Park Halle", p("starpark"), "rechts", r1);
+      etikett(s, "lbl_eschborn", "Eschborn", p("eschborn"), "rechts", r2);
       return;
     }
-    stadt(s, "stadt_halle", p("halle"));
-    etikett(s, "lbl_halle", "Halle (Saale)", p("halle"), "links");
-    stadt(s, "stadt_leipzig", p("leipzig"));
-    etikett(s, "lbl_leipzig", "Leipzig", p("leipzig"), "rechts");
-    flughafen(s, "flug_lej", p("flughafen_lej"), ICON.flug);
-    etikett(s, "lbl_lej", "Flughafen Leipzig/Halle", p("flughafen_lej"), "rechts");
+    let r = stadt(s, "stadt_halle", p("halle"));
+    etikett(s, "lbl_halle", "Halle (Saale)", p("halle"), "links", r);
+    r = stadt(s, "stadt_leipzig", p("leipzig"));
+    etikett(s, "lbl_leipzig", "Leipzig", p("leipzig"), "rechts", r);
+    r = flughafen(s, "flug_lej", p("flughafen_lej"), ICON.flug);
+    etikett(s, "lbl_lej", "Flughafen Leipzig/Halle", p("flughafen_lej"), "rechts", r);
     const sp = p("starpark");
     a14(s, { x: sp.x + 0.05, y: sp.y + 0.55 });
-    pin(s, "pin_starpark", sp, 0.36);
-    etikett(s, "lbl_starpark", "Star Park", sp, "oben");
-    stadt(s, "stadt_frankfurt", p("frankfurt"));
-    etikett(s, "lbl_frankfurt", "Frankfurt · 460 %", p("frankfurt"), "rechts");
-    flughafen(s, "flug_fra", p("flughafen_fra"), ICON.flug);
-    etikett(s, "lbl_fra", "Flughafen Frankfurt", p("flughafen_fra"), "rechts");
-    pin(s, "pin_eschborn", p("eschborn"), 0.36);
-    etikett(s, "lbl_eschborn", "Eschborn · 330 %", p("eschborn"), "links");
+    r = pin(s, "pin_starpark", sp, 0.36);
+    etikett(s, "lbl_starpark", "Star Park", sp, "oben", r);
+    r = stadt(s, "stadt_frankfurt", p("frankfurt"));
+    etikett(s, "lbl_frankfurt", "Frankfurt · 460 %", p("frankfurt"), "rechts", r);
+    r = flughafen(s, "flug_fra", p("flughafen_fra"), ICON.flug);
+    etikett(s, "lbl_fra", "Flughafen Frankfurt", p("flughafen_fra"), "rechts", r);
+    r = pin(s, "pin_eschborn", p("eschborn"), 0.36);
+    etikett(s, "lbl_eschborn", "Eschborn · 330 %", p("eschborn"), "links", r);
   }
 
   // ------------------------------------------------------------ 1 Titel
@@ -526,7 +531,7 @@ async function bauen() {
       titel: "Weber 1909: Am besten ist der Ort mit den geringsten Transportkosten", f: WEBER.regulaer,
       etikett: ["Transportkostenminimalpunkt", 4.5, 3.95, 3.1],
       kopf: "Transportkostenminimalpunkt",
-      punkte: ["Rohstoffe müssen zur Fabrik, die Waren zum Markt.", "Jeder Transport kostet Geld.", "Weber: Der beste Standort hat die geringsten Transportkosten."],
+      punkte: ["Rohstoffe müssen zur Fabrik, die Waren zum Markt.", "Jeder Transport kostet Geld.", "→ Der beste Standort hat die geringsten Transportkosten."],
       zeit: "0:25",
       text: "Jetzt ein Blick in die Theorie. Schon 1909 hat Alfred Weber überlegt, wo eine Fabrik am besten steht. " +
         "Seine Antwort: dort, wo die Transportkosten am geringsten sind. Die Fabrik braucht Rohstoffe von zwei Orten, A und B, " +
@@ -565,7 +570,11 @@ async function bauen() {
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 7.9, y: 1.95, w: 4.83, h: 3.9, rectRadius: 0.2, fill: { color: C.background2 }, objectName: "!!weber_karte" });
     s.addText([
       { text: wf.kopf, options: { fontSize: 22, bold: true, color: C.accent1, breakLine: true } },
-      ...wf.punkte.map((t, i) => ({ text: t, options: { fontSize: 18, color: C.text1, bullet: { indent: 18 }, breakLine: i < wf.punkte.length - 1 } })),
+      // „→ …“ = Schlussfolgerung: Pfeil als Aufzählungszeichen (statt „• →“), fett
+      ...wf.punkte.map((t, i) => {
+        const folgerung = t.startsWith("→ ");
+        return { text: folgerung ? t.slice(2) : t, options: { fontSize: 18, color: C.text1, bold: folgerung, bullet: folgerung ? { characterCode: "2192", indent: 18 } : { indent: 18 }, breakLine: i < wf.punkte.length - 1 } };
+      }),
     ], { x: 8.15, y: 2.15, w: 4.35, h: 3.55, valign: "top", margin: 0, paraSpaceAfter: 10, isTextBox: true, objectName: "!!weber_text" });
     sprecher(s, "Abid");
     quelle(s, "Quelle: Diercke Praxis SII, S. 63 (M7, M8); Weber 1909");
@@ -583,20 +592,20 @@ async function bauen() {
   s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.6, y: 1.95, w: 5.2, h: 4.75, rectRadius: 0.15, fill: { color: "FFFFFF" }, shadow: schatten(), objectName: "diagrammkarte" });
   s.addText([
     { text: "Arbeitskosten in der Textilindustrie 2018", options: { fontSize: 18, bold: true, color: C.text2, breakLine: true } },
-    { text: "in Euro pro Stunde (Auswahl)", options: { fontSize: 14, color: HELL.grau } },
+    { text: "in Euro pro Stunde (Auswahl, * = Schätzung)", options: { fontSize: 16, color: HELL.grau } },
   ], { x: 0.85, y: 2.1, w: 4.75, h: 0.75, valign: "top", margin: 0, isTextBox: true, objectName: "diagramm_titel" });
   const LAENDER = ["Deutschland", "USA", "Ungarn", "China", "Türkei", "Bangladesch*", "Äthiopien*"];
   const WERTE = [30.48, 26.83, 5.27, 4.67, 3.96, 0.32, 0.11];
   s.addChart(pres.charts.BAR, [{ name: "Arbeitskosten 2018 (€/h)", labels: LAENDER, values: WERTE }], {
     x: 0.75, y: 2.85, w: 4.95, h: 3.3, barDir: "bar", barGapWidthPct: 45,
     chartColors: [T.accent1, HELL.balken, HELL.balken, HELL.balken, HELL.balken, HELL.balken, HELL.balken],
-    catAxisOrientation: "maxMin", catAxisLabelFontSize: 14, catAxisLabelColor: T.dk1, catAxisLabelFontFace: "+mn-lt",
+    catAxisOrientation: "maxMin", catAxisLabelFontSize: 16, catAxisLabelColor: T.dk1, catAxisLabelFontFace: "+mn-lt",
     catAxisLineShow: false, catGridLine: { style: "none" },
     valAxisHidden: true, valAxisMinVal: 0, valAxisMaxVal: 38, valGridLine: { style: "none" },
-    showValue: true, dataLabelPosition: "outEnd", dataLabelFontSize: 14, dataLabelColor: T.dk1, dataLabelFontFace: "+mn-lt",
+    showValue: true, dataLabelPosition: "outEnd", dataLabelFontSize: 16, dataLabelColor: T.dk1, dataLabelFontFace: "+mn-lt",
     dataLabelFormatCode: "0.00", showLegend: false, showTitle: false, objectName: "diagramm_arbeitskosten",
   });
-  s.addText("Quelle: Diercke Praxis SII, S. 64 (M3), nach Eurostat u. a. · * Schätzung", { x: 0.85, y: 6.2, w: 4.75, h: 0.38, fontSize: 11, color: HELL.grau, margin: 0, valign: "middle", isTextBox: true, objectName: "diagramm_quelle" });
+  s.addText("Quelle: Diercke Praxis SII, S. 64 (M3, nach Eurostat u. a.)", { x: 0.85, y: 6.12, w: 4.75, h: 0.46, fontSize: 12, color: HELL.grau, margin: 0, valign: "bottom", isTextBox: true, objectName: "diagramm_quelle" });
   s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 7.2, y: 4.45, w: 5.53, h: 2.25, rectRadius: 0.15, fill: { color: "FFFFFF" }, shadow: schatten(), objectName: "!!infokarte" });
   s.addText([
     { text: "Internet und billiger Transport: Firmen vergleichen Standorte weltweit.", options: { bullet: { indent: 18 }, breakLine: true } },
@@ -627,7 +636,7 @@ async function bauen() {
   s.addText("Harte Faktoren vor Ort", { x: 8.35, y: 2.1, w: 4.2, h: 0.45, fontSize: 20, bold: true, color: C.accent1, margin: 0, valign: "middle", isTextBox: true, objectName: "info_kopf" });
   [[ICON.lkw, "A14 direkt am Gelände"], [ICON.zug, "Eigener Gleisanschluss"], [ICON.flug, "Flughafen: nur 12 km"], [ICON.flaeche, "230 ha, eben, erschlossen"]]
     .forEach(([ic, text], i) => {
-      const y = 2.7 + i * 0.55;
+      const y = 2.68 + i * 0.53;
       s.addShape(pres.shapes.OVAL, { x: 8.35, y, w: 0.44, h: 0.44, fill: { color: C.accent1 }, objectName: "info_kreis" + i });
       s.addImage({ data: ic, x: 8.43, y: y + 0.08, w: 0.28, h: 0.28, objectName: "info_icon" + i, altText: "" });
       s.addText(text, { x: 8.95, y: y - 0.03, w: 3.65, h: 0.5, fontSize: 18, color: C.text1, valign: "middle", margin: 0, isTextBox: true, objectName: "info_zeile" + i });
@@ -636,10 +645,11 @@ async function bauen() {
     s.addText([
       { text: zahl, options: { fontSize: 28, bold: true, color: C.text2, breakLine: true } },
       { text, options: { fontSize: 14, color: HELL.grau } },
-    ], { x, y: 4.95, w: 2.1, h: 0.9, valign: "top", margin: 0, isTextBox: true, objectName: "info_zahl" + i });
+    ], { x, y: 4.85, w: 2.1, h: 0.8, valign: "top", margin: 0, isTextBox: true, objectName: "info_zahl" + i });
   });
-  s.addText("Heute ist keine Fläche mehr frei.", { x: 8.35, y: 5.88, w: 4.2, h: 0.4, fontSize: 18, bold: true, color: C.accent3, margin: 0, valign: "middle", isTextBox: true, objectName: "info_frei" });
-  s.addText("Quellen: Diercke Praxis SII, S. 62 (M2); Stadt Halle; WELT, 07.08.2026", { x: 8.35, y: 6.3, w: 4.2, h: 0.32, fontSize: 10, color: HELL.grau, margin: 0, valign: "middle", isTextBox: true, objectName: "info_quelle" });
+  s.addText("Heute ist keine Fläche mehr frei.", { x: 8.35, y: 5.66, w: 4.2, h: 0.36, fontSize: 18, bold: true, color: C.accent3, margin: 0, valign: "middle", isTextBox: true, objectName: "info_frei" });
+  // Quellen in der Karte: 12 pt wie die Fußzeile, unten bündig (gleiche Unterkante auf Folie 10–12)
+  s.addText("Quellen: Diercke Praxis SII, S. 62 (M2);\nStadt Halle; WELT, 07.08.2026", { x: 8.35, y: 6.12, w: 4.2, h: 0.46, fontSize: 12, color: HELL.grau, margin: 0, valign: "bottom", isTextBox: true, objectName: "info_quelle" });
   sprecher(s, "Yehor");
   quelle(s, "Karte: eigene Darstellung, Daten: Natural Earth", true);
   notiz(s, "Yehor", "1:10",
@@ -669,10 +679,10 @@ async function bauen() {
     s.addText(`${wert} %`, { x: 9.7 + (MAXB * wert) / 460 + 0.1, y, w: 0.95, h: 0.44, fontSize: 18, bold: true, color: C.text1, valign: "middle", margin: 0, isTextBox: true, objectName: "hebesatz_wert" + i });
   });
   s.addText([
-    { text: "Trotzdem ziehen Firmen nach Frankfurt – wegen Flughafen, Nahverkehr, internationaler Bekanntheit und Fachkräften.", options: { breakLine: true } },
-    { text: "Eschborn: kaum freie Flächen, volle Straßen.", options: { bold: true } },
-  ], { x: 8.35, y: 4.0, w: 4.2, h: 2.25, fontSize: 18, color: C.text1, valign: "top", margin: 0, paraSpaceAfter: 10, isTextBox: true, objectName: "info_text" });
-  s.addText("Quellen: DIHK 2026; hessenschau, 05.03.2026", { x: 8.35, y: 6.3, w: 4.2, h: 0.32, fontSize: 10, color: HELL.grau, margin: 0, valign: "middle", isTextBox: true, objectName: "info_quelle" });
+    { text: "Trotzdem ziehen manche Firmen aus dem Umland nach Frankfurt – wegen Flughafen, Nahverkehr, internationaler Bekanntheit und Fachkräften.", options: { breakLine: true } },
+    { text: "Eschborn: kaum freie Flächen, volle Straßen.", options: { bold: true } },
+  ], { x: 8.35, y: 4.0, w: 4.2, h: 2.1, fontSize: 18, color: C.text1, valign: "top", margin: 0, paraSpaceAfter: 10, isTextBox: true, objectName: "info_text" });
+  s.addText("Quellen: DIHK 2026; hessenschau.de, 05.03.2026", { x: 8.35, y: 6.12, w: 4.2, h: 0.46, fontSize: 12, color: HELL.grau, margin: 0, valign: "bottom", isTextBox: true, objectName: "info_quelle" });
   sprecher(s, "Abid");
   quelle(s, "Karte: eigene Darstellung, Daten: Natural Earth", true);
   notiz(s, "Abid", "1:05",
@@ -681,7 +691,8 @@ async function bauen() {
     "in Frankfurt bei 460 Prozent. Eine Firma zahlt in Eschborn also knapp 30 Prozent weniger Gewerbesteuer.\n\n" +
     "Trotzdem sind einige Firmen aus dem Umland nach Frankfurt gezogen. Die Gründe: der Flughafen, der Nahverkehr, " +
     "die internationale Bekanntheit und gut ausgebildete Fachkräfte. Und Eschborn selbst hat kaum noch freie Flächen, die Straßen sind voll. " +
-    "Die Stadt sagt selbst: Firmen entscheiden sich trotz des günstigen Hebesatzes auch für andere Standorte, die besser zu ihnen passen.\n\n" +
+    "Der Eschborner Magistrat, also die Stadtregierung, sagt selbst: „Unternehmen entscheiden sich trotz des attraktiven Hebesatzes " +
+    "auch für andere Standorte, die ihre Anforderungen besser erfüllen.“\n\n" +
     "Niedrige Steuern allein reichen also nicht. Das Fazit macht Yehor.",
     "[Klick → Übergabe an Yehor; die Karte zoomt zurück auf ganz Deutschland]");
 
