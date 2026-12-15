@@ -45,7 +45,8 @@ Die Gliederung dem Nutzer **kurz zeigen und bestätigen lassen**, bevor Folien g
 - Lesbarkeit im Klassenraum (Beamer!): Fließtext **≥ 18 pt**, Titel **≥ 28 pt**,
   starker Kontrast, keine hellgrauen Texte auf Weiß, keine verspielten Schriften.
 - Ein wiederkehrendes visuelles Motiv, aber keine Effekt-Spielereien
-  (keine Animationen oder Übergänge, außer der Nutzer will sie ausdrücklich).
+  (keine Animationen oder Übergänge, außer der Nutzer will sie ausdrücklich – Morph-Übergänge
+  dann mit dem Skill `morph-uebergaenge` planen und einbauen).
 
 ## 5. Folien bauen
 

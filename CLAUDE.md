@@ -49,7 +49,8 @@ Ordner- und Dateinamen: ohne Leerzeichen und Umlaute (`ae`, `oe`, `ue`, `ss`), z
 3. **Gliederung** → `gliederung.md` mit Kernaussage pro Folie; **dem Nutzer kurz zeigen**,
    bevor Folien gebaut werden.
 4. **Erstellen** → Präsentationen mit Skill `schul-praesentation` (nutzt den `pptx`-Skill);
-   Farben/Schriften ggf. mit `theme-factory`; Plakate mit `canvas-design`;
+   Farben/Schriften ggf. mit `theme-factory`; Morph-Übergänge (nur wenn gewünscht) mit
+   `morph-uebergaenge`; Plakate mit `canvas-design`;
    Word/PDF-Handouts mit den `docx`- bzw. `pdf`-Skills.
 5. **Sprechtext & Handout** → Skill `handout-und-sprechtext`.
 6. **Qualitätskontrolle** → Skill `qualitaets-check`. Nichts gilt als fertig, bevor dieser
@@ -78,8 +79,10 @@ Der Schüler muss die Arbeit verstehen und selbst präsentieren können.
 
 ## Technik-Hinweise
 
-- `pptxgenjs`, `python-pptx`, LibreOffice (`soffice`) und `markitdown` sind in der
-  Cloud-Umgebung vorinstalliert. Für LibreOffice den Wrapper aus dem `pptx`-Skill nutzen.
+- `python-pptx`, LibreOffice (`soffice`) und `markitdown` sind in der Cloud-Umgebung
+  vorinstalliert. Für LibreOffice den Wrapper aus dem `pptx`-Skill nutzen.
+  `pptxgenjs` fehlt in manchen Sitzungen: Wenn `require('pptxgenjs')` scheitert,
+  im `build/`-Ordner `npm install pptxgenjs` ausführen (`node_modules/` wird nicht committet).
 - Die Office-Skills `pptx`, `docx`, `pdf`, `xlsx` sind in Claude eingebaut und liegen
   deshalb nicht im Repo; die Skills in `.claude/skills/` ergänzen sie.
 - Vorschau-Bilder, entpackte Office-Ordner und temporäre Dateien nicht committen
