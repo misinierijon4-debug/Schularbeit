@@ -62,8 +62,9 @@ pres.defineSlideMaster({
   title: "Titel dunkel",
   background: { color: T.dk2 },
   objects: [
-    { placeholder: { options: { name: "title", type: "title", x: 0.6, y: 1.5, w: 6.9, h: 2.25, fontSize: 44, bold: true, color: C.background1, valign: "bottom", align: "left", margin: 0 }, text: "" } },
-    { placeholder: { options: { name: "body", type: "body", x: 0.6, y: 3.9, w: 6.9, h: 0.6, fontSize: 24, color: HELL.grauHell, valign: "top", align: "left", margin: 0 }, text: "" } },
+    // Breite so gewählt, dass Titel und Untertitel links neben Deutschland bleiben (Karte bleibt, wo sie ist)
+    { placeholder: { options: { name: "title", type: "title", x: 0.6, y: 1.5, w: 6.1, h: 2.25, fontSize: 40, bold: true, color: C.background1, valign: "bottom", align: "left", margin: 0 }, text: "" } },
+    { placeholder: { options: { name: "body", type: "body", x: 0.6, y: 3.9, w: 6.1, h: 0.85, fontSize: 24, color: HELL.grauHell, valign: "top", align: "left", margin: 0 }, text: "" } },
   ],
 });
 // Seitenzahl: gleiche Mitte (y = 7,08) wie Namensschild und Quellenzeile, rechts bündig mit dem Titel
@@ -271,7 +272,7 @@ async function bauen() {
   const ICON = {
     fabrik: await icon(md.MdFactory),
     flug: await icon(md.MdFlight),
-    schirm: await icon(md.MdUmbrella),
+    schirm: await icon(md.MdUmbrella, "#" + T.dk1), // dunkel auf Gelb: besserer Kontrast als Weiß
     lkw: await icon(md.MdLocalShipping),
     zug: await icon(md.MdTrain),
     flaeche: await icon(md.MdCropFree),
@@ -327,15 +328,15 @@ async function bauen() {
   let s = pres.addSlide({ masterName: "Titel dunkel", sectionTitle: "Einstieg" });
   karte(s, DE_GANZ);
   s.addText("Warum steht ein Betrieb genau hier?", { placeholder: "title" });
-  s.addText("Standortfaktoren und Standortentscheidungen", { placeholder: "body" });
-  s.addText("Abid & Yehor · Erdkunde", { x: 0.6, y: 4.75, w: 6.9, h: 0.5, fontSize: 20, bold: true, color: C.background1, margin: 0, isTextBox: true, objectName: "namen" });
+  s.addText("Standortfaktoren und\nStandortentscheidungen", { placeholder: "body" });
+  s.addText("Abid & Yehor · Erdkunde", { x: 0.6, y: 4.95, w: 6.1, h: 0.5, fontSize: 20, bold: true, color: C.background1, margin: 0, isTextBox: true, objectName: "namen" });
   markierungen(s, DE_GANZ, "uebersicht");
   sprecher(s, "Abid");
   quelle(s, "Karte: eigene Darstellung, Daten: Natural Earth", true, false);
   notiz(s, "Abid", "0:15",
     "Hallo zusammen! Wir sind Abid und Yehor und sprechen heute über Standortfaktoren. " +
     "Auf der Karte seht ihr zwei Orte: den Star Park in Halle an der Saale und Eschborn bei Frankfurt. " +
-    "Warum sich Firmen genau dort ansiedeln, klären wir am Ende.",
+    "Warum sich Firmen genau dort ansiedeln, zeigen wir euch im letzten Teil.",
     "[Klick → die Karte gleitet nach rechts weg]");
 
   // ------------------------------------------------------------ 2 Einstieg
@@ -674,17 +675,22 @@ async function bauen() {
   markierungen(s, DE_GANZ, "uebersicht");
   verlauf(s);
   eyebrow(s, "Fazit", true);
-  s.addText("Der beste Standort ist eine Mischung – und sie ändert sich", { placeholder: "title" });
+  // zweizeilig, damit der Titel links neben Deutschland bleibt
+  s.addText("Der beste Standort ist eine Mischung –\nund sie ändert sich", { placeholder: "title" });
   [
     ["1", "Harte Faktoren sind messbar, weiche wirken über Menschen und Image.", C.accent1],
     ["2", "Wie wichtig ein Faktor ist, hängt von Branche und Zeit ab.", C.accent2],
-    ["3", "Halle und Eschborn zeigen: Es entscheidet die Mischung.", C.accent3],
+    ["3", "Halle und Eschborn zeigen:\nEs entscheidet die Mischung.", C.accent3],
   ].forEach(([nr, text, farbe], i) => {
     const y = 2.15 + i * 1.12;
     s.addText(nr, { shape: pres.shapes.OVAL, x: 0.6, y, w: 0.62, h: 0.62, fill: { color: farbe }, color: nr === "2" ? C.text1 : "FFFFFF", fontSize: 22, bold: true, align: "center", valign: "middle", margin: 0, objectName: "fazit_nr" + nr });
     s.addText(text, { x: 1.45, y: y - 0.12, w: 5.2, h: 0.86, fontSize: 20, bold: true, color: C.background1, valign: "middle", margin: 0, isTextBox: true, objectName: "fazit_text" + nr });
   });
-  s.addText("Und die Regenmäntel in der Sahara? Da fehlen schlicht die Kunden.", { x: 0.6, y: 5.6, w: 6.0, h: 0.8, fontSize: 18, italic: true, color: HELL.grauHell, valign: "top", margin: 0, isTextBox: true, objectName: "fazit_sahara" });
+  // Rückgriff auf den Einstieg (Folie 2): Schirm im gelben Kreis, Text weiß statt grau (Kontrast)
+  const ySahara = 2.15 + 3 * 1.12;
+  s.addShape(pres.shapes.OVAL, { x: 0.6, y: ySahara, w: 0.62, h: 0.62, fill: { color: C.accent2 }, objectName: "fazit_schirm_kreis" });
+  s.addImage({ data: ICON.schirm, x: 0.71, y: ySahara + 0.11, w: 0.4, h: 0.4, objectName: "fazit_schirm", altText: "Regenschirm" });
+  s.addText("Und die Regenmäntel in der Sahara?\nDa fehlen schlicht die Kunden.", { x: 1.45, y: ySahara - 0.12, w: 5.2, h: 0.86, fontSize: 20, italic: true, color: C.background1, valign: "middle", margin: 0, isTextBox: true, objectName: "fazit_sahara" });
   sprecher(s, "Yehor");
   quelle(s, "Karte: eigene Darstellung, Daten: Natural Earth", true);
   notiz(s, "Yehor", "0:40",
@@ -694,7 +700,7 @@ async function bauen() {
     "Halle hat mit Verkehr und Flächen gepunktet, Eschborn zeigt, dass niedrige Steuern allein nicht reichen.\n\n" +
     "Und die Regenmäntel in der Sahara? Da fehlt der wichtigste Faktor: die Kunden.\n\n" +
     "Vielen Dank fürs Zuhören! Habt ihr Fragen?",
-    "[Quellenfolie nur bei Nachfrage zeigen]");
+    "[Klick → Quellenfolie – nur zeigen, wenn die Lehrkraft danach fragt]");
 
   // ------------------------------------------------------------ 14 Quellen
   s = pres.addSlide({ masterName: "Inhalt hell", sectionTitle: "Schluss" });
