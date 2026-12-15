@@ -205,31 +205,38 @@ function chip(s, id, text, art, x, y, w, h, pt) {
   });
 }
 // Feld „Harte/Weiche Faktoren“ (wird auf Folie 6 zur Beschriftung im Diagramm)
-function feld(s, art, x, y, w, h, pt, solide = false) {
+function feld(s, art, x, y, w, h, pt, solide = false, rand = null) {
   const hart = art === "hart";
   s.addText(hart ? "Harte Faktoren" : "Weiche Faktoren", {
     shape: pres.shapes.ROUNDED_RECTANGLE, x, y, w, h, rectRadius: solide ? 0.1 : 0.2,
     fill: { color: solide ? (hart ? T.dk2 : HELL.weichText) : (hart ? HELL.hart : HELL.weich) },
     color: solide ? C.background1 : (hart ? C.accent1 : HELL.weichText),
     fontSize: pt, bold: true, align: solide ? "center" : "left", valign: solide ? "middle" : "top",
-    margin: solide ? 0 : 14, objectName: hart ? "!!feld_hart" : "!!feld_weich",
+    margin: rand ?? (solide ? 0 : 14), objectName: hart ? "!!feld_hart" : "!!feld_weich",
   });
 }
 
+// Kurzbeschreibung der Felder (Folien 3–5, gleicher Text für Morph). Geschützte Leerzeichen ( )
+// halten „Kosten und Gewinn“ bzw. „Menschen und Image“ beim Umbruch zusammen.
+const INFO_HART = "messbar · wirken direkt auf Kosten und Gewinn";
+const INFO_WEICH = "schwer messbar · wirken indirekt über Menschen und Image";
+
+// m4 = Lage im Diagramm auf Folie 6 (Bedeutung nach rechts, Messbarkeit nach oben), so gewählt,
+// dass jedes Kärtchen mind. 0,3" Abstand zur Trennlinie und 0,2" zu den Nachbarn hat
 const HART = [
-  { id: "h_verkehr", t: "Verkehrsanbindung", m4: [0.61, 0.76] },
-  { id: "h_flaechen", t: "Verfügbare Flächen", m4: [0.89, 0.73] },
-  { id: "h_arbeit", t: "Arbeitskräfte", m4: [0.645, 0.63] },
-  { id: "h_steuern", t: "Steuern und Abgaben", m4: [0.89, 0.86] },
+  { id: "h_verkehr", t: "Verkehrsanbindung", m4: [0.89, 0.595] },
+  { id: "h_flaechen", t: "Verfügbare Flächen", m4: [0.89, 0.75] },
+  { id: "h_arbeit", t: "Arbeitskräfte", m4: [0.62, 0.718] },
+  { id: "h_steuern", t: "Steuern und Abgaben", m4: [0.89, 0.905] },
   { id: "h_energie", t: "Energiekosten", m4: null },
   { id: "h_rohstoffe", t: "Nähe zu Rohstoffen", m4: null },
-  { id: "h_markt", t: "Absatzmarkt", m4: [0.78, 0.5] },
-  { id: "h_forschung", t: "Nähe zur Forschung", m4: [0.305, 0.88] },
+  { id: "h_markt", t: "Absatzmarkt", m4: [0.835, 0.43] },
+  { id: "h_forschung", t: "Nähe zur Forschung", m4: [0.33, 0.905] },
 ];
 const WEICH = [
   { id: "w_wohnen", t: "Wohnqualität", g: "p", m4: [0.12, 0.47] },
   { id: "w_freizeit", t: "Freizeitwert", g: "p", m4: [0.09, 0.29] },
-  { id: "w_kultur", t: "Kulturangebot", g: "p", m4: [0.27, 0.55] },
+  { id: "w_kultur", t: "Kulturangebot", g: "p", m4: [0.29, 0.55] },
   { id: "w_schulen", t: "Schulen", g: "p", m4: [0.11, 0.63] },
   { id: "w_mentalitaet", t: "Mentalität", g: "p", m4: [0.48, 0.15] },
   { id: "w_image", t: "Image des Standorts", g: "u", m4: [0.68, 0.13] },
@@ -273,6 +280,8 @@ async function bauen() {
     fabrik: await icon(md.MdFactory),
     flug: await icon(md.MdFlight),
     schirm: await icon(md.MdUmbrella, "#" + T.dk1), // dunkel auf Gelb: besserer Kontrast als Weiß
+    euro: await icon(md.MdEuro),
+    menschen: await icon(md.MdGroups, "#" + T.dk1),
     lkw: await icon(md.MdLocalShipping),
     zug: await icon(md.MdTrain),
     flaeche: await icon(md.MdCropFree),
@@ -388,17 +397,26 @@ async function bauen() {
     ["2", "Er ist an jedem Ort anders.", "Größe, Preis und Qualität unterscheiden sich von Ort zu Ort."],
   ].forEach(([nr, kopf, text], i) => {
     const x = 0.6 + i * 6.18;
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 2.5, w: 5.95, h: 1.65, rectRadius: 0.15, fill: { color: C.background2 }, objectName: "bedingung" + nr });
-    s.addText(nr, { shape: pres.shapes.OVAL, x: x + 0.25, y: 2.75, w: 0.7, h: 0.7, fill: { color: T.dk2 }, color: "FFFFFF", fontSize: 24, bold: true, align: "center", valign: "middle", margin: 0, objectName: "bed_nr" + nr });
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 2.55, w: 5.95, h: 1.75, rectRadius: 0.15, fill: { color: C.background2 }, objectName: "bedingung" + nr });
+    s.addText(nr, { shape: pres.shapes.OVAL, x: x + 0.25, y: 2.55 + 0.525, w: 0.7, h: 0.7, fill: { color: T.dk2 }, color: "FFFFFF", fontSize: 24, bold: true, align: "center", valign: "middle", margin: 0, objectName: "bed_nr" + nr });
     s.addText([
       { text: kopf, options: { fontSize: 22, bold: true, color: C.text2, breakLine: true } },
       { text, options: { fontSize: 18, color: C.text1 } },
-    ], { x: x + 1.2, y: 2.62, w: 4.55, h: 1.4, valign: "top", margin: 0, paraSpaceAfter: 4, isTextBox: true, objectName: "bed_text" + nr });
+    ], { x: x + 1.2, y: 2.55, w: 4.55, h: 1.75, valign: "middle", margin: 0, paraSpaceAfter: 4, isTextBox: true, objectName: "bed_text" + nr });
   });
-  feld(s, "hart", 0.6, 4.45, 5.95, 2.15, 26);
-  feld(s, "weich", 6.78, 4.45, 5.95, 2.15, 26);
-  s.addText("messbar · wirken direkt auf Kosten und Gewinn", { x: 0.85, y: 5.15, w: 5.45, h: 0.9, fontSize: 18, color: C.text1, valign: "top", margin: 0, isTextBox: true, objectName: "!!hart_info" });
-  s.addText("schwer messbar · wirken indirekt über Menschen und Image", { x: 7.03, y: 5.15, w: 5.45, h: 0.9, fontSize: 18, color: C.text1, valign: "top", margin: 0, isTextBox: true, objectName: "!!weich_info" });
+  // Felder im selben Aufbau wie die Karten darüber: Symbol im Kreis links, Text rechts daneben,
+  // beides senkrecht mittig. Die abgerundete Form rückt ihren Text um 0,29 × Eckradius ein – abziehen,
+  // damit „Harte Faktoren“ genau über der Zeile darunter beginnt (x + 1,2).
+  const einzug = 0.29289 * 0.2;
+  const rand3 = [(1.2 - einzug) * 72, 14, 14, (0.325 - einzug) * 72]; // links, rechts, unten, oben (pt)
+  feld(s, "hart", 0.6, 4.6, 5.95, 1.75, 26, false, rand3);
+  feld(s, "weich", 6.78, 4.6, 5.95, 1.75, 26, false, rand3);
+  [[0.6, C.accent1, ICON.euro, "Euro-Zeichen", "hart"], [6.78, C.accent2, ICON.menschen, "Menschengruppe", "weich"]].forEach(([x, farbe, bildDaten, alt, art]) => {
+    s.addShape(pres.shapes.OVAL, { x: x + 0.25, y: 4.6 + 0.525, w: 0.7, h: 0.7, fill: { color: farbe }, objectName: art + "_symbol_kreis" });
+    s.addImage({ data: bildDaten, x: x + 0.39, y: 4.6 + 0.665, w: 0.42, h: 0.42, objectName: art + "_symbol", altText: alt });
+  });
+  s.addText(INFO_HART, { x: 1.8, y: 5.42, w: 4.5, h: 0.65, fontSize: 18, color: C.text1, valign: "top", margin: 0, isTextBox: true, objectName: "!!hart_info" });
+  s.addText(INFO_WEICH, { x: 7.98, y: 5.42, w: 4.5, h: 0.65, fontSize: 18, color: C.text1, valign: "top", margin: 0, isTextBox: true, objectName: "!!weich_info" });
   sprecher(s, "Abid");
   quelle(s, "Quelle: Diercke Praxis SII, S. 62 (M3, nach Schöpke 2008)");
   notiz(s, "Abid", "0:45",
@@ -414,7 +432,7 @@ async function bauen() {
   eyebrow(s, "Grundlagen");
   s.addText("Harte Faktoren lassen sich in Euro ausrechnen", { placeholder: "title" });
   feld(s, "hart", 0.6, 1.95, 7.95, 4.7, 26);
-  s.addText("messbar · wirken direkt auf Kosten und Gewinn", { x: 0.85, y: 2.58, w: 7.45, h: 0.45, fontSize: 18, color: C.text1, valign: "top", margin: 0, isTextBox: true, objectName: "!!hart_info" });
+  s.addText(INFO_HART, { x: 0.85, y: 2.58, w: 7.45, h: 0.45, fontSize: 18, color: C.text1, valign: "top", margin: 0, isTextBox: true, objectName: "!!hart_info" });
   HART.forEach((c, i) => chip(s, c.id, c.t, "hart", 0.95 + (i % 2) * 3.75, 3.3 + Math.floor(i / 2) * 0.78, 3.5, 0.6, 20));
   feld(s, "weich", 8.85, 1.95, 3.88, 4.7, 20);
   WEICH.forEach((c, i) => chip(s, c.id, c.t, "weich", 9.1, 2.65 + i * 0.52, 3.38, 0.42, 16));
@@ -436,7 +454,7 @@ async function bauen() {
   feld(s, "hart", 0.6, 1.95, 3.88, 4.7, 20);
   HART.forEach((c, i) => chip(s, c.id, c.t, "hart", 0.85, 2.6 + i * 0.5, 3.38, 0.42, 16));
   feld(s, "weich", 4.78, 1.95, 7.95, 4.7, 26);
-  s.addText("schwer messbar · wirken indirekt über Menschen und Image", { x: 5.03, y: 2.58, w: 7.45, h: 0.45, fontSize: 18, color: C.text1, valign: "top", margin: 0, isTextBox: true, objectName: "!!weich_info" });
+  s.addText(INFO_WEICH, { x: 5.03, y: 2.58, w: 7.45, h: 0.45, fontSize: 18, color: C.text1, valign: "top", margin: 0, isTextBox: true, objectName: "!!weich_info" });
   s.addText("für die Menschen", { x: 5.08, y: 3.08, w: 3.3, h: 0.34, fontSize: 16, italic: true, color: HELL.weichText, margin: 0, isTextBox: true, objectName: "gruppe_p" });
   s.addText("für das Unternehmen", { x: 8.6, y: 3.08, w: 3.88, h: 0.34, fontSize: 16, italic: true, color: HELL.weichText, margin: 0, isTextBox: true, objectName: "gruppe_u" });
   let ip = 0, iu = 0;
@@ -477,7 +495,7 @@ async function bauen() {
     x = Math.min(P.x + P.w - w - 0.05, Math.max(P.x + 0.05, x));
     return { x, y: P.y + (1 - fy) * P.h - h / 2 };
   };
-  feld(s, "hart", 8.1, 2.04, 2.0, 0.62, 18, true);
+  feld(s, "hart", 7.29, 2.02, 2.0, 0.62, 18, true);
   feld(s, "weich", 3.1, 5.29, 2.2, 0.62, 18, true);
   for (const c of HART.filter((c) => c.m4)) {
     const w = breite(c.t, 16) + 0.4, lage = imDiagramm(c.m4[0], c.m4[1], w, 0.44);
@@ -488,7 +506,7 @@ async function bauen() {
     chip(s, c.id, c.t, "weich", lage.x, lage.y, w, 0.44, 16);
   }
   // neu im Diagramm (Buch: „Verwaltungsflexibilität und -schnelligkeit“), rechts vom Ende der Linie
-  const verw = imDiagramm(0.92, 0.25, 1.45, 0.7);
+  const verw = imDiagramm(0.935, 0.22, 1.45, 0.7);
   chip(s, "w_verwaltung", "Schnelle\nVerwaltung", "weich", verw.x, verw.y, 1.45, 0.7, 16);
   sprecher(s, "Abid");
   quelle(s, "Quelle: Diercke Praxis SII, S. 63 (M4, nach Grabow u. a. 1995), verändert");
