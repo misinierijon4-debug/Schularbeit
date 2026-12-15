@@ -9,7 +9,7 @@ Start- und Endzustand. Dieses Skript macht sichtbar, was dazwischen passiert:
 * welche Objekte nur ein- oder ausgeblendet werden,
 * typische Fehler (doppelte !!Namen, Diagramme mit !!Namen, Typ-Wechsel, Morph ohne Partner).
 
-Mit --bilder (Ordner mit slide-1.jpg … aus pdftoppm) entsteht pro Morph-Übergang ein
+Mit --bilder (Ordner mit slide-1.jpg oder folie-01.jpg … aus pdftoppm) entsteht pro Morph-Übergang ein
 Bild mit Bewegungspfaden: orange = Position vorher, grün = Position nachher, Pfeil = Weg.
 
     python morph_check.py Vortrag.pptx
@@ -268,11 +268,12 @@ def pruefe(folien: list[Folie], breite: int, hoehe: int) -> tuple[list[str], int
 
 def finde_bild(ordner: Path, nr: int, anzahl: int) -> Path | None:
     breite = len(str(anzahl))
-    for kandidat in (f"slide-{nr}", f"slide-{nr:0{breite}d}", f"slide-{nr:02d}", f"slide-{nr:03d}"):
-        for endung in (".jpg", ".png"):
-            p = ordner / (kandidat + endung)
-            if p.exists():
-                return p
+    for praefix in ("slide", "folie"):
+        for kandidat in (f"{nr}", f"{nr:0{breite}d}", f"{nr:02d}", f"{nr:03d}"):
+            for endung in (".jpg", ".png"):
+                p = ordner / f"{praefix}-{kandidat}{endung}"
+                if p.exists():
+                    return p
     return None
 
 
@@ -335,7 +336,7 @@ def zeichne(folien, breite, hoehe, bilder: Path, ausgabe: Path) -> list[Path]:
 def main() -> None:
     ap = argparse.ArgumentParser(description="Morph-Übergänge einer .pptx prüfen")
     ap.add_argument("pptx", type=Path)
-    ap.add_argument("--bilder", type=Path, help="Ordner mit slide-N.jpg (pdftoppm) für Bewegungsbilder")
+    ap.add_argument("--bilder", type=Path, help="Ordner mit slide-N.jpg oder folie-N.jpg (pdftoppm) für Bewegungsbilder")
     ap.add_argument("--ausgabe", type=Path, default=Path("vorschau/morph"), help="Zielordner der Bewegungsbilder")
     args = ap.parse_args()
 

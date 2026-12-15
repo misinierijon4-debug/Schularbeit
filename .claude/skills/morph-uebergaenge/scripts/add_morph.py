@@ -36,6 +36,9 @@ Außerdem:
   über OneDrive / PowerPoint im Web.
 * Gleiche Bilder (pptxgenjs bettet sie pro Folie neu ein) werden zu einer Datei
   zusammengefasst – wichtig bei großen Zoom-Karten, die auf vielen Folien stehen.
+* PowerPoint soll Bilder beim Speichern nicht verkleinern (autoCompressPictures="0"):
+  sonst rechnet es große Zoom-Karten auf Folienauflösung herunter und der Zoom wird unscharf.
+  Abschalten mit --komprimieren-erlauben.
 * Mehrfach ausführbar: vorhandene Übergänge werden ersetzt, nicht verdoppelt.
 """
 
@@ -206,6 +209,13 @@ def entferne_overrides(xml: bytes, weg: set[str]) -> bytes:
     return etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
 
 
+def keine_bildkomprimierung(xml: bytes) -> bytes:
+    """<p:presentation autoCompressPictures="0">: Bilder beim Speichern nicht herunterrechnen."""
+    root = etree.fromstring(xml)
+    root.set("autoCompressPictures", "0")
+    return etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
+
+
 def setze_uebergang(xml: bytes, art: str, dauer: float) -> bytes:
     root = etree.fromstring(xml)
     p = NS["p"]
@@ -243,6 +253,11 @@ def main() -> None:
         default=[],
         metavar="TYP=!!NAME",
         help="Platzhalter umbenennen, z. B. title=!!titel (mehrfach möglich; Standard: title=!!titel)",
+    )
+    ap.add_argument(
+        "--komprimieren-erlauben",
+        action="store_true",
+        help="PowerPoint darf Bilder beim Speichern verkleinern (Standard: nein, wegen Zoom-Karten)",
     )
     args = ap.parse_args()
 
@@ -303,6 +318,8 @@ def main() -> None:
                 daten = lenke_rels_um(info.filename, daten, ersatz)
             if ersatz and info.filename == "[Content_Types].xml":
                 daten = entferne_overrides(daten, set(ersatz))
+            if info.filename == "ppt/presentation.xml" and not args.komprimieren_erlauben:
+                daten = keine_bildkomprimierung(daten)
             if info.filename in reihenfolge:
                 daten = benenne_platzhalter(daten, platzhalter)
             if info.filename in einstellungen:

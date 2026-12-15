@@ -124,8 +124,10 @@ python .claude/skills/morph-uebergaenge/scripts/add_morph.py Vortrag.pptx --plan
 
 Ohne Plan: alle Folien ab 2 mit Morph (Objekte, 1,25 s). Das Skript ersetzt vorhandene
 Übergänge (mehrfach ausführbar), benennt Titel-Platzhalter in `!!titel` um, entfernt
-Ordner-Einträge aus dem ZIP (stören in OneDrive/PowerPoint im Web) und fasst gleiche Bilder
-zu einer Datei zusammen (pptxgenjs bettet ein Bild sonst auf jeder Folie neu ein).
+Ordner-Einträge aus dem ZIP (stören in OneDrive/PowerPoint im Web), fasst gleiche Bilder
+zu einer Datei zusammen (pptxgenjs bettet ein Bild sonst auf jeder Folie neu ein) und setzt
+`autoCompressPictures="0"`, damit PowerPoint große Kartenbilder beim Speichern nicht
+herunterrechnet und die Zooms scharf bleiben (abschaltbar mit `--komprimieren-erlauben`).
 
 Richtwerte für die Dauer: normal **1,0–1,5 s**, großer Karten-Zoom bis **2,0 s**,
 Quellen-/Schlussfolie schlicht `ueberblenden`.
@@ -173,6 +175,15 @@ Bewährt: **Natural Earth** (gemeinfrei, naturalearthdata.com) mit `geopandas` +
 Seitenverhältnis 16:9, Farben aus dem Theme, Beschriftungen ≥ 18 pt *bezogen auf die
 Zoomstufe, in der sie gelesen werden* (oder Beschriftung als eigenes Textfeld auf die Folie).
 Auf der Quellenfolie: „Kartengrundlage: Natural Earth (gemeinfrei), eigene Darstellung“.
+
+**Obergrenze beim Zoomen:** Ein Bild darf auf der Folie höchstens ca. **80 Zoll** breit
+werden (Zoom 6 bei 13,33 Zoll Folienbreite). LibreOffice zeigt größere Bilder gar nicht mehr
+an (getestet: Zoom 6 geht, Zoom 8 und 10 bleiben leer); PowerPoint selbst ist hier nicht
+geprüft. Für stärkere Zooms eine zweite **Detailkarte** im selben Kartennetz rendern
+(eigener Name, z. B. `!!karte_detail`). Sie wächst aus einem winzigen Rahmen an genau der
+passenden Stelle der Übersichtskarte heraus und schrumpft am Ende dorthin zurück (dabei
+`transparency: 100`). So wirkt es wie ein einziger durchgehender Zoom. Umgesetzt in
+`projekte/Erdkunde/2026-12-15_standortfaktoren/build/` (`karten.py` + `build.js`).
 Fremde Karten oder Satellitenbilder nur mit geklärter Lizenz (Skill `recherche-quellen`).
 
 ## Dosierung

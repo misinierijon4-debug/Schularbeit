@@ -33,10 +33,18 @@
   https://www.hessenschau.de/politik/kommunalwahlen/frankfurt-eschborn-offenbach-standortwettbewerb-soll-region-leuchten-lassen-v1,kom26-standortwettbewerb-100.html
   (abgerufen am 15.12.2026).
 
+- **[Q8]** Wikipedia (o. J.): *Star Park*. https://de.wikipedia.org/wiki/Star_Park
+  (abgerufen am 15.12.2026). Nur für die Lage auf der Karte genutzt (51° 29′ 15″ N, 12° 4′ 42″ O).
+
 ## Bild- und Kartenquellen
 
 - **[B1]** Kartengrundlage: Natural Earth (gemeinfrei / public domain), naturalearthdata.com;
-  eigene Darstellung. (wird beim Bauen ergänzt: verwendete Datensätze)
+  eigene Darstellung mit `build/karten.py`. Verwendete Datensätze: Admin 0 – Countries (1:10 Mio.
+  und 1:50 Mio.), Admin 1 – States/Provinces (Grenzlinien), Roads, Rivers + Lake Centerlines
+  (mit Europa-Ergänzung), Lakes (mit Europa-Ergänzung), Urban Areas. Punkte (Städte, Flughäfen,
+  Star Park) nach eigenen Koordinaten, Star Park nach [Q8].
+- **[B2]** Symbole (LKW, Zug, Flugzeug, Fläche, Fabrik, Schirm): Material Design Icons von
+  Google, Apache-Lizenz 2.0, eingebunden über das npm-Paket `react-icons`.
 - Diagramme und Modelle (M4 nach Grabow, Weber-Dreieck, Arbeitskosten) werden **selbst
   nachgezeichnet** und mit „nach … verändert“ belegt – keine Abbildungen aus dem Buch kopiert.
 - Fotos: noch keine. Falls gewünscht, nur mit freier Lizenz (z. B. Wikimedia Commons) und

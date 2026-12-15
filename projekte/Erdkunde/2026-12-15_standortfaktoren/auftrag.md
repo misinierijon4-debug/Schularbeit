@@ -8,8 +8,8 @@
 | Art der Arbeit | Referat mit PowerPoint-Präsentation |
 | Vortragsdauer / Umfang | ca. 10 Minuten ≈ 9 Inhaltsfolien + Titel, Fazit, Quellen |
 | Abgabe- bzw. Vortragstermin | **offen** |
-| Format | .pptx mit Morph-Übergängen (PowerPoint 2019 / Microsoft 365) |
-| Einzel- oder Gruppenarbeit | Gruppenarbeit: Abid und Yehor (Aufteilung siehe `gliederung.md`) |
+| Format | .pptx mit Morph-Übergängen; Vortrag mit der neuesten PowerPoint-Version (Morph läuft) |
+| Einzel- oder Gruppenarbeit | Gruppenarbeit: Abid und Yehor, Wechsel etwa alle zwei Folien (siehe `gliederung.md`) |
 
 ## Aufgabenstellung der Lehrkraft (möglichst wörtlich)
 
@@ -33,7 +33,7 @@ mehrere Standortfaktoren entscheiden.
 
 - Schulvorlage / Pflichtfolien: keine bekannt
 - Zitierweise: keine Vorgabe bekannt → einfaches Schema aus `recherche-quellen`
-- Regeln zur KI-Nutzung: **offen**
+- Regeln zur KI-Nutzung: kein Hinweis gewünscht
 - Wunsch: Morph-Übergänge („schöne Animationen zwischen den Folien“)
 
 ## Eigene Ideen / Schwerpunkte
