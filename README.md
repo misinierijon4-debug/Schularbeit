@@ -23,6 +23,7 @@ mitgeben, dann passt das Ergebnis am besten.
 ```
 .
 ├── CLAUDE.md              # Regeln & Qualitätsstandards für Claude
+├── AGENTS.md              # Einstieg für andere KI-Agenten (verweist auf CLAUDE.md und Skills)
 ├── README.md
 ├── vorlagen/
 │   ├── auftrag.md         # Steckbrief für jede neue Arbeit
