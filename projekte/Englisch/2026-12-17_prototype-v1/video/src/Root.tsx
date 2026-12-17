@@ -1,21 +1,32 @@
+import { Composition, Folder, Still } from "remotion";
+import { DanielBlatt, DanielKopfBlatt, ZweiBystander } from "./blaetter/DanielBlatt";
+import { DucBlatt, DucImLabor, DucKopfBlatt } from "./blaetter/DucBlatt";
 import { ErijonBlatt, ErijonPortrait, ErijonVergleich } from "./blaetter/ErijonBlatt";
-import { Composition } from "remotion";
-import { Bild, Vergleich } from "./stile/Bilder";
-import { Folder, Still } from "remotion";
 import { Figurenblatt } from "./blaetter/Figurenblatt";
+import {
+  BenAnimation,
+  BenSzenenTest,
+  FigurenblattBen,
+  KopfBen,
+} from "./blaetter/FigurenblattBen";
 import {
   FigurenblattLewis,
   KopfLewis,
   LewisAnimation,
   LewisSzenenTest,
 } from "./blaetter/FigurenblattLewis";
+import { AlleRollen, Gruppenbild, Kopfvergleich } from "./blaetter/Gruppenbild";
 import { KopfTest } from "./blaetter/KopfTest";
-import { DucBlatt, DucImLabor, DucKopfBlatt } from "./blaetter/DucBlatt";
-import { DanielBlatt, DanielKopfBlatt, ZweiBystander } from "./blaetter/DanielBlatt";
+import { Bild, Vergleich } from "./stile/Bilder";
 
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      <Folder name="Gruppe">
+        <Still id="Gruppenbild" component={Gruppenbild} width={1920} height={1080} />
+        <Still id="Kopfvergleich" component={Kopfvergleich} width={1920} height={1080} />
+        <Still id="Alle-Rollen" component={AlleRollen} width={1920} height={1080} />
+      </Folder>
       <Folder name="Figuren">
         <Still id="Figurenblatt-Erijon-B" component={ErijonBlatt} width={1920} height={1080} />
         <Still id="Kopf-Erijon-B" component={ErijonPortrait} width={1920} height={1080} />
@@ -31,6 +42,17 @@ export const RemotionRoot: React.FC = () => {
           component={KopfTest}
           width={1300}
           height={800}
+        />
+        <Still id="Figurenblatt-Ben" component={FigurenblattBen} width={1920} height={1080} />
+        <Still id="Kopf-Ben" component={KopfBen} width={1920} height={1080} />
+        <Still id="SzenenTest-Ben" component={BenSzenenTest} width={1920} height={1080} />
+        <Composition
+          id="Animation-Ben"
+          component={BenAnimation}
+          width={1920}
+          height={1080}
+          fps={30}
+          durationInFrames={90}
         />
         <Still id="Figurenblatt-Duc-B" component={DucBlatt} width={1920} height={1080} />
         <Still id="Kopf-Duc-B" component={DucKopfBlatt} width={1300} height={800} />

@@ -33,19 +33,24 @@ und man sie **wiedererkennt**.
 ## 2. Was es schon gibt
 
 ```
-video/                      Remotion-Projekt (React → MP4), Remotion 4.0.550
-├── src/Root.tsx            registriert die Stills "Figurenblatt-Erijon" und "Kopf-Erijon"
-├── src/figuren/typen.ts    Typen: Aussehen, Outfit, Pose (+ Mimik-Voreinstellungen)
-├── src/figuren/Figur.tsx   Figur in Vorderansicht als SVG: Kopf, Augen (Blinzeln, Blick),
-│                           Brauen, Mund (offen/Breite/Lächeln), Arme mit Ellbogen, Atmen
-├── src/figuren/formen.ts   Hilfen: Strähnen (spitz zulaufende Bänder), glatte Linien
-├── src/figuren/erijon.tsx  Erijon: Farben, Outfits (V-1, Alltag), Haare hinten/vorne
-└── src/blaetter/           Figurenblatt (Ganzkörper, 6 Ausdrücke, Mundformen), Kopf-Test
-entwuerfe/stile/            Stil B ist verbindlich, siehe stil.md und Stil-B-*.png
+video/                           Remotion-Projekt (React → MP4), Remotion 4.0.550
+├── src/Root.tsx                 registriert alle Kompositionen in den Ordnern:
+│                                "Gruppe" (Gruppenbild, Kopfvergleich, Alle-Rollen),
+│                                "Figuren" (alle 5 Darsteller inkl. Animationen & Szenentests),
+│                                "Stile" (A, B, C & Stilvergleich)
+├── src/figuren/typen.ts         Typen: Aussehen, Outfit, Pose (+ Mimik-Voreinstellungen)
+├── src/figuren/stilB/           Erijon (V-1), Duc (Vance/Bystander 1), Daniel (Bystander 2/De Lacey)
+│                                sowie gemeinsame Hilfen (teile.tsx) – Standhöhe ca. 778
+├── src/figuren/Ben.tsx          Ben als Victor (Blazer & Hemd) – Standhöhe ca. 996
+├── src/figuren/Blazer.tsx       Wiederverwendbarer Blazer für Victor (und später V-1 ab Shot 4.34)
+├── src/figuren/Lewis.tsx        Lewis als Assistant & Felix (mit Tragetasche) – Standhöhe ca. 1001
+├── src/figuren/Figur.tsx        frühere Baukasten-Version (Archiv)
+└── src/blaetter/                Figurenblätter aller 5 Darsteller + Gruppenbild.tsx
+entwuerfe/stile/                 Stil B ist verbindlich, siehe stil.md und Stil-B-*.png
+entwuerfe/gruppenbild/           Gruppenbild.png, Kopfvergleich.png, Alle_Rollen.png, qualitaetsbericht.md
 ```
 
-Koordinaten der Figur: Fußmitte = (0,0), y nach oben negativ, Augen bei y ≈ -862, Kinn -756.
-Der Kopf wird um 1,12 vergrößert (`KOPF_SKALA` in `Figur.tsx`).
+**Wichtig zum aktuellen Stand (17.12.2026):** Alle fünf Charaktere sind in `main` zusammengeführt und in Remotion Studio registriert. Im direkten Vergleich (`entwuerfe/gruppenbild/`) zeigen sich technische und stilistische Unterschiede zwischen den `stilB/`-Figuren (Erijon, Duc, Daniel: Höhe ~778, Kopfskala 0,74, `<g>`) und `Ben.tsx`/`Lewis.tsx` (Höhe ~998, Kopfskala 1,12, `<svg>`). Details und konkrete Verbesserungsvorschläge stehen in `entwuerfe/gruppenbild/qualitaetsbericht.md`.
 
 ## 3. Umgebung einrichten (getestet aus frischem Klon)
 
@@ -55,11 +60,14 @@ Rendern lädt Remotion seinen eigenen Headless-Chrome herunter).
 ```bash
 cd projekte/Englisch/2026-12-17_prototype-v1/video
 npm ci
-npx remotion compositions                                   # listet Figurenblatt-Erijon, Kopf-Erijon
-npx remotion still Figurenblatt-Erijon out/figurenblatt.png # Figurenblatt rendern
-npx remotion still Kopf-Erijon out/kopf.png                 # großer Kopf zum Vergleich
-npx remotion studio                                         # Vorschau im Browser (falls möglich)
+npx remotion compositions                                         # listet alle Kompositionen (Gruppe, Figuren, Stile)
+npx remotion still Gruppenbild ../entwuerfe/gruppenbild/Gruppenbild.png
+npx remotion still Kopfvergleich ../entwuerfe/gruppenbild/Kopfvergleich.png
+npx remotion still Alle-Rollen ../entwuerfe/gruppenbild/Alle_Rollen.png
+npx remotion studio                                               # Vorschau im Browser (falls möglich)
 ```
+
+*(Hinweis unter Windows: Wenn der Repo-Pfad sehr lang ist, kann `chrome-headless-shell.exe` das 260-Zeichen-Limit überschreiten – dann hilft ein kurzes Laufwerks-Mapping per `subst`.)*
 
 `out/` und `node_modules/` werden nicht committet. Unter Linux fehlen manchmal Bibliotheken für
 Chrome; dann die Fehlermeldung lesen und die genannten Pakete installieren.
@@ -99,10 +107,11 @@ nicht geklärt** (nicht raten, nachfragen).
 
 ## 6. Nächste Schritte (in dieser Reihenfolge)
 
-1. Umgebung einrichten (Abschnitt 3), `Stil-B-Kopf` und `Stil-B-Labor` ansehen.
-2. Erijons neuen Entwurf mit dem Nutzer abstimmen. Das Polo ist eine zusätzliche Referenz.
-3. Die übrigen Figuren mit ihren eigenen Figurenblättern in Stil B prüfen.
-4. Danach die **Testszene von ca. 30 Sekunden**: Shots 1.06–1.11 aus `drehbuch.md` (Bildschirm
+1. **Gruppenbild & Qualitätsbericht mit dem Nutzer abstimmen** (`entwuerfe/gruppenbild/Gruppenbild.png`, `Kopfvergleich.png`, `Alle_Rollen.png`, `qualitaetsbericht.md`):
+   - Einheitliches Kopf-Körper-Verhältnis und gemeinsames Koordinatensystem für alle 5 Figuren festlegen (damit auch `Blazer.tsx` für Shot 4.34 direkt auf Erijon passt).
+   - Technische Vereinheitlichung (Arm-Semantik links/rechts, `koerperNeigung` an der Hüfte für Duc & Daniel, `kopfDrehung` für Duc & Daniel, Nacht-Kleidung, Blinzel-Schwelle).
+   - Optionale leichte Stil-Harmonisierung (Hände/Daumen in `teile.tsx`, Schatten-Deckkraft und neutrale Lippen zwischen Ben/Lewis und Erijon/Duc/Daniel angleichen – Gesichter und Frisuren bleiben erhalten).
+2. Danach die **Testszene von ca. 30 Sekunden**: Shots 1.06–1.11 aus `drehbuch.md` (Bildschirm
    `INITIALIZING PROTOTYPE V-1...`, POV, V-1 rutscht vom Stuhl, Vance, Assistant, Victor). Sie
    braucht das Labor, alle vier Figuren aus Szene 1 und die Aufnahmen `S1-05` bis `S1-07`.
    Solange die Aufnahmen fehlen: Platzhalter-Timing aus der Zeitschätzung, keine KI-Stimmen
