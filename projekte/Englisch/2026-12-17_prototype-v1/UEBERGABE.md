@@ -48,6 +48,12 @@ video/                           Remotion-Projekt (React → MP4), Remotion 4.0.
 └── src/blaetter/                Figurenblätter aller 5 Darsteller + Gruppenbild.tsx
 entwuerfe/stile/                 Stil B ist verbindlich, siehe stil.md und Stil-B-*.png
 entwuerfe/gruppenbild/           Gruppenbild.png, Kopfvergleich.png, Alle_Rollen.png, qualitaetsbericht.md
+video/src/test30/                Testszene (Komposition "Testszene-30s", Ordner "Testszene"):
+│                                takte.ts (Timing aus den Audiolängen), shots/A–H, Haende.tsx (POV),
+│                                anschluss.ts (Positionen über die Schnitte), stimmen.ts (generiert)
+video/public/platzhalter/        Platzhalterstimmen S1-04a … S1-07 (Piper, KI, nicht final)
+video/public/sfx/                selbst erzeugte Soundeffekte (build/sfx.py)
+Testszene_30s_Platzhalter.mp4    gerenderte Testszene mit Platzhalterstimmen (34 s inkl. Abspann)
 ```
 
 **Wichtig zum aktuellen Stand (17.12.2026):** Alle fünf Charaktere sind in `main` zusammengeführt und in Remotion Studio registriert. Im direkten Vergleich (`entwuerfe/gruppenbild/`) zeigen sich technische und stilistische Unterschiede zwischen den `stilB/`-Figuren (Erijon, Duc, Daniel: Höhe ~778, Kopfskala 0,74, `<g>`) und `Ben.tsx`/`Lewis.tsx` (Höhe ~998, Kopfskala 1,12, `<svg>`). Details und konkrete Verbesserungsvorschläge stehen in `entwuerfe/gruppenbild/qualitaetsbericht.md`.
@@ -115,8 +121,23 @@ Kamera und Stuhlposition. Das Nachtgruppenbild zeigt 4.07. Ben und Erijon unters
 unterschiedlichen Koordinatensysteme über den Maßstab aus. Gesichter und Haare bleiben
 unverändert. Die alten Stiltests sind keine Vorlage für die weitere Raumgestaltung.
 
-**Vor der Testszene die Abnahme des Labors abwarten.** Bisher gibt es nur Standbilder
-und steuerbare Requisiten. Der Filmton und die szenische Animation stehen noch aus.
+## Testszene (Stand 17.12.2026)
+
+Gebaut: Ende von 1.05 („Behold…“, „Hit the switch.“) bis 1.11, dazu ein kurzer Abspann.
+`Testszene_30s_Platzhalter.mp4`, 1920×1080, 30 fps. Ablauf „erst Ton, dann Bild“: Die Länge
+jeder Sprechzeile bestimmt die Shotlänge (`takte.ts`), der Mund folgt der Lautstärke
+(`stimmen.ts`). Neu erzeugen:
+
+```bash
+# Platzhalterstimmen (Piper + Stimmen außerhalb des Repos, Download siehe Kopf des Skripts)
+PIPER=/pfad/zu/piper PIPER_STIMMEN=/pfad/zu/voices python3 build/platzhalter_stimmen.py
+python3 build/sfx.py                                   # Soundeffekte
+cd video && npx remotion render Testszene-30s out/Testszene.mp4 --crf=20
+```
+
+**Echte Stimmen einsetzen:** gleiche Zeilen-IDs, Dateien nach `video/public/stimmen/`, dann
+in `build/platzhalter_stimmen.py` die Quelle umstellen (Hüllkurve und Länge werden genauso
+berechnet) und `stimmen.ts` neu erzeugen. Die Shots passen ihr Timing von selbst an.
 
 ## 6. Nächste Schritte (in dieser Reihenfolge)
 
@@ -124,11 +145,9 @@ und steuerbare Requisiten. Der Filmton und die szenische Animation stehen noch a
    - Einheitliches Kopf-Körper-Verhältnis und gemeinsames Koordinatensystem für alle 5 Figuren festlegen (damit auch `Blazer.tsx` für Shot 4.34 direkt auf Erijon passt).
    - Technische Vereinheitlichung (Arm-Semantik links/rechts, `koerperNeigung` an der Hüfte für Duc & Daniel, `kopfDrehung` für Duc & Daniel, Nacht-Kleidung, Blinzel-Schwelle).
    - Optionale leichte Stil-Harmonisierung (Hände/Daumen in `teile.tsx`, Schatten-Deckkraft und neutrale Lippen zwischen Ben/Lewis und Erijon/Duc/Daniel angleichen – Gesichter und Frisuren bleiben erhalten).
-2. Danach die **Testszene von ca. 30 Sekunden**: Shots 1.06–1.11 aus `drehbuch.md` (Bildschirm
-   `INITIALIZING PROTOTYPE V-1...`, POV, V-1 rutscht vom Stuhl, Vance, Assistant, Victor). Sie
-   braucht das Labor, alle vier Figuren aus Szene 1 und die Aufnahmen `S1-05` bis `S1-07`.
-   Solange die Aufnahmen fehlen: Platzhalter-Timing aus der Zeitschätzung, keine KI-Stimmen
-   als Ersatz für die echten Stimmen ausgeben. Erst wenn die Figuren passen, den ganzen
+2. **Testszene: gebaut** (siehe „Testszene“ oben). Feedback der Gruppe einholen. Danach die
+   ElevenLabs-Stimmen: Key per Credential-Formular der Umgebung (nie im Chat), Einverständnis
+   und eigene Stimmprobe von allen fünf. Erst wenn Stil, Figuren und Stimmen passen, den ganzen
    Film bauen, Shot für Shot als eigene `<Sequence>` (Ablauf: Abschnitt „Videos (Remotion)“ in
    `CLAUDE.md`). Die Regeln unter „Animation rules“ im Drehbuch beachten (Schnitt statt
    Sturz-Animation, keine Ganzkörper-Posen am Boden, Inserts für Hände).
@@ -139,8 +158,10 @@ und steuerbare Requisiten. Der Filmton und die szenische Animation stehen noch a
   Gruppenfoto sind auch Mitschüler, die nicht mitspielen: die nicht verwenden.
 - **Einverständnis:** Alle fünf müssen einverstanden sein, dass Figuren nach ihrem Aussehen
   entstehen.
-- **Stimmen:** Empfehlung an die Gruppe: Rollen selbst einsprechen (Einzelnote hängt laut Skript
-  an der Darstellung). Keine KI-Klone ihrer echten Stimmen. KI-Stimmen höchstens als Platzhalter.
+- **Stimmen:** Die Gruppe hat sich am 17.12.2026 für geklonte eigene Stimmen (ElevenLabs)
+  entschieden. Nur mit Zustimmung jeder Person und nur aus ihrer eigenen Stimmprobe; keine
+  fremden Stimmen klonen. API-Key nie ins Repo. KI-Stimmen im Abspann kennzeichnen.
+  Platzhalterstimmen nur mit klarer Lizenz (`en_GB-alan` ist „All rights reserved“, nicht nehmen).
 - **Lehrkraft:** Es ist noch offen, ob ein Animationsfilm statt Dreh erlaubt ist.
 - **Qualität:** jedes Bild vor dem Zeigen selbst ansehen (nichts abgeschnitten, keine Lücken in
   Formen, keine Artefakte). Abspann mit Quellen und Kennzeichnung der KI-Hilfe einplanen.
@@ -150,6 +171,7 @@ und steuerbare Requisiten. Der Filmton und die szenische Animation stehen noch a
 
 - Klassenstufe, Abgabetermin, wörtliche Aufgabenstellung (bisher nur eine Zusammenfassung)
 - Erlaubt die Lehrkraft Animation statt Dreh? Wie wird die Einzelnote vergeben?
-- Nimmt die Gruppe ihre Stimmen wie in `aufnahmeplan.md` selbst auf? Bis wann?
+- Sind alle fünf mit dem Klonen ihrer Stimme einverstanden? Wann kommen die Stimmproben und
+  der ElevenLabs-Key? Erlaubt die Lehrkraft geklonte Stimmen bei einer Einzelnote für die Darstellung?
 - Welche der zwei eingekreisten Personen auf dem Gruppenfoto ist Erijon, wer ist der andere?
 - Outfit von V-1: helles Shirt mit „V-1“ (bisher), eigenes schwarzes Shirt oder etwas anderes?

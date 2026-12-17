@@ -54,7 +54,9 @@ export function Laptop({ display }: Pick<Technik, "display">) {
                   ))}
                 </>
               )}
-              <path d="M7 52H12" stroke="#76ffcf" strokeWidth="2" />
+              {typeof display === "string" && (
+                <path d="M7 52H12" stroke="#76ffcf" strokeWidth="2" />
+              )}
             </>
           )}
         </svg>

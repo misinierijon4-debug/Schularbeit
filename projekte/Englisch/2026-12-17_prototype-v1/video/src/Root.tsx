@@ -19,10 +19,22 @@ import {
 import { AlleRollen, Gruppenbild, Kopfvergleich } from "./blaetter/Gruppenbild";
 import { KopfTest } from "./blaetter/KopfTest";
 import { Bild, Vergleich } from "./stile/Bilder";
+import { Testszene } from "./test30/Testszene";
+import { gesamt } from "./test30/takte";
 
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      <Folder name="Testszene">
+        <Composition
+          id="Testszene-30s"
+          component={Testszene}
+          width={1920}
+          height={1080}
+          fps={30}
+          durationInFrames={gesamt}
+        />
+      </Folder>
       <LaborOrdner />
       <Folder name="Gruppe">
         <Still id="Gruppenbild" component={Gruppenbild} width={1920} height={1080} />

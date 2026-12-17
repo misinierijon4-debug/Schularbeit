@@ -8,8 +8,18 @@ import { Tisch, type Technik } from "./Tisch";
 
 type Ort = { x: number; y: number; k: number };
 type Rolle = "vance" | "victor" | "assistant" | "v1";
+/** Pose plus figurenspezifische Zusätze (z. B. zaehne, schweissTropfen bei Ben) */
+type RegiePose = Partial<Pose> & Record<string, number | boolean | undefined>;
 type Regie = Partial<
-  Record<Rolle, Partial<Ort> & { pose?: Partial<Pose>; aus?: boolean }>
+  Record<
+    Rolle,
+    Partial<Ort> & {
+      pose?: RegiePose;
+      aus?: boolean;
+      /** Drehung der ganzen Figur in Grad um ihre Hüfte (z. B. V-1 rutscht vom Stuhl) */
+      r?: number;
+    }
+  >
 >;
 export type LaborProps = Partial<Technik> & {
   szene?: "1.01" | "4.07" | "4.32" | "leer";
@@ -20,6 +30,8 @@ export type LaborProps = Partial<Technik> & {
   stuhl?: Partial<Ort> | false;
   kamera?: Partial<Ort>;
   figuren?: Regie;
+  /** Zusätzliche Formen über allem, in Raumkoordinaten (z. B. Lichtreflexe) */
+  vorne?: React.ReactNode;
 };
 const total = { x: 960, y: 540, k: 1 };
 export function Labor({
@@ -31,6 +43,7 @@ export function Labor({
   stuhl = {},
   kamera,
   figuren = {},
+  vorne,
   lampe = n,
   winkel = 0,
   kabel = szene !== "4.32",
@@ -49,9 +62,9 @@ export function Labor({
   const ende = szene === "4.32",
     start = szene === "1.01";
   const person = (rolle: Rolle, ort: Ort, inhalt: React.ReactNode) => {
-    const { x, y, k, aus } = { ...ort, ...figuren[rolle] };
+    const { x, y, k, aus, r = 0 } = { ...ort, ...figuren[rolle] };
     return szene === "leer" || aus ? null : (
-      <g transform={`translate(${x} ${y}) scale(${k})`}>
+      <g transform={`translate(${x} ${y}) scale(${k}) rotate(${r} 0 -340)`}>
         <ellipse rx="139" ry="17" fill={p.schatten} opacity=".63" />
         {inhalt}
       </g>
@@ -173,6 +186,7 @@ export function Labor({
         />,
       )}
       <Tisch {...{ p, lampe, winkel, kabel, led, display, buch }} />
+      {vorne}
     </svg>
   );
 }
