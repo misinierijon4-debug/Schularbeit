@@ -1,5 +1,7 @@
 # Prototype V-1 – drei Stilproben
 
+**Gewählt am 17.12.2026 · [Stil B – verbindlich für alle Figuren](stil.md)**
+
 [Stilvergleich](Stilvergleich.png) · 1920 × 1080 · Skript v4
 
 Oben steht jeweils das Labor aus 1.01, darunter Erijon links neutral und rechts kalt. Der schmale Ausschnitt unten zeigt den Blick aus 4.21. Im vollständigen Nachtbild sieht man, wie V-1 für einen Moment Hoffnung schöpft, als er die LED von V-2 sieht. Die drei stummen Bewegungsproben für 1.08 dauern je drei Sekunden bei 30 Bildern pro Sekunde.

@@ -41,7 +41,7 @@ video/                      Remotion-Projekt (React → MP4), Remotion 4.0.550
 ├── src/figuren/formen.ts   Hilfen: Strähnen (spitz zulaufende Bänder), glatte Linien
 ├── src/figuren/erijon.tsx  Erijon: Farben, Outfits (V-1, Alltag), Haare hinten/vorne
 └── src/blaetter/           Figurenblatt (Ganzkörper, 6 Ausdrücke, Mundformen), Kopf-Test
-entwuerfe/                  gerendertes Figurenblatt v2 (aktueller Stand zum Anschauen)
+entwuerfe/stile/            Stil B ist verbindlich, siehe stil.md und Stil-B-*.png
 ```
 
 Koordinaten der Figur: Fußmitte = (0,0), y nach oben negativ, Augen bei y ≈ -862, Kinn -756.
@@ -68,27 +68,14 @@ Remotion-Wissen steht in `.claude/skills/remotion-*/SKILL.md` (Einstieg:
 `remotion-best-practices`). Diese Dateien bitte lesen, bevor du Remotion-Code schreibst
 (z. B. Animationen nur über `useCurrentFrame()` + `interpolate()`, keine CSS-Animationen).
 
-## 4. Rückmeldung des Nutzers (wichtig!)
+## 4. Stilentscheidung vom 17.12.2026
 
-Der Nutzer ist **sehr unzufrieden** mit den bisherigen Figuren:
-
-- v1: Haare als runder Lockenhelm, Gesicht zu rund („zu viel Gesichtsfett“), kein Scheitel.
-- v2 (aktueller Stand, `entwuerfe/`): Mittelscheitel und schmaleres Gesicht eingebaut, aber
-  **„Meine Haare sehen nicht gut aus und man erkennt mich gefühlt nicht.“**
-
-Ehrliche Einschätzung des bisherigen Ansatzes: Haare und Gesicht sind komplett aus Code-Pfaden
-zusammengesetzt (Kreise, Bänder). Das wirkt generisch, die Haare sehen wie eine Haube aus statt
-wie lockere, wellige Strähnen. Du darfst den Ansatz **grundlegend ändern**, zum Beispiel:
-
-- Haare als sorgfältig gezeichnete SVG-Ebenen (Grundform, Strähnen-Büschel mit Mitteltönen,
-  Glanzlichter, einzelne abstehende Locken), Form direkt am Foto abgeglichen.
-- Oder, falls du ein Bildmodell hast: einen stilisierten Figurenentwurf aus den Fotos erzeugen
-  und ihn danach in animierbare Teile zerlegen (Kopf, Haare, Augen, Mundformen, Körper, Arme)
-  als SVG oder PNG-Ebenen. **Fotos nur mit Zustimmung des Nutzers an externe Dienste geben.**
-- Prüfe die Ähnlichkeit immer im direkten Vergleich: Fotoausschnitt neben der Figur im gleichen
-  Maßstab rendern (nur lokal, nicht committen) und selbst ansehen, bevor du dem Nutzer etwas zeigst.
-
-Alle fünf Figuren müssen am Ende **im gleichen Stil** sein.
+**Stil B – Flächengrafik gilt für alle Figuren und Rollen.** Vor dem Zeichnen die
+[verbindlichen Stilvorgaben](entwuerfe/stile/stil.md) lesen. Die alten Figurenblätter
+v2 und v3 dokumentieren frühere Entwürfe. Der Nutzer fand die Haare zu haubenartig
+und die Ähnlichkeit zu gering. Bei V-1 besonders die Lockensilhouette am Foto prüfen.
+Foto und Figur nur lokal im gleichen Maßstab nebeneinander prüfen. Den Vergleich nie committen.
+Die Stilwahl ist beschlossen, die persönliche Ähnlichkeit ist noch offen.
 
 ## 5. Erijon (V-1): Merkmale aus seinen Fotos
 
@@ -112,17 +99,17 @@ nicht geklärt** (nicht raten, nachfragen).
 
 ## 6. Nächste Schritte (in dieser Reihenfolge)
 
-1. Umgebung einrichten (Abschnitt 3), Figurenblatt rendern, `entwuerfe/` ansehen.
+1. Umgebung einrichten (Abschnitt 3), `Stil-B-Kopf` und `Stil-B-Labor` ansehen.
 2. Erijons Fotos vom Nutzer holen und die Figur so überarbeiten, dass er sich wiedererkennt.
    Schwerpunkt: Haare. Dem Nutzer ein Figurenblatt zeigen und gezielt nach Rückmeldung fragen.
-3. Erst wenn Erijon passt: die anderen vier Personen nach ihren Fotos (der Nutzer schickt sie),
+3. Erst wenn Erijon passt: die anderen vier Personen in Stil B nach ihren Fotos (der Nutzer schickt sie),
    je ein Figurenblatt, jeweils Rückmeldung einholen. Den Figuren-Code dafür verallgemeinern
    (pro Person eine Datei wie `erijon.tsx`, Figurenblatt mit Person als Prop).
 4. Danach die **Testszene von ca. 30 Sekunden**: Shots 1.06–1.11 aus `drehbuch.md` (Bildschirm
    `INITIALIZING PROTOTYPE V-1...`, POV, V-1 rutscht vom Stuhl, Vance, Assistant, Victor). Sie
    braucht das Labor, alle vier Figuren aus Szene 1 und die Aufnahmen `S1-05` bis `S1-07`.
    Solange die Aufnahmen fehlen: Platzhalter-Timing aus der Zeitschätzung, keine KI-Stimmen
-   als Ersatz für die echten Stimmen ausgeben. Erst wenn Stil und Figuren passen, den ganzen
+   als Ersatz für die echten Stimmen ausgeben. Erst wenn die Figuren passen, den ganzen
    Film bauen, Shot für Shot als eigene `<Sequence>` (Ablauf: Abschnitt „Videos (Remotion)“ in
    `CLAUDE.md`). Die Regeln unter „Animation rules“ im Drehbuch beachten (Schnitt statt
    Sturz-Animation, keine Ganzkörper-Posen am Boden, Inserts für Hände).

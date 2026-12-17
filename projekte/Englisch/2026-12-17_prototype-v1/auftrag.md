@@ -53,7 +53,7 @@ Lewis 132. Offen: Wie wird die Einzelnote vergeben, wenn man die Gruppe im Anima
 
 ## Entscheidungen für die Animation
 
-- Figuren sehen den fünf Gruppenmitgliedern ähnlich: flacher 2D-Stil, erkennbar an Frisur,
+- Figuren sehen den fünf Gruppenmitgliedern ähnlich: [Stil B – Flächengrafik](entwuerfe/stile/stil.md), erkennbar an Frisur,
   Haarfarbe, Hautton, Brille/Bart, Statur und Kleidung. Vorlage sind Fotos der Gruppe.
 - Fotos bleiben **außerhalb des Repos** (Ordner `referenzfotos/` wird nicht committet), alle fünf
   müssen einverstanden sein. Committet werden nur die gezeichneten Figuren.
