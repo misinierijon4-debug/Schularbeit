@@ -1,0 +1,37 @@
+{
+  "name": "Prototype-V1-Szene-4.mp4",
+  "bytes": 33167676,
+  "sha256": "ce4d40d6bdd8f14df25b5e302da816b9d42ac3bc468b74e64fc1645aa8924243",
+  "parts": [
+    {
+      "file": "Prototype-V1-Szene-4.mp4.part01",
+      "sha256": "eaa7cb6d33684088bb6a6533b03ea06f67cbfc31524d3bb20ecb68c4ff40e779",
+      "bytes": 6000000
+    },
+    {
+      "file": "Prototype-V1-Szene-4.mp4.part02",
+      "sha256": "1204461b2c723c1c9c777b57d3afbe6f38a0d057958e3cfe03c820bda1f75d08",
+      "bytes": 6000000
+    },
+    {
+      "file": "Prototype-V1-Szene-4.mp4.part03",
+      "sha256": "4af4928b11641e161531395e564c4bc23d56c8a8e645775bc3cb949af7c737a2",
+      "bytes": 6000000
+    },
+    {
+      "file": "Prototype-V1-Szene-4.mp4.part04",
+      "sha256": "e68bce81eb5694d1fd6bde25f10ea9eeec19c58b7ff86f1c5bc10874c4ca7c6b",
+      "bytes": 6000000
+    },
+    {
+      "file": "Prototype-V1-Szene-4.mp4.part05",
+      "sha256": "adb8a85a566ac415ddf6adf4e5cff04d52ed7001f860a7164ac3dd68eacfa250",
+      "bytes": 6000000
+    },
+    {
+      "file": "Prototype-V1-Szene-4.mp4.part06",
+      "sha256": "54f1725130550f53abaddb01851ec440ec38ad3891cf1dfa243e089a5c350e92",
+      "bytes": 3167676
+    }
+  ]
+}

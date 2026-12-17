@@ -1,0 +1,313 @@
+{
+  "master": "Prototype-V1-Szene-4.mp4",
+  "master_sha256": "2102d6aa100afc7fc585924ac9ff4c3d9dc0befc6feefc972632d7c8e7bb8a13",
+  "decoded_picture_count": 6399,
+  "identical_rgb_frames": 6399,
+  "native_png_count_across_parts": 6399,
+  "directly_viewed_on_current_parts": 3216,
+  "viewed_on_identical_prior_pixels_only": 3183,
+  "parts": [
+    {
+      "source": "PartA-final-1080.mp4",
+      "source_sha256": "444550ea8bd638264617e3d5e8f68a6f810833fe5e630cbb7e87130e3eedc739",
+      "global_range": [
+        0,
+        1775
+      ],
+      "native_pngs": 1776,
+      "ledger": "../S4-A-1080",
+      "rgb_sha256_per_frame_verified": true,
+      "manual_visual_frames": 1776,
+      "directly_checked_on_this_part": 1776,
+      "checked_on_identical_prior_pixels_only": 0,
+      "linked_prior_source_shas": [],
+      "manual_entries": 33,
+      "linked_prior_evidence_entries": 0
+    },
+    {
+      "source": "PartB-r3-spliced-1080.mp4",
+      "source_sha256": "f8477cd6dac40a621842c0e92ef21af551d552555aa619b4af8db452c5b0191c",
+      "global_range": [
+        1776,
+        3777
+      ],
+      "native_pngs": 2002,
+      "ledger": "../S4-B-1080-r3",
+      "rgb_sha256_per_frame_verified": true,
+      "manual_visual_frames": 2002,
+      "directly_checked_on_this_part": 104,
+      "checked_on_identical_prior_pixels_only": 1898,
+      "linked_prior_source_shas": [
+        "5f0f96d90ca4694d2c8886bc65c0be94326dbf11c1bdff9505a09f8bb7555a8b",
+        "ba29ff56353904ad7ca981d9d6138d8c64dc742a27f031bccbe90a95f583a642"
+      ],
+      "manual_entries": 34,
+      "linked_prior_evidence_entries": 18
+    },
+    {
+      "source": "PartC-final-1080.mp4",
+      "source_sha256": "cc24be1eda38260378335cdb453e87d6738792c0e0ca9f5f65c7541b550c546f",
+      "global_range": [
+        3778,
+        4991
+      ],
+      "native_pngs": 1214,
+      "ledger": "../S4-C-1080",
+      "rgb_sha256_per_frame_verified": true,
+      "manual_visual_frames": 1214,
+      "directly_checked_on_this_part": 1214,
+      "checked_on_identical_prior_pixels_only": 0,
+      "linked_prior_source_shas": [],
+      "manual_entries": 26,
+      "linked_prior_evidence_entries": 0
+    },
+    {
+      "source": "PartD-final-r3-1080.mp4",
+      "source_sha256": "1ff95632edce00727b94620fcf99367e1773a5cb5a39363fe339a56b3519ad46",
+      "global_range": [
+        4992,
+        6398
+      ],
+      "native_pngs": 1407,
+      "ledger": "../S4-D-1080-r3",
+      "rgb_sha256_per_frame_verified": true,
+      "manual_visual_frames": 1407,
+      "directly_checked_on_this_part": 122,
+      "checked_on_identical_prior_pixels_only": 1285,
+      "linked_prior_source_shas": [
+        "3028f681e4863111fa6babd2ad1a726843030586c498be6fb7681b8ec69c88b6"
+      ],
+      "manual_entries": 44,
+      "linked_prior_evidence_entries": 33
+    }
+  ],
+  "manual_visual_frames": 6399,
+  "seen_at_native_size": [
+    [
+      146,
+      148
+    ],
+    [
+      438,
+      440
+    ],
+    [
+      487,
+      489
+    ],
+    [
+      523,
+      525
+    ],
+    [
+      551,
+      553
+    ],
+    [
+      1015,
+      1015
+    ],
+    [
+      1056,
+      1056
+    ],
+    [
+      1111,
+      1111
+    ],
+    [
+      1177,
+      1177
+    ],
+    [
+      1248,
+      1250
+    ],
+    [
+      1268,
+      1270
+    ],
+    [
+      1712,
+      1714
+    ],
+    [
+      1775,
+      1775
+    ],
+    [
+      1805,
+      1807
+    ],
+    [
+      1817,
+      1817
+    ],
+    [
+      1948,
+      1950
+    ],
+    [
+      1995,
+      1997
+    ],
+    [
+      2471,
+      2473
+    ],
+    [
+      2706,
+      2706
+    ],
+    [
+      2738,
+      2738
+    ],
+    [
+      2819,
+      2821
+    ],
+    [
+      3144,
+      3146
+    ],
+    [
+      3595,
+      3597
+    ],
+    [
+      3785,
+      3787
+    ],
+    [
+      3800,
+      3802
+    ],
+    [
+      3833,
+      3835
+    ],
+    [
+      3892,
+      3894
+    ],
+    [
+      4103,
+      4105
+    ],
+    [
+      4133,
+      4135
+    ],
+    [
+      4208,
+      4210
+    ],
+    [
+      4493,
+      4495
+    ],
+    [
+      4748,
+      4750
+    ],
+    [
+      5020,
+      5022
+    ],
+    [
+      5205,
+      5207
+    ],
+    [
+      5319,
+      5321
+    ],
+    [
+      5439,
+      5441
+    ],
+    [
+      5733,
+      5735
+    ],
+    [
+      5757,
+      5759
+    ],
+    [
+      5770,
+      5770
+    ],
+    [
+      5802,
+      5802
+    ],
+    [
+      5892,
+      5894
+    ],
+    [
+      5898,
+      5900
+    ],
+    [
+      5921,
+      5923
+    ],
+    [
+      5925,
+      5927
+    ],
+    [
+      5984,
+      5986
+    ],
+    [
+      6057,
+      6059
+    ],
+    [
+      6290,
+      6292
+    ]
+  ],
+  "compared_as_adjacent_sequence": [
+    [
+      72,
+      828
+    ],
+    [
+      1251,
+      1309
+    ],
+    [
+      1692,
+      2386
+    ],
+    [
+      2470,
+      2606
+    ],
+    [
+      2749,
+      5360
+    ],
+    [
+      5385,
+      5647
+    ],
+    [
+      5720,
+      6302
+    ]
+  ],
+  "seen_in_realtime_motion": [],
+  "machine_only_frames": 0,
+  "machine_only_ranges": [],
+  "open_visual_defects": [],
+  "unapproved_machine_events": [],
+  "critical_review_open": {},
+  "framewise_visual_gate": "passed",
+  "note": "Rendered master and parts match every normalized RGB24 picture byte for byte. Manual review was performed on the identified part files or their individually verified identical pictures in the listed earlier revisions; this comparison does not imply any extra viewing, soundtrack approval, or a full native-resolution inspection of all frames."
+}

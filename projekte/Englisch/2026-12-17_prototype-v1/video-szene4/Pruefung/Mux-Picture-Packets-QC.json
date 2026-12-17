@@ -1,0 +1,5 @@
+{
+  "video_packets": 6399,
+  "packet_stream_and_timestamp_mismatches": [],
+  "note": "Complete compressed H.264 packet integrity and exact timestamps. Distinct from decoded RGB comparison."
+}
