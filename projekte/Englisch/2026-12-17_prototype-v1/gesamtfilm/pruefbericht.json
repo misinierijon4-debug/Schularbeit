@@ -1,0 +1,529 @@
+{
+ "film": "Prototype-V1-Gesamtfilm.mp4",
+ "groesse_mb": 141.1,
+ "dauer_s": 719.466667,
+ "video": {
+  "codec_name": "h264",
+  "codec_type": "video",
+  "width": 1920,
+  "height": 1080,
+  "pix_fmt": "yuv420p",
+  "r_frame_rate": "30/1",
+  "avg_frame_rate": "30/1",
+  "duration": "719.466667",
+  "nb_read_frames": "21584"
+ },
+ "audio": {
+  "codec_name": "aac",
+  "codec_type": "audio",
+  "sample_rate": "48000",
+  "channels": 2,
+  "r_frame_rate": "0/0",
+  "avg_frame_rate": "0/0",
+  "duration": "719.466000",
+  "nb_read_frames": "33725"
+ },
+ "lufs": -15.1,
+ "true_peak_dbfs": -1.4,
+ "mono_verlust_lu": -0.16,
+ "ton_sync": [
+  {
+   "teil": "s1",
+   "zeit_s": 2.0,
+   "versatz_ms": 0.0,
+   "korrelation": 0.9995
+  },
+  {
+   "teil": "s1",
+   "zeit_s": 77.65,
+   "versatz_ms": 0.0,
+   "korrelation": 0.9998
+  },
+  {
+   "teil": "s2",
+   "zeit_s": 157.3,
+   "versatz_ms": 0.0,
+   "korrelation": 0.9997
+  },
+  {
+   "teil": "s2",
+   "zeit_s": 193.97,
+   "versatz_ms": 0.0,
+   "korrelation": 0.9999
+  },
+  {
+   "teil": "pause",
+   "zeit_s": 234.63,
+   "versatz_ms": 0.0,
+   "korrelation": 0.9972
+  },
+  {
+   "teil": "pause",
+   "zeit_s": 232.88,
+   "versatz_ms": 0.0,
+   "korrelation": 0.9978
+  },
+  {
+   "teil": "s3",
+   "zeit_s": 235.13,
+   "versatz_ms": 0.0,
+   "korrelation": 0.9976
+  },
+  {
+   "teil": "s3",
+   "zeit_s": 329.38,
+   "versatz_ms": 0.0,
+   "korrelation": 0.9996
+  },
+  {
+   "teil": "s4",
+   "zeit_s": 427.63,
+   "versatz_ms": 0.0,
+   "korrelation": 0.9997
+  },
+  {
+   "teil": "s4",
+   "zeit_s": 558.95,
+   "versatz_ms": 0.0,
+   "korrelation": 0.9997
+  },
+  {
+   "teil": "abspann",
+   "zeit_s": 706.37,
+   "versatz_ms": 0.0,
+   "korrelation": 0.9999
+  }
+ ],
+ "lippensynchron": [
+  {
+   "zeile": "S1-01",
+   "versatz_ms": 0.02,
+   "korrelation": 0.946
+  },
+  {
+   "zeile": "S1-02",
+   "versatz_ms": 0.02,
+   "korrelation": 0.954
+  },
+  {
+   "zeile": "S1-03",
+   "versatz_ms": 0.04,
+   "korrelation": 0.927
+  },
+  {
+   "zeile": "S1-04",
+   "versatz_ms": 0.02,
+   "korrelation": 0.946
+  },
+  {
+   "zeile": "S1-05",
+   "versatz_ms": 0.02,
+   "korrelation": 0.943
+  },
+  {
+   "zeile": "S1-06",
+   "versatz_ms": 0.02,
+   "korrelation": 0.93
+  },
+  {
+   "zeile": "S1-07",
+   "versatz_ms": 0.02,
+   "korrelation": 0.939
+  },
+  {
+   "zeile": "S1-08",
+   "versatz_ms": 0.0,
+   "korrelation": 0.946
+  },
+  {
+   "zeile": "S1-09",
+   "versatz_ms": 0.0,
+   "korrelation": 0.95
+  },
+  {
+   "zeile": "S1-10",
+   "versatz_ms": 0.02,
+   "korrelation": 0.947
+  },
+  {
+   "zeile": "S1-11",
+   "versatz_ms": 0.0,
+   "korrelation": 0.963
+  },
+  {
+   "zeile": "S1-12",
+   "versatz_ms": 0.02,
+   "korrelation": 0.916
+  },
+  {
+   "zeile": "S1-13",
+   "versatz_ms": 0.02,
+   "korrelation": 0.918
+  },
+  {
+   "zeile": "S1-X1",
+   "versatz_ms": 0.02,
+   "korrelation": 0.926
+  },
+  {
+   "zeile": "S2-01",
+   "versatz_ms": 0.02,
+   "korrelation": 0.935
+  },
+  {
+   "zeile": "S2-02",
+   "versatz_ms": 0.02,
+   "korrelation": 0.893
+  },
+  {
+   "zeile": "S2-03",
+   "versatz_ms": 0.02,
+   "korrelation": 0.96
+  },
+  {
+   "zeile": "S2-04",
+   "versatz_ms": 0.02,
+   "korrelation": 0.967
+  },
+  {
+   "zeile": "S2-05",
+   "versatz_ms": 0.06,
+   "korrelation": 0.879
+  },
+  {
+   "zeile": "S2-06",
+   "versatz_ms": 0.02,
+   "korrelation": 0.968
+  },
+  {
+   "zeile": "S2-07",
+   "versatz_ms": 0.04,
+   "korrelation": 0.959
+  },
+  {
+   "zeile": "S2-08",
+   "versatz_ms": 0.02,
+   "korrelation": 0.958
+  },
+  {
+   "zeile": "S2-09",
+   "versatz_ms": 0.02,
+   "korrelation": 0.959
+  },
+  {
+   "zeile": "S2-10",
+   "versatz_ms": 0.02,
+   "korrelation": 0.94
+  },
+  {
+   "zeile": "S2-11",
+   "versatz_ms": 0.02,
+   "korrelation": 0.872
+  },
+  {
+   "zeile": "S3-01",
+   "versatz_ms": 0.02,
+   "korrelation": 0.966
+  },
+  {
+   "zeile": "S3-02",
+   "versatz_ms": 0.02,
+   "korrelation": 0.869
+  },
+  {
+   "zeile": "S3-03",
+   "versatz_ms": 0.04,
+   "korrelation": 0.977
+  },
+  {
+   "zeile": "S3-04",
+   "versatz_ms": 0.02,
+   "korrelation": 0.89
+  },
+  {
+   "zeile": "S3-05",
+   "versatz_ms": 0.04,
+   "korrelation": 0.966
+  },
+  {
+   "zeile": "S3-06",
+   "versatz_ms": 0.04,
+   "korrelation": 0.881
+  },
+  {
+   "zeile": "S3-07",
+   "versatz_ms": 0.02,
+   "korrelation": 0.971
+  },
+  {
+   "zeile": "S3-08",
+   "versatz_ms": 0.02,
+   "korrelation": 0.94
+  },
+  {
+   "zeile": "S3-09",
+   "versatz_ms": 0.02,
+   "korrelation": 0.959
+  },
+  {
+   "zeile": "S3-10",
+   "versatz_ms": 0.04,
+   "korrelation": 0.881
+  },
+  {
+   "zeile": "S3-11",
+   "versatz_ms": 0.04,
+   "korrelation": 0.967
+  },
+  {
+   "zeile": "S3-12",
+   "versatz_ms": 0.02,
+   "korrelation": 0.977
+  },
+  {
+   "zeile": "S3-13",
+   "versatz_ms": 0.02,
+   "korrelation": 0.972
+  },
+  {
+   "zeile": "S3-14",
+   "versatz_ms": 0.02,
+   "korrelation": 0.964
+  },
+  {
+   "zeile": "S3-15",
+   "versatz_ms": 0.02,
+   "korrelation": 0.977
+  },
+  {
+   "zeile": "S3-16",
+   "versatz_ms": 0.02,
+   "korrelation": 0.98
+  },
+  {
+   "zeile": "S3-17",
+   "versatz_ms": 0.02,
+   "korrelation": 0.957
+  },
+  {
+   "zeile": "S3-18",
+   "versatz_ms": 0.02,
+   "korrelation": 0.965
+  },
+  {
+   "zeile": "S3-19",
+   "versatz_ms": 0.02,
+   "korrelation": 0.9
+  },
+  {
+   "zeile": "S3-20",
+   "versatz_ms": 0.02,
+   "korrelation": 0.942
+  },
+  {
+   "zeile": "S3-21",
+   "versatz_ms": 0.04,
+   "korrelation": 0.912
+  },
+  {
+   "zeile": "S3-22",
+   "versatz_ms": 0.02,
+   "korrelation": 0.936
+  },
+  {
+   "zeile": "S3-23",
+   "versatz_ms": 0.02,
+   "korrelation": 0.951
+  },
+  {
+   "zeile": "S4-01",
+   "versatz_ms": 0.02,
+   "korrelation": 0.936
+  },
+  {
+   "zeile": "S4-02",
+   "versatz_ms": 0.02,
+   "korrelation": 0.919
+  },
+  {
+   "zeile": "S4-03",
+   "versatz_ms": 0.02,
+   "korrelation": 0.863
+  },
+  {
+   "zeile": "S4-04",
+   "versatz_ms": 0.04,
+   "korrelation": 0.836
+  },
+  {
+   "zeile": "S4-05",
+   "versatz_ms": 0.02,
+   "korrelation": 0.926
+  },
+  {
+   "zeile": "S4-06",
+   "versatz_ms": 0.02,
+   "korrelation": 0.855
+  },
+  {
+   "zeile": "S4-07",
+   "versatz_ms": 0.02,
+   "korrelation": 0.935
+  },
+  {
+   "zeile": "S4-08",
+   "versatz_ms": 0.02,
+   "korrelation": 0.913
+  },
+  {
+   "zeile": "S4-09",
+   "versatz_ms": 0.04,
+   "korrelation": 0.865
+  },
+  {
+   "zeile": "S4-10",
+   "versatz_ms": 0.02,
+   "korrelation": 0.937
+  },
+  {
+   "zeile": "S4-11",
+   "versatz_ms": 0.02,
+   "korrelation": 0.878
+  },
+  {
+   "zeile": "S4-12",
+   "versatz_ms": 0.02,
+   "korrelation": 0.893
+  },
+  {
+   "zeile": "S4-13",
+   "versatz_ms": 0.0,
+   "korrelation": 0.914
+  },
+  {
+   "zeile": "S4-14",
+   "versatz_ms": 0.0,
+   "korrelation": 0.953
+  },
+  {
+   "zeile": "S4-15",
+   "versatz_ms": 0.02,
+   "korrelation": 0.927
+  },
+  {
+   "zeile": "S4-16",
+   "versatz_ms": 0.02,
+   "korrelation": 0.93
+  },
+  {
+   "zeile": "S4-17",
+   "versatz_ms": 0.0,
+   "korrelation": 0.946
+  },
+  {
+   "zeile": "S4-18",
+   "versatz_ms": 0.0,
+   "korrelation": 0.946
+  },
+  {
+   "zeile": "S4-19",
+   "versatz_ms": 0.02,
+   "korrelation": 0.911
+  },
+  {
+   "zeile": "S4-20",
+   "versatz_ms": 0.02,
+   "korrelation": 0.876
+  },
+  {
+   "zeile": "S4-21",
+   "versatz_ms": 0.02,
+   "korrelation": 0.924
+  },
+  {
+   "zeile": "S4-22",
+   "versatz_ms": 0.04,
+   "korrelation": 0.916
+  },
+  {
+   "zeile": "S4-23",
+   "versatz_ms": 0.02,
+   "korrelation": 0.886
+  },
+  {
+   "zeile": "S4-24",
+   "versatz_ms": 0.04,
+   "korrelation": 0.82
+  },
+  {
+   "zeile": "S4-25",
+   "versatz_ms": 0.02,
+   "korrelation": 0.94
+  },
+  {
+   "zeile": "S4-26",
+   "versatz_ms": 0.04,
+   "korrelation": 0.895
+  },
+  {
+   "zeile": "S4-27",
+   "versatz_ms": 0.02,
+   "korrelation": 0.929
+  },
+  {
+   "zeile": "S4-28",
+   "versatz_ms": 0.02,
+   "korrelation": 0.887
+  },
+  {
+   "zeile": "S4-29",
+   "versatz_ms": 0.02,
+   "korrelation": 0.908
+  },
+  {
+   "zeile": "S4-30",
+   "versatz_ms": 0.02,
+   "korrelation": 0.85
+  },
+  {
+   "zeile": "S4-31",
+   "versatz_ms": 0.02,
+   "korrelation": 0.849
+  },
+  {
+   "zeile": "S4-32",
+   "versatz_ms": 0.0,
+   "korrelation": 0.703
+  },
+  {
+   "zeile": "S4-33",
+   "versatz_ms": 0.0,
+   "korrelation": 0.942
+  },
+  {
+   "zeile": "S4-34",
+   "versatz_ms": 0.02,
+   "korrelation": 0.876
+  }
+ ],
+ "schwarz": [
+  {
+   "von": 232.3,
+   "bis": 233.2
+  },
+  {
+   "von": 425.633,
+   "bis": 428.633
+  },
+  {
+   "von": 687.8,
+   "bis": 698.5
+  },
+  {
+   "von": 715.4,
+   "bis": 719.433
+  }
+ ],
+ "fehler": [],
+ "bestanden": true
+}
