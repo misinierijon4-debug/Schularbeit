@@ -1,0 +1,32 @@
+{
+  "Export/Prototype-V1-Szene-1-Ueberarbeitet-R2.mp4": {
+    "parts": [
+      "Medien/Prototype-V1-Szene-1-Ueberarbeitet-R2.mp4.part01",
+      "Medien/Prototype-V1-Szene-1-Ueberarbeitet-R2.mp4.part02",
+      "Medien/Prototype-V1-Szene-1-Ueberarbeitet-R2.mp4.part03",
+      "Medien/Prototype-V1-Szene-1-Ueberarbeitet-R2.mp4.part04",
+      "Medien/Prototype-V1-Szene-1-Ueberarbeitet-R2.mp4.part05",
+      "Medien/Prototype-V1-Szene-1-Ueberarbeitet-R2.mp4.part06"
+    ],
+    "packed_sha256": "f6fb7d1ac7e27a11bc6a412551eddf2fb07e0cdb1e63802ab8b1869e2b978a68",
+    "sha256": "f6fb7d1ac7e27a11bc6a412551eddf2fb07e0cdb1e63802ab8b1869e2b978a68",
+    "bytes": 28984324,
+    "zip": false
+  },
+  "public/ton/Szene1.wav": {
+    "parts": [
+      "Medien/Stereo-Mix.zip.part01",
+      "Medien/Stereo-Mix.zip.part02",
+      "Medien/Stereo-Mix.zip.part03",
+      "Medien/Stereo-Mix.zip.part04",
+      "Medien/Stereo-Mix.zip.part05",
+      "Medien/Stereo-Mix.zip.part06",
+      "Medien/Stereo-Mix.zip.part07",
+      "Medien/Stereo-Mix.zip.part08"
+    ],
+    "packed_sha256": "7fcee4e38398941f2bb60c9dc9c188df062c20707e1b8a9566b201e91c2e88c8",
+    "sha256": "97477ab187fec02ccbdf818076a362dfbeef12583d8e7d49882e452511744d75",
+    "bytes": 44724102,
+    "zip": true
+  }
+}

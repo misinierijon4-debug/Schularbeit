@@ -1,0 +1,146 @@
+{
+  "source_file": "Prototype-V1-Szene-1-Ueberarbeitet-R2.mp4",
+  "source_relative_to_review": "../../Prototype-V1-Szene-1-Ueberarbeitet-R2.mp4",
+  "source_sha256": "f6fb7d1ac7e27a11bc6a412551eddf2fb07e0cdb1e63802ab8b1869e2b978a68",
+  "cue_sha256": "2beee96ae7db67dbbb7ee258240cd829c44323411b0419625ffd173af4ec18bc",
+  "role": "revision",
+  "encoded_fps": 24,
+  "native_size": [
+    1920,
+    1080
+  ],
+  "time_base": "1/24000",
+  "source_frames": 3727,
+  "source_global_offset": 0,
+  "expected_full_encoded_frames": 3727,
+  "coverage": [
+    0,
+    3726
+  ],
+  "audio_stream_codecs": [
+    "aac"
+  ],
+  "placeholder_ranges": [],
+  "native_frame_mapping": "exact encoded IDs; authored 24fps labels nearest in movie time",
+  "complete": true,
+  "decoded_frames": 3727,
+  "board_count": 233,
+  "placeholder_frames": 0,
+  "non_placeholder_frames": 3727,
+  "picture_rgb_hash_manifest_sha256": "2762d86bcc2d8e596c0b29e10fcbbeda7e8c6f4c2295c313e348250404a0f61c",
+  "shot_ranges": {
+    "1": [
+      0,
+      119
+    ],
+    "2": [
+      120,
+      339
+    ],
+    "3": [
+      340,
+      634
+    ],
+    "4": [
+      635,
+      884
+    ],
+    "5": [
+      885,
+      1350
+    ],
+    "6": [
+      1351,
+      1422
+    ],
+    "7": [
+      1423,
+      1542
+    ],
+    "8": [
+      1543,
+      1614
+    ],
+    "9": [
+      1615,
+      1738
+    ],
+    "10": [
+      1739,
+      1894
+    ],
+    "11": [
+      1895,
+      2040
+    ],
+    "12": [
+      2041,
+      2160
+    ],
+    "13": [
+      2161,
+      2208
+    ],
+    "14": [
+      2209,
+      2256
+    ],
+    "15": [
+      2257,
+      2378
+    ],
+    "16": [
+      2379,
+      2510
+    ],
+    "17": [
+      2511,
+      2674
+    ],
+    "18": [
+      2675,
+      2722
+    ],
+    "19": [
+      2723,
+      2914
+    ],
+    "20": [
+      2915,
+      3034
+    ],
+    "21": [
+      3035,
+      3335
+    ],
+    "22": [
+      3336,
+      3407
+    ],
+    "23": [
+      3408,
+      3600
+    ],
+    "24": [
+      3601,
+      3726
+    ]
+  },
+  "critical_shots": {
+    "2": "Victor–Vance Blickachsen",
+    "5": "Schalter, V-2, Entertaste",
+    "7": "Aufwachen und beide Hände",
+    "8": "Sturz, Füße und Aufprall",
+    "12": "Aufstehen und Gewichtsverlagerung",
+    "13": "Uhrgriff im Insert",
+    "14": "Uhr und Blickkontakt",
+    "16": "Imitation, Stolpern, Lewis und Griff",
+    "17": "Schub, Handkontakt und Sturzrichtung",
+    "19": "Victors Wendung zu V‑1",
+    "20": "Handangebot und Atem",
+    "21": "Vance, Knopf und Tür",
+    "22": "Abgelehnte Hand",
+    "23": "Blick weg / Anschluss",
+    "24": "Reaktion auf it und sinkende Hand"
+  }
+}

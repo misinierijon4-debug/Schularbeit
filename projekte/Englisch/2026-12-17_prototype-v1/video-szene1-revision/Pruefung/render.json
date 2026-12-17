@@ -1,0 +1,22 @@
+{
+  "engine": "S1 exact CFR stream-copy picture splice",
+  "source_frame_range": [
+    0,
+    3726
+  ],
+  "source_total_frames": 3727,
+  "fps": 24,
+  "width": 1920,
+  "height": 1080,
+  "changed_picture_range": [
+    3035,
+    3335
+  ],
+  "picture_source_sha256": "27e5d32f3cff61b583243017383ed59c58d0a524d35df485028388e19cd212c9",
+  "unchanged_picture_packets": 3426,
+  "verified_packet_sha256_matching": true,
+  "base_sha256": "9652601ff8441c570733804b26561c884549dab34335174d592c2ceff7ffd38e",
+  "new_prefix_sha256": "108aba0fffe5a3606705017ddc3c8b1148733159ad51f2281643cb826ea22245",
+  "audio_mix_sha256": "97477ab187fec02ccbdf818076a362dfbeef12583d8e7d49882e452511744d75",
+  "output_sha256": "f6fb7d1ac7e27a11bc6a412551eddf2fb07e0cdb1e63802ab8b1869e2b978a68"
+}

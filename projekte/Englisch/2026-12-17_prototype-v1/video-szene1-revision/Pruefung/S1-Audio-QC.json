@@ -1,0 +1,545 @@
+{
+  "file": "Szene-1-Revision-Ton.wav",
+  "sha256": "97477ab187fec02ccbdf818076a362dfbeef12583d8e7d49882e452511744d75",
+  "frames_at_24fps": 3727,
+  "samples": 7454000,
+  "sample_rate": 48000,
+  "channels": 2,
+  "duration_sec": 155.29166666666666,
+  "source_picture_sha256": "d1dfaffdf0861a37ea682dec3d0a3930dcf6386984872ca9ef53103be7580af6",
+  "source_word_map_sha256": "741837b2faed09882df983ff10c0f188535e33abeba56a455f7322d1cf166799",
+  "voice_assets_reused": 15,
+  "line_count": 13,
+  "reaction_regions": 4,
+  "new_voice_or_synthesized_fx": false,
+  "source_loudness": {
+    "LUFS_I": -18.3,
+    "LRA_LU": 16.6,
+    "true_peak_dBTP": -2.3
+  },
+  "final_loudness": {
+    "LUFS_I": -17.9,
+    "LRA_LU": 16.2,
+    "true_peak_dBTP": -1.6
+  },
+  "static_master_trim_db": -0.65,
+  "ear_check": "Subjective listening is not claimed. Final PCM, independently decoded AAC, aligned original voice takes, exact visual contact cues and unchanged soundtrack outside two narrow edit windows were verified.",
+  "audio_events": [
+    {
+      "cue": "V-2 switch latch",
+      "shot": "1.05",
+      "frame_24fps": 957,
+      "time_sec": 39.875,
+      "method": "existing practical transient enhanced in place",
+      "gain_db_at_onset": 1.7
+    },
+    {
+      "cue": "ENTER key bottoms out",
+      "shot": "1.05",
+      "frame_24fps": 1338,
+      "time_sec": 55.75,
+      "method": "existing practical transient enhanced in place",
+      "gain_db_at_onset": 1.55
+    },
+    {
+      "cue": "forearm catches the medical bench",
+      "shot": "1.08",
+      "frame_24fps": 1587,
+      "time_sec": 66.125,
+      "method": "existing practical transient enhanced in place",
+      "gain_db_at_onset": 0
+    },
+    {
+      "cue": "chair/cloth shifts under weight",
+      "shot": "1.12",
+      "frame_24fps": 2059,
+      "time_sec": 85.791667,
+      "method": "existing practical transient enhanced in place",
+      "gain_db_at_onset": 1.1
+    },
+    {
+      "cue": "chair/cloth shifts under weight",
+      "shot": "1.12",
+      "frame_24fps": 2073,
+      "time_sec": 86.375,
+      "method": "existing practical transient enhanced in place",
+      "gain_db_at_onset": 1.1
+    },
+    {
+      "cue": "chair/cloth shifts under weight",
+      "shot": "1.12",
+      "frame_24fps": 2090,
+      "time_sec": 87.083333,
+      "method": "existing practical transient enhanced in place",
+      "gain_db_at_onset": 1.1
+    },
+    {
+      "cue": "chair/cloth shifts under weight",
+      "shot": "1.12",
+      "frame_24fps": 2104,
+      "time_sec": 87.666667,
+      "method": "existing practical transient enhanced in place",
+      "gain_db_at_onset": 1.1
+    },
+    {
+      "cue": "chair/cloth shifts under weight",
+      "shot": "1.12",
+      "frame_24fps": 2132,
+      "time_sec": 88.833333,
+      "method": "existing practical transient enhanced in place",
+      "gain_db_at_onset": 1.1
+    },
+    {
+      "cue": "chair/cloth shifts under weight",
+      "shot": "1.12",
+      "frame_24fps": 2145,
+      "time_sec": 89.375,
+      "method": "existing practical transient enhanced in place",
+      "gain_db_at_onset": 1.1
+    },
+    {
+      "cue": "chair/hand knock",
+      "shot": "1.13",
+      "frame_24fps": 2179,
+      "time_sec": 90.791667,
+      "method": "existing practical transient enhanced in place",
+      "gain_db_at_onset": 1.35
+    },
+    {
+      "cue": "physical stumble",
+      "shot": "1.16",
+      "frame_24fps": 2471,
+      "time_sec": 102.958333,
+      "method": "existing practical transient enhanced in place",
+      "gain_db_at_onset": 1.0
+    },
+    {
+      "cue": "foot lands after stumble",
+      "shot": "1.16",
+      "frame_24fps": 2497,
+      "time_sec": 104.041667,
+      "method": "existing practical transient enhanced in place",
+      "gain_db_at_onset": 1.15
+    },
+    {
+      "cue": "palm contact under line",
+      "shot": "1.17",
+      "frame_24fps": 2526,
+      "time_sec": 105.25,
+      "method": "existing practical transient enhanced in place",
+      "gain_db_at_onset": 1.7
+    },
+    {
+      "cue": "diagnostic cue A",
+      "shot": "1.18",
+      "frame_24fps": 2676,
+      "time_sec": 111.5,
+      "method": "existing practical transient enhanced in place",
+      "gain_db_at_onset": -0.25
+    },
+    {
+      "cue": "diagnostic cue B",
+      "shot": "1.18",
+      "frame_24fps": 2682,
+      "time_sec": 111.75,
+      "method": "existing practical transient enhanced in place",
+      "gain_db_at_onset": -0.4
+    },
+    {
+      "cue": "shoe weight along exit",
+      "shot": "1.21",
+      "frame_24fps": 3283,
+      "time_sec": 136.791667,
+      "method": "existing practical transient enhanced in place",
+      "gain_db_at_onset": 1.05
+    },
+    {
+      "cue": "shoe weight along exit",
+      "shot": "1.21",
+      "frame_24fps": 3290,
+      "time_sec": 137.083333,
+      "method": "existing practical transient enhanced in place",
+      "gain_db_at_onset": 1.05
+    },
+    {
+      "cue": "shoe weight along exit",
+      "shot": "1.21",
+      "frame_24fps": 3298,
+      "time_sec": 137.416667,
+      "method": "existing practical transient enhanced in place",
+      "gain_db_at_onset": 1.05
+    },
+    {
+      "cue": "shoe weight along exit",
+      "shot": "1.21",
+      "frame_24fps": 3305,
+      "time_sec": 137.708333,
+      "method": "existing practical transient enhanced in place",
+      "gain_db_at_onset": 1.05
+    },
+    {
+      "cue": "shoe weight along exit",
+      "shot": "1.21",
+      "frame_24fps": 3313,
+      "time_sec": 138.041667,
+      "method": "existing practical transient enhanced in place",
+      "gain_db_at_onset": 1.05
+    },
+    {
+      "cue": "door closes",
+      "shot": "1.21",
+      "frame_24fps": 3323,
+      "time_sec": 138.458333,
+      "method": "existing practical transient enhanced in place",
+      "gain_db_at_onset": 1.3
+    },
+    {
+      "cue": "soft console progress tick",
+      "shot": "1.06",
+      "frame_24fps": 1356,
+      "time_sec": 56.5,
+      "method": "actual original key transient, intro frame 15; filtered and level-matched",
+      "peak_dBFS_before_master_trim": -36
+    },
+    {
+      "cue": "soft console progress tick",
+      "shot": "1.06",
+      "frame_24fps": 1368,
+      "time_sec": 57.0,
+      "method": "actual original key transient, intro frame 28; filtered and level-matched",
+      "peak_dBFS_before_master_trim": -34
+    },
+    {
+      "cue": "soft console progress tick",
+      "shot": "1.06",
+      "frame_24fps": 1382,
+      "time_sec": 57.583333,
+      "method": "actual original key transient, intro frame 36; filtered and level-matched",
+      "peak_dBFS_before_master_trim": -33
+    },
+    {
+      "cue": "soft console progress tick",
+      "shot": "1.06",
+      "frame_24fps": 1390,
+      "time_sec": 57.916667,
+      "method": "actual original key transient, intro frame 49; filtered and level-matched",
+      "peak_dBFS_before_master_trim": -32
+    },
+    {
+      "cue": "soft console progress tick",
+      "shot": "1.06",
+      "frame_24fps": 1404,
+      "time_sec": 58.5,
+      "method": "actual original key transient, intro frame 63; filtered and level-matched",
+      "peak_dBFS_before_master_trim": -35
+    },
+    {
+      "cue": "soft console progress tick",
+      "shot": "1.06",
+      "frame_24fps": 1410,
+      "time_sec": 58.75,
+      "method": "actual original key transient, intro frame 76; filtered and level-matched",
+      "peak_dBFS_before_master_trim": -30
+    }
+  ],
+  "voices": [
+    {
+      "id": "S1-01_VICTOR",
+      "shot": "1.02",
+      "take_start_sample": 256000,
+      "first_word_sec": 5.353333,
+      "last_word_sec": 13.743333,
+      "corr_against_original_master": 0.999018,
+      "measured_lag_ms_no_shift_applied": 0.0
+    },
+    {
+      "id": "S1-02_VANCE",
+      "shot": "1.03",
+      "take_start_sample": 696000,
+      "first_word_sec": 14.6,
+      "last_word_sec": 26.07,
+      "corr_against_original_master": 0.999434,
+      "measured_lag_ms_no_shift_applied": 0.0
+    },
+    {
+      "id": "S1-03_ASSISTANT",
+      "shot": "1.04",
+      "take_start_sample": 1286000,
+      "first_word_sec": 26.821667,
+      "last_word_sec": 36.261667,
+      "corr_against_original_master": 0.999567,
+      "measured_lag_ms_no_shift_applied": 0.0
+    },
+    {
+      "id": "S1-04_VICTOR",
+      "shot": "1.05",
+      "take_start_sample": 1786000,
+      "first_word_sec": 37.268333,
+      "last_word_sec": 55.528333,
+      "corr_against_original_master": 0.997714,
+      "measured_lag_ms_no_shift_applied": 0.0
+    },
+    {
+      "id": "S1-05_VANCE",
+      "shot": "1.09",
+      "take_start_sample": 3246000,
+      "first_word_sec": 67.725,
+      "last_word_sec": 71.895,
+      "corr_against_original_master": 0.999917,
+      "measured_lag_ms_no_shift_applied": 0.0
+    },
+    {
+      "id": "S1-06_ASSISTANT",
+      "shot": "1.10",
+      "take_start_sample": 3494000,
+      "first_word_sec": 72.891667,
+      "last_word_sec": 78.341667,
+      "corr_against_original_master": 0.999216,
+      "measured_lag_ms_no_shift_applied": 0.0
+    },
+    {
+      "id": "S1-07_VICTOR",
+      "shot": "1.11",
+      "take_start_sample": 3806000,
+      "first_word_sec": 79.321667,
+      "last_word_sec": 84.291667,
+      "corr_against_original_master": 0.995759,
+      "measured_lag_ms_no_shift_applied": 0.0
+    },
+    {
+      "id": "S1-08_VANCE",
+      "shot": "1.14",
+      "take_start_sample": 4434000,
+      "first_word_sec": 92.475,
+      "last_word_sec": 93.895,
+      "corr_against_original_master": 0.998035,
+      "measured_lag_ms_no_shift_applied": 0.0
+    },
+    {
+      "id": "S1-09_VICTOR",
+      "shot": "1.15",
+      "take_start_sample": 4530000,
+      "first_word_sec": 94.425,
+      "last_word_sec": 98.815,
+      "corr_against_original_master": 0.995274,
+      "measured_lag_ms_no_shift_applied": 0.0
+    },
+    {
+      "id": "S1-10_VANCE",
+      "shot": "1.17",
+      "take_start_sample": 5038000,
+      "first_word_sec": 104.978333,
+      "last_word_sec": 111.268333,
+      "corr_against_original_master": 0.995982,
+      "measured_lag_ms_no_shift_applied": 0.0
+    },
+    {
+      "id": "S1-11_VICTOR",
+      "shot": "1.19",
+      "take_start_sample": 5462000,
+      "first_word_sec": 113.891667,
+      "last_word_sec": 120.551667,
+      "corr_against_original_master": 0.996238,
+      "measured_lag_ms_no_shift_applied": 0.0
+    },
+    {
+      "id": "S1-12_VANCE",
+      "shot": "1.21",
+      "take_start_sample": 6086000,
+      "first_word_sec": 126.891667,
+      "last_word_sec": 136.891667,
+      "corr_against_original_master": 0.989821,
+      "measured_lag_ms_no_shift_applied": 0.0
+    },
+    {
+      "id": "S1-13_VICTOR",
+      "shot": "1.23",
+      "take_start_sample": 6832000,
+      "first_word_sec": 142.433333,
+      "last_word_sec": 153.303333,
+      "corr_against_original_master": 0.997357,
+      "measured_lag_ms_no_shift_applied": 0.0
+    },
+    {
+      "id": "S1-X2_ASSISTANT",
+      "shot": "1.16",
+      "take_start_sample": 4938000,
+      "source_slice_sec": [
+        0.95,
+        1.6
+      ],
+      "character_sound": "OOF",
+      "corr_against_original_master": 0.989601,
+      "measured_lag_ms_no_shift_applied": 0.0
+    },
+    {
+      "id": "S1-X1_V-1",
+      "shot": "1.20",
+      "take_start_sample": 5834000,
+      "source_slice_sec": [
+        0.04,
+        0.56
+      ],
+      "character_sound": "short breath",
+      "corr_against_original_master": 0.993667,
+      "measured_lag_ms_no_shift_applied": 0.0
+    },
+    {
+      "id": "S1-X1_V-1",
+      "shot": "1.20",
+      "take_start_sample": 5876000,
+      "source_slice_sec": [
+        1.04,
+        1.92
+      ],
+      "character_sound": "deep breath",
+      "corr_against_original_master": 0.998329,
+      "measured_lag_ms_no_shift_applied": 0.0
+    },
+    {
+      "id": "S1-X1_V-1",
+      "shot": "1.20",
+      "take_start_sample": 5916000,
+      "source_slice_sec": [
+        2.24,
+        2.94
+      ],
+      "character_sound": "strained breath",
+      "corr_against_original_master": 0.998703,
+      "measured_lag_ms_no_shift_applied": 0.0
+    }
+  ],
+  "edit_policies": {
+    "preserve_cut_word": "4 original duplicate Ours removed at source 11.80–12.56 s",
+    "preserve_deliberate_pause": "6 original silence inserted at source 3.78 s, duration 0.25 s",
+    "sound_sources": "accented takes, foley/quiet room and loading tick donors from original authorized Scene 1 only",
+    "dialogue_timing_changed": false,
+    "music": false
+  },
+  "aac_delivery_check": {
+    "LUFS_I": -17.9,
+    "true_peak_dBTP": -1.8,
+    "LRA_LU": 16.2,
+    "configured_bitrate_kbps": 192,
+    "container_zero_start": true,
+    "aac_stream_duration_ts": 7453968,
+    "decoded_sample_count_after_padding_trim": 7454000,
+    "placements": {
+      "256000": {
+        "sample_shift": 0,
+        "corr_PCM_vs_AAC": 0.99883,
+        "clip": "S1-01_VICTOR"
+      },
+      "696000": {
+        "sample_shift": 0,
+        "corr_PCM_vs_AAC": 0.999883,
+        "clip": "S1-02_VANCE"
+      },
+      "1286000": {
+        "sample_shift": 0,
+        "corr_PCM_vs_AAC": 0.999909,
+        "clip": "S1-03_ASSISTANT"
+      },
+      "1786000": {
+        "sample_shift": 0,
+        "corr_PCM_vs_AAC": 0.999842,
+        "clip": "S1-04_VICTOR"
+      },
+      "3246000": {
+        "sample_shift": 0,
+        "corr_PCM_vs_AAC": 0.999865,
+        "clip": "S1-05_VANCE"
+      },
+      "3494000": {
+        "sample_shift": 0,
+        "corr_PCM_vs_AAC": 0.999875,
+        "clip": "S1-06_ASSISTANT"
+      },
+      "3806000": {
+        "sample_shift": 0,
+        "corr_PCM_vs_AAC": 0.999928,
+        "clip": "S1-07_VICTOR"
+      },
+      "4434000": {
+        "sample_shift": 0,
+        "corr_PCM_vs_AAC": 0.9996,
+        "clip": "S1-08_VANCE"
+      },
+      "4530000": {
+        "sample_shift": 0,
+        "corr_PCM_vs_AAC": 0.999417,
+        "clip": "S1-09_VICTOR"
+      },
+      "5038000": {
+        "sample_shift": 0,
+        "corr_PCM_vs_AAC": 0.999911,
+        "clip": "S1-10_VANCE"
+      },
+      "5462000": {
+        "sample_shift": 0,
+        "corr_PCM_vs_AAC": 0.999715,
+        "clip": "S1-11_VICTOR"
+      },
+      "6086000": {
+        "sample_shift": 0,
+        "corr_PCM_vs_AAC": 0.999754,
+        "clip": "S1-12_VANCE"
+      },
+      "6832000": {
+        "sample_shift": 0,
+        "corr_PCM_vs_AAC": 0.999943,
+        "clip": "S1-13_VICTOR"
+      },
+      "4938000": {
+        "sample_shift": 0,
+        "corr_PCM_vs_AAC": 0.999947,
+        "clip": "S1-X2_ASSISTANT"
+      },
+      "5834000": {
+        "sample_shift": 0,
+        "corr_PCM_vs_AAC": 0.998518,
+        "clip": "S1-X1_V-1"
+      },
+      "5876000": {
+        "sample_shift": 0,
+        "corr_PCM_vs_AAC": 0.999613,
+        "clip": "S1-X1_V-1"
+      },
+      "5916000": {
+        "sample_shift": 0,
+        "corr_PCM_vs_AAC": 0.999843,
+        "clip": "S1-X1_V-1"
+      }
+    }
+  },
+  "contact_revision": {
+    "previous_audio_sha256": "b76be8de0f718e5c09f349d2d968f6a609687d8de34cec6bf0c34247d65adfbc",
+    "windows": [
+      {
+        "effect": "V-2 switch",
+        "start_sample": 1914000,
+        "duration_sec": 0.081,
+        "local_window_including_reflection": [
+          1911600,
+          1922688
+        ],
+        "emphasis_summed_peak_dBFS": -21.281,
+        "emphasis_summed_rms_dBFS": -34.898
+      },
+      {
+        "effect": "Vance palm contact",
+        "start_sample": 5052000,
+        "duration_sec": 0.061,
+        "local_window_including_reflection": [
+          5049600,
+          5059728
+        ],
+        "emphasis_summed_peak_dBFS": -22.848,
+        "emphasis_summed_rms_dBFS": -35.813
+      }
+    ],
+    "nonidentical_sample_positions": 9943,
+    "decoded_pcm_exact_outside_these_windows": true,
+    "strongest_diff_outside_dry_contact_windows_dBFS": -92.239
+  }
+}

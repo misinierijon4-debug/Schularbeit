@@ -1,0 +1,28 @@
+{
+  "prior_sha256": "8122a6b1080c37090273e8307ef00e5d7948cc11af80955199973e9d2b30e814",
+  "final_sha256": "f6fb7d1ac7e27a11bc6a412551eddf2fb07e0cdb1e63802ab8b1869e2b978a68",
+  "unchanged_decoded_pictures": 3216,
+  "changed_decoded_pictures": 511,
+  "changed_ranges": [
+    [
+      2511,
+      2720
+    ],
+    [
+      3035,
+      3335
+    ]
+  ],
+  "not_copied_needs_fresh_check": [
+    [
+      2509,
+      2722
+    ],
+    [
+      3033,
+      3337
+    ]
+  ],
+  "new_linked_evidence_rows": 53,
+  "prior_direct_ledger_sha256": "d2eeb6f48a04fc734496b9f0ce843c5c4cf5d04fa38cc5dec9010f0825b898bd"
+}

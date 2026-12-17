@@ -1,0 +1,169 @@
+{
+  "role": "revision",
+  "source_sha256": "f6fb7d1ac7e27a11bc6a412551eddf2fb07e0cdb1e63802ab8b1869e2b978a68",
+  "exact_native_pngs": 3727,
+  "placeholder_pngs": 0,
+  "story_pngs": 3727,
+  "story_pictures_visually_checked": 3727,
+  "placeholders_visually_checked": 0,
+  "direct_story_pictures_visually_checked": 519,
+  "identical_prior_story_pictures_only": 3208,
+  "story_pictures_no_visual_check": 0,
+  "unchecked_story_ranges": [],
+  "seen_at_native_size": [
+    [
+      119,
+      122
+    ],
+    [
+      152,
+      154
+    ],
+    [
+      337,
+      339
+    ],
+    [
+      477,
+      479
+    ],
+    [
+      634,
+      636
+    ],
+    [
+      956,
+      958
+    ],
+    [
+      1203,
+      1204
+    ],
+    [
+      1299,
+      1300
+    ],
+    [
+      1337,
+      1339
+    ],
+    [
+      1402,
+      1404
+    ],
+    [
+      1432,
+      1434
+    ],
+    [
+      1450,
+      1452
+    ],
+    [
+      1509,
+      1511
+    ],
+    [
+      1542,
+      1542
+    ],
+    [
+      1585,
+      1587
+    ],
+    [
+      1596,
+      1596
+    ],
+    [
+      2057,
+      2059
+    ],
+    [
+      2178,
+      2180
+    ],
+    [
+      2221,
+      2223
+    ],
+    [
+      2470,
+      2472
+    ],
+    [
+      2496,
+      2498
+    ],
+    [
+      2524,
+      2526
+    ],
+    [
+      2531,
+      2533
+    ],
+    [
+      2720,
+      2722
+    ],
+    [
+      2751,
+      2753
+    ],
+    [
+      3023,
+      3025
+    ],
+    [
+      3286,
+      3288
+    ],
+    [
+      3301,
+      3303
+    ],
+    [
+      3318,
+      3323
+    ],
+    [
+      3370,
+      3372
+    ],
+    [
+      3575,
+      3577
+    ],
+    [
+      3638,
+      3640
+    ]
+  ],
+  "compared_adjacent_frames": [
+    [
+      0,
+      739
+    ],
+    [
+      885,
+      1614
+    ],
+    [
+      2041,
+      2256
+    ],
+    [
+      2379,
+      3726
+    ]
+  ],
+  "actual_playback_frames": [],
+  "open_visual_fixes": [],
+  "open_picture_indicator_ranges": [],
+  "critical_actions_open": {},
+  "covers_whole_scene": true,
+  "has_an_encoded_audio_stream": true,
+  "release_picture_gate": "PASS",
+  "warning": "Picture gate only. A PNG, hold, or placeholder is never automatically considered visually seen; presence of an audio stream is not validation of voices or a complete listening pass."
+}

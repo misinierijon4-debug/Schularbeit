@@ -1,0 +1,16 @@
+{
+  "actual_r2_export": "Prototype-V1-Szene-1-Ueberarbeitet-R2.mp4",
+  "unchanged_video_packets_outside_windows": 3216,
+  "total_video_packets": 3727,
+  "unchanged_aac_packets": 7281,
+  "checked_splice_windows_end_exclusive": [
+    [
+      2511,
+      2721
+    ],
+    [
+      3035,
+      3336
+    ]
+  ]
+}

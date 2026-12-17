@@ -1,0 +1,12 @@
+{
+  "source_sha256": "f6fb7d1ac7e27a11bc6a412551eddf2fb07e0cdb1e63802ab8b1869e2b978a68",
+  "events": [
+    {
+      "kind": "very_flat",
+      "first": 1423,
+      "last": 1423,
+      "scripted_reason": "1.07 starts with eyelids, two glitch bursts and the dark fade"
+    }
+  ],
+  "note": "Automated black/flat/near-freeze/isolated flash indicators. Does not replace viewing."
+}

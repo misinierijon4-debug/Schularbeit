@@ -1,0 +1,234 @@
+{
+  "schema": "s1-picture-cues/1",
+  "name": "The Creation",
+  "scene": 1,
+  "authored_fps": 24,
+  "authored_total": 3727,
+  "schnitt_source_sha256": "7ed232fdc5bb54bcf13841e2eba0b54315d8ff364371f5156a5bd617101ccd34",
+  "starts": [
+    0,
+    120,
+    340,
+    635,
+    885,
+    1351,
+    1423,
+    1543,
+    1615,
+    1739,
+    1895,
+    2041,
+    2161,
+    2209,
+    2257,
+    2379,
+    2511,
+    2675,
+    2723,
+    2915,
+    3035,
+    3336,
+    3408,
+    3601
+  ],
+  "durations": [
+    120,
+    220,
+    295,
+    250,
+    466,
+    72,
+    120,
+    72,
+    124,
+    156,
+    146,
+    120,
+    48,
+    48,
+    122,
+    132,
+    164,
+    48,
+    192,
+    120,
+    301,
+    72,
+    193,
+    126
+  ],
+  "shots": [
+    {
+      "shot": 1,
+      "start": 0,
+      "duration": 120,
+      "label": "Labortotale"
+    },
+    {
+      "shot": 2,
+      "start": 120,
+      "duration": 220,
+      "label": "Victor und Vance",
+      "critical": "Victor–Vance Blickachsen"
+    },
+    {
+      "shot": 3,
+      "start": 340,
+      "duration": 295,
+      "label": "Vance motzt"
+    },
+    {
+      "shot": 4,
+      "start": 635,
+      "duration": 250,
+      "label": "Assistant am Laptop"
+    },
+    {
+      "shot": 5,
+      "start": 885,
+      "duration": 466,
+      "label": "Vorführung V-2",
+      "critical": "Schalter, V-2, Entertaste"
+    },
+    {
+      "shot": 6,
+      "start": 1351,
+      "duration": 72,
+      "label": "Initialisierung"
+    },
+    {
+      "shot": 7,
+      "start": 1423,
+      "duration": 120,
+      "label": "Erstes Sehen",
+      "critical": "Aufwachen und beide Hände"
+    },
+    {
+      "shot": 8,
+      "start": 1543,
+      "duration": 72,
+      "label": "Sturz vom Stuhl",
+      "critical": "Sturz, Füße und Aufprall"
+    },
+    {
+      "shot": 9,
+      "start": 1615,
+      "duration": 124,
+      "label": "Vance kommentiert"
+    },
+    {
+      "shot": 10,
+      "start": 1739,
+      "duration": 156,
+      "label": "Motorik"
+    },
+    {
+      "shot": 11,
+      "start": 1895,
+      "duration": 146,
+      "label": "Victors Ausrede"
+    },
+    {
+      "shot": 12,
+      "start": 2041,
+      "duration": 120,
+      "label": "Aufstehen",
+      "critical": "Aufstehen und Gewichtsverlagerung"
+    },
+    {
+      "shot": 13,
+      "start": 2161,
+      "duration": 48,
+      "label": "Uhrgriff",
+      "critical": "Uhrgriff im Insert"
+    },
+    {
+      "shot": 14,
+      "start": 2209,
+      "duration": 48,
+      "label": "Vances Angst",
+      "critical": "Uhr und Blickkontakt"
+    },
+    {
+      "shot": 15,
+      "start": 2257,
+      "duration": 122,
+      "label": "Victor erklärt"
+    },
+    {
+      "shot": 16,
+      "start": 2379,
+      "duration": 132,
+      "label": "Imitation und Sturz",
+      "critical": "Imitation, Stolpern, Lewis und Griff"
+    },
+    {
+      "shot": 17,
+      "start": 2511,
+      "duration": 164,
+      "label": "Abwehrstoß",
+      "critical": "Schub, Handkontakt und Sturzrichtung"
+    },
+    {
+      "shot": 18,
+      "start": 2675,
+      "duration": 48,
+      "label": "Fehlermeldung"
+    },
+    {
+      "shot": 19,
+      "start": 2723,
+      "duration": 192,
+      "label": "Erzwungene Begrüßung",
+      "critical": "Victors Wendung zu V‑1"
+    },
+    {
+      "shot": 20,
+      "start": 2915,
+      "duration": 120,
+      "label": "Leerer Atem",
+      "critical": "Handangebot und Atem"
+    },
+    {
+      "shot": 21,
+      "start": 3035,
+      "duration": 301,
+      "label": "Vances Abgang",
+      "critical": "Vance, Knopf und Tür"
+    },
+    {
+      "shot": 22,
+      "start": 3336,
+      "duration": 72,
+      "label": "Abgelehnte Hand",
+      "critical": "Abgelehnte Hand"
+    },
+    {
+      "shot": 23,
+      "start": 3408,
+      "duration": 193,
+      "label": "Victors Abweisung",
+      "critical": "Blick weg / Anschluss"
+    },
+    {
+      "shot": 24,
+      "start": 3601,
+      "duration": 126,
+      "label": "V-1 bleibt zurück",
+      "critical": "Reaktion auf it und sinkende Hand"
+    }
+  ],
+  "picture_policy": {
+    "scripted_black_or_flash_ranges_authored": [
+      [
+        1423,
+        1459
+      ]
+    ],
+    "scripted_hold_shots": [
+      6,
+      18
+    ],
+    "reason": "1.07 eyelids, two glitch bursts and dark fade; 1.06/1.18 are intentional text inserts, not placeholders."
+  }
+}
