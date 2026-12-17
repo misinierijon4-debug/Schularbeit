@@ -206,7 +206,7 @@ const dialogueIn=3;
 export function Opening({withAudio=true,accent=false}:{withAudio?:boolean;accent?:boolean}={}){
  const f=useCurrentFrame();
  const move=(a:number,b:number)=>interpolate(f,[a,b],[0,1],{extrapolateLeft:'clamp',extrapolateRight:'clamp',easing:Easing.inOut(Easing.cubic)});
- const open=move(3,14)-.045*(move(14,18)-move(18,26))-move(146,158);
+ const open=move(3,13)-.045*(move(14,18)-move(18,26))-move(146,156);
  const {v1,lewis,contactPoint}=openingMotion(f);
  const spoken=getLewisViseme(f-dialogueIn,accent);
  // Keep v2's actual consonant closures; a dry dismissal has narrower corners
@@ -231,7 +231,7 @@ export function Opening({withAudio=true,accent=false}:{withAudio?:boolean;accent
  <g transform={`translate(${330+benDist} ${853-5*benWalk*Math.sin(benDist*Math.PI/80)**2}) scale(.71)`}>
  <ThresholdSteps distance={benDist} scaleX={.71} phase={.11} ben weight={benWalk}/><g clipPath="url(#walking-hips)">
  <svg x="-255" y="-1055" width="510" height="1080" overflow="visible"><Ben style={{width:510,height:1080}} pose={{
- blickX:.92-.54*move(145,154),blickY:.8,brauenHoehe:-.55,brauenWinkel:-.32,mundKurve:-.22,kopfNeigung:3+4*move(135,145),
+ blickX:.92-1.42*move(143,149),blickY:.86-.45*move(144,151),brauenHoehe:-.55,brauenWinkel:-.32,mundKurve:-.22,kopfNeigung:3+4*move(135,145),
  augenOffen:1-.8*(move(135,137)-move(137,140)),armLinksSchulter:12+48*move(138,149)}}/></svg>
  </g></g></g>}
  {f<17&&<g clipPath="url(#inside)">{subject}</g>}

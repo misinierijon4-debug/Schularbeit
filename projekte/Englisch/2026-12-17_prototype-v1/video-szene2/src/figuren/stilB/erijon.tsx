@@ -22,6 +22,9 @@ export function ErijonKopf({ pose, nacht: n, licht, locke = 0 }: Props) {
     hair = n ? "#16253c" : "#382932",
     glanz = n ? "#f89953" : "#564046",
     led = "#60efd9";
+  // Perspektive im Originalkopf: Schläfe und fernes Auge verkürzen,
+  // die Nasenspitze bewegt sich weiter als der Ansatz.
+  const turn = Math.max(-1, Math.min(1, p.kopfDrehung));
   const offen = p.mundOffen * 27,
     kurve = p.mundKurve * 9;
   // blickY über 1: Das Oberlid senkt sich mit dem Blick, das Unterlid bleibt stehen.
@@ -56,9 +59,9 @@ export function ErijonKopf({ pose, nacht: n, licht, locke = 0 }: Props) {
           d="M-55 65L-22 91Q0 101 18 90L47 63L64 25L56 66L22 101Q16 106 0 106Q-16 106 -22 101ZM20 16L57 10L45 22Z"
         />
       )}
-      <g transform={`translate(${p.kopfDrehung * 9} 0)`}>
+      <g transform={`translate(${turn * 15} 0)`}>
         {seiten.map((s) => (
-          <g key={s} transform={`scale(${s} 1)`}>
+          <g key={s} transform={`translate(${-turn*3} 0) scale(${s*(1-.23*Math.max(0,s*turn))} 1)`}>
             <path
               transform={`translate(32 ${-15 - p.brauenHoehe * 10}) rotate(${p.brauenWinkel * 22 - 2})`}
               d="M-22 -4L10 -6Q20 -6 27 1L12 -1L-19 5Q-23 4 -22 -4"
@@ -117,10 +120,10 @@ export function ErijonKopf({ pose, nacht: n, licht, locke = 0 }: Props) {
         ))}
         <path
           fill={shade}
-          d="M2 5Q4 19 13 32Q16 38 7 39Q0 44 -8 39Q-16 39 -13 33L-7 29L-9 35L1 34Z"
+          transform={`skewX(${turn*11})`} d="M2 5Q4 19 13 32Q16 38 7 39Q0 44 -8 39Q-16 39 -13 33L-7 29L-9 35L1 34Z"
         />
-        <path fill={n ? led : dark} d="M-11 38Q-9 34 -4 39ZM5 39Q9 34 12 38Z" />
-        <g transform={`translate(0 63) scale(${p.mundBreite} 1)`}>
+        <path fill={n ? led : dark} transform={`translate(${turn*7} 0)`} d="M-11 38Q-9 34 -4 39ZM5 39Q9 34 12 38Z" />
+        <g transform={`translate(${turn*2} 63) scale(${p.mundBreite*(1-.12*Math.abs(turn))} 1)`}>
           <path
             fill={n ? "#36748b" : "#d48272"}
             d={`M-25 ${-kurve}Q0 ${22 + offen} 25 ${-kurve}Q0 ${offen} -25 ${-kurve}`}

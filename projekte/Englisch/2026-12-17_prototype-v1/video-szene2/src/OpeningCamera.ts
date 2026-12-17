@@ -31,7 +31,7 @@ export function openingCamera(f: number, focus: OpeningFocus = {}) {
     // V-1 enters frame left and falls into the centre as the operator yields.
     x=.86*mix(1168,1263,follow)+.14*(faceX+132)+55*(1-ease(f,28,34));
     y=.68*(faceY+73)+.32*mix(500,801,follow);
-    k=mix(2.53,2.38,follow); drift=1.35;
+    k=mix(2.29,2.30,follow); drift=1.35;
     // Match cut on the hand striking the ground. Head and both load-bearing
     // hands share this tighter composition; he must stay in the shot to recover.
     if(f>=43){x=mix(1191,1209,recover);y=mix(803,765,recover);k=mix(2.66,2.77,recover);drift=.62;}
@@ -52,7 +52,7 @@ export function openingCamera(f: number, focus: OpeningFocus = {}) {
     x=mix(898,884,creep); y=mix(551,552,creep); k=mix(1.07,1.11,creep);
     drift=1.15*(1-ease(f,139,164));
   }
-  const impact = 2.8*kick(f,14)+5.7*kick(f,43)+3.0*kick(f,158);
+  const impact = 2.8*kick(f,13)+5.7*kick(f,43)+3.0*kick(f,156)+1.2*kick(f,165);
   x+=drift*(.8*Math.sin(f*.105+.8)+.25*Math.sin(f*.043))+.31*impact;
   y+=drift*(.72*Math.sin(f*.126)+.28*Math.cos(f*.042))+impact;
   return {shot,x,y,k,viewBox:`${x-960/k} ${y-540/k} ${1920/k} ${1080/k}`};

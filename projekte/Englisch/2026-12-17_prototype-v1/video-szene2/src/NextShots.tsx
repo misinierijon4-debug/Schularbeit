@@ -162,7 +162,7 @@ function Palm({w,far,press,angle,profile=false,release=0}:{w:Pt;far:boolean;pres
  const hand=profile?
  'M-7 6C-11 0 -12 -3 -12 -8L-11 -24C-11 -27 -10 -32 -8 -34Q-6 -36 -5 -33L-6 -21L-4 -33Q-2 -37 0 -34L-1 -22L1 -29Q3 -32 4 -29L3 -15L4 -11L6 -16Q9 -19 10 -16Q9 -11 8 -7L9 0L7 6Z':
  'M-8 7Q-12 0 -13 -8L-16 -23Q-17 -27 -14 -28Q-12 -29 -11 -25L-8 -17L-10 -30Q-10 -34 -7 -34Q-5 -34 -5 -31L-3 -19L-3 -34Q-2 -37 0 -36Q3 -36 2 -32L3 -19L6 -30Q8 -33 10 -31Q12 -30 11 -27L9 -11L14 -15Q18 -18 20 -15Q21 -12 17 -8L10 0L8 6Z';
- return <g transform={`translate(${w.x} ${w.y}) rotate(${profile?curl*64:angle}) scale(${profile?1:.94} ${1-.20*curl})`}>
+ return <g transform={`translate(${w.x} ${w.y}) rotate(${profile?mix(far?-34:-49,0,press)+curl*44:angle}) scale(${profile?1:.94} ${1-.20*curl})`}>
    <path d={hand} fill={skin}/><path fill={shade} d={profile?
     'M-10 -15Q-10 -5 -7 -2L-3 3L-7 6Q-12 1 -12 -6Z':'M-12 -13Q-7 -4 -6 -3L-4 3L-8 5Q-12 0 -13 -8Z'}/>
    {press>.3&&<path d={profile?'M-8 -22L-7 -28M-4 -23L-3 -29':'M-7 -21L-6 -14M1 -23L2 -17M7 -20L6 -14'} stroke={shade} fill="none" strokeLinecap="round" strokeWidth="1.15" opacity={.65*press}/>}
@@ -172,6 +172,12 @@ const delta=(a:Pt,b:Pt)=>{const d=Math.hypot(b.x-a.x,b.y-a.y)||1;return pt((b.x-
 const off=(p:Pt,t:Pt,n:number,v=0)=>pt(p.x+v*t.x+n*t.y,p.y+v*t.y-n*t.x);
 function ArmAtDoor({a,w,far,press,angle,profile=false,release=0}:{a:Pt;w:Pt;far:boolean;press:number;angle:number;profile?:boolean;release?:number}){
  const b=hinge(a,w,far?78:89,far?88:98,-1);
+ // Verkürzung in die Bildebene, der hintere Ellenbogen bleibt vor dem Stahl.
+ if(far) b.x=mix(b.x,Math.max(647,b.x),smooth(press,.4,1));
+ // Bei der Rückbewegung zeigt der Ellenbogen in die Tiefe.
+ const fold=smooth(release,0,.8);
+ b.x=mix(b.x,a.x+(far?-32:32),fold);
+ b.y=mix(b.y,a.y+78,fold);
  const shirt=far?'#e7e5d2':'#fffbe1',skin=far?'#da9777':haut;
  const u=delta(a,b),v=delta(b,w),bis=delta(pt(0,0),pt(u.x+v.x,u.y+v.y));
  const cap=blend(a,b,.36),mid=blend(b,w,.48),bw=far?10.6:12.1,aw=far?13:14,ww=far?6.6:7.6,sw=far?15.7:17;
@@ -198,21 +204,21 @@ function creature(cf:number,wf:number,profile:boolean){
  // End reach is inside both link lengths. During the stumble a constrained wrist
  // progresses only as far as the shoulder permits, which prevents rubber-limb pops.
  const cap=(a:Pt,b:Pt,max:number)=>{const d=Math.hypot(b.x-a.x,b.y-a.y);return d<=max?b:blend(a,b,max/d);};
- const wf0=at(-99,-290),wn0=at(8,-270);
- const farR=smooth(wf,12,42),nearR=smooth(cf,82,106);
- const farW=cap(shoulderF,blend(blend(wf0,pt(profile?618:590,417+2*sink),far),at(-53+13*turn,-321-14*turn),farR),164);
- const nearW=cap(shoulderN,blend(blend(wn0,pt(profile?582:652,530+4*sink),near),at(-19+12*turn,-343-18*turn),nearR),185);
+ const wf0=at(-105,-310),wn0=at(-48,-290);
+ const farR=smooth(wf,12,42),nearR=smooth(cf,86,107);
+ const farW=cap(shoulderF,blend(blend(wf0,pt(622,392),far),at(-53+13*turn,-321-14*turn),farR),164);
+ const nearW=cap(shoulderN,blend(blend(wn0,pt(622,515),near),at(-19+12*turn,-343-18*turn),nearR),185);
  nearW.y+=6.8*Math.sin(nearR*Math.PI);farW.y+=8.5*Math.sin(farR*Math.PI);
  return {x,y,tilt,at,rise,sink,turn,jolt,breathe,far,near,farR,nearR,shoulderF,shoulderN,farW,nearW,settle};
 }
 function Creature({v,cf,wf,mouth,profile,sideFace,groundInFrame}:{v:ReturnType<typeof creature>;cf:number;wf:number;mouth:number;profile:boolean;sideFace:boolean;groundInFrame:boolean}){
  const {x,y,tilt,rise,sink,turn,jolt,breathe,far,near}=v;
  const blink=(smooth(cf,42,45)-smooth(cf,46,51))+(smooth(wf,41,43)-smooth(wf,43,48));
- const secondWord=smooth(cf,49,54)-smooth(cf,59,64),lastWord=smooth(cf,65,73)-smooth(cf,83,98);
+ const secondWord=smooth(cf,47,54)-smooth(cf,60,67),lastWord=smooth(cf,69,76)-smooth(cf,86,98);
  const head=pt(-20-10*rise-3*v.settle+14*turn,-523+25*(1-rise)+7*sink+breathe-2*jolt-2.1*secondWord+3.0*lastWord+2*turn);
- const pose:Partial<Pose>={kopfDrehung:-.76-.83*rise+2.42*turn,blickX:-.88+1.74*turn,blickY:-.08-.12*rise+.72*sink-.54*turn,
+ const pose:Partial<Pose>={kopfDrehung:-.62-.38*rise+1.86*turn,blickX:-.78+1.69*smooth(wf,37,52),blickY:-.05-.12*rise+1.10*sink-.98*smooth(wf,37,44),
   augenOffen:.91-.16*sink+.1*turn-.77*blink,brauenWinkel:.55+.36*v.settle,
-  brauenHoehe:.25+.19*v.settle+.18*jolt,mundKurve:-.20-.38*sink,mundOffen:mouth*.84,mundBreite:.89};
+  brauenHoehe:.25+.19*v.settle+.18*jolt,mundKurve:-.20-.38*sink,mundOffen:mouth*.84,mundBreite:.89-.19*lastWord-.14*(smooth(cf,29,33)-smooth(cf,39,44))};
  const legs=[foot(cf,1012,[[2,19,862],[32,46,724]],910),foot(cf+wf,1157,[[15,34,788],[164,179,804]],915)];
  const sleeveAngle=-18+9*turn,torso=`translate(${x} ${y}) rotate(${tilt} 0 -259)`;
  return <g>
@@ -234,7 +240,7 @@ function Creature({v,cf,wf,mouth,profile,sideFace,groundInFrame}:{v:ReturnType<t
  <text x="-2" y="-394" fontSize="16" fill="#363951" fontFamily="Arial" fontWeight="bold" transform="rotate(-4 -2 -394)">V-1</text>
  </g>
  <g transform={`translate(${head.x} ${head.y}) rotate(${-2-3*rise+8*sink+4*jolt-4.8*turn}) scale(${(sideFace?.515:.54)+.025*turn} .56)`}>
- <ErijonKopf licht locke={.7-3*Math.sin(cf*.14)*(1-v.settle)} pose={{...pose,augenOffen:Math.max(.222,pose.augenOffen??1)}}/>
+ <ErijonKopf licht locke={.7-3*Math.sin(cf*.14)*(1-v.settle)} pose={{...pose,augenOffen:Math.max(.05,pose.augenOffen??1)}}/>
  </g></g>
  <ArmAtDoor a={v.shoulderN} w={v.nearW} far={false} press={near*(1-v.nearR)} profile={profile} release={v.nearR} angle={mix(mix(70,sleeveAngle,near),138,v.nearR)}/>
  </g>;
@@ -243,12 +249,12 @@ export function NextShots({durations,mouthOpen,frameOverride}:Props={}){
  const timeline=useCurrentFrame(),f=frameOverride??timeline;
  const dn=Math.max(1,durations?.[0]??72),wn=Math.max(1,durations?.[1]??72),wide=f>=dn,local=wide?f-dn:f;
  const cf=wide?107:107*local/Math.max(1,dn-1),wf=wide?79*local/Math.max(1,wn-1):0;
- const profile=!wide&&cf>=38,sideFace=wide||profile;
+ const profile=!wide,sideFace=wide||profile;
  const v=creature(cf,wf,profile),people=wide?[observer(wf,false),observer(wf,true)]:[];
  const reveal=smooth(wf,1,48),push=smooth(cf,24,89);
- const insert=profile&&cf<50;
- const zoom=wide?1.115-.13*reveal:insert?9.25:profile?3.60+.16*push:2.48;
- const cx=wide?852+109*reveal:insert?560:profile?705+4*push:v.x-55,cy=wide?573-8*reveal:insert?423:profile?427+2*push:v.y-458-48*(1-v.rise);
+ const zoom=wide?1.115-.13*reveal:2.35+1.04*push;
+ const cx=wide?852+109*reveal:mix(v.x-55,713,smooth(cf,5,45));
+ const cy=wide?573-8*reveal:mix(v.y-458-48*(1-v.rise),437,smooth(cf,17,45))+5*v.sink;
  const dx=wide?1.9*Math.sin(wf*.129):.66*Math.sin(cf*.094),dy=wide?1.42*Math.cos(wf*.147):.56*Math.cos(cf*.077);
  const mouth=wide?0:sat(mouthOpen?.('S2-02',local)??0);
  return <svg width="1920" height="1080" viewBox={`${cx-960/zoom+dx} ${cy-540/zoom+dy} ${1920/zoom} ${1080/zoom}`}>
@@ -261,11 +267,13 @@ export function NextShots({durations,mouthOpen,frameOverride}:Props={}){
  <path d={`M${o.lx} ${o.ly}L610 323Q591 429 630 527Z`} fill="#eaffff" opacity={o.flash*(i===0?.054:.029)}/></g>)}
  {profile&&[v.farW,v.nearW].map((w,i)=>{
   const contact=(i===0?v.far:v.near)*(1-(i===0?v.farR:v.nearR));
-  return contact>.02?<g key={i} opacity={contact*.37} transform={`translate(${w.x-2.6} ${w.y+2})`}>
+  return contact>.02&&w.x<625?<g key={i} opacity={contact*.37} transform={`translate(${w.x-2.6} ${w.y+2})`}>
   <path d="M-8 7Q-16 1 -14 -12L-11 -29Q-9 -34 -6 -31L-8 -14L-4 -29Q-3 -33 0 -29L-2 -12L5 -12L5 0Z" fill="#334853"/></g>:null;
  })}
 
  <use href="#s2-door-actor"/>
+ {wide&&<ellipse cx={v.x-17} cy="400" rx="98" ry="155" fill="url(#lampLight)" opacity={.24*smooth(wf,37,45)}/>}
+ <defs><radialGradient id="lampLight"><stop stopColor="#ecffff"/><stop offset="1" stopColor="#ecffff" stopOpacity="0"/></radialGradient></defs>
  {people.map((o,i)=><g key={i}><ObserverBody o={o} second={i===1}/>
  <circle cx={o.lx} cy={o.ly} r="9" opacity={.18*o.flash} fill="#e5ffff"/><circle cx={o.lx} cy={o.ly} r="3" opacity={o.flash} fill="#fff"/></g>)}
  </svg>;

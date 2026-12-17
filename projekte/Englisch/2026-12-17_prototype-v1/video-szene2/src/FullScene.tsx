@@ -11,7 +11,13 @@ const DURATIONS=cues.durations;
 const lines=cues.lines as Record<string,{local:number;mouth:number[]}>;
 const mouthOpen=(id:string,localFrame:number)=> {
  const row=lines[id];
- return row?.mouth[Math.round(localFrame)-row.local]??0;
+ if(!row)return 0;
+ const i=Math.round(localFrame)-row.local;
+ const amp=(k:number)=>row.mouth[i+k]??0;
+ // Kurzer Kiefervorlauf. Die Pausen und die Verschlüsse bleiben still.
+ const jaw=.24*amp(1)+.59*amp(0)+.17*amp(-1);
+ const closed=(id==='S2-02'&&i>=30&&i<=32)||(id==='S2-05'&&i>=62&&i<=66);
+ return closed||jaw<.065?0:Math.min(1,jaw);
 };
 
 export function FullScene() {
