@@ -6,7 +6,7 @@ FPS=30
 SR=48000
 block=SR//FPS
 audio=Path('public/audio')
-rows=list(csv.DictReader(open('../zeilen.csv',encoding='utf-8-sig'),delimiter=';'))
+rows=list(csv.DictReader(open(Path('../zeilen.csv') if Path('../zeilen.csv').exists() else Path('zeilen.csv'),encoding='utf-8-sig'),delimiter=';'))
 lines=[r for r in rows if r['szene']=='3']
 choice='KQV 3bl tDq iyy AKP iep 15D u3T g1c 2A6 krK Mdv HeA T1t 3uc gCT 64P keA cJx Ezb BAA iEj SCj'.split()
 pre={1:120,2:14,3:9,8:32,10:21,11:6,12:58,13:2,14:4,15:7,16:2,17:11,18:7,19:18,20:15,21:11,22:12,23:28}
