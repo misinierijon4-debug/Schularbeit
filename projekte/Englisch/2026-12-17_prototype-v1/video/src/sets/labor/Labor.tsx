@@ -214,9 +214,9 @@ export function Labor({
               blickX: -0.95,
               blickY: n ? 0 : 0.95,
               armLinksSchulter: 12,
-              armRechtsSchulter: 7,
+              armRechtsSchulter: 4,
               armLinksEllbogen: -58,
-              armRechtsEllbogen: -56,
+              armRechtsEllbogen: -54,
               ...figuren.assistant?.pose,
             }}
           />
@@ -242,7 +242,7 @@ export function Labor({
       {person(
         "victor",
         ende
-          ? { x: sitz.x, y: sitz.y + 995 * sitz.k, k: 0.705 * sitz.k }
+          ? { x: sitz.x, y: sitz.y + 995 * sitz.k, k: 0.755 * sitz.k }
           : { x: 1279, y: 927, k: 0.72 },
         <svg x="-255" y="-1055" width="510" height="1080" overflow="visible">
           <Ben
@@ -274,7 +274,7 @@ export const bilder: Record<string, LaborProps> = {
   "Nacht-Gruppe": { szene: "4.07" },
   "Tag-Leer": { szene: "leer" },
   "Nacht-Leer": { szene: "leer", dunkel: true },
-  "V1-Nahaufnahme": { kamera: { x: 915, y: 412, k: 4.45 } },
+  "V1-Nahaufnahme": { kamera: { x: 906, y: 412, k: 4.45 } },
   Schreibtisch: {
     szene: "leer",
     dunkel: true,

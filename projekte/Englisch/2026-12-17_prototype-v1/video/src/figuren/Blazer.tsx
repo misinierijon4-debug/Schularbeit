@@ -10,7 +10,7 @@ import React from "react";
  * - Keine Außenkonturen (strokeWidth = 0), nur geschlossene einfarbige Flächen.
  * - Schatten und Revers als klare geometrische Flächen ohne Verläufe.
  * - Koordinatensystem identisch zu den Vollkörper-Figuren (Fußmitte = 0, 0;
- *   Schulterlinie ≈ y -694 bis -656; Hüfte ≈ y -430).
+ *   Schulterlinie ≈ y -741 bis -696; Hüfte ≈ y -430).
  */
 
 export type BlazerFarben = {
@@ -82,14 +82,14 @@ export const VictorBlazerTorso: React.FC<BlazerTorsoProps> = ({
       <path
         fill={c.stoff}
         d="
-          M -43 -696
-          L -116 -678
-          Q -134 -672 -132 -650
+          M -43 -743
+          L -116 -722
+          Q -134 -715 -132 -689
           L -98 -414
           L -18 -414
-          L -3 -444
-          L -3 -536
-          L -42 -696 Z
+          L -3 -445
+          L -3 -554
+          L -42 -743 Z
         "
       />
 
@@ -97,71 +97,71 @@ export const VictorBlazerTorso: React.FC<BlazerTorsoProps> = ({
       <path
         fill={c.stoff}
         d="
-          M 43 -696
-          L 116 -678
-          Q 134 -672 132 -650
+          M 43 -743
+          L 116 -722
+          Q 134 -715 132 -689
           L 98 -414
           L 18 -414
-          L 3 -444
-          L 3 -536
-          L 42 -696 Z
+          L 3 -445
+          L 3 -554
+          L 42 -743 Z
         "
       />
 
       {/* Geschlossener Überlappungsbereich in der Mitte (taillierter 1-Knopf-Sitz) */}
-      <polygon points="-14,-538 14,-538 8,-444 -8,-444" fill={c.stoff} />
+      <polygon points="-14,-557 14,-557 8,-445 -8,-445" fill={c.stoff} />
 
       {/* Flache Stil-B-Schattenseite rechts */}
       <path
         fill={c.stoffSchatten}
         d="
-          M 68 -689
-          L 116 -678
-          Q 134 -672 132 -650
+          M 68 -735
+          L 116 -722
+          Q 134 -715 132 -689
           L 98 -414
           L 58 -414 Z
         "
       />
 
       {/* Feine Kante der Knopfleiste / Vorderkante */}
-      <polygon points="-2,-540 4,-540 4,-444 -2,-444" fill={c.stoffSchatten} />
+      <polygon points="-2,-559 4,-559 4,-445 -2,-445" fill={c.stoffSchatten} />
 
       {/* Linkes Revers (markantes Notched Lapel in Stil B) */}
       <polygon
-        points="-43,-698 -68,-688 -77,-632 -55,-622 -70,-609 -2,-536 -43,-696"
+        points="-43,-746 -68,-734 -77,-668 -55,-656 -70,-641 -2,-554 -43,-743"
         fill={c.revers}
       />
       {/* Rechtes Revers (etwas dunkler auf der Schattenseite) */}
       <polygon
-        points="43,-698 68,-688 77,-632 55,-622 70,-609 2,-536 43,-696"
+        points="43,-746 68,-734 77,-668 55,-656 70,-641 2,-554 43,-743"
         fill={c.reversSchatten}
       />
 
       {/* Innerer Schatten unter dem Revers-Ausschnitt (V-Tiefe) */}
-      <polygon points="-45,-696 -39,-696 0,-536 -6,-536" fill={c.stoffTief} opacity={0.45} />
-      <polygon points="45,-696 39,-696 0,-536 6,-536" fill={c.stoffTief} opacity={0.55} />
+      <polygon points="-45,-743 -39,-743 0,-554 -6,-554" fill={c.stoffTief} opacity={0.45} />
+      <polygon points="45,-743 39,-743 0,-554 6,-554" fill={c.stoffTief} opacity={0.55} />
 
       {/* Brusttasche (rechts im Bild = linke Brustseite des Trägers) + Einstecktuch */}
       {mitEinstecktuch && (
-        <polygon points="34,-614 48,-626 62,-616 70,-622 74,-614" fill={c.einstecktuch} />
+        <polygon points="34,-646 48,-661 62,-649 70,-656 74,-646" fill={c.einstecktuch} />
       )}
-      <polygon points="32,-614 78,-614 76,-605 34,-605" fill={c.stoffTief} />
+      <polygon points="32,-646 78,-646 76,-636 34,-636" fill={c.stoffTief} />
 
       {/* Seitliche Pattentaschen */}
-      <polygon points="-86,-498 -38,-492 -40,-480 -88,-486" fill={c.stoffSchatten} />
-      <polygon points="86,-498 38,-492 40,-480 88,-486" fill={c.stoffTief} />
+      <polygon points="-86,-509 -38,-502 -40,-488 -88,-495" fill={c.stoffSchatten} />
+      <polygon points="86,-509 38,-502 40,-488 88,-495" fill={c.stoffTief} />
 
       {/* Schließknopf */}
-      <circle cx={0} cy={-516} r={6} fill={c.knopf} />
-      <circle cx={-1.5} cy={-517.5} r={1.8} fill={c.revers} />
+      <circle cx={0} cy={-531} r={6} fill={c.knopf} />
+      <circle cx={-1.5} cy={-532.1} r={1.8} fill={c.revers} />
     </g>
   );
 };
 
 export type BlazerAermelProps = {
-  /** Länge des Oberarms (Standard 138) */
+  /** Länge des Oberarms (Standard 165) */
   oberarmLaenge?: number;
-  /** Länge des Unterarms (Standard 130) */
+  /** Länge des Unterarms (Standard 150) */
   unterarmLaenge?: number;
   /** Nachtbeleuchtung (Szene 4) */
   nacht?: boolean;
@@ -175,7 +175,7 @@ export type BlazerAermelProps = {
  * Oberarm-Ärmel des wiederverwendbaren Blazers (lokal: Schultergelenk = 0,0, Arm zeigt nach +y).
  */
 export const VictorBlazerAermelOben: React.FC<BlazerAermelProps> = ({
-  oberarmLaenge = 138,
+  oberarmLaenge = 165,
   nacht = false,
   farben,
 }) => {
@@ -201,7 +201,7 @@ export const VictorBlazerAermelOben: React.FC<BlazerAermelProps> = ({
  * (lokal: Ellbogengelenk = 0,0, Unterarm zeigt nach +y).
  */
 export const VictorBlazerAermelUnten: React.FC<BlazerAermelProps> = ({
-  unterarmLaenge = 130,
+  unterarmLaenge = 150,
   nacht = false,
   mitManschette = true,
   farben,

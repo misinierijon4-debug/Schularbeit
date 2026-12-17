@@ -14,9 +14,9 @@ import { ErijonFigur, ErijonKopf, haut as erijonHaut } from "../figuren/stilB/er
  *
  * Technische Koordinaten-Normierung (ohne Veränderung der Figuren oder Erfindung von Körpergrößen):
  * - Erijon, Duc, Daniel (src/figuren/stilB): Standhöhe ca. 778 SVG-Einheiten (Füße y = 0, Kopf scale 0.74)
- * - Ben, Lewis (src/figuren): Standhöhe ca. 998 SVG-Einheiten (Füße y = 0, Kopf scale 1.12)
- * Beide Gruppen werden auf dieselbe Gesamthöhe normiert, sodass bestehende interne
- * Proportionsunterschiede (z. B. Kopf-Körper-Verhältnis) unverfälscht sichtbar bleiben.
+ * - Ben, Lewis (src/figuren): Standhöhe ca. 998 SVG-Einheiten (Füße y = 0, Kopf scale 0.95)
+ * Beide Gruppen werden auf dieselbe Gesamthöhe normiert. Umgerechnet gilt für alle fünf
+ * dasselbe Kopf-Körper-Verhältnis (0.74 / 778 ≙ 0.95 / 998).
  */
 
 const SCHRIFT = "Arial, Helvetica, sans-serif";
@@ -148,7 +148,7 @@ export const Gruppenbild: React.FC = () => {
 
         <Kopfzeile
           titel="PROTOTYPE V-1 · GRUPPENBILD"
-          untertitel="Alle fünf Figuren auf gemeinsamer Standlinie · normierte Gesamthöhe (interne Proportionen unverändert)"
+          untertitel="Alle fünf Figuren auf gemeinsamer Standlinie · gleiche Gesamthöhe und gleiches Kopf-Körper-Verhältnis"
           rechts="STIL B · FLÄCHENGRAFIK"
         />
 
@@ -322,7 +322,7 @@ export const Kopfvergleich: React.FC = () => {
       x: xPos[1],
       name: "Ben",
       rollen: "Victor",
-      mass: "Breite 152 · Kinn +108 · Kopfskala 1,12",
+      mass: "Breite 152 · Kinn +108 · Kopfskala 0,95",
       haut: benFarbenTag.haut,
       schatten: benFarbenTag.hautSchatten,
       element: <BenKopf pose={{}} />,
@@ -340,7 +340,7 @@ export const Kopfvergleich: React.FC = () => {
       x: xPos[3],
       name: "Lewis",
       rollen: "Assistant · Felix",
-      mass: "Breite 148 · Kinn +106 · Kopfskala 1,12",
+      mass: "Breite 148 · Kinn +106 · Kopfskala 0,95",
       haut: lewisFarbenTag.haut,
       schatten: lewisFarbenTag.hautSchatten,
       element: <LewisKopf pose={{}} />,
@@ -483,8 +483,8 @@ export const Kopfvergleich: React.FC = () => {
 
       {/* Fußhinweis */}
       <text x={960} y={1006} textAnchor="middle" fontSize={17} fontWeight={500} fill={SEKUNDAER}>
-        Hinweis: Alle fünf Kopfkomponenten teilen y = 0 als Augenlinie. Im Ganzkörper-Rig nutzen Ben &amp; Lewis
-        Kopfskala 1,12 (Höhe 998), Erijon, Duc &amp; Daniel Kopfskala 0,74 (Höhe 778).
+        Hinweis: Alle fünf Köpfe teilen y = 0 als Augenlinie. Kopfskala 0,95 bei Höhe 998 (Ben, Lewis) entspricht
+        0,74 bei Höhe 778 (Erijon, Duc, Daniel).
       </text>
     </svg>
   );

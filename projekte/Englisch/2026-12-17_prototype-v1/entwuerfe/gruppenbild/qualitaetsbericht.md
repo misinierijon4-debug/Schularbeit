@@ -9,6 +9,13 @@ Bilder im selben Ordner:
 
 Remotion-Kompositionen im Ordner **„Gruppe“**: `Gruppenbild`, `Kopfvergleich`, `Alle-Rollen` (`video/src/blaetter/Gruppenbild.tsx`).
 
+> **Nachtrag vom 17.12.2026:** Das Kopf-Körper-Verhältnis von Ben und Lewis ist an Erijon, Duc und Daniel angeglichen
+> (Kopfskala 1,12 → 0,95 bei Höhe 998, Kopfanteil jetzt ca. 23 %). Schultern und Arme sind entsprechend länger, der Blazer
+> ebenfalls. Im Nachtlicht zeigen beide nur noch eine schmale Lichtkante am Kiefer statt einer Fläche bis zum Mund.
+> Gesichter und Frisuren sind unverändert. Die Bilder in diesem Ordner zeigen den neuen Stand, die Messwerte in den
+> Abschnitten 1 und 3 sowie der Höhenvergleich beim Blazer in Abschnitt 4 beschreiben den Stand davor.
+> Aus Abschnitt 6 ist damit der erste Teil von Punkt 1 erledigt. Das gemeinsame Koordinatensystem und alle weiteren Punkte sind offen.
+
 ---
 
 ## 1. Gesamteindruck: Passen alle fünf Figuren in denselben Film?

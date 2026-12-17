@@ -358,18 +358,22 @@ export const BenKopf: React.FC<BenKopfProps> = ({ pose, nacht = false }) => {
         "
       />
 
-      {/* Optionaler Nachtlicht-Reflex von unten (Laptop/LED wie Stil-B-Nacht.png) */}
+      {/* Nachtlicht-Reflex: schmale Lichtkante am Kiefer wie bei V-1. Nicht bis zum Mund ziehen, sonst wirkt sie wie ein Bart. */}
       {nacht && (
         <path
           fill={f.ledLicht}
           d="
-            M -72 44
-            Q 0 86 73 30
-            Q 68 66 44 95
+            M -64 74
+            L -38 92
+            Q 0 104 24 92
+            Q 46 82 56 58
+            L 75 26
+            Q 74.5 47 68 65
+            Q 62 82 44 95
             Q 28 106 16 108
             L -16 108
             Q -28 106 -44 95
-            Q -64 74 -72 44 Z
+            Q -57 86 -64 74 Z
           "
         />
       )}
@@ -660,8 +664,8 @@ export const BenKopf: React.FC<BenKopfProps> = ({ pose, nacht = false }) => {
 
 // --- Vollkörper-Komponente in Stil B ---
 
-const ARM_OBEN = 138;
-const ARM_UNTEN = 130;
+const ARM_OBEN = 165;
+const ARM_UNTEN = 150;
 
 const BenArm: React.FC<{
   outfit: BenOutfit;
@@ -771,7 +775,7 @@ export type BenProps = {
 const VIEWBOX: Record<NonNullable<BenProps["ausschnitt"]>, string> = {
   ganz: "-255 -1055 510 1080",
   oberkoerper: "-230 -1045 460 595",
-  kopf: "-152 -1030 304 344",
+  kopf: "-129 -1023 258 292",
 };
 
 /**
@@ -790,7 +794,8 @@ export const Ben: React.FC<BenProps> = ({
   const p = { ...grundPose, ...pose };
   const f = nacht ? benFarbenNacht : benFarbenTag;
   const mitBlazer = outfit === "blazer";
-  const hebung = -p.atem * 4;
+  // Sitzend liegt die Hüfte 24 Einheiten tiefer (Oberkörper sinkt in das Sitzpolster)
+  const hebung = (sitzend ? 24 : 0) - p.atem * 4;
 
   // Hemd-, Hosen- & Schuhfarben (Tag / Nacht)
   const hemd = nacht ? "#4A7D94" : "#FAF7EE";
@@ -813,9 +818,9 @@ export const Ben: React.FC<BenProps> = ({
       <g>
         {sitzend ? [-1,1].map(s => (
           <g key={s} transform={`scale(${s} 1)`}>
-            <path fill={hose} d="M-2 -448H88L112 -389L79 -35H17L26 -345L-2 -368Z"/>
-            <path fill={hoseSchatten} d="M-2 -368H84L43 -331L18 -38L26 -345Z"/>
-            <path fill="#23314a" d="M19 -387L82 -416L98 -379H23Z"/>
+            <path fill={hose} d="M-2 -424H88L112 -369L79 -35H17L26 -327L-2 -349Z"/>
+            <path fill={hoseSchatten} d="M-2 -349H84L43 -314L18 -38L26 -327Z"/>
+            <path fill="#23314a" d="M19 -367L82 -394L98 -359H23Z"/>
           </g>
         )) : <>
         {/* Linkes Bein (Lichtseite) */}
@@ -849,32 +854,32 @@ export const Ben: React.FC<BenProps> = ({
         <g>
           <path
             fill={hemd}
-            d="M -44 -694 L 44 -694 L 114 -678 Q 130 -672 128 -652 L 92 -436 L -92 -436 L -128 -652 Q -130 -672 -114 -678 Z"
+            d="M -44 -741 L 44 -741 L 114 -722 Q 130 -715 128 -691 L 92 -436 L -92 -436 L -128 -691 Q -130 -715 -114 -722 Z"
           />
           <path
             fill={hemdSchatten}
-            d="M 68 -687 L 114 -678 Q 130 -672 128 -652 L 92 -436 L 58 -436 Z"
+            d="M 68 -733 L 114 -722 Q 130 -715 128 -691 L 92 -436 L 58 -436 Z"
           />
 
           {/* Knopfleiste & dezente Hemdknöpfe */}
-          <rect x={-7} y={-672} width={14} height={224} fill={hemdSchatten} opacity={0.5} />
-          {[-616, -568, -520, -474].map((cy) => (
+          <rect x={-7} y={-715} width={14} height={267} fill={hemdSchatten} opacity={0.5} />
+          {[-649, -592, -535, -481].map((cy) => (
             <circle key={cy} cx={0} cy={cy} r={3.4} fill={nacht ? "#23475C" : "#9AA9B6"} />
           ))}
 
           {/* Dezente Brusttasche (sichtbar wenn Blazer ausgezogen) */}
           {!mitBlazer && (
             <polygon
-              points="32,-606 78,-606 76,-556 55,-548 34,-556"
+              points="32,-637 78,-637 76,-578 55,-568 34,-578"
               fill={hemdSchatten}
               opacity={0.55}
             />
           )}
 
           {/* Offener Business-Hemdkragen (Start-up-Gründer ohne Krawatte) */}
-          <polygon points="-44,-694 44,-694 0,-636" fill={hemdKragen} />
-          <polygon points="-44,-694 -10,-656 -30,-634 -62,-670" fill={hemdKragen} />
-          <polygon points="44,-694 10,-656 30,-634 62,-670" fill={hemdKragen} />
+          <polygon points="-44,-741 44,-741 0,-672" fill={hemdKragen} />
+          <polygon points="-44,-741 -10,-696 -30,-670 -62,-713" fill={hemdKragen} />
+          <polygon points="44,-741 10,-696 30,-670 62,-713" fill={hemdKragen} />
 
           {/* Gürtel (sichtbar bei Hemd-Variante in Szene 4) */}
           <rect x={-92} y={-458} width={184} height={22} fill={guertel} />
@@ -890,7 +895,7 @@ export const Ben: React.FC<BenProps> = ({
         )}
 
         {/* Bewegliche Arme (Schulter- & Ellbogengelenke separat animierbar) */}
-        <g transform="translate(-114 -656)">
+        <g transform="translate(-114 -696)">
           <BenArm
             outfit={outfit}
             seite="links"
@@ -900,7 +905,7 @@ export const Ben: React.FC<BenProps> = ({
             nacht={nacht}
           />
         </g>
-        <g transform="translate(114 -656)">
+        <g transform="translate(114 -696)">
           <BenArm
             outfit={outfit}
             seite="rechts"
@@ -912,24 +917,24 @@ export const Ben: React.FC<BenProps> = ({
         </g>
 
         {/* Kräftig-athletischer Hals & Kopf */}
-        <g transform={`rotate(${p.kopfNeigung} 0 -692)`}>
+        <g transform={`rotate(${p.kopfNeigung} 0 -739)`}>
           <path
             fill={f.haut}
-            d="M -36 -762 L 36 -762 L 43 -690 Q 0 -662 -43 -690 Z"
+            d="M -36 -809 L 36 -809 L 43 -737 Q 0 -709 -43 -737 Z"
           />
           {/* Kantiger Kinn-Schlagschatten auf dem Hals (wie Stil-B-Kopf.png) */}
           <polygon
             fill={f.hautSchatten}
-            points="-37,-754 37,-754 40,-718 -6,-695 -40,-716"
+            points="-37,-801 37,-801 40,-765 -6,-742 -40,-763"
           />
           <polygon
             fill={f.hautTief}
             opacity={0.4}
-            points="-37,-754 37,-754 30,-734 -8,-716 -38,-734"
+            points="-37,-801 37,-801 30,-781 -8,-763 -38,-781"
           />
 
-          {/* Kopf in Stil-B-Proportionen */}
-          <g transform="translate(0 -846) scale(1.12)">
+          {/* Kopf-Körper-Verhältnis wie stilB/ (Kopfskala 0,74 bei Höhe 778 ≙ 0,95 bei 998) */}
+          <g transform="translate(0 -867) scale(0.95)">
             <BenKopf pose={pose} nacht={nacht} />
           </g>
         </g>
