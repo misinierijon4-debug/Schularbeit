@@ -1,0 +1,22 @@
+{
+ "name": "Prototype-V1-Gesamtfilm.mp4",
+ "bytes": 140933779,
+ "sha256": "e3bb61dff670616570c23dfe8e05d62d1ed3cddcc8ed379c441f05db36fbe179",
+ "parts": [
+  {
+   "file": "Prototype-V1-Gesamtfilm.mp4.part01",
+   "bytes": 47185920,
+   "sha256": "b927eff0b7f7b959b2b0db7730cf01f10c7200dd13aeec34b8770a2a4ef47e75"
+  },
+  {
+   "file": "Prototype-V1-Gesamtfilm.mp4.part02",
+   "bytes": 47185920,
+   "sha256": "9b2c252cf7b732888a6db5254f56f0660f7b22931bf34f7cb12493daf1c2dccb"
+  },
+  {
+   "file": "Prototype-V1-Gesamtfilm.mp4.part03",
+   "bytes": 46561939,
+   "sha256": "4e60b015d7178371f9a42eb43fa0f5f4b7250fd75759ca6a3144871c3e57f43a"
+  }
+ ]
+}

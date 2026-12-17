@@ -1,0 +1,4 @@
+build/
+# Der fertige Film liegt in Teilen unter Medien/ (GitHub-Grenze 100 MB pro Datei).
+# tools/zusammensetzen.py stellt daraus die MP4 wieder her.
+/Prototype-V1-Gesamtfilm.mp4

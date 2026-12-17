@@ -273,3 +273,22 @@ Eigenständiges Remotion-Projekt in [`video-szene4/`](video-szene4/UEBERGABE.md)
 
 - [Einführung vor dem Film (Sprechtext & Fragen)](einfuehrung.md)
 - [Accompanying Text (Word)](Accompanying_Text_Prototype_V-1_Animation.docx)
+
+## 13. Gesamtfilm (17.12.2026)
+
+Alle vier Szenen sind in [`gesamtfilm/`](gesamtfilm/README.md) zu einem Film zusammengesetzt:
+S1 R2 → S2 V5 → 0,5 s Schwarz → S3 → S4 v2 → 1 s Schwarz → Abspann. 11:59,6 min, 21.589 Bilder,
+1920 × 1080 @ 30 fps (24-fps-Szenen per Bildwiederholung umgerechnet), H.264/AAC, -18 LUFS,
+True Peak -1,6 dBFS, 141 MB. Die MP4 liegt in drei Teilen unter `gesamtfilm/Medien/`;
+`python3 gesamtfilm/tools/zusammensetzen.py` stellt sie her (SHA-256 `e3bb61df…`).
+
+- **Szene 3** bekam im Gesamtschnitt Musik und Geräusche (vorher nur Dialog): Satie *Gymnopédie Nr. 1*
+  (gemeinfrei, Musopen), Park-Atmo, Plattenkratzer bei 3.16, Schritte, Tasche, Stoß, Landung, Handy,
+  Summen ab 3.25. Szene 4 bekam den Drone laut Drehbuch (Stopp bei 4.29, Auslaufen bei 4.46).
+- **Abspann** mit Besetzung, Vorlagen, Milton-Zitat, Musik- und Geräuschquellen samt Lizenz und
+  KI-Hinweis. Vollständiges Verzeichnis: [`quellen.md`](quellen.md).
+- **Prüfung** (`gesamtfilm/pruefbericht.json`): Format, Bildzahl, Ton an jeder Teilgrenze 0 ms
+  versetzt, Lautheit, True Peak, Schwarzbilder nur an den geplanten Stellen. Kontaktbogen und
+  Schnittgrenzen wurden angesehen. **Nicht gemacht:** eine Hörprobe in Echtzeit. Die Pegel und
+  Zeitpunkte der neuen Geräusche in Szene 3 sind gemessen und an Einzelbildern ausgerichtet,
+  aber nicht nach Gehör abgenommen.

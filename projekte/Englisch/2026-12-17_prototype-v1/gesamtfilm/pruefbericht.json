@@ -1,0 +1,116 @@
+{
+ "film": "Prototype-V1-Gesamtfilm.mp4",
+ "groesse_mb": 140.9,
+ "dauer_s": 719.633333,
+ "video": {
+  "codec_name": "h264",
+  "codec_type": "video",
+  "width": 1920,
+  "height": 1080,
+  "pix_fmt": "yuv420p",
+  "r_frame_rate": "30/1",
+  "avg_frame_rate": "30/1",
+  "duration": "719.633333",
+  "nb_read_frames": "21589"
+ },
+ "audio": {
+  "codec_name": "aac",
+  "codec_type": "audio",
+  "sample_rate": "48000",
+  "channels": 2,
+  "r_frame_rate": "0/0",
+  "avg_frame_rate": "0/0",
+  "duration": "719.633000",
+  "nb_read_frames": "33733"
+ },
+ "lufs": -18.0,
+ "true_peak_dbfs": -1.6,
+ "ton_sync": [
+  {
+   "teil": "s1",
+   "zeit_s": 2.0,
+   "versatz_ms": 0.0,
+   "korrelation": 0.9984
+  },
+  {
+   "teil": "s1",
+   "zeit_s": 77.65,
+   "versatz_ms": 0.0,
+   "korrelation": 0.9998
+  },
+  {
+   "teil": "s2",
+   "zeit_s": 157.3,
+   "versatz_ms": 0.0,
+   "korrelation": 0.9996
+  },
+  {
+   "teil": "s2",
+   "zeit_s": 193.97,
+   "versatz_ms": 0.0,
+   "korrelation": 0.9999
+  },
+  {
+   "teil": "pause",
+   "zeit_s": 234.63,
+   "versatz_ms": 0.0,
+   "korrelation": 0.9975
+  },
+  {
+   "teil": "pause",
+   "zeit_s": 232.88,
+   "versatz_ms": 0.0,
+   "korrelation": 0.9979
+  },
+  {
+   "teil": "s3",
+   "zeit_s": 235.13,
+   "versatz_ms": 0.0,
+   "korrelation": 0.998
+  },
+  {
+   "teil": "s3",
+   "zeit_s": 329.38,
+   "versatz_ms": 0.0,
+   "korrelation": 0.9998
+  },
+  {
+   "teil": "s4",
+   "zeit_s": 427.63,
+   "versatz_ms": 0.0,
+   "korrelation": 0.9994
+  },
+  {
+   "teil": "s4",
+   "zeit_s": 558.95,
+   "versatz_ms": 0.0,
+   "korrelation": 0.9999
+  },
+  {
+   "teil": "abspann",
+   "zeit_s": 706.45,
+   "versatz_ms": 0.0,
+   "korrelation": 1.0
+  }
+ ],
+ "schwarz": [
+  {
+   "von": 232.3,
+   "bis": 233.2
+  },
+  {
+   "von": 425.633,
+   "bis": 428.633
+  },
+  {
+   "von": 687.8,
+   "bis": 698.533
+  },
+  {
+   "von": 716.467,
+   "bis": 719.6
+  }
+ ],
+ "fehler": [],
+ "bestanden": true
+}

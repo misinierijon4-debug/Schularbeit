@@ -1,0 +1,66 @@
+{
+ "datei": "Prototype-V1-Gesamtfilm.mp4",
+ "bilder": 21589,
+ "dauer_s": 719.633,
+ "fps": 30,
+ "master_peak_dbfs": -1.61,
+ "master_lufs": -18.02,
+ "teile": [
+  {
+   "teil": "s1",
+   "start_s": 0.0,
+   "bilder": 4659,
+   "dauer_s": 155.3,
+   "lufs_vorher": -17.94,
+   "gain_db": -0.06
+  },
+  {
+   "teil": "s2",
+   "start_s": 155.3,
+   "bilder": 2320,
+   "dauer_s": 77.333,
+   "lufs_vorher": -18.1,
+   "gain_db": 0.1
+  },
+  {
+   "teil": "pause",
+   "start_s": 232.633,
+   "bilder": 15,
+   "dauer_s": 0.5,
+   "lufs_vorher": null,
+   "gain_db": 0.0
+  },
+  {
+   "teil": "s3",
+   "start_s": 233.133,
+   "bilder": 5775,
+   "dauer_s": 192.5,
+   "lufs_vorher": -20.85,
+   "gain_db": 2.85
+  },
+  {
+   "teil": "s4",
+   "start_s": 425.633,
+   "bilder": 7999,
+   "dauer_s": 266.633,
+   "lufs_vorher": -18.71,
+   "gain_db": 0.71
+  },
+  {
+   "teil": "schwarz",
+   "start_s": 692.267,
+   "bilder": 30,
+   "dauer_s": 1.0,
+   "lufs_vorher": null,
+   "gain_db": 0.0
+  },
+  {
+   "teil": "abspann",
+   "start_s": 693.267,
+   "bilder": 791,
+   "dauer_s": 26.367,
+   "lufs_vorher": null,
+   "gain_db": 0.0
+  }
+ ]
+}
