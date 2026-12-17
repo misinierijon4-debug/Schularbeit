@@ -14,6 +14,13 @@ __pycache__/
 *.pyc
 .venv/
 
+# Fotos echter Personen (nur als Vorlage, nie committen)
+referenzfotos/
+
+# Remotion (Render-Ausgaben und Zwischenstände)
+out/
+.remotion/
+
 # System
 .DS_Store
 Thumbs.db
