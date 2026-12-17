@@ -92,3 +92,18 @@ def write_wav(path, x):
     import scipy.io.wavfile as w
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     w.write(str(path), SR, np.clip(x, -1, 1).astype(np.float32))
+
+
+def limiter(x, ceiling_db=-1.5, window=0.08):
+    """Weicher True-Peak-Begrenzer: Spitzen 4-fach überabgetastet gemessen, Absenkung über
+    ein 80-ms-Fenster vor und nach der Spitze verteilt (kein Knacken, kein Pumpen bei kleinen
+    Beträgen). Garantiert: Spitze nach der Absenkung <= ceiling (bezogen auf die Messung)."""
+    from scipy.ndimage import minimum_filter1d, uniform_filter1d
+    from scipy.signal import resample_poly
+
+    up = np.abs(resample_poly(x, 4, 1, axis=0)).max(1)
+    pk = up[: len(x) * 4].reshape(-1, 4).max(1)
+    need = np.minimum(1.0, db(ceiling_db) / np.maximum(pk, 1e-9))
+    r = int(window * SR)
+    g = uniform_filter1d(minimum_filter1d(need, 2 * r + 1), r).astype(np.float32)
+    return x * g[:, None], g

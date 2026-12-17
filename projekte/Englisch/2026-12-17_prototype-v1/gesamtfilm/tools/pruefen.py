@@ -3,7 +3,9 @@
 
 - Format: Auflösung, fps, Bildzahl, Ton, Dauer
 - Ton synchron: Kreuzkorrelation zwischen Film-Ton und build/gesamtfilm.wav an jeder Teilgrenze
-- Lautheit und True Peak des fertigen Films (FFmpeg ebur128)
+- Lippensynchron nach der Neumischung: jede Sprechzeile der neuen Stimmenspur gegen den Ton des
+  freigegebenen Szenen-Masters (Versatz muss 0 ms bleiben)
+- Lautheit (-16…-14 LUFS), True Peak (< -1 dBTP) und Mono-Verträglichkeit des fertigen Films
 - Schwarzbilder (zur Kontrolle gegen die geplanten Blenden)
 - Kontaktbogen (alle 15 s ein Bild) und Bilder um jede Schnittgrenze nach build/pruefung/
 Ergebnis: pruefbericht.json
@@ -13,8 +15,9 @@ import re
 import subprocess
 
 import numpy as np
+from scipy.signal import butter, sosfiltfilt
 
-from audio import G, SR, load, s
+from audio import G, ROOT, SR, load, loudness, s
 
 FILM = G / "Prototype-V1-Gesamtfilm.mp4"
 P = G / "build/pruefung"
@@ -60,6 +63,27 @@ for t in cut["teile"]:
         if abs(off_ms) > 1 or corr < 0.95:
             errors.append(f"Ton bei {at:.1f} s: {off_ms:.1f} ms, r={corr:.3f}")
 
+# Lippensynchron: neue Stimmen gegen die freigegebenen Szenen-Master
+masters = {"s1": ROOT / "video-szene1-revision/Export/Prototype-V1-Szene-1-Ueberarbeitet-R2.mp4",
+           "s2": ROOT / "Prototype-V1-Szene-2-V5.mp4", "s3": ROOT / "Prototype-V1-Szene-3.mp4",
+           "s4": ROOT / "video-szene4/out/Prototype-V1-Szene-4.mp4"}
+lip = []
+lines = json.loads((G / "build/stems/zeilen.json").read_text())
+for sc, path in masters.items():
+    # Sprachband 300–3000 Hz, nullphasig: der Bass-EQ (Gruppenlaufzeit ~1 ms unter 200 Hz) verfälscht sonst die Messung
+    band = lambda x: sosfiltfilt(butter(4, [300, 3000], "bandpass", fs=SR, output="sos"), x)
+    old, new = band(load(path).mean(1)), band(load(G / f"build/szene{sc[1]}-stimme.wav").mean(1))
+    for z in (z for z in lines if z["szene"] == sc and z["ende"] - z["start"] > 0.8):
+        a0, w, m = s(z["start"] + 0.1), s(min(1.5, z["ende"] - z["start"] - 0.2)), s(0.04)
+        x, y = new[a0:a0 + w], old[a0 - m:a0 + w + m]
+        c = np.correlate(y, x, "valid")
+        k = int(np.argmax(c))
+        off_ms = (k - m) / SR * 1000
+        corr = float(c[k] / (np.linalg.norm(x) * np.linalg.norm(y[k:k + w]) + 1e-12))
+        lip.append({"zeile": z["id"], "versatz_ms": round(off_ms, 2), "korrelation": round(corr, 3)})
+        if abs(off_ms) > 1.0:  # 1 ms = 1/33 Bild; Lippensynchronität fällt erst ab ~20 ms auf
+            errors.append(f"Zeile {z['id']} versetzt: {off_ms:.2f} ms (r={corr:.2f})")
+
 # Lautheit
 r = subprocess.run(["ffmpeg", "-nostats", "-hide_banner", "-i", str(FILM), "-vn", "-af", "ebur128=peak=true",
                     "-f", "null", "-"], capture_output=True, text=True).stderr
@@ -68,6 +92,11 @@ lufs = float(re.search(r"I:\s+(-?[\d.]+) LUFS", summary).group(1))
 tp = float(re.search(r"Peak:\s+(-?[\d.]+) dBFS", summary).group(1))
 if tp > -1.0:
     errors.append(f"True Peak {tp} dBFS")
+if not -16.0 <= lufs <= -14.0:
+    errors.append(f"Lautheit {lufs} LUFS")
+mono_verlust = round(loudness(np.stack([film, film], 1)) - loudness(load(FILM)), 2)
+if mono_verlust < -1.5:
+    errors.append(f"Mono-Summe {mono_verlust} LU")
 
 # Schwarzbilder
 r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(FILM), "-an", "-vf", "blackdetect=d=0.2:pix_th=0.06",
@@ -85,8 +114,9 @@ for t in cut["teile"][1:]:
 
 report = {"film": FILM.name, "groesse_mb": round(int(info["format"]["size"]) / 1e6, 1),
           "dauer_s": float(info["format"]["duration"]), "video": v, "audio": a,
-          "lufs": lufs, "true_peak_dbfs": tp, "ton_sync": sync, "schwarz": black,
+          "lufs": lufs, "true_peak_dbfs": tp, "mono_verlust_lu": mono_verlust, "ton_sync": sync,
+          "lippensynchron": lip, "schwarz": black,
           "fehler": errors, "bestanden": not errors}
 (G / "pruefbericht.json").write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
-print(json.dumps({k: report[k] for k in ["groesse_mb", "dauer_s", "lufs", "true_peak_dbfs", "schwarz", "fehler", "bestanden"]},
+print(json.dumps({k: report[k] for k in ["groesse_mb", "dauer_s", "lufs", "true_peak_dbfs", "mono_verlust_lu", "schwarz", "fehler", "bestanden"]},
                  indent=1, ensure_ascii=False))

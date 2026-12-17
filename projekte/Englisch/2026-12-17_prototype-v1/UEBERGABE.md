@@ -277,10 +277,10 @@ Eigenständiges Remotion-Projekt in [`video-szene4/`](video-szene4/UEBERGABE.md)
 ## 13. Gesamtfilm (17.12.2026)
 
 Alle vier Szenen sind in [`gesamtfilm/`](gesamtfilm/README.md) zu einem Film zusammengesetzt:
-S1 R2 → S2 V5 → 0,5 s Schwarz → S3 → S4 v2 → 1 s Schwarz → Abspann. 11:59,6 min, 21.589 Bilder,
-1920 × 1080 @ 30 fps (24-fps-Szenen per Bildwiederholung umgerechnet), H.264/AAC, -18 LUFS,
-True Peak -1,6 dBFS, 141 MB. Die MP4 liegt in drei Teilen unter `gesamtfilm/Medien/`;
-`python3 gesamtfilm/tools/zusammensetzen.py` stellt sie her (SHA-256 `e3bb61df…`).
+S1 R2 → S2 V5 → 0,5 s Schwarz → S3 → S4 v2 → 1 s Schwarz → Abspann. 11:59,5 min, 21.584 Bilder,
+1920 × 1080 @ 30 fps (24-fps-Szenen per Bildwiederholung umgerechnet), H.264/AAC, -15 LUFS,
+True Peak -1,4 dBTP, 141 MB. Die MP4 liegt in drei Teilen unter `gesamtfilm/Medien/`;
+`python3 gesamtfilm/tools/zusammensetzen.py` stellt sie her (SHA-256 `f9eeac29…`).
 
 - **Szene 3** bekam im Gesamtschnitt Musik und Geräusche (vorher nur Dialog): Satie *Gymnopédie Nr. 1*
   (gemeinfrei, Musopen), Park-Atmo, Plattenkratzer bei 3.16, Schritte, Tasche, Stoß, Landung, Handy,
@@ -292,3 +292,17 @@ True Peak -1,6 dBFS, 141 MB. Die MP4 liegt in drei Teilen unter `gesamtfilm/Medi
   Schnittgrenzen wurden angesehen. **Nicht gemacht:** eine Hörprobe in Echtzeit. Die Pegel und
   Zeitpunkte der neuen Geräusche in Szene 3 sind gemessen und an Einzelbildern ausgerichtet,
   aber nicht nach Gehör abgenommen.
+
+### 13.1 Ton-Überarbeitung nach Cinetic Studio
+
+Audit aller 85 Sprechzeilen, dann Reparatur (Details und Tabelle: `gesamtfilm/README.md`):
+V-1 klang dumpfer (+4 bis +8 dB Bass) und war in Szene 4 3–4 dB leiser als die anderen; alle
+Stimmen lagen trocken vor halligen Geräuschen; Szene 1 hatte unter dem Dialog fast keinen Raumton;
+Klavier und Plattenkratzer in Szene 3 lagen bis 8 LU über dem Dialog. Jetzt: einheitliche
+Stimmenkette (Sprecher-EQ, De-Esser, Kompressor), Pegelabstand jeder Zeile halbiert, Raum pro
+Schauplatz, Ducking, Stimmen aller Szenen gleich laut, Film -15 LUFS. Sprecher-Mittel liegen
+jetzt innerhalb von 1,5 LU. Timing unverändert: alle 82 prüfbaren Zeilen liegen höchstens
+0,06 ms neben den freigegebenen Szenen. Mono-Summe nur 0,16 LU leiser. Abspann jetzt in Inter
+(serifenlos). **Nicht gemacht:** neue Takes (kein ElevenLabs-Zugang in dieser Sitzung) und eine
+Hörprobe in Echtzeit; `gesamtfilm/build/Vorher-Nachher-Ton.mp4` (nach dem Bauen) vergleicht vier
+Stellen lautheitsgleich.

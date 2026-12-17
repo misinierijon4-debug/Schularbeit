@@ -11,8 +11,7 @@ from PIL import Image, ImageDraw, ImageFont
 from audio import G
 
 W, H, FPS, SPEED = 1920, 1080, 30, 5
-SERIF = "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"
-SANS = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+INTER = "/usr/share/fonts/opentype/inter/"
 WHITE, GREY = (238, 238, 238), (150, 158, 164)
 
 # (Art, Text): T = Titel, U = Untertitel, H = Überschrift, L = Zeile, K = kleine Zeile, S = Abstand
@@ -49,10 +48,11 @@ CREDITS = [
     ("S", 90),
     ("H", "SOUND"),
     ("L", "Scenes 2 and 4: ElevenLabs Sound Effects"),
+    ("K", "Scene 1 shares the lab room tone of Scene 4"),
     ("L", "Scene 3: Freesound (CC0 1.0) and ElevenLabs Sound Effects"),
     ("K", "“Record Scratch #4” by musicvision31 · “Park ambience - mostly birds” by Mafon2"),
     ("K", "“Coffee Bag Pick Up & Drop” by davebassguy · footsteps on grass (Freesound #673305)"),
-    ("L", "Scene 1, drone and hum: synthesized in code"),
+    ("L", "Scene 1 effects, drone and hum: synthesized in code"),
     ("S", 90),
     ("H", "MADE WITH"),
     ("L", "Remotion (React) · FFmpeg · Python"),
@@ -66,10 +66,10 @@ CREDITS = [
     ("U", "An English class project · 2026"),
 ]
 
-fonts = {
-    "T": ImageFont.truetype(SERIF, 88), "U": ImageFont.truetype(SERIF, 38),
-    "H": ImageFont.truetype(SANS, 28), "L": ImageFont.truetype(SERIF, 44),
-    "K": ImageFont.truetype(SERIF, 30),
+fonts = {  # durchgehend serifenlos (Inter, SIL OFL), wie es Cinetic für Filmtext empfiehlt
+    "T": ImageFont.truetype(INTER + "InterDisplay-SemiBold.otf", 86), "U": ImageFont.truetype(INTER + "Inter-Light.otf", 36),
+    "H": ImageFont.truetype(INTER + "Inter-Medium.otf", 26), "L": ImageFont.truetype(INTER + "Inter-Regular.otf", 42),
+    "K": ImageFont.truetype(INTER + "Inter-Light.otf", 29),
 }
 gap = {"T": 40, "U": 14, "H": 26, "L": 18, "K": 12}
 color = {"T": WHITE, "U": GREY, "H": GREY, "L": WHITE, "K": GREY}

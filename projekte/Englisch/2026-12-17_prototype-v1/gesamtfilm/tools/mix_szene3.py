@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Szene 3 (The Lesson): Dialogspur + Klavier, Park-Atmo, Geräusche und Summen.
+"""Szene 3 (The Lesson): Klavier, Park-Atmo, Geräusche und Summen unter dem Dialog.
 
-Die Dialogmischung aus Prototype-V1-Szene-3.mp4 bleibt unverändert; alles andere wird
-darübergelegt. Zeiten in Sekunden ab Szenenbeginn (30 fps, Schnittliste video-szene3/src/cues.json).
-Ergebnis: gesamtfilm/build/szene3-mix.wav
+Die Dialogspur aus Prototype-V1-Szene-3.mp4 dient nur als Pegelbezug; die Stimmen selbst
+bearbeitet und mischt tonmischung.py. Zeiten in Sekunden ab Szenenbeginn (30 fps,
+Schnittliste video-szene3/src/cues.json).
+Ergebnis: gesamtfilm/build/szene3-musik.wav, szene3-atmo.wav, szene3-fx.wav
 """
 import json
 
@@ -42,7 +43,7 @@ place(piano_bus, piano, P_START)
 p0 = loudness(piano) # Lautheit der ganzen Aufnahme
 lvl = lambda target: target - p0  # Verstärkung, damit das Klavier etwa "target" LUFS hat
 under = lvl(DIALOG_LUFS - 15)     # leise unter dem Dialog
-swell = lvl(DIALOG_LUFS + 0.0)    # Lesemontage: Musik trägt allein
+swell = lvl(DIALOG_LUFS - 3.0)    # Lesemontage: Musik trägt allein (Spitzen bleiben ~4 LU über Dialog)
 after = lvl(DIALOG_LUFS - 17)     # "The piano continues, quieter"
 m_in, m_out = shots[4], shots[9]  # Montage 3.05–3.08 (vorher 3.04 ohne Dialog)
 piano_bus *= envelope(N, [
@@ -83,7 +84,7 @@ loop *= envelope(N, [
 fx = np.zeros_like(dialog)
 scratch = load(G / "geraeusche/record_scratch_musicvision31_431777.mp3")
 scratch = cut(scratch, 0.50, 1.40, 0.03, 0.12)          # Spitze bei 0,24 s im Ausschnitt
-place(fx, peak_norm(scratch, -7), T_SCRATCH - 0.24)
+place(fx, peak_norm(scratch, -11), T_SCRATCH - 0.24)  # ~4 LU über dem Dialog: Schreck, kein Schmerz
 
 steps = load(G / "geraeusche/footsteps_grass_jojo_673305.mp3")
 walk_in = cut(steps, 0.0, 1.55, 0.005, 0.1)              # vier Schritte, ~0,39 s Abstand
@@ -119,12 +120,13 @@ hum_bus *= envelope(N, [
     (END - 0.05, DIALOG_LUFS - 18 - h0), (END, None),
 ])
 
+write_wav(G / "build/szene3-musik.wav", piano_bus)
+write_wav(G / "build/szene3-atmo.wav", loop + hum_bus)
+write_wav(G / "build/szene3-fx.wav", fx)
 mix = dialog + piano_bus + loop + fx + hum_bus
-peak = np.abs(mix).max()
-write_wav(G / "build/szene3-mix.wav", mix)
 print(json.dumps({
-    "dialog_lufs": round(DIALOG_LUFS, 2), "mix_lufs": round(loudness(mix), 2),
-    "peak_dbfs": round(float(20 * np.log10(peak)), 2), "seconds": round(N / SR, 3),
+    "dialog_lufs": round(DIALOG_LUFS, 2), "mix_lufs_original_dialog": round(loudness(mix), 2),
+    "seconds": round(N / SR, 3),
     "events": {"scratch": T_SCRATCH, "whip": round(T_WHIP, 3), "bag": round(T_BAG, 3),
                "shove": T_SHOVE, "land": T_LAND, "phone": round(T_PHONE, 3),
                "chest": T_CHEST, "hum": round(T_HUM, 3)},

@@ -25,6 +25,7 @@ Stand: 17.12.2026. Alle Angaben erscheinen in Kurzform auch im Abspann des Gesam
 | Schritte auf Gras („6 footsteps grass“) | Freesound-Nutzer (Name im Link) | [Freesound #673305](https://freesound.org/s/673305/) | CC0 1.0 | Szene 3, Felix kommt (3.17) und rennt los (3.20) |
 | Sturz, Handy | ElevenLabs Sound Effects (Szene-2-Foley `video-szene2/public/foley-v5/body1.mp3`, `phone0.mp3`) | eigene Generierung, Nachweis in `video-szene2/tools/v5-recordings.json` | Nutzung nach ElevenLabs-Bedingungen | Szene 3, Stoß, Landung im Gras, Handy fällt, Handy an Felix' Brust (gefiltert) |
 | Szene 2 und 4: alle Geräusche | ElevenLabs Sound Effects | Nachweise in `video-szene2/tools/v5-recordings.json` und `video-szene4/audio-ledger.jsonl` | Nutzung nach ElevenLabs-Bedingungen | Szenen 2 und 4 |
+| Laborraumton | ElevenLabs Sound Effects (`video-szene4/public/audio/sfx/lab_room_tone.mp3`) | Nachweis in `video-szene4/public/audio/sfx/sfx-manifest.json` | Nutzung nach ElevenLabs-Bedingungen | zusätzlich leise unter Szene 1 (gleiches Labor) |
 | Szene 1: Laborgeräusche | im Code synthetisiert | `video-szene1-revision/` | eigene Arbeit | Szene 1 |
 | Summen (3.25–3.31), Drone (Szene 4), leiser Drone im Abspann | im Code synthetisiert (`gesamtfilm/tools/audio.py`, Funktion `drone`) | eigene Arbeit | eigene Arbeit | Szene 3, Szene 4, Abspann |
 
@@ -42,7 +43,7 @@ bestätigt). Nachweise je Szene: `video-szene2/audio-ledger.jsonl`, `audio-accen
 ## Werkzeuge
 
 Remotion 4 (React), FFmpeg, Python (NumPy, SciPy, Pillow, pyloudnorm). Schrift im Abspann:
-DejaVu Serif / DejaVu Sans (freie Lizenz).
+Inter (SIL Open Font License 1.1, ins Bild gerendert).
 
 ## KI-Nutzung (für die Kennzeichnung)
 

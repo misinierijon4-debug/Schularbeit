@@ -6,11 +6,15 @@ Reihenfolge: Szene 1 (R2) → Szene 2 (V5) → kurze Schwarzblende → Szene 3 (
 
 Bild: alle Teile einheitlich 1920×1080, 30 fps (Drehbuch), H.264 yuv420p BT.709, gleiche
 Encoder-Einstellungen, danach verlustfrei aneinandergehängt (concat, -c copy).
-Ton: jede Szene auf ca. -18 LUFS angeglichen (feste Verstärkung, keine Kompression), exakt auf
-die Bildlänge jedes Teils geschnitten, damit nichts verrutscht; AAC 48 kHz Stereo 192 kbit/s.
+Ton: die neu gemischten Szenen aus tonmischung.py. Jede Szene wird so verstärkt, dass ihre
+Stimmen gleich laut sind (Dialogpegel als Bezug, nicht die Musik), dann der ganze Film auf
+-15 LUFS gebracht (Web-Wiedergabe) und seltene Spitzen mit einem weichen True-Peak-Begrenzer
+unter -1,5 dBTP gehalten (nach AAC unter -1 dBTP). Jeder Teil wird exakt auf seine Bildlänge
+geschnitten, damit nichts verrutscht; AAC 48 kHz Stereo 192 kbit/s.
 
-Voraussetzungen: python3 tools/mix_szene3.py, tools/mix_szene4.py, tools/abspann.py,
-video-szene1-revision/tools/assemble_media.py, video-szene4/tools/assemble_original.py.
+Voraussetzungen (Reihenfolge): video-szene1-revision/tools/assemble_media.py,
+video-szene4/tools/assemble_original.py, tools/stems.py, tools/mix_szene3.py, tools/mix_szene4.py,
+tools/tonmischung.py, tools/abspann.py. Mit --neu werden auch unveränderte Bildteile neu kodiert.
 """
 import json
 import subprocess
@@ -19,10 +23,12 @@ from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
-from audio import G, ROOT, SR, db, drone, envelope, load, loudness, s, write_wav
+from audio import G, ROOT, SR, db, drone, envelope, limiter, load, loudness, s, write_wav
 
 FPS = 30
-TARGET = -18.0
+TARGET = -15.0     # Gesamtfilm, LUFS integriert
+DIALOG = -20.0     # Stimmenpegel jeder Szene vor der Gesamtverstärkung (wie tonmischung.py)
+CEILING = -1.5     # dBTP vor AAC
 B = G / "build"
 B.mkdir(exist_ok=True)
 OUT = G / "Prototype-V1-Gesamtfilm.mp4"
@@ -34,11 +40,11 @@ BT709 = "scale=in_range=tv:out_range=tv,setparams=range=tv:colorspace=bt709:colo
 # name, Bildquelle (None = Schwarz), Tonquelle, Dauer (nur für Schwarz), Bild-Einblendung in s
 PARTS = [
     ("s1", ROOT / "video-szene1-revision/Export/Prototype-V1-Szene-1-Ueberarbeitet-R2.mp4",
-     ROOT / "video-szene1-revision/Export/Prototype-V1-Szene-1-Ueberarbeitet-R2.mp4", None, 0.4),
-    ("s2", ROOT / "Prototype-V1-Szene-2-V5.mp4", ROOT / "Prototype-V1-Szene-2-V5.mp4", None, 0),
+     B / "szene1-ton.wav", None, 0.4),
+    ("s2", ROOT / "Prototype-V1-Szene-2-V5.mp4", B / "szene2-ton.wav", None, 0),
     ("pause", None, None, 0.5, 0),
-    ("s3", ROOT / "Prototype-V1-Szene-3.mp4", B / "szene3-mix.wav", None, 0.6),
-    ("s4", ROOT / "video-szene4/out/Prototype-V1-Szene-4.mp4", B / "szene4-mix.wav", None, 0),
+    ("s3", ROOT / "Prototype-V1-Szene-3.mp4", B / "szene3-ton.wav", None, 0.6),
+    ("s4", ROOT / "video-szene4/out/Prototype-V1-Szene-4.mp4", B / "szene4-ton.wav", None, 0),
     ("schwarz", None, None, 1.0, 0),
     ("abspann", B / "abspann.mp4", None, None, 0),
 ]
@@ -58,6 +64,8 @@ def frames(path):
 def encode(part):
     name, src, _, dur, fade = part
     dst = B / f"teil-{name}.mp4"
+    if dst.exists() and "--neu" not in sys.argv and (src is None or dst.stat().st_mtime > src.stat().st_mtime):
+        return name, dst  # Bild unverändert: vorhandene Kodierung wiederverwenden
     if src is None:
         cmd = ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"color=c=black:s=1920x1080:r={FPS}:d={dur}",
                "-vf", f"format=yuv420p,{BT709}"]
@@ -70,7 +78,8 @@ def encode(part):
     return name, dst
 
 
-for need in [B / "szene3-mix.wav", B / "szene4-mix.wav", B / "abspann.mp4", PARTS[0][1], PARTS[4][1]]:
+for need in [*(B / f"szene{i}-{k}.wav" for i in range(1, 5) for k in ("ton", "stimme")),
+             B / "abspann.mp4", PARTS[0][1], PARTS[4][1]]:
     if not need.exists():
         sys.exit(f"Fehlt: {need} (siehe Docstring)")
 
@@ -88,14 +97,15 @@ for name, _, audio_src, _, fade in PARTS:
         a = np.zeros((n, 2), np.float32)
         if name == "abspann":   # sehr leiser Drone unter dem Abspann (Drehbuch: "no music or very quiet drone")
             d = drone(n / SR, seed=21, root=49.0, bright=200.0)
-            d = d[:n] * db(-38 - loudness(d))
+            d = d[:n] * db(DIALOG - 20 - loudness(d))  # 20 LU unter den Stimmen
             a[: len(d)] = d * envelope(len(d), [(0, None), (3, 0), (n / SR - 3, 0), (n / SR, None)])
         gain = 0.0
         lufs = None
     else:
         a = load(audio_src)
         lufs = loudness(a)
-        gain = TARGET - lufs
+        voice = loudness(load(B / audio_src.name.replace("-ton", "-stimme")))
+        gain = DIALOG - voice
         a = a * db(gain)
         a = a[:n] if len(a) >= n else np.vstack([a, np.zeros((n - len(a), 2), np.float32)])
     e = s(0.005)  # Klickschutz an jeder Schnittkante
@@ -107,13 +117,24 @@ for name, _, audio_src, _, fade in PARTS:
     chunks.append(a)
     report.append({"teil": name, "start_s": round(start, 3), "bilder": n_frames,
                    "dauer_s": round(n_frames / FPS, 3),
-                   "lufs_vorher": None if lufs is None else round(float(lufs), 2), "gain_db": round(float(gain), 2)})
+                   "lufs_vorher": None if lufs is None else round(float(lufs), 2), "gain_db": round(float(gain), 2),
+                   "stimmen_lufs": None if lufs is None else round(float(voice + gain), 2)})
     start += n_frames / FPS
 
 master = np.vstack(chunks)
-peak = float(np.abs(master).max())
-if peak > db(-1.5):  # Sicherheitsabstand für AAC
-    master *= db(-1.5) / peak
+# Gesamtverstärkung auf TARGET; der Begrenzer kostet etwas Lautheit, daher zweimal nachmessen
+up = TARGET - loudness(master)
+for _ in range(3):
+    limited, g = limiter(master * db(up), CEILING)
+    miss = TARGET - loudness(limited)
+    if abs(miss) < 0.1:
+        break
+    up += miss
+master = limited
+gr = 20 * np.log10(np.maximum(g, 1e-9))
+limit_info = {"master_gain_db": round(float(up), 2), "max_absenkung_db": round(float(-gr.min()), 2),
+              "sekunden_ueber_1db": round(float((gr < -1).sum() / SR), 2),
+              "sekunden_ueber_3db": round(float((gr < -3).sum() / SR), 2)}
 write_wav(B / "gesamtfilm.wav", master)
 
 # ------------------------------------------------------------------ Zusammensetzen
@@ -126,6 +147,6 @@ run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(B / 
 total = sum(r["bilder"] for r in report)
 info = {"datei": OUT.name, "bilder": total, "dauer_s": round(total / FPS, 3), "fps": FPS,
         "master_peak_dbfs": round(float(20 * np.log10(np.abs(master).max())), 2),
-        "master_lufs": round(float(loudness(master)), 2), "teile": report}
+        "master_lufs": round(float(loudness(master)), 2), "begrenzer": limit_info, "teile": report}
 (G / "schnittliste.json").write_text(json.dumps(info, indent=1, ensure_ascii=False) + "\n")
 print(json.dumps(info, indent=1, ensure_ascii=False))

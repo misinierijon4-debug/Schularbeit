@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Szene 4 (The Reversal): fertige Mischung + tiefer Drone laut Drehbuch.
+"""Szene 4 (The Reversal): tiefer Drone laut Drehbuch.
 
 Drehbuch: "a low bass drone under the whole scene", Stopp bei 4.29 ("the drone stops. Dead
 silence."), bei 4.46 läuft ein elektrisches Jaulen aus, die Schlusskarte bleibt still.
-Ergebnis: gesamtfilm/build/szene4-mix.wav
+Ergebnis: gesamtfilm/build/szene4-drone.wav (gemischt wird in tonmischung.py)
 """
 import json
 
@@ -42,7 +42,7 @@ bus *= envelope(N, [
 ])
 
 mix = base + bus
-write_wav(G / "build/szene4-mix.wav", mix)
+write_wav(G / "build/szene4-drone.wav", bus)
 print(json.dumps({"base_lufs": round(L0, 2), "mix_lufs": round(loudness(mix), 2),
                   "peak_dbfs": round(float(20 * np.log10(np.abs(mix).max())), 2),
                   "drone_stop": round(t(29), 3), "drone_return": round(t(31), 3),
