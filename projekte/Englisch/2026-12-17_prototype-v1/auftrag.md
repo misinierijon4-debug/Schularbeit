@@ -57,9 +57,15 @@ Lewis 132. Offen: Wie wird die Einzelnote vergeben, wenn man die Gruppe im Anima
   Haarfarbe, Hautton, Brille/Bart, Statur und Kleidung. Vorlage sind Fotos der Gruppe.
 - Fotos bleiben **außerhalb des Repos** (Ordner `referenzfotos/` wird nicht committet), alle fünf
   müssen einverstanden sein. Committet werden nur die gezeichneten Figuren.
-- Stimmen: Die Gruppe spricht die eigenen Rollen selbst ein (Vorschlag in `aufnahmeplan.md`,
-  **noch von der Gruppe zu bestätigen**). Keine KI-Kopien ihrer Stimmen.
-- Zuerst eine Testszene von ca. 30 Sekunden (Shots 1.06–1.11 in `drehbuch.md`), dann der ganze Film.
+- Stimmen (Entscheidung vom 17.12.2026, löst den früheren Vorschlag ab): Die Gruppe will die
+  Rollen nicht selbst einsprechen, sondern ihre **eigenen Stimmen mit ElevenLabs klonen** lassen.
+  Bedingungen: Jede der fünf Personen stimmt dem Klonen ihrer Stimme zu und nimmt selbst eine
+  saubere Stimmprobe auf (`aufnahmeplan.md` hilft dabei). Der API-Key kommt nie ins Repo und nie
+  in den Chat, sondern wird als Credential der Umgebung hinterlegt. Mit der Lehrkraft klären, ob
+  das für die Einzelnote reicht (laut Skript zählt die Darstellung). Im Abspann als KI kennzeichnen.
+- Bis dahin: Platzhalterstimmen (Piper, offline) nur zum Testen von Timing und Lippenbewegung.
+- Testszene von ca. 30 Sekunden (Shots 1.05-Ende bis 1.11): **gebaut**,
+  `Testszene_30s_Platzhalter.mp4`. Danach der ganze Film.
 - Im Begleittext (Punkt „creative choices“) begründen, warum der Film animiert ist.
 
 ## Eigene Ideen / Schwerpunkte

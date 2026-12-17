@@ -198,8 +198,9 @@ in Scene 3 only REC.
 
 ## Sound
 
-- **Voices:** recorded by the group, one file per line (see `aufnahmeplan.md`). No AI copies of
-  your voices.
+- **Voices:** each performer's own voice, cloned with ElevenLabs (decision of 17.12.2026). Every
+  performer agrees and records their own voice sample first (see `aufnahmeplan.md`). One file per
+  line ID. Until then: placeholder text-to-speech voices, marked as AI in the credits.
 - **Sound effects:** boot-up chime, glitch crackle, door bang, metal door shutting, phone
   clatter, body thud, footsteps, record scratch, book slamming onto a desk, rising electric hum,
   LED heartbeat pulse, cable rip with a spark, power-down whine, distant sirens, door slam.
@@ -1085,7 +1086,8 @@ Record these lines anyway. Cutting is easier than recording again.
 
 ## Production order
 
-1. **Voices first** (see `aufnahmeplan.md`). Start with the test scene lines.
+1. **Voices first** (cloned voices, see "Sound"). Start with the test scene lines. The test scene
+   already exists with placeholder voices (`Testszene_30s_Platzhalter.mp4`).
 2. **Test scene, about 30 seconds:** shots 1.06–1.11 (boot screen, POV, V-1 slides off the chair,
    "Magnificent", "Motor sync", "Calibration"). It needs the lab set, all four Scene 1
    characters, screen graphic 1 and the recordings `S1-05`, `S1-06` and `S1-07`.
