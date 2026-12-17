@@ -219,3 +219,32 @@ Audio-Aufträge und Wiederanlaufdaten werden unmittelbar in `video-szene2/audio-
 - 2.08–2.11: Gleiches Handy und gleiche Asphaltmarkierung beim Schnitt auf das Aufheben. Tiefe Schulterperspektive mit sichtbarem Körper, Hand am Rand, andere Hand stützt. Dieselbe Angebotsgeste reicht über den folgenden Schnitt; erst der Stoß zieht das Handy heran. Die wegnehmende Hand und V‑1s freie Hand haben zusammenhängende Handgelenke.
 - 2.12: Durchgängige Ärmel und separate Hand-/Handygriffe, unterschiedliche Blickrichtungen und Originalgesichter von Duc/Daniel; beide Objektivrückseiten sind auf V‑1 gerichtet. Dezente unregelmäßige Schmutzspuren statt kreisförmiger Flecken in 2.13. Unveränderte Akzent-Sprachdateien, Livechat und Cue-Längen. Kein neuer ElevenLabs-Auftrag.
 - V3 exportiert: `out/revision3/final/Prototype-V1-Szene-2-V3.mp4`, Full HD, 24 fps, 1.856 dekodierte Frames, 77,333 s. Der Bild- und Tonspurcheck ist bestanden; Schwarzbild nur in der geplanten Schlussblende. Die 14 mittleren Frames und die vier beanstandeten Einstellungen wurden visuell mit der Vorversion verglichen; Handy- und Blickanschlüsse zusätzlich an den benachbarten Schnittframes geprüft.
+
+## Szene 2 – V4 vom 17.12.2026
+
+[Film in Full HD](Prototype-V1-Szene-2-V4.mp4) · Branch `prototype-v1/szene-2-v3` · Komposition `TheRejectionFull` in `video-szene2`. V3 und ihr ZIP bleiben als Ausgangsstand erhalten. Nur die Figurenkopien von Szene 2 wurden geändert. An Szene 1, 3 und 4 in diesem Branch wurde nichts geändert. Musik und Effekte für den Gesamtfilm bleiben offen.
+
+- **2.01–04** Türschlag und Schloss folgen den vorhandenen Tonmarken. Victor blickt vor dem Schließen zur Tür. Durchgehende Perspektive beim Aufrichten, getrennte Höhen der Hände, Abrollen der unteren Hand und Blickwechsel zum ersten Handylicht. Die Augen, die Nase und der Mund bewegen sich bei Drehung innerhalb des ursprünglichen Stil-B-Kopfes.
+- **2.05–07** Die neun englischen Kommentare bleiben im Bild. Die Aufnahme setzt nach dem Freeze ohne Zeitsprung ein. V‑1 blinzelt im Gegenlicht und lässt das antrainierte Lächeln nach der Frage wieder fallen.
+- **2.08–11** Das Handy schlägt bei Frame 1135 auf. Das Aufheben führt vom Boden zum Gesicht. Beim Stoß um Frame 1254 trennt sich die stützende Hand vom Gerät. Der andere Griff bleibt bis zu Daniels Zugriff erhalten. Dasselbe Display und dieselben Fingerformen laufen über die Schnittgrenze 1266/1267. Aufprall bei 1277. Die Kamera öffnet sich anschließend bis zur belasteten Hand.
+- **2.12–14** Gesichtsmerkmale und Brille folgen der Kopfdrehung ohne Streifenverzerrung. Arme schwingen um Schulter und Ellenbogen. Die Schrittphasen entsprechen den beiden Spuren im Mix. V‑1 verlagert sein Gewicht, ehe er die Stützhand hebt. In der subjektiven Sicht sinken die Hände versetzt. Die Schlussnahaufnahme hält nach „Why?“ und blendet langsam aus.
+
+### Ton und erneuter Export
+
+Alle elf englischen v4-Akzent-Takes S2-01 bis S2-11 stammen aus `Prototype-V1-Szene-2-V3-Projekt.zip`. Kein neuer Auftrag. Zum Nachmischen nur `video-szene2/public/audio-accent/S2-*.mp3` und die Vergleichsdatei `video-szene2/public/audio/S2-01-Lewis.mp3` aus dem Archiv entpacken. Den alten Quellcode im ZIP nicht über V4 schreiben. Das bestehende Skript `python tools/mix_scene2.py --accent` benötigt NumPy, SciPy und FFmpeg. Für den Export wurde das Skript in einer Kopie unter `out/video-szene2` ausgeführt. Die versionierten Zeitmarken bleiben unverändert.
+
+Befehle aus `video-szene2` mit vollständigem FFmpeg, ffprobe, installiertem Projekt und Resvg (`npm install --prefix out/renderer-runtime @resvg/resvg-js`). Ohne erneutes Mischen kann der vorhandene Mix `public/audio-accent/scene-2-accent-mix.m4a` anstelle der WAV-Datei verwendet werden.
+
+```sh
+node tools/render_full.cjs --backend resvg --audio out/video-szene2/out/scene-2-accent-mix.wav --output ../Prototype-V1-Szene-2-V4.mp4 --width 1920 --jobs 6
+python tools/qc_full.py ../Prototype-V1-Szene-2-V4.mp4 --cues src/scene2-accent-cues.json --report out/QC.json --sheet out/QC.jpg
+python tools/check_motion.py ../Prototype-V1-Szene-2-V4.mp4
+```
+
+Die Bewegungsprüfung braucht NumPy und Pillow. Sie vergleicht jedes benachbarte Bildpaar innerhalb jeder Einstellung, schreibt Bildfolgen und prüft die Tonspur per Kreuzkorrelation gegen den Akzent-Mix. Die Bilddifferenzen dienen zum Auffinden schneller Bewegungen. Sie bewerten keine Anatomie.
+
+### Prüfergebnis und Grenzen
+
+- V4 hat 1.856 Bilder bei 24 fps, 1920 × 1080, 77,333 s, H.264/AAC. TypeScript und beide Prüfskripte bestanden. Nur Frames 1848–1855 sind nahezu schwarz. Der Tonabgleich ergab in jeder Einstellung 0 Samples Versatz bei 12 kHz gegenüber dem gespeicherten Mix.
+- Kontrolle über dekodierte Bildfolgen und Bewegungsdifferenzen, mit dichteren Ausschnitten an Tür, Stoß, Hand und Abgang. Keine vollständige audiovisuelle Echtzeitsichtung. Die automatische Prüfung kann einzelne unnatürliche Zwischenposen nicht ausschließen. Besonders den schnellen Wechsel des freien Arms um 52,5 s und die perspektivisch verkürzten Handygriffe bei der Abnahme ansehen.
+- Die Lippen folgen gemessenen Sprachhüllkurven und ausgewählten Lautformen. Keine vollständige Phonemabnahme. Die Akzentstärke wurde nicht nach Gehör bestätigt. S2-X1 und S2-X2 fehlen weiterhin, keine Ersatzlacher und keine neuen Sprachaufträge.
