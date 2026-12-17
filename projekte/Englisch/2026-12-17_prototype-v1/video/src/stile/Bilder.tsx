@@ -1,7 +1,7 @@
 import { interpolate, useCurrentFrame } from "remotion";
 import { mimik } from "../figuren/typen";
 import { A } from "./A";
-import { B } from "./B";
+import { ErijonKopf as B, haut } from "../figuren/stilB/erijon";
 import { C } from "./C";
 
 const heads = { A, B, C };
@@ -67,7 +67,7 @@ function Hals({ s, n = false }: { s: Stil; n?: boolean }) {
             : s === "A"
               ? "#cc9074"
               : s === "B"
-                ? "#ce5b43"
+                ? haut
                 : "#b04941"
         }
         d="M-33 47L-43 117Q0 148 43 117L33 47Z"
@@ -169,7 +169,7 @@ function Nacht({ s }: { s: Stil }) {
         )}
         <path
           fill={b ? "#ffac51" : "#ffbf6a"}
-          d="M76 28L74 7L81 -4L80 12ZM81 -59Q86 -103 48 -128Q96 -108 81 -59Z"
+          opacity={b ? 0 : 1} d="M76 28L74 7L81 -4L80 12ZM81 -59Q86 -103 48 -128Q96 -108 81 -59Z"
         />
       </g>
       <path
@@ -320,7 +320,7 @@ function Labor({ s, f = 0, vance }: { s: Stil; f?: number; vance?: React.ReactNo
     w = c ? 7 : b ? 0 : 2,
     steel = b ? "#176580" : "#506882",
     pale = b ? "#aeebea" : "#d7e5ed",
-    skin = b ? "#ef9b67" : c ? "#ffce98" : "#e0b093",
+    skin = b ? haut : c ? "#ffce98" : "#e0b093",
     shirt = b ? "#fffbdc" : c ? "#fff1d2" : "url(#stoff)";
   const tween = (t: number[], v: number[]) =>
     interpolate(f, t, v, {

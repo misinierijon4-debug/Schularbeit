@@ -1,3 +1,4 @@
+import { ErijonBlatt, ErijonPortrait, ErijonVergleich } from "./blaetter/ErijonBlatt";
 import { Composition } from "remotion";
 import { Bild, Vergleich } from "./stile/Bilder";
 import { Folder, Still } from "remotion";
@@ -16,6 +17,9 @@ export const RemotionRoot: React.FC = () => {
   return (
     <>
       <Folder name="Figuren">
+        <Still id="Figurenblatt-Erijon-B" component={ErijonBlatt} width={1920} height={1080} />
+        <Still id="Kopf-Erijon-B" component={ErijonPortrait} width={1920} height={1080} />
+        <Still id="Vergleich-Erijon-B" component={ErijonVergleich} width={1920} height={1080} />
         <Still
           id="Figurenblatt-Erijon"
           component={Figurenblatt}
