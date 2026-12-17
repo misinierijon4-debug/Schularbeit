@@ -55,6 +55,36 @@ Ordner- und Dateinamen: ohne Leerzeichen und Umlaute (`ae`, `oe`, `ue`, `ss`), z
 6. **Qualitätskontrolle** → Skill `qualitaets-check`. Nichts gilt als fertig, bevor dieser
    Check komplett durchlaufen ist (inkl. visueller Kontrolle der gerenderten Folien).
 
+## Videos (Remotion)
+
+Erklärvideos und animierte Geschichten entstehen mit **Remotion**: jede Szene ist React-Code,
+gerendert wird zu MP4. Möglich sind Motion Graphics, Infografik- und Erklärvideo-Stil.
+Figurenanimation wie im Trickfilm geht nur mit fertigen Assets (SVG-Figuren, Bilder, Lottie).
+
+Skills: Einstieg immer über `remotion-best-practices` (verteilt auf `remotion-create`,
+`remotion-markup`, `remotion-render`, `remotion-captions` …). Dazu `elevenlabs` (Erzählstimme,
+Soundeffekte), `ffmpeg` (Audio/Video bearbeiten) und `video-design` (Farben, Schrift, Kontaktbogen).
+
+Ablauf (zusätzlich zu Auftrag und Recherche oben):
+
+1. **Drehbuch** → `drehbuch.md` (Vorlage: `vorlagen/drehbuch.md`) im Plan Mode: Szenen mit
+   Sekundenangaben, Sprechertext, Bildidee, Quellen. **Dem Nutzer zeigen**, bevor gebaut wird.
+2. **Testszene zuerst**: eine ca. 30-Sekunden-Szene bauen, bis Stil und Figuren passen.
+   Erst danach auf die volle Länge erweitern.
+3. **Erst Ton, dann Bild**: Erzählstimme aufnehmen bzw. erzeugen, Länge jeder Szene messen
+   (`ffprobe`) und die Animation an die Audiolänge anpassen, nie umgekehrt.
+4. **Jede Szene als eigene `<Sequence>`**, einzeln prüfen. In der Cloud-Umgebung kann der Nutzer
+   Remotion Studio nicht öffnen: Einzelbilder mit `npx remotion render <id> out/frames --frames=…`
+   oder `npx remotion still` rendern, selbst ansehen und dem Nutzer schicken.
+5. **Musik und Soundeffekte** zuletzt, dann komplett rendern und das ganze Video prüfen.
+
+Remotion-Projekt: `npx create-video@latest --yes --blank --no-tailwind video` im Arbeitsordner
+(`projekte/<Fach>/<Datum>_<thema>/video/`). `node_modules/` und `out/` werden nicht committet.
+Das fertige MP4 kommt in den Arbeitsordner, wenn es unter 100 MB bleibt (sonst mit `ffmpeg`
+verkleinern oder nicht committen). Quellen, Bild- und Musiknachweise stehen im **Abspann**.
+ElevenLabs braucht einen API-Key: nie ins Repo schreiben, sondern als Credential der Umgebung
+hinterlegen lassen. Remotion ist für Einzelpersonen kostenlos.
+
 ## Qualitätsstandards (nicht verhandelbar)
 
 - **Keine erfundenen Fakten, Zahlen, Zitate oder Quellen.** Wenn etwas nicht sicher belegt
