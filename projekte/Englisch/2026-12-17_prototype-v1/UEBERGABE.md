@@ -79,7 +79,7 @@ Die Stilwahl ist beschlossen, die persönliche Ähnlichkeit ist noch offen.
 
 ## 5. Erijon (V-1): Merkmale aus seinen Fotos
 
-Die Fotos sind nicht im Repo. Der Nutzer schickt sie dir erneut; lege sie in
+Drei Fotos wurden lokal abgeglichen. Der neue Entwurf ist [hier](entwuerfe/Figurenblatt-Erijon-B.png) zu sehen. Fotos bleiben in
 `referenzfotos/` (wird ignoriert). Bisherige Beobachtungen:
 
 - **Haare (wichtigstes Merkmal):** dunkelbraun, fast schwarz, wellig bis lockig, mittellang,
@@ -89,7 +89,7 @@ Die Fotos sind nicht im Repo. Der Nutzer schickt sie dir erneut; lege sie in
 - **Gesicht:** schmal und eher lang, deutliche Wangenknochen, kantiger Kiefer, kein Babyspeck.
 - **Brauen:** dunkel, recht kräftig, fast gerade.
 - **Augen:** dunkelbraun, mandelförmig, leicht schwere Oberlider (oft entspannter Blick).
-- **Nase:** gerade, eher markant, runde Spitze. **Mund:** volle Unterlippe, leichter Bartschatten
+- **Nase:** gerade, eher markant, runde Spitze. **Mund:** volle Unterlippe, ausdrücklich **ohne Schnurrbart oder Bartschatten**
   über der Oberlippe.
 - **Haut:** warmer, heller bis leicht olivfarbener Ton.
 - **Statur:** schlank, sportlich, breite Schultern. Trägt oft schwarzes T-Shirt.
@@ -100,12 +100,8 @@ nicht geklärt** (nicht raten, nachfragen).
 ## 6. Nächste Schritte (in dieser Reihenfolge)
 
 1. Umgebung einrichten (Abschnitt 3), `Stil-B-Kopf` und `Stil-B-Labor` ansehen.
-2. Erijons Fotos vom Nutzer holen und die Figur so überarbeiten, dass er sich wiedererkennt.
-   Schwerpunkt: Haare. Dem Nutzer ein Figurenblatt zeigen und gezielt nach Rückmeldung fragen.
-3. Erst wenn Erijon passt: die anderen vier Personen in Stil B nach ihren Fotos (der Nutzer
-   schickt sie; was schon ausgewertet ist, steht in `figuren_merkmale.md`; Duc und Daniel sind schon fertig gebaut, siehe `video/src/figuren/stilB/`),
-   je ein Figurenblatt, jeweils Rückmeldung einholen. Den Figuren-Code dafür verallgemeinern
-   (pro Person eine Datei wie `erijon.tsx`, Figurenblatt mit Person als Prop).
+2. Erijons neuen Entwurf mit dem Nutzer abstimmen. Das Polo ist eine zusätzliche Referenz.
+3. Die übrigen Figuren mit ihren eigenen Figurenblättern in Stil B prüfen.
 4. Danach die **Testszene von ca. 30 Sekunden**: Shots 1.06–1.11 aus `drehbuch.md` (Bildschirm
    `INITIALIZING PROTOTYPE V-1...`, POV, V-1 rutscht vom Stuhl, Vance, Assistant, Victor). Sie
    braucht das Labor, alle vier Figuren aus Szene 1 und die Aufnahmen `S1-05` bis `S1-07`.
