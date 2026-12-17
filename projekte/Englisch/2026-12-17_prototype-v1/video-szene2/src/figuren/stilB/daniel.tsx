@@ -167,6 +167,7 @@ export function DanielKopf({
       {/* Wangenknochen und Kiefer: flache Schattenflächen */}
       <path d="M70 24L62 64L27 108Q20 116 10 116Q26 94 44 70Q52 56 56 40Q64 34 70 24Z" fill={c.schatten} />
 
+      <g transform={`translate(${12*p.kopfDrehung} 0) scale(${1-.14*Math.abs(p.kopfDrehung)} 1)`}>
       {/* Augen: tief liegend, schwere Lider */}
       {!dunkleBrille &&
         seiten.map((s) => {
@@ -230,12 +231,14 @@ export function DanielKopf({
         <path d={oberlippe} fill={c.oberlippe} />
       </g>
 
+      </g>
       {/* Haare */}
       <path d={HAARE} fill={c.haare} />
       {HAARE_LICHT.map((d) => (
         <path key={d} d={d} fill={c.haareLicht} />
       ))}
 
+      <g transform={`translate(${12*p.kopfDrehung} 0) scale(${1-.14*Math.abs(p.kopfDrehung)} 1)`}>
       {/* Brauen: gerade, kräftig, tief über den Augen */}
       {seiten.map((s) => {
         const hoch =
@@ -272,6 +275,7 @@ export function DanielKopf({
         </g>
       )}
 
+      </g>
       {/* Bystander 2: Cap mit Schirm nach vorne, Locken schauen seitlich heraus */}
       {kappe && (
         <g>

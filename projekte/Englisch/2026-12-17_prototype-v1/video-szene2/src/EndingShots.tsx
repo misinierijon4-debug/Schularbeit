@@ -1,5 +1,6 @@
-import type React from 'react';
 import {useId} from 'react';
+import type React from 'react';
+import {BorrowedPhone,HelpingPalm} from './MiddleShots';
 import {useCurrentFrame} from 'remotion';
 import {Alley, Door} from './Root';
 import {ErijonKopf} from './figuren/stilB/erijon';
@@ -278,13 +279,6 @@ function V1Shadow(){return <g fill="#293946">
  <path opacity=".65" d="M432 948Q501 919 635 922Q706 921 753 924L889 931Q921 940 889 946Q739 954 707 967Q604 981 468 972Q421 963 432 948Z"/>
  <path opacity=".7" d="M634 946Q699 931 794 938Q805 947 755 954Q695 962 644 957Z"/>
  </g>;}
-function ReturnedPhone(){return <g>
- <rect x="-18" y="-40" width="37" height="72" rx="6" fill="#121b28"/>
- <rect x="-15" y="-38" width="31" height="66" rx="4" fill="#334050"/>
- <path d="M-13 -35H14L6 -28H-13Z" fill="#667b8a"/>
- <rect x="-12" y="-33" width="13" height="19" rx="4" fill="#1b2734"/>
- <circle cx="-7.5" cy="-28" r="3.1" fill="#91b0bc"/><circle cx="-7.5" cy="-20" r="2.8" fill="#5b7c8c"/>
- </g>;}
 type P=[number,number];
 const at=(a:P,b:P,t:number):P=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
 type SeatedProps={hip:P;lean:number;breath:number;look:Partial<Pose>;left:P;right:P;plant:number;grip:number;flinch:number;handRot?:number};
@@ -307,24 +301,22 @@ function ProtectiveHand({w,rot}:{w:P;rot:number}){
   <path d="M24 -15Q25 -7 23 -4Q17 -2 17 2Q21 0 25 0Q29 -3 32 -7L27 -5Z M-9 -10Q-6 -2 1 4L-1 6Q-8 2 -9 -10Z" fill="#cb8667"/>
  </g>;
 }
-function GripHand({w}:{w:P}){
- return <g transform={`translate(${w})`}><path d="M-12 5Q-16 -2 -17 -11L-15 -30Q-14 -35 -10 -35L-6 -31L1 -40Q4 -44 9 -41L14 -34L23 -34Q33 -32 31 -21L27 -6Q23 3 12 10L0 13Z" fill="#e9ac86"/><path d="M-12 -7Q-8 3 5 5L0 9Q-10 7 -12 -7Z" fill="#c87c60"/></g>;
-}
 function Planted({w}:{w:P}){
  return <g transform={`translate(${w})`}><path d="M-10 -10Q-16 -2 -25 0L-41 3Q-46 5 -43 8Q-45 11 -39 13L-31 13Q-32 16 -26 17L-8 17Q4 17 13 12Q18 7 14 -1L10 -10Z" fill="#e9ac86"/><path d="M-40 9Q-29 10 -18 6Q-26 12 -37 12Z M-29 14L-11 10Q-19 15 -27 16Z" fill="#c87c60"/></g>;
 }
 function Elbow({s,w,side,plant,grip,handRot}:{s:P;w:P;side:1|-1;plant:number;grip:number;handRot:number}){
  const dx=w[0]-s[0],dy=w[1]-s[1],d=Math.max(.1,Math.hypot(dx,dy)),u=dx/d,v=dy/d;
  const along=Math.min(d*.63,Math.max(d*.36,(124**2-130**2+d*d)/(2*d))),h=Math.sqrt(Math.max(0,124**2-along**2));
- const elbow:P=side===1?[s[0]+54+.13*dx+12*grip,s[1]+105+.08*dy]:[s[0]+along*u-v*h,s[1]+along*v+u*h];
+ const elbow:P=side===1
+  ?[s[0]+46+.32*dx+10*grip,s[1]+110+.13*dy]
+  :[s[0]+along*u-v*h,s[1]+along*v+u*h];
  const cuff=at(s,elbow,.52);
  return <g>
   <Limb a={s} b={elbow} r={25} t={19.5} fill={side===1?'#dc9977':'#dfa37e'} shade="#c98163"/>
   <Limb a={elbow} b={w} r={18.5} t={11.5} fill="#e9ac86" shade="#ce896b"/>
   <g transform={`translate(${s}) rotate(${angles(s,elbow)})`}><path d={`M-28 1Q-28 -29 0 -29Q26 -29 29 0L30 ${Math.hypot(cuff[0]-s[0],cuff[1]-s[1])-1}Q12 ${Math.hypot(cuff[0]-s[0],cuff[1]-s[1])+6} -28 ${Math.hypot(cuff[0]-s[0],cuff[1]-s[1])+2}Z`} fill="#fffbe1"/></g>
-  {side===-1?<><g opacity={plant}><Planted w={w}/></g>{plant<1&&<g opacity={1-plant}><g transform={`translate(${w}) scale(-1 1)`}><ProtectiveHand w={[0,0]} rot={-27}/></g></g>}</>:<>
-   {grip>.36&&<g opacity={e(grip,.36,.83)}><GripHand w={w}/></g>}
-   {grip<.83&&<g opacity={1-e(grip,.36,.83)}><ProtectiveHand w={w} rot={handRot}/></g>}</>}
+  {side===-1?<><g opacity={plant}><Planted w={w}/></g>{plant<1&&<g opacity={1-plant}><g transform={`translate(${w}) scale(-1 1)`}><ProtectiveHand w={[0,0]} rot={-27-112*plant}/></g></g>}</>:<>
+   {grip<.5&&<ProtectiveHand w={w} rot={handRot}/>}</>}
  </g>;
 }
 function SeatedV1({hip,lean,breath,look,left,right,plant,grip,flinch,handRot=-55}:SeatedProps){
@@ -371,29 +363,30 @@ function GroundHit({frames,f}:{frames:number;f:number}){
  const beat=Math.max(20,Math.min(32,Math.round(frames*.40)));
  const t=clip(f/10),impact=pulse(f,10,13,22),brace=e(f,0,9),shrink=e(f,beat+6,beat+24);
  const take=e(f,beat-11,beat),yank=e(f,beat+3,beat+14),flinch=pulse(f,beat+1,beat+6,beat+20);
- const hip:P=[664+42*(1-t)-4*impact,900-159*(1-t*t)+10*impact];
- const left:P=[487+36*(1-brace),932-177*(1-brace)];
- const right:P=[811+21*(1-t)+26*flinch-139*shrink,692-99*(1-t)-19*flinch+74*shrink];
- const lean=-8+15*(1-t)-5*impact-4*flinch,breath=2+.8*amb(f);
- const wx=right[0]+7,wy=right[1]-28;
+ const hip:P=[664-82*(1-t)-4*impact,900-119*(1-t*t)+10*impact];
+ const left:P=[487-62*(1-brace),932-181*(1-brace)];
+ const right:P=[794-93*(1-t)+23*flinch-122*shrink,685-63*(1-t)-19*flinch+81*shrink];
+ const lean=-8-10*(1-t)-5*impact-4*flinch,breath=2+.8*amb(f);
+ const angle=-28+17*brace-4*flinch;
+ const [ox,oy]=spin(62*.79,-4*.79,angle);
+ const wx=right[0]+ox,wy=right[1]+oy;
  const retreat=e(f,beat+11,beat+26);
  const px=wx+232*yank+190*retreat,py=wy-93*yank-47*retreat;
  const camHit=pulse(f,10,11,15)-.4*pulse(f,15,16,19);
- const z=2.90+.13*e(f,14,frames),cx=715+17*yank,cy=528+107*e(f,1,16)+7*camHit;
+ const widen=e(f,beat+12,frames-1);
+ const z=2.20+.51*e(f,12,24)-1.12*widen,cx=650+68*brace-69*widen,cy=498+137*e(f,1,16)+46*widen+7*camHit;
  const c=e(f,beat-3,beat+2),gx=px+300*(1-take),gy=py-94*(1-take);
  return <svg width="1920" height="1080" viewBox={`${cx-960/z} ${cy-540/z} ${1920/z} ${1080/z}`}>
  <Plate/><V1Shadow/>
- <SeatedV1 hip={hip} lean={lean} breath={breath} left={left} right={right} plant={brace} grip={1-.86*shrink} handRot={-7-51*shrink} flinch={impact}
+ <SeatedV1 hip={hip} lean={lean} breath={breath} left={left} right={right} plant={brace} grip={1-e(f,beat+5,beat+9)} handRot={67-125*e(f,beat+7,beat+24)} flinch={impact}
  look={{kopfNeigung:-8+14*brace+6*impact-6*flinch,kopfDrehung:.22+.51*take-.46*shrink,
  blickX:.65+.33*take-.75*shrink,blickY:-.65+.25*brace+1.25*shrink,
  augenOffen:.96-.95*pulse(f,7,10,18)-.83*pulse(f,beat+3,beat+5,beat+11),
  brauenHoehe:.25+.42*take-.62*shrink,brauenWinkel:.55+.25*shrink,
  mundOffen:.30*pulse(f,5,12,25)+.13*flinch,mundKurve:-.59-.15*shrink,mundBreite:.85}}/>
- <g transform={`translate(${px} ${py}) rotate(${-22+12*brace+24*yank})`}><ReturnedPhone/></g>
- {/* His fingertips overlap the casing before it leaves his grip. */}
- <g transform={`translate(${wx} ${wy}) rotate(-10)`} opacity={1-e(f,beat,beat+4)}>
-  <path fill="#e9ac86" d="M-20 -6Q-14 -9 -8 -2L-5 3Q-5 8 -10 8L-19 3Z M-15 8Q-11 6 -6 11L-4 15Q-6 19 -10 17L-16 13Z"/>
- </g>
+ {f<beat+7&&<g transform={`translate(${right}) rotate(${angle}) scale(.79)`}><HelpingPalm/></g>}
+ <g transform={`translate(${px} ${py}) rotate(${angle+24*yank}) scale(.79)`}><BorrowedPhone slope={16} gleam={.18}/></g>
+ {f<beat+7&&<g transform={`translate(${right}) rotate(${angle}) scale(.79)`}><HelpingPalm front grip={1-e(f,beat,beat+6)}/></g>}
  {/* Daniel's red cuff and hand break the right frame edge on the matching diagonal. */}
  <g transform={`translate(${gx} ${gy}) rotate(${-13+6*yank})`}>
   <path fill="#86352e" d="M93 -49L469 -144L493 -45L91 -1Z"/>
@@ -414,9 +407,9 @@ function GroundHit({frames,f}:{frames:number;f:number}){
 function StepLeg({phase,side,dark,red,step,cycle,rise}:{phase:number;side:number;dark:boolean;red:boolean;step:number;cycle:number;rise:number}){
  const q=((phase%1)+1)%1,off=.58,u=clip((q-off)/(1-off)),swing=Math.sin(Math.PI*u);
  const ankleX=side*17+(.29-q+u*u*(3-2*u))*cycle;
- const lift=(51*swing*swing+8*Math.sin(2*Math.PI*u))*step;
+ const lift=41*swing*swing*step;
  const heel=clip(1-q/.1),toe=clip((q-.47)/.11)*(1-e(q,.58,.78));
- const rotate=(-9*heel+16*toe-6*swing)*step;
+ const rotate=(-8*heel+13*toe-8*swing-8*e(q,.86,1))*step;
  const hip:P=[side*26,-343+rise],ank:P=[ankleX,-25-lift],dx=ank[0]-hip[0],dy=ank[1]-hip[1],d=Math.hypot(dx,dy);
  const bend=Math.sqrt(Math.max(0,164**2-d*d/4))*(.81+.12*swing);
  const kn:P=[(hip[0]+ank[0])/2+dy/d*bend,(hip[1]+ank[1])/2-dx/d*bend];
@@ -447,27 +440,26 @@ function SpectatorArm({s,el,w,phone,red,tilt,front=false}:{s:P;el:P;w:P;phone:bo
 // A modest cheek-to-cheek perspective turn of the actual model sheet. We remap
 // short strips along the convex face, so the far eye foreshortens while the
 // near ear and jaw keep their volume. No new or generic profile is substituted.
-function FaceAngle({yaw,children}:{yaw:number;children:React.ReactNode}){
- const id=useId().replace(/:/g,''),bounds=[-180,-112,-68,-36,-12,12,36,68,112,180];
- const warp=(x:number)=>x*(1-.09*Math.abs(yaw))+yaw*25*Math.max(0,1-(x/115)**2);
- return <g><defs><g id={id+'master'}>{children}</g>
- {bounds.slice(0,-1).map((lo,i)=><clipPath key={i} id={id+'c'+i}><rect x={lo-4.5} y="-230" width={bounds[i+1]-lo+9} height="410"/></clipPath>)}</defs>
- {bounds.slice(0,-1).map((lo,i)=>{const hi=bounds[i+1],scale=(warp(hi)-warp(lo))/(hi-lo),t=warp(lo)-scale*lo;return <g key={i} transform={`translate(${t} 0) scale(${scale} 1)`}><g clipPath={`url(#${id+'c'+i})`}><use href={`#${id}master`} xlinkHref={`#${id}master`}/></g></g>;})}</g>;
-}
 function ExitActor({x,y,k,f,phase,travel,isDaniel,mouth,look,cycle}:{x:number;y:number;k:number;f:number;phase:number;travel:number;isDaniel:boolean;mouth:number;look:number;cycle:number}){
  const w=e(travel,0,.07),p=phase,cs=Math.cos(p*Math.PI*2),rise=-5.4*Math.sin((p-.12)*Math.PI*2)**2*w;
- const beat=mouth*.18,turn=e(travel,.03,.45),breath=Math.sin(f*.10)*1.5;
+ const beat=mouth*.38,turn=e(travel,.03,.45),breath=Math.sin(f*.10)*1.5;
  const pivot=e(f,isDaniel?8:28,isDaniel?48:78),heading=(isDaniel?.12:.32)+turn*(isDaniel?.81:.59);
- const check=isDaniel?pulse(f,4,14,30):pulse(f,35,51,74),yaw=-(isDaniel?.14:.88)*look+(isDaniel?-.76:.54)*pivot+(isDaniel?1.32:-.79)*check;
+ const check=isDaniel?pulse(f,16,24,44):pulse(f,62,73,92);
+ const yaw=-.82*look+.76*pivot-.61*check;
  const pose={kopfNeigung:(isDaniel?10:-7)+1.4*cs*w-3*look+1.6*beat-4*pivot,kopfDrehung:yaw,blickX:Math.max(-1,Math.min(1,yaw+(isDaniel?.2:-.2))),blickY:(isDaniel?.96:.63)-.52*pivot+.14*check,
- mundOffen:mouth*(isDaniel?.47:.43),mundKurve:isDaniel?.20:.13,mundBreite:isDaniel?.94:.90,brauenWinkel:-.25,brauenHoehe:isDaniel?.23:.07,
+ mundOffen:mouth*(isDaniel?.57:.76),mundKurve:isDaniel?.20:.13,mundBreite:isDaniel?.94:.90,brauenWinkel:-.25,brauenHoehe:isDaniel?.23:.07,
  augenOffen:.90-.12*beat-.8*pulse(f,isDaniel?30:48,isDaniel?32:50,isDaniel?36:55)};
- const shoulderFar:P=[52-16*heading,-533+breath],elFar:P=[96+18*cs*w+(isDaniel?13:-2),-429-(isDaniel?7:0)],wrFar:P=[112+25*cs*w+(isDaniel?20:-1),-334-23*Math.max(0,cs)*w];
+ // Pendel aus der Schulter, Unterarm leicht zeitversetzt.
+ const swing=rad(14-27*w*Math.cos(2*Math.PI*(p-.04)));
+ const lower=swing+rad(14+7*cs*w);
+ const shoulderFar:P=[55-11*heading,-533+breath];
+ const elFar:P=[shoulderFar[0]+118*Math.sin(swing),shoulderFar[1]+118*Math.cos(swing)];
+ const wrFar:P=[elFar[0]+111*Math.sin(lower),elFar[1]+111*Math.cos(lower)];
  const shoulderNear:P=[-61+5*heading,-533+breath];
- // Daniel snatched his phone and lifts it to film back past his near shoulder.
- // Duc is already filming: his device stays lower, then tilts as he looks at Daniel.
- const elNear:P=isDaniel?[-113+8*cs*w,-442-30*pivot]:[-102+5*cs*w,-445-8*pivot];
- const wrNear:P=isDaniel?[-130-12*pivot+6*cs*w,-482-90*pivot]:[-161+3*cs*w,-516-30*pivot+5*check];
+ const upper=rad((isDaniel?29:20)+11*pivot+5*cs*w);
+ const elNear:P=[shoulderNear[0]-115*Math.sin(upper),shoulderNear[1]+115*Math.cos(upper)];
+ const aim=rad((isDaniel?39:28)-20*pivot+6*check+3*w*cs);
+ const wrNear:P=[elNear[0]-108*Math.sin(aim),elNear[1]-108*Math.cos(aim)];
  const red=isDaniel,top=red?'#a8473d':'#d98b3a',fold=red?'#86352e':'#b86e27',skin=red?'#f2b08a':'#e59c66';
  return <g transform={`translate(${x} ${y}) scale(${k})`}>
   <ellipse cx="-8" cy="0" rx="109" ry="8" fill="#263741" opacity=".29"/>
@@ -475,7 +467,7 @@ function ExitActor({x,y,k,f,phase,travel,isDaniel,mouth,look,cycle}:{x:number;y:
   <StepLeg phase={p} side={-1} dark red={red} step={w} cycle={cycle} rise={rise}/>
   <StepLeg phase={p+.5} side={1} dark={false} red={red} step={w} cycle={cycle} rise={rise}/>
   <g transform={`translate(0 ${rise}) skewX(${-2.6*turn}) scale(${1-.31*heading} 1)`}>
-   <SpectatorArm s={shoulderFar} el={elFar} w={wrFar} phone={false} tilt={-8+9*cs*w} red={red}/>
+   <SpectatorArm s={shoulderFar} el={elFar} w={wrFar} phone={false} tilt={-lower*180/Math.PI} red={red}/>
    <g transform={`translate(0 ${breath})`}>
     <path d="M-66 -550Q-81 -584 -49 -595Q-17 -608 23 -602Q58 -602 73 -581Q80 -567 67 -551Z" fill={fold}/>
     <path d="M-33 -573Q-49 -571 -68 -562Q-81 -557 -83 -539Q-86 -507 -77 -466Q-69 -417 -76 -369Q-81 -343 -68 -331Q-30 -318 16 -323Q48 -322 74 -328Q80 -352 70 -392Q64 -435 78 -483Q90 -532 76 -550Q57 -568 25 -573Z" fill={top}/>
@@ -487,10 +479,10 @@ function ExitActor({x,y,k,f,phase,travel,isDaniel,mouth,look,cycle}:{x:number;y:
     <path d="M-13 -554Q-15 -533 -12 -509M12 -555Q16 -535 17 -517" fill="none" stroke="#fff9e8" strokeWidth="4" strokeLinecap="round"/>
    </g>
    <SpectatorArm s={shoulderNear} el={elNear} w={wrNear} phone tilt={(isDaniel?-7:-18)+11*pivot+5*cs*w} red={red} front/>
-   <g transform={`translate(${10*yaw+8*turn} ${-676+breath}) rotate(${pose.kopfNeigung} 0 90) scale(${.74+.10*heading} .74)`}><FaceAngle yaw={Math.max(-1,Math.min(1,yaw))}>
+   <g transform={`translate(${10*yaw+8*turn} ${-676+breath}) rotate(${pose.kopfNeigung} 0 90) scale(${.74/(1-.20*heading)} .74)`}><g transform={`translate(${yaw*4} 0)`}>
     {red?<DanielKopf pose={pose} lachen={beat} schief={.30*look} kappe/>:
      <><DucKopf pose={pose} lachen={beat} schief={.21*look}/><path d="M-100 -96Q-96 -168 0 -170Q96 -168 100 -96Q50 -110 0 -110Q-50 -110 -100 -96Z" fill="#20253a"/><path d="M-22 -104Q0 -128 22 -104Z" fill="#17181f"/><rect x="-30" y="-110" width="60" height="7" rx="3" fill="#3a4256"/></>}
-   </FaceAngle></g>
+   </g></g>
   </g></g>;
 }
 function Leave({f,frames,mouthOpen}:{f:number;frames:number;mouthOpen?:Envelope}){
@@ -501,20 +493,20 @@ function Leave({f,frames,mouthOpen}:{f:number;frames:number;mouthOpen?:Envelope}
  const mDuc=clip(mouthOpen?.('S2-10',f)??0);
  const mx1=clip(mouthOpen?.('S2-X1',f)??0),mx2=clip(mouthOpen?.('S2-X2',f)??0);
  const away=e(f,frames*.23,frames*.72), atHands=e(f,frames*.53,frames*.88);
- const camera=e(f,5,frames-1),zoom=1.02-.02*camera,cx=954+15*camera,cy=543;
+ const camera=e(f,5,frames-1),zoom=1.07-.06*camera,cx=948+9*camera,cy=563-16*camera;
  return <svg xmlnsXlink="http://www.w3.org/1999/xlink" width="1920" height="1080" viewBox={`${cx-960/zoom} ${cy-540/zoom} ${1920/zoom} ${1080/zoom}`}>
  <Plate/><V1Shadow/>
- <SeatedV1 hip={[660,900]} lean={-8-4*atHands} breath={1+.85*amb(f)}
+ <SeatedV1 hip={[660,900]} lean={-8+5*e(f,frames*.44,frames*.57)-9*atHands} breath={1+.85*amb(f)}
   left={at([487,932],[588,785],e(f,frames*.57,frames*.92))}
   right={at([672,766],[682,747],e(f,frames*.46,frames*.78))}
-  plant={1-e(f,frames*.57,frames*.67)} grip={.27-.18*atHands} flinch={0} handRot={-58+10*atHands}
+  plant={1-e(f,frames*.57,frames*.63)} grip={.27-.18*atHands} flinch={0} handRot={-58+10*atHands}
   look={{kopfNeigung:5-5*away+9*atHands,kopfDrehung:.53-.68*atHands,
   blickX:.95-.76*atHands,blickY:-.77+.22*away+1.98*atHands,
   augenOffen:.85-.68*pulse(f,32,34,40)-.15*atHands,brauenWinkel:.76,brauenHoehe:-.07,
   mundKurve:-.59,mundBreite:.89,mundOffen:0}}/>
- <ExitActor isDaniel x={1340+912*b} y={994+7*b} k={.9} f={f} cycle={249} phase={.24+912*b/(249*.9)} travel={b} look={1-.83*e(f,frames*.31,frames*.62)}
+ <ExitActor isDaniel x={1375+912*b} y={994} k={.9} f={f} cycle={249} phase={.02+912*b/(249*.9)} travel={b} look={1-.83*e(f,frames*.31,frames*.62)}
  mouth={mx2}/>
- <ExitActor isDaniel={false} x={1047+1173*a} y={1028+8*a} k={.96} f={f} cycle={252} phase={.035+1173*a/(252*.96)} travel={a} look={1-.84*e(f,frames*.39,frames*.73)}
+ <ExitActor isDaniel={false} x={1030+1215*a} y={1028} k={.96} f={f} cycle={252} phase={.035+1215*a/(252*.96)} travel={a} look={1-.84*e(f,frames*.39,frames*.73)}
  mouth={Math.max(mDuc,mx1)}/>
  </svg>;
 }
@@ -549,10 +541,10 @@ function Why({f,frames,mouthOpen}:{f:number;frames:number;mouthOpen?:Envelope}){
   left={[588-4*letGo,777+21*letGo]} right={[686+5*letGo,739+18*letGo-4*inhale]} plant={0} grip={.16+.30*flinch-.08*letGo}
   handRot={-48+3*flinch+6*letGo} flinch={.16*flinch}
   look={{kopfNeigung:10+3.3*flinch-6.1*headFollows+3.2*letGo,kopfDrehung:-.17+.28*headFollows-.06*letGo,
-   blickX:-.28+.18*e(f,first+2,first+5)+.57*glance-.28*e(f,end+9,end+13),blickY:1.55+.18*flinch-.99*glance+.67*letGo,
+   blickX:-.28+.18*e(f,first+2,first+5)+.57*glance-.28*e(f,end+9,end+13),blickY:1.55+.18*flinch-1.23*glance+.95*letGo,
    augenOffen:Math.max(.05,.81-.12*flinch+.13*glance-.22*letGo-blink),brauenWinkel:.71+.21*flinch+.12*glance,
    brauenHoehe:.02+.16*active+.32*glance-.27*letGo,mundOffen:open*(.71+.12*headFollows),
-   mundBreite:.81-.13*open*glance+.10*open*(1-glance),mundKurve:-.59-.14*flinch-.14*letGo}}/>
+   mundBreite:.81-.24*pulse(f,lastStart-2,lastStart+1,lastStart+6)-.13*open*glance+.10*open*(1-glance),mundKurve:-.59-.14*flinch-.14*letGo}}/>
  <rect x="-2000" y="-2000" width="6000" height="6000" fill="#000" opacity={fade}/></svg>;
 }
 /** Each callback's localFrame is measured from the START OF THE SHOT (not the take).

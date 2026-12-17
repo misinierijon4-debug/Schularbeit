@@ -141,10 +141,9 @@ function CameraView({cx,cy,w,h=1080,angle=0,children}:{cx:number,cy:number,w:num
 }
 function Portrait({shot,repeat}:{shot:Shot,repeat:boolean}){
  const {f,n,t}=shot;
- const lock=repeat?windowed(t,.252,.253,.325,.326):0;
- const hf=repeat&&lock>.5?Math.round(n*.253):f;
+ const hf=repeat?f-Math.max(0,Math.min(f-Math.round(n*.253),Math.round(n*.073)))*(1-s(t,.33,.79)):f;
  const ht=hf/Math.max(1,n-1);
- const grin=repeat?1-.7*s(ht,.24,.8):0;
+ const grin=repeat?.58*(1-s(ht,.15,.65)):0;
  const blink=windowed(ht,.22,.233,.238,.26)+windowed(ht,.79,.804,.808,.827);
  const bob=Math.sin(hf*.111)*2.6+Math.sin(hf*.057)*3;
  const desire=repeat?s(ht,.46,.90):s(ht,.09,.57);
@@ -170,10 +169,10 @@ function Portrait({shot,repeat}:{shot:Shot,repeat:boolean}){
  <g><g transform={`translate(${pw/2} ${ph/2}) scale(${ph/height}) rotate(${angle}) translate(${-cx} ${-cy})`}><Door open={0}/>
  <V x={760-5*recoil} knie={3+9*hide} spread={.14+.41*leanIn-.12*hide} pose={{
   ...wrists(near,far),kopfNeigung:-4-6*raccord+5*leanIn+6*search-6*recoil-4*hide+1.2*breath,
-  kopfDrehung:.58+.26*raccord+.22*s(ht,.11,.36)-.36*search-.12*hide,blickX:.79+.14*raccord+.14*s(ht,.41,.45)-.61*search-.28*hide,
-  blickY:-.14+.79*search+.36*hide,augenOffen:.82+.16*desire-.77*blink-.20*recoil,
+  kopfDrehung:.58+.26*raccord+.22*s(ht,.11,.36)-.36*search-.12*hide,blickX:.79+.14*raccord+.14*s(ht,.41,.45)-.61*search-.57*hide,
+  blickY:-.14+.79*search+.83*hide,augenOffen:.82+.16*desire-.77*blink-.20*recoil,
   brauenWinkel:.55+.30*hide,brauenHoehe:.27+.22*search+.12*recoil,
-  mundKurve:repeat?-.39+.94*grin-.23*hide:-.39-.2*hide,mundBreite:.87+.16*stageSmile,
+  mundKurve:repeat?-.28+.76*grin-.37*hide:-.39-.2*hide,mundBreite:.87+.16*stageSmile,
   mundOffen:repeat?.035+.08*hide:.02+.07*search-.02*recoil,
   atem:breath,koerperNeigung:-1.6+2.3*leanIn-3.1*recoil-1.6*hide}}/></g>
  </g>
@@ -212,10 +211,13 @@ function HumanCloseUp({f,t,mouth}:Shot){
    kopfNeigung:-7+4.8*focus-2.7*catchBreath+5*ask-4.1*sink,kopfDrehung:.52+.31*focus-.10*sink,
    blickX:.86-.52*windowed(t,.18,.21,.27,.325)+.09*ask-.16*sink,blickY:-.22+.33*catchBreath+.20*sink,
    augenOffen:.57-.48*blink+.39*copy+.15*ask-.18*sink,brauenHoehe:.34+.35*ask+.15*sink,
-   brauenWinkel:.41+.25*focus+.21*sink,mundKurve:-.36+1.08*copy-.59*sink,
-   mundBreite:.81+.27*copy-.08*ask,mundOffen:lips,koerperNeigung:-2.7+3.1*hope-.8*sink,
+   brauenWinkel:.41+.25*focus+.21*sink,mundKurve:-.36+1.08*copy-.94*sink,
+   mundBreite:.81+.27*copy-.08*ask-.36*windowed(f,28,33,43,50)-.18*windowed(f,84,88,91,95),mundOffen:lips*(1-.41*windowed(f,85,87,89,92)),koerperNeigung:-2.7+3.1*hope-.8*sink,
    atem:.35+.27*Math.sin(f*.085)+.31*catchBreath}}/>
  </CameraView>
+ <defs><radialGradient id="dazzle"><stop stopColor="#faffff" stopOpacity=".43"/><stop offset="1" stopColor="#ccfaff" stopOpacity="0"/></radialGradient></defs>
+ <g fill="url(#dazzle)" opacity={.9-.38*focus+.09*ask}>
+ <ellipse cx="1875" cy="210" rx="760" ry="665"/><ellipse cx="1820" cy="625" rx="545" ry="510"/></g>
  <g fill="#e2eef4" opacity={.065+.022*focus}><path d="M1920 82L1404 710L1920 369Z"/><path d="M1920 315L1637 868L1920 523Z"/></g></>;
 
 }
@@ -288,6 +290,8 @@ function armJoint(a:XY,b:XY,l1:number,l2:number){
 }
 function KindArm({a,w,far=false}:{a:XY,w:XY,far?:boolean}){
  const e=armJoint(a,w,far?142:136,far?149:131),skin=far?backSkin:haut;
+ // Beim Lösen stützt sich die hintere Hand links ab.
+ if(far) e.x=lerp(e.x,a.x-59,1-s(w.x-a.x,-8,90));
  const sleeve=between(a,e,.43),seam=between(a,e,.40),shade=far?backShade:inkSkin;
  return <g>{fleshy(a,e,24,17,skin)}<circle cx={e.x} cy={e.y} r="17" fill={skin}/>
  {fleshy(e,w,17,10,skin)}<circle cx={w.x} cy={w.y} r="10" fill={skin}/>
@@ -304,7 +308,7 @@ function CrouchLeg({hip,knee,ankle,far=false}:{hip:XY,knee:XY,ankle:XY,far?:bool
 }
 // Back palm receives the long edge. The pads drawn last curl around the near
 // bezel. The other hand pinches one *short* edge between thumb and fingers.
-function BorrowedPhone({slope,gleam}:{slope:number,gleam:number}){
+export function BorrowedPhone({slope,gleam}:{slope:number,gleam:number}){
  return <g>
  <path d={`M-49 ${-slope+2}L34 ${-slope-5}Q40 ${-slope-6} 43 ${-slope-2}L55 ${slope-2}Q58 ${slope+5} 49 ${slope+7}L-36 ${slope+13}Q-42 ${slope+14} -45 ${slope+9}L-55 ${-slope+9}Q-57 ${-slope+4} -49 ${-slope+2}Z`} fill="#171c29"/>
  <path d={`M-49 ${-slope+1}L35 ${-slope-6}Q40 ${-slope-6} 43 ${-slope-1}L55 ${slope-3}Q56 ${slope} 50 ${slope+2}L-37 ${slope+9}Q-41 ${slope+9} -43 ${slope+6}L-54 ${-slope+7}Q-56 ${-slope+3} -49 ${-slope+1}Z`} fill="#323c4b"/>
@@ -313,14 +317,14 @@ function BorrowedPhone({slope,gleam}:{slope:number,gleam:number}){
  <path d={`M35 ${-slope+3}l4 4`} stroke="#1b2532" strokeWidth="2.8" strokeLinecap="round"/>
  </g>;
 }
-function HelpingPalm({far=false,front=false,grip=1}:{far?:boolean,front?:boolean,grip?:number}){
+export function HelpingPalm({far=false,front=false,grip=1}:{far?:boolean,front?:boolean,grip?:number}){
  const skin=far?backSkin:haut,shade=far?backShade:inkSkin;
  if(far)return front?<g transform={`translate(0 ${4*(1-grip)})`} opacity={grip}>
   <path d="M39 -18q-3 -5 -1 -9q2 -5 5 -3q3 1 4 6l1 5q-3 5 -9 1zm10 -2q-1 -8 3 -12q3 -3 5 -1q3 2 3 7l-1 5q-3 4 -10 1zm11 -1q1 -6 4 -8q4 -3 6 0q3 5 -2 9q-5 2 -8 -1z" fill={skin}/></g>
  :<g><path fill={skin} d="M-13 -6Q-3 -12 8 -14L18 -18Q24 -21 27 -26L30 -34Q33 -40 37 -37Q41 -34 39 -27L35 -18L56 -24Q64 -29 69 -26Q73 -21 65 -15L47 -4Q34 3 28 6Q16 10 5 10L-12 9Z"/>
  <path fill={shade} d="M-10 7Q5 8 18 2L38 -2Q25 9 14 11L-11 10Z"/></g>;
  if(front)return <g transform={`rotate(${-12*(1-grip)} 13 -4)`}>
- <path d="M12 -8Q19 -14 28 -12L39 -8L48 -6Q54 -5 53 -1Q52 4 44 3L30 1L21 5L13 5Q17 -1 12 -8Z" fill={skin}/>
+ <path d="M-5 -7Q7 -14 28 -12L39 -8L48 -6Q54 -5 53 -1Q52 4 44 3L30 1L21 5L3 7Q-5 5 -5 -7Z" fill={skin}/>
  <path d="M42 -5Q49 -5 51 -2Q48 1 43 -1Z" fill="#edb797"/>
  <path d="M11 5Q14 2 16 -1" stroke={shade} strokeWidth="1.7" fill="none" strokeLinecap="round"/></g>;
  return <g><path fill={skin} d="M-12 -7Q-4 -11 4 -13Q14 -17 22 -17L37 -16Q45 -15 45 -11Q46 -8 41 -7L34 -7Q43 -6 47 -4Q52 0 47 3Q44 5 38 3Q45 7 41 10Q37 12 30 9L18 10Q9 12 -1 9L-13 9Z"/>
@@ -333,21 +337,21 @@ function PavementMarks(){return <>
 </>;}
 function Offering({t,f,actorOnly=false,hit=0,stagger=0,pressure=0}:Shot&{actorOnly?:boolean,hit?:number,stagger?:number,pressure?:number}){
  const reach=s(t,.01,.215),pinch=s(t,.185,.27),lift=s(t,.30,.68),present=s(t,.59,.87);
- const support=s(t,.34,.63),steady=s(t,.77,.94),listen=windowed(t,.74,.773,.806,.90);
+ const support=s(t,.28,.59)*(1-stagger),steady=s(t,.77,.94),listen=windowed(t,.74,.773,.806,.90);
  const hips=xy(580+109*lift+12*present-43*hit-85*stagger,778-48*lift-8*present+2*listen+18*hit+39*stagger);
  const torso=42+4*reach-31*lift-6*present+1.4*listen-17*hit-11*stagger;
  const W=(x:number,y:number)=>plus(hips,swivel(xy(x,y),torso));
  const nearS=W(73,-182),farS=W(-50,-191),head=W(3,-335);
- const phone=xy(927-24*lift+72*present-100*hit-137*stagger,908-253*lift-66*present+4*listen+1.3*Math.sin(f*.18)*steady-15*hit+38*stagger);
- const bearing=-2-10*lift+4*present-4*hit-12*stagger,slope=7+9*lift,deviceScale=.79;
+ const phone=xy(927-24*lift+48*present-85*hit-128*stagger,908-253*lift-66*present+4*listen+1.3*Math.sin(f*.18)*steady-15*hit+38*stagger);
+ const bearing=-2-10*lift+4*present-4*hit-16*stagger,slope=7+9*lift,deviceScale=.79;
  const gripPt=(p:XY)=>plus(phone,swivel(xy(p.x*deviceScale,p.y*deviceScale),bearing));
- const nearW=plus(gripPt(xy(-64,1)),xy(-101*(1-reach),-80*(1-reach)));
- const farW=between(xy(692+6*reach,796+5*reach),gripPt(xy(-37,slope+28)),support);
- const farAngle=52*(1-support)+bearing*support;
+ const nearW=plus(gripPt(xy(-62,4)),xy(-101*(1-reach),-80*(1-reach)));
+ const farW=between(xy(692+6*reach-273*stagger,796+5*reach-50*stagger),gripPt(xy(-36,slope+24)),support);
+ const farAngle=34*(1-support)+bearing*support+109*stagger;
  const nearAngle=bearing+31*(1-reach);
  const elbowNear=armJoint(nearS,nearW,136,131);
  const greach=s(t,.05,.22),eyes=s(t,.45,.65),flinch=s(t,.72,.82);
- const cam=s(t,.32,.88),w=660+198*cam;
+ const cam=s(t,.30,.705),w=660+314*cam;
  const foreground=s(t,.36,.78);
  const actor=<>
  <CrouchLeg hip={W(-29,-28)} knee={xy(498+43*lift-21*stagger,905+3*lift)} ankle={xy(432,897)} far/>
@@ -365,7 +369,7 @@ function Offering({t,f,actorOnly=false,hit=0,stagger=0,pressure=0}:Shot&{actorOn
  {/* Both parts of the shoulder are below the head. Front arm overlaps its shirt seam. */}
  <KindArm a={nearS} w={nearW}/>
  <g transform={`translate(${head.x} ${head.y}) rotate(${16+5*greach-22*eyes+3*listen-13*hit+5*stagger}) scale(.72 .79)`}><ErijonKopf licht locke={.18} pose={{
- kopfDrehung:.94,blickX:.39+.56*eyes-.17*listen,blickY:1.55-.99*eyes-.59*flinch,
+ kopfDrehung:.94,blickX:.39+.56*eyes-.17*listen,blickY:1.55-.99*eyes-.88*flinch,
  augenOffen:.82+.13*eyes-.75*lids(f,Math.round((f/Math.max(.0001,t))*.50))-.11*listen-.69*pressure,
  brauenHoehe:.25+.28*eyes+.13*listen,brauenWinkel:.42+.32*flinch,
  mundKurve:-.20+.40*windowed(t,.49,.63,.77,.89)-.32*flinch,mundBreite:.89,mundOffen:.015+.055*eyes+.035*listen+.19*hit}}/></g>
@@ -378,7 +382,7 @@ function Offering({t,f,actorOnly=false,hit=0,stagger=0,pressure=0}:Shot&{actorOn
  <path d={`M${elbowNear.x-8} ${elbowNear.y+7}q8 4 13 0`} fill="none" stroke={inkSkin} strokeWidth="1.4"/>
  </>;
  if(actorOnly)return actor;
- return <><CameraView cx={826+10*cam+1.8*Math.sin(f*.071)} cy={797-272*cam+2*Math.sin(f*.07)} w={w} angle={.45-.67*cam}>
+ return <><CameraView cx={826-17*cam+1.8*Math.sin(f*.071)} cy={797-343*cam-40*windowed(t,.32,.49,.59,.72)+2*Math.sin(f*.07)} w={w} angle={.45-.67*cam}>
  <Stage/>
  {/* Wet concrete and a displaced edge reflection locate the contact point. */}
  <PavementMarks/>
@@ -411,19 +415,19 @@ function Shove({t,f,n}:Shot){
  const hips=xy(701-43*hit-85*stagger,722+18*hit+39*stagger);
  const torso=9-17*hit-11*stagger;
  const chest=plus(hips,swivel(xy(73,-180),torso));
- const dx=1134+14*load-107*drive+31*retract,dy=943+4*load-4*drive+3*retract,dk=.84;
+ const dx=1154+10*load-96*drive+31*retract,dy=943+4*load-4*drive+3*retract,dk=.84;
  const dLean=1-3*load+11*drive-12*retract;
- const wp=plus(chest,xy(7,15));
+ const wp=plus(chest,xy(4,4));
  const target=rotated(xy((dx-wp.x)/dk,(wp.y-dy)/dk),-dLean,-340);
- const mark=between(xy(105,-389-24*load),target,reach),pushPose=angles(mark.x-78,mark.y+538,128,116,1);
+ const mark=between(xy(127,-443-26*load),target,reach),pushPose=angles(mark.x-78,mark.y+538,128,116,-1);
  const feet={left:xy(1079-62*s(t,.05,.38),943-21*Math.sin(Math.PI*s(t,.05,.38))),right:xy(1193,943)};
- return <CameraView cx={985-56*stagger+settle(f,Math.round((n-1)*.54),11)} cy={536+48*stagger}
- w={1020-14*load+27*stagger} angle={.56+settle(f,Math.round((n-1)*.54),1.25)-.51*stagger}>
+ return <CameraView cx={985-93*stagger+settle(f,Math.round((n-1)*.54),11)} cy={505+59*stagger}
+ w={1120-14*load+27*stagger} angle={.56+settle(f,Math.round((n-1)*.54),1.25)-.51*stagger}>
  <Stage/><Shadow x={(feet.left.x+feet.right.x)/2} y={943}/><Shadow x={1352} y={914}/>
  <Daniel x={1352} y={914} k={.81} noPhone pose={{...ducBase,armRechtsSchulter:18+23*hit,armRechtsEllbogen:47+16*stagger,
    armLinksSchulter:7-6*hit,armLinksEllbogen:-8,kopfNeigung:6-4*drive+7*stagger,blickY:.23+.41*stagger,
    mundOffen:.08+.13*hit,mundKurve:-.28,augenOffen:.92-.62*press}}/>
- <Offering t={1} f={83+f} n={83} mouth={undefined} actorOnly hit={hit} stagger={stagger} pressure={press}/>
+ <Offering t={1} f={82+f} n={83} mouth={undefined} actorOnly hit={hit} stagger={stagger} pressure={press}/>
  <Duc x={dx} y={dy} k={dk} feet={feet} mirror openPalm pose={{...ducBase,koerperNeigung:dLean,kopfNeigung:5-4*load+4*drive-3*retract,
    kopfDrehung:.82,blickX:.99,blickY:.20+.24*stagger,brauenWinkel:-.44,mundKurve:-.25,
    armRechtsSchulter:25+2*load+12*drive-8*retract,armRechtsEllbogen:120+4*load-8*drive,

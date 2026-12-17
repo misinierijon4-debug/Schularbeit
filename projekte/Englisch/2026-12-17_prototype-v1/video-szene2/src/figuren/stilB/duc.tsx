@@ -134,6 +134,7 @@ export function DucKopf({ pose, nacht = false, lachen = 0, schief = 0 }: KopfPro
       {/* Kieferschatten: betont den kantigen Kiefer */}
       <path d="M71 30L68 60L32 105Q26 112 15 113Q30 92 50 66Q60 50 71 30Z" fill={c.schatten} />
 
+      <g transform={`translate(${12*p.kopfDrehung} 0) scale(${1-.14*Math.abs(p.kopfDrehung)} 1)`}>
       {/* Augen */}
       {seiten.map((s) => {
         const offen = Math.max(0, Math.min(1.2, p.augenOffen));
@@ -195,12 +196,14 @@ export function DucKopf({ pose, nacht = false, lachen = 0, schief = 0 }: KopfPro
         <path d={oberlippe} fill={c.schatten} />
       </g>
 
+      </g>
       {/* Haare */}
       <path d={HAARE} fill={c.haare} />
       {HAARE_LICHT.map((d) => (
         <path key={d} d={d} fill={c.haareLicht} />
       ))}
 
+      <g transform={`translate(${12*p.kopfDrehung} 0) scale(${1-.14*Math.abs(p.kopfDrehung)} 1)`}>
       {/* Brauen: gerade, kräftig, knapp unter dem Pony */}
       {seiten.map((s) => {
         const hoch = p.brauenHoehe * 7 + (s === 1 ? Math.max(0, schief) : Math.max(0, -schief)) * 8;
@@ -227,6 +230,7 @@ export function DucKopf({ pose, nacht = false, lachen = 0, schief = 0 }: KopfPro
         </g>
       ))}
       <path d="M-5 -5Q0 -9 5 -5V-2Q0 -6 -5 -2Z" fill={c.brille} />
+      </g>
     </g>
   );
 }
