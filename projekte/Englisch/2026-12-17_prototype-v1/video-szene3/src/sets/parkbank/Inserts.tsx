@@ -220,7 +220,7 @@ export function InsertBuch({ licht = 0 }: { licht?: number }) {
 }
 
 /** Shot 3.13: V-1s Hand liegt auf der Bank, fast an De Laceys Arm/Hand, berührt ihn aber nicht. */
-export function InsertHandBank({ licht = 0 }: { licht?: number }) {
+export function InsertHandBank({ licht = 0, abstand=0 }: { licht?: number, abstand?:number }) {
   const p = parkPalette(licht);
   const t = clamp01(licht);
 
@@ -267,7 +267,7 @@ export function InsertHandBank({ licht = 0 }: { licht?: number }) {
       />
 
       {/* LINKS: V-1s bloßer Unterarm und ruhige Hand auf der Bank (4 Finger + Daumen, endet bei x ≈ 920) */}
-      <g>
+      <g transform={`translate(${-abstand} 0)`}>
         <path d="M-40 468L572 512L562 694L-40 724Z" fill="#e9ac86" />
         <path d="M-40 648L566 634L562 694L-40 724Z" fill="#c87c60" />
 
