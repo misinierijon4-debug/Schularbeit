@@ -256,3 +256,20 @@ Die Bewegungsprüfung braucht NumPy und Pillow. Sie vergleicht jedes benachbarte
 - **Stimme S2-02 (Sekunde 9):** Zeile *„Victor… perfect… future…“* mit ElevenLabs v4 (**Erijon2**, `public/foley-v5/voice0.mp3`) ohne künstliche Silbentrennung neu aufgenommen; Mundbewegung und Timing in `FullScene.tsx`, `NextShots.tsx` und `src/scene2-v5-cues.json` angepasst.
 - **Soundeffekte (Foley):** Synthetische Effekte für Tür, Handy-Fall und Stürze durch ElevenLabs-Foley ersetzt (`public/foley-v5/door*.mp3`, `phone*.mp3`, `body*.mp3`), nach Kontaktbildern ausgerichtet und per `python tools/mix_scene2.py --v5` nach `public/scene-2-v5.m4a` gemischt. Generierungsnachweise stehen in `tools/v5-recordings.json` (ohne Schlüssel oder temporäre URLs).
 - **Abnahme:** 1.856 Bilder bei 24 fps, 1920 × 1080, 77,333 s, H.264 (`yuv420p`) / AAC 48 kHz Stereo (14,6 MB). `qc_full.py` (`passed: true`, 0 Fehler, Dunkelbild nur in der Schlussblende 1848–1855), `npx tsc --noEmit`, komplette Audio-Abhörprüfung und Sichtprüfung aller 14 Einstellungen bestanden.
+
+## 10. Szene 3 – The Lesson (17.12.2026)
+
+[Film in Full HD](Prototype-V1-Szene-3.mp4) · [Projektarchiv inkl. Originaltakes](Prototype-V1-Szene-3-Projekt.zip) · Branch `codex/prototype-v1-szene-3` · eigenständiges Remotion-Projekt in `video-szene3` (Kompositionen `Probe` und `TheLesson`, Details in `video-szene3/README.md`).
+
+- **Umfang & Gestaltung:** Alle 31 Einstellungen (3.01 bis 3.31), Originalköpfe aus der Feinschliff-Fassung von Szene 1, Parkbank-Set mit Stimmungswechsel von Gold zu Graublau ab 3.25, Buchübergabe (*Paradise Lost*), Stoß, Handykonflikt, REC-Ansicht und Abschied.
+- **Ton (nur Dialog):** Alle 23 Dialogzeilen (S3-01 bis S3-23) mit den drei Klonstimmen (**Erijon2**, **Daniel**, **Lewis**) über ElevenLabs v4 erstellt (46 Takes insgesamt, Nachweise und SHA-256 in `video-szene3/audio-ledger.jsonl`). Die 20-sekündige Lesemontage (3.05–3.08) bleibt frei für Klaviermusik; Musik, Geräusche und finales Mastering folgen im Gesamtschnitt. Die lokalen Audiodateien (`public/audio/`, `public/dialog.wav`) sind gitignored, liegen aber vollständig in `Prototype-V1-Szene-3-Projekt.zip`.
+- **Export & Abnahme:** 1920 × 1080, 30 fps, 5.775 Frames (3 Min. 12,5 Sek.), H.264 (`yuv420p`, `tv`, `bt709`) / AAC 48 kHz Stereo (52,2 MB, `-20,5 LUFS`, Peak `-1,81 dBFS`). `npx tsc --noEmit`, `node tools/gelenke.cjs`, `python tools/pruefen.py ../Prototype-V1-Szene-3.mp4` (0 Schwarzbilder, 0 schwarze Ränder, Audio-Korrelation `0,99999–1,00000` für alle 23 Zeilen, alle 46 Take-Hashes verifiziert) sowie Sicht- und Hörprüfung bestanden.
+
+## 11. Szene 4 – The Reversal (v2, 17.12.2026)
+
+Eigenständiges Remotion-Projekt in [`video-szene4/`](video-szene4/UEBERGABE.md) (gemergt aus `prototype-v1/szene-4-v2`): alle 51 Einstellungen (6.399 Frames, 4:26,625, 1920 × 1080 @ 24 fps), 34 ElevenLabs-v4-Dialogtakes und 24 ElevenLabs-SFX. Die fertige Full-HD-MP4 liegt in `video-szene4/Export/` (6 Teile) und lässt sich über `python tools/assemble_original.py` nach `video-szene4/out/Prototype-V1-Szene-4.mp4` zusammensetzen.
+
+## 12. Begleitmaterial
+
+- [Einführung vor dem Film (Sprechtext & Fragen)](einfuehrung.md)
+- [Accompanying Text (Word)](Accompanying_Text_Prototype_V-1_Animation.docx)
