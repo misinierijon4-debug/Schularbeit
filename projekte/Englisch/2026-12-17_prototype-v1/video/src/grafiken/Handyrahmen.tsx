@@ -67,7 +67,7 @@ export const Handyrahmen: React.FC<HandyrahmenProps> = ({
   zuschauerStart = 148,
   inhaltNeigung = 0,
   wackeln = 0,
-  konto = "@duc.live",
+  konto = "@alleycat.live",
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -374,7 +374,7 @@ export const Handyrahmen: React.FC<HandyrahmenProps> = ({
                   <rect
                     x="18"
                     y="66"
-                    width="136"
+                    width="164"
                     height="30"
                     rx="8"
                     fill="#111824"

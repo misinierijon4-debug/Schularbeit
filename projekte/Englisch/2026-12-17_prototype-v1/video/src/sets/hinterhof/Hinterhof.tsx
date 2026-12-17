@@ -24,6 +24,11 @@ type FigurOptionen<P = Partial<Pose>> = Partial<Ort> & {
   schattenAus?: boolean;
 };
 
+type V1Optionen = FigurOptionen & {
+  /** Weit aufgerissene, ängstliche Augen mit Weiß rund um die Iris (z. B. Shot 2.06) */
+  aufgerissen?: boolean;
+};
+
 type BystanderOptionen = FigurOptionen & {
   lachen?: number;
   schief?: number;
@@ -32,7 +37,7 @@ type BystanderOptionen = FigurOptionen & {
 export type HinterhofRegie = {
   assistant?: FigurOptionen<LewisPose>;
   victor?: FigurOptionen<BenPose>;
-  v1?: FigurOptionen;
+  v1?: V1Optionen;
   bystander1?: BystanderOptionen;
   bystander2?: BystanderOptionen;
 };
@@ -80,7 +85,7 @@ export function handkameraOffset(frame: number, staerke: number) {
   return { dx, dy, rot, overscale: 1 + 0.03 * w };
 }
 
-/** Berechnet den exakten Bildschirm-Mittelpunkt des Handys von Duc/Daniel (seite = -1) */
+/** Berechnet den exakten Lichtaustritt am oberen Rand des Handys in der Hand von Duc/Daniel */
 function handyPunkt(
   ort: Ort,
   pose: Partial<Pose>,
@@ -90,14 +95,14 @@ function handyPunkt(
   const ellbogen = ((pose.armRechtsEllbogen ?? -5) * Math.PI) / 180;
   const neigung = ((pose.koerperNeigung ?? 0) * Math.PI) / 180;
   const gesamt = schulter + ellbogen;
-  // In teile.tsx: scale(-1 1) translate(armX -538) rotate(-schulter) -> (4, 128) -> rotate(-ellbogen) -> (0, 102)
+  // In teile.tsx + duc.tsx/daniel.tsx: Hand bei y = 140, Handy-Oberkante bei y = 140 + 48 = 188
   const ex = armX + 4 * Math.cos(schulter) + 128 * Math.sin(schulter);
   const ey = -538 - 4 * Math.sin(schulter) + 128 * Math.cos(schulter);
-  const hxLocal = -(ex + 102 * Math.sin(gesamt));
-  const hyLocal = ey + 102 * Math.cos(gesamt);
-  // Körperneigung um (0, -340) berücksichtigen
+  const hxLocal = -(ex + 186 * Math.sin(gesamt));
+  const hyLocal = ey + 186 * Math.cos(gesamt);
   const rx = hxLocal * Math.cos(neigung) - (hyLocal + 340) * Math.sin(neigung);
-  const ry = hxLocal * Math.sin(neigung) + (hyLocal + 340) * Math.cos(neigung) - 340;
+  const ry =
+    hxLocal * Math.sin(neigung) + (hyLocal + 340) * Math.cos(neigung) - 340;
   return {
     x: ort.x + rx * ort.k,
     y: ort.y + ry * ort.k,
@@ -113,7 +118,13 @@ type SzenenVorgabe = {
   wackeln: number;
   assistant: { ort: Ort; aus: boolean; pose: LewisPose };
   victor: { ort: Ort; aus: boolean; pose: BenPose };
-  v1: { ort: Ort; aus: boolean; schattenAus?: boolean; pose: Partial<Pose> };
+  v1: {
+    ort: Ort;
+    aus: boolean;
+    schattenAus?: boolean;
+    aufgerissen?: boolean;
+    pose: Partial<Pose>;
+  };
   bystander1: {
     ort: Ort;
     aus: boolean;
@@ -132,14 +143,14 @@ type SzenenVorgabe = {
 
 // V-1s angestrengtes Lächeln mit weit aufgerissenen, ängstlichen Augen (Shot 2.06)
 export const v1AngstLaecheln: Partial<Pose> = {
-  augenOffen: 1.32,
+  augenOffen: 1.25,
   brauenHoehe: 1.0,
-  brauenWinkel: 0.96,
-  blickX: 0.34,
-  blickY: -0.05,
+  brauenWinkel: 1.0,
+  blickX: 0.3,
+  blickY: 0,
   mundKurve: 1.0,
   mundBreite: 1.24,
-  mundOffen: 0.16,
+  mundOffen: 0.24,
   kopfNeigung: -3,
   armLinksSchulter: 8,
   armLinksEllbogen: -14,
@@ -172,8 +183,8 @@ const BYSTANDER1_FILM_POSE: Partial<Pose> = {
   blickY: 0.04,
   kopfNeigung: -4,
   koerperNeigung: -2,
-  armRechtsSchulter: 42,
-  armRechtsEllbogen: 102,
+  armRechtsSchulter: 38,
+  armRechtsEllbogen: 108,
   armLinksSchulter: 8,
   armLinksEllbogen: -14,
 };
@@ -185,8 +196,8 @@ const BYSTANDER2_FILM_POSE: Partial<Pose> = {
   blickY: 0.08,
   kopfNeigung: -6,
   koerperNeigung: -3,
-  armRechtsSchulter: 46,
-  armRechtsEllbogen: 98,
+  armRechtsSchulter: 42,
+  armRechtsEllbogen: 104,
   armLinksSchulter: 10,
   armLinksEllbogen: -12,
 };
@@ -238,7 +249,6 @@ const VORGABEN: Record<HinterhofSzene, SzenenVorgabe> = {
     },
     victor: { ort: { x: 626, y: 766, k: 0.545 }, aus: true, pose: {} },
     v1: {
-      // Fußpunkt tief unterhalb des Rahmens: nur Oberkörper ab Brust + Kopf im unteren Bildteil sichtbar
       ort: { x: 1020, y: 1598, k: 1.18 },
       aus: false,
       schattenAus: true,
@@ -296,7 +306,6 @@ const VORGABEN: Record<HinterhofSzene, SzenenVorgabe> = {
       },
     },
     v1: {
-      // V-1 tief im Vordergrund rechts, ab Brust angeschnitten
       ort: { x: 1060, y: 1648, k: 1.2 },
       aus: false,
       schattenAus: true,
@@ -353,7 +362,6 @@ const VORGABEN: Record<HinterhofSzene, SzenenVorgabe> = {
         mundBreite: 0.84,
         kopfNeigung: -5,
         koerperNeigung: -3,
-        // Arme angespannt nah am Körper (nicht vor dem Schoß gekreuzt)
         armLinksSchulter: 10,
         armLinksEllbogen: -18,
         armRechtsSchulter: 12,
@@ -375,7 +383,7 @@ const VORGABEN: Record<HinterhofSzene, SzenenVorgabe> = {
       pose: BYSTANDER2_FILM_POSE,
     },
   },
-  // 2.06: Nahaufnahme von V-1, Mund lächelt, Augen weit und ängstlich, Handylichter von rechts
+  // 2.06: Nahaufnahme von V-1, Mund lächelt, Augen weit aufgerissen & ängstlich, Handylichter am rechten Rand
   "2.06": {
     offen: 0,
     kamera: { x: 622, y: 312, k: 3.35 },
@@ -386,6 +394,7 @@ const VORGABEN: Record<HinterhofSzene, SzenenVorgabe> = {
     v1: {
       ort: { x: 618, y: 856, k: 0.82 },
       aus: false,
+      aufgerissen: true,
       pose: v1AngstLaecheln,
     },
     bystander1: {
@@ -412,7 +421,6 @@ const VORGABEN: Record<HinterhofSzene, SzenenVorgabe> = {
     assistant: { ort: { x: 626, y: 766, k: 0.545 }, aus: true, pose: {} },
     victor: { ort: { x: 626, y: 766, k: 0.545 }, aus: true, pose: {} },
     v1: {
-      // Tief im Bild: oberer Rahmen zeigt viel kalten Hinterhof/Asphalt, V-1 sitzt unten ab Brust im Bild
       ort: { x: 745, y: 1555, k: 1.15 },
       aus: false,
       schattenAus: true,
@@ -472,6 +480,8 @@ export function Hinterhof({
   const v1Ort: Ort = { ...base.v1.ort, ...figuren.v1 };
   const v1Aus = figuren.v1?.aus ?? base.v1.aus;
   const v1SchattenAus = figuren.v1?.schattenAus ?? base.v1.schattenAus ?? false;
+  const v1Aufgerissen =
+    figuren.v1?.aufgerissen ?? base.v1.aufgerissen ?? false;
   const v1Pose: Partial<Pose> = { ...base.v1.pose, ...figuren.v1?.pose };
 
   const b1Ort: Ort = { ...base.bystander1.ort, ...figuren.bystander1 };
@@ -519,11 +529,12 @@ export function Hinterhof({
           : "nah"
         : lichtModus;
 
-  // Ursprungspunkte der beiden Handys für die halbtransparenten Lichtflächen
+  // Exakte Lichtaustrittspunkte oben an den Handys in der Hand
   const p1 = handyPunkt(b1Ort, b1Pose, 78);
   const p2 = handyPunkt(b2Ort, b2Pose, 86);
   const zielX = v1Ort.x;
   const zielY = v1Ort.y - 460 * v1Ort.k;
+  const randRechts = camX + 960 / kEff;
 
   return (
     <svg
@@ -573,9 +584,49 @@ export function Hinterhof({
         {/* 3. Beweglicher Metall-Türflügel */}
         <TuerFluegel p={p} offen={tuerOffen} />
 
-        {/* 4. Figuren im Hinterhof (nach Tiefe geordnet: V-1, Bystander 1, Bystander 2) */}
-        {person(v1Ort, v1Aus, v1SchattenAus, <ErijonFigur pose={v1Pose} />)}
+        {/* 4. V-1 im Hinterhof (+ klare Lichtkante auf der rechten Gesichtshälfte in 2.06) */}
+        {person(
+          v1Ort,
+          v1Aus,
+          v1SchattenAus,
+          <>
+            <ErijonFigur pose={v1Pose} aufgerissen={v1Aufgerissen} />
+            {effektivesLicht === "nah" && (
+              <g
+                transform={`translate(0 ${-(v1Pose.atem ?? 0) * 4}) rotate(${v1Pose.koerperNeigung ?? 0} 0 -330)`}
+              >
+                {/* Eine klare, flache Lichtkante auf der rechten Gesichtshälfte (unterhalb der Haare, Augen & Mund frei) */}
+                <g
+                  transform={`translate(0 -676) rotate(${v1Pose.kopfNeigung ?? 0} 0 90) scale(.74)`}
+                >
+                  <path
+                    d="M68 -6L68 16L56 66L28 96L47 61L59 15L61 -4Z"
+                    fill="#fff7e8"
+                    opacity="0.72"
+                  />
+                </g>
+              </g>
+            )}
+          </>,
+        )}
 
+        {/* 5a. Lichtkegel von Bystander 2 liegt HINTER Bystander 1 (beleuchtet V-1, kreuzt Bystander 1 nicht) */}
+        {effektivesLicht === "gasse" && !b2Aus && (
+          <g>
+            <polygon
+              points={`${p2.x},${p2.y} ${zielX - 165},${zielY - 170} ${zielX - 165},${zielY + 325}`}
+              fill="#eef6ff"
+              opacity="0.12"
+            />
+            <polygon
+              points={`${p2.x},${p2.y} ${zielX - 125},${zielY - 70} ${zielX - 125},${zielY + 185}`}
+              fill="#ffffff"
+              opacity="0.15"
+            />
+          </g>
+        )}
+
+        {/* 5b. Bystander 1 (Duc) – verdeckt den dahinterliegenden Lichtkegel von Bystander 2 */}
         {person(
           b1Ort,
           b1Aus,
@@ -588,6 +639,24 @@ export function Hinterhof({
           />,
         )}
 
+        {/* 5c. Lichtkegel von Bystander 1 direkt ab seinem Handy */}
+        {effektivesLicht === "gasse" && !b1Aus && (
+          <g>
+            <polygon
+              points={`${p1.x},${p1.y} ${zielX - 185},${zielY - 220} ${zielX - 185},${zielY + 295}`}
+              fill="#eef6ff"
+              opacity="0.14"
+            />
+            <polygon
+              points={`${p1.x},${p1.y} ${zielX - 145},${zielY - 110} ${zielX - 145},${zielY + 150}`}
+              fill="#ffffff"
+              opacity="0.18"
+            />
+            <circle cx={p1.x} cy={p1.y} r="9" fill="#ffffff" opacity="0.92" />
+          </g>
+        )}
+
+        {/* 5d. Bystander 2 (Daniel) im Vordergrund rechts + Lichtpunkt direkt am Handy */}
         {person(
           b2Ort,
           b2Aus,
@@ -599,55 +668,53 @@ export function Hinterhof({
             pose={b2Pose}
           />,
         )}
-
-        {/* 5. Weiße Handylichter (Stil B: ein bis zwei halbtransparente, klare Flächen, keine Verläufe) */}
-        {effektivesLicht === "gasse" && (
-          <g>
-            {!b1Aus && (
-              <>
-                <polygon
-                  points={`${p1.x},${p1.y} ${zielX - 185},${zielY - 220} ${zielX - 185},${zielY + 295}`}
-                  fill="#eef6ff"
-                  opacity="0.14"
-                />
-                <polygon
-                  points={`${p1.x},${p1.y} ${zielX - 145},${zielY - 110} ${zielX - 145},${zielY + 150}`}
-                  fill="#ffffff"
-                  opacity="0.18"
-                />
-                <circle cx={p1.x} cy={p1.y} r="10" fill="#ffffff" opacity="0.9" />
-              </>
-            )}
-            {!b2Aus && (
-              <>
-                <polygon
-                  points={`${p2.x},${p2.y} ${zielX - 165},${zielY - 170} ${zielX - 165},${zielY + 325}`}
-                  fill="#eef6ff"
-                  opacity="0.11"
-                />
-                <polygon
-                  points={`${p2.x},${p2.y} ${zielX - 125},${zielY - 70} ${zielX - 125},${zielY + 185}`}
-                  fill="#ffffff"
-                  opacity="0.15"
-                />
-                <circle cx={p2.x} cy={p2.y} r="10" fill="#ffffff" opacity="0.9" />
-              </>
-            )}
-          </g>
+        {effektivesLicht === "gasse" && !b2Aus && (
+          <circle cx={p2.x} cy={p2.y} r="9" fill="#ffffff" opacity="0.92" />
         )}
 
+        {/* 6. Nahaufnahme 2.06: zwei helle Handylichter am rechten Bildrand (Augen & Mund bleiben völlig frei) */}
         {effektivesLicht === "nah" && (
           <g>
-            {/* Zwei klare, halbtransparente weiße Handylicht-Flächen von außerhalb des rechten Rands bis über den linken Rand */}
+            {/* Oberes Handylicht am rechten Rand */}
             <polygon
-              points={`${camX + 420},${camY - 90} ${camX - 420},${camY - 265} ${camX - 420},${camY + 145}`}
-              fill="#f0f7ff"
+              points={`${randRechts + 8},${camY - 76} ${randRechts - 165},${camY - 122} ${randRechts - 155},${camY - 16}`}
+              fill="#eef6ff"
+              opacity="0.18"
+            />
+            <circle
+              cx={randRechts - 16}
+              cy={camY - 68}
+              r="34"
+              fill="#eef6ff"
+              opacity="0.26"
+            />
+            <circle
+              cx={randRechts - 16}
+              cy={camY - 68}
+              r="14"
+              fill="#ffffff"
+              opacity="0.96"
+            />
+
+            {/* Zweites Handylicht etwas tiefer am rechten Rand */}
+            <polygon
+              points={`${randRechts + 8},${camY + 46} ${randRechts - 155},${camY + 2} ${randRechts - 145},${camY + 114}`}
+              fill="#eef6ff"
               opacity="0.16"
             />
-            <polygon
-              points={`${camX + 420},${camY + 55} ${camX - 420},${camY - 120} ${camX - 420},${camY + 250}`}
+            <circle
+              cx={randRechts - 22}
+              cy={camY + 48}
+              r="30"
+              fill="#eef6ff"
+              opacity="0.24"
+            />
+            <circle
+              cx={randRechts - 22}
+              cy={camY + 48}
+              r="12"
               fill="#ffffff"
-              opacity="0.18"
+              opacity="0.96"
             />
           </g>
         )}
