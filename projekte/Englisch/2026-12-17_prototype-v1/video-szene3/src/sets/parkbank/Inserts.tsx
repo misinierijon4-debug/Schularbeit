@@ -442,7 +442,7 @@ export function InsertHandgelenk({
         <path d="M20 118H72Q88 162 84 224L74 260H18Z" fill={hautSchatten} />
 
         {/* Daumen (links an der Handfläche, spreizt sich nach außen ab) */}
-        <path
+        <g opacity="0"><path
           d="M-76 144Q-124 176 -152 228Q-166 254 -142 268Q-118 280 -100 248L-66 206Z"
           fill={hautFarbe}
         />
@@ -451,7 +451,7 @@ export function InsertHandgelenk({
           fill={hautSchatten}
         />
 
-        {/* Vier gespreizte Finger (Zeige-, Mittel-, Ring- und kleiner Finger hängen nach links unten) */}
+        </g>{/* Vier gespreizte Finger (Zeige-, Mittel-, Ring- und kleiner Finger hängen nach links unten) */}
         <path
           d="M-74 242L-106 374Q-112 400 -88 406Q-66 410 -58 384L-34 252Z"
           fill={hautFarbe}
@@ -654,7 +654,7 @@ export function V1VonUnten({
       <rect x="440" y="1022" width="1040" height="62" fill={p.bankHolzTief} />
 
       {/* V-1 steht vollkommen aufrecht, ragt groß in den kalten Himmel */}
-      <g transform={`translate(960 ${1835+578*(1-hub)}) scale(2.14)`}>
+      <g transform={`translate(960 ${1835+352*(1-hub)}) scale(2.14)`}>
         <ErijonFigur
           pose={{
             ...mimik.kalt,
