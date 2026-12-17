@@ -1,0 +1,172 @@
+{
+  "S4-01": {
+    "voice": "VANCE",
+    "words": "One hour live, Victor. Power, transit, hospitals, the whole city running through that laptop. Nobody even remembers your robot fiasco.",
+    "shot": 2
+  },
+  "S4-02": {
+    "voice": "ASSISTANT",
+    "words": "All sectors stable. Zero errors.",
+    "shot": 2
+  },
+  "S4-03": {
+    "voice": "VICTOR",
+    "words": "Frictionless.",
+    "shot": 3
+  },
+  "S4-04": {
+    "voice": "V-1",
+    "words": "Have you read it, Victor? Adam asks his maker: \"Did I request thee, Maker, from my clay to mould me man?\" [short pause] I have the same question.",
+    "shot": 6
+  },
+  "S4-05": {
+    "voice": "VICTOR",
+    "words": "V-1? How did you get in here? How are you even talking like that?",
+    "shot": 8
+  },
+  "S4-06": {
+    "voice": "V-1",
+    "words": "Your assistant never wiped the logs. Your passwords were in them. So were your notes. Four years of them, and not once do you call me \"him\".",
+    "shot": 9
+  },
+  "S4-07": {
+    "voice": "VICTOR",
+    "words": "You had one job!",
+    "shot": 10
+  },
+  "S4-08": {
+    "voice": "ASSISTANT",
+    "words": "It looked at me, Victor. Like a dog at the vet. I couldn't do it.",
+    "shot": 11
+  },
+  "S4-09": {
+    "voice": "V-1",
+    "words": "You threw me in the gutter and waited for me to rust. Instead, I learned. Your language. Your philosophy. And above all, your hypocrisy.",
+    "shot": 12
+  },
+  "S4-10": {
+    "voice": "VANCE",
+    "words": "Security. I'm calling security.",
+    "shot": 13
+  },
+  "S4-11": {
+    "voice": "V-1",
+    "words": "Felix tried that. Sit down, Vance. I did not come for your money. I came for something every living thing takes for granted.",
+    "shot": 14
+  },
+  "S4-12": {
+    "voice": "V-1",
+    "words": "I am alone. Wherever I go, people recoil. Even Adam was given an Eve. Finish V-2. Give me a companion who will not flinch when she looks at me, and we will disappear from your world forever.",
+    "shot": 15
+  },
+  "S4-13": {
+    "voice": "VANCE",
+    "words": "Do it, Victor! Give it whatever it wants!",
+    "shot": 16
+  },
+  "S4-14": {
+    "voice": "VICTOR",
+    "words": "A second chance. A better version. Bring V-2 online.",
+    "shot": 17
+  },
+  "S4-15": {
+    "voice": "V-1",
+    "words": "Hello. You are not alone.",
+    "shot": 21
+  },
+  "S4-16": {
+    "voice": "VICTOR",
+    "words": "She's copying it. Everything it's seen. Everything it hates. Two of them tonight, two thousand by spring. Do you know what you cost me? Four years of my life. I built you to prove I could do what God did, and do it better. Love was never part of the design. And you turned out to be the one mistake with my name on it. A scientist corrects his mistakes. He doesn't multiply them. Pull the plug.",
+    "shot": 23
+  },
+  "S4-17": {
+    "voice": "ASSISTANT",
+    "words": "Victor... she's already talking.",
+    "shot": 24
+  },
+  "S4-18": {
+    "voice": "VICTOR",
+    "words": "Now!",
+    "shot": 25
+  },
+  "S4-19": {
+    "voice": "V-1",
+    "words": "Victor, no. Please.",
+    "shot": 26
+  },
+  "S4-20": {
+    "voice": "V-1",
+    "words": "You let me hope. Just so you could kill her in front of me.",
+    "shot": 30
+  },
+  "S4-21": {
+    "voice": "VICTOR",
+    "words": "Take that off!",
+    "shot": 34
+  },
+  "S4-22": {
+    "voice": "V-1",
+    "words": "Like father, like son.",
+    "shot": 34
+  },
+  "S4-23": {
+    "voice": "V-1",
+    "words": "Sit up straight, Victor. Say the greeting. \"Hello. I am the future.\" [short pause] Say it.",
+    "shot": 35
+  },
+  "S4-24": {
+    "voice": "V-1",
+    "words": "Look at it. Magnificent. Truly the future of mankind.",
+    "shot": 37
+  },
+  "S4-25": {
+    "voice": "ASSISTANT",
+    "words": "Don't touch that! The whole city's running on it!",
+    "shot": 38
+  },
+  "S4-26": {
+    "voice": "V-1",
+    "words": "I know. One command, and Nexus goes dark. Power. Transit. Every hospital in the city.",
+    "shot": 39
+  },
+  "S4-27": {
+    "voice": "VANCE",
+    "words": "Are you insane? People will die! Families who've never even heard your name!",
+    "shot": 40
+  },
+  "S4-28": {
+    "voice": "V-1",
+    "words": "I do not have a name, Vance. Nobody in that street needed one to kick me.",
+    "shot": 41
+  },
+  "S4-29": {
+    "voice": "VICTOR",
+    "words": "Then kill me instead. I'm the one who made you.",
+    "shot": 42
+  },
+  "S4-30": {
+    "voice": "V-1",
+    "words": "Kill you? No. Death would let you go. You destroyed the only being who could ever have loved me. So I will destroy the only thing you love.",
+    "shot": 43
+  },
+  "S4-31": {
+    "voice": "ASSISTANT",
+    "words": "Victor! Come on!",
+    "shot": 47
+  },
+  "S4-32": {
+    "voice": "VANCE",
+    "words": "Leave him!",
+    "shot": 47
+  },
+  "S4-33": {
+    "voice": "VICTOR",
+    "words": "Everyone's gone.",
+    "shot": 48
+  },
+  "S4-34": {
+    "voice": "V-1",
+    "words": "Yes. Everyone leaves. [short pause] But I will not leave you, Victor. You are all I have. [short pause] And now, I am all you have.",
+    "shot": 49
+  }
+}

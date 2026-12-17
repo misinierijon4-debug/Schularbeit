@@ -1,0 +1,212 @@
+{
+  "takesCount": 34,
+  "rate": 24000,
+  "maxDeviationMs": 0.0,
+  "lastThreeSecondsBelowDbFS": -200.0,
+  "takes": [
+    {
+      "take": "S4-01",
+      "startFrame": 84,
+      "deviationMs": 0.0,
+      "correlation": 0.988
+    },
+    {
+      "take": "S4-02",
+      "startFrame": 329,
+      "deviationMs": 0.0,
+      "correlation": 0.983
+    },
+    {
+      "take": "S4-03",
+      "startFrame": 417,
+      "deviationMs": 0.0,
+      "correlation": 0.979
+    },
+    {
+      "take": "S4-04",
+      "startFrame": 577,
+      "deviationMs": 0.0,
+      "correlation": 0.954
+    },
+    {
+      "take": "S4-05",
+      "startFrame": 889,
+      "deviationMs": 0.0,
+      "correlation": 0.993
+    },
+    {
+      "take": "S4-06",
+      "startFrame": 1025,
+      "deviationMs": 0.0,
+      "correlation": 0.985
+    },
+    {
+      "take": "S4-07",
+      "startFrame": 1257,
+      "deviationMs": 0.0,
+      "correlation": 0.993
+    },
+    {
+      "take": "S4-08",
+      "startFrame": 1318,
+      "deviationMs": 0.0,
+      "correlation": 0.973
+    },
+    {
+      "take": "S4-09",
+      "startFrame": 1453,
+      "deviationMs": 0.0,
+      "correlation": 0.981
+    },
+    {
+      "take": "S4-10",
+      "startFrame": 1700,
+      "deviationMs": 0.0,
+      "correlation": 0.994
+    },
+    {
+      "take": "S4-11",
+      "startFrame": 1786,
+      "deviationMs": 0.0,
+      "correlation": 0.981
+    },
+    {
+      "take": "S4-12",
+      "startFrame": 2011,
+      "deviationMs": 0.0,
+      "correlation": 0.98
+    },
+    {
+      "take": "S4-13",
+      "startFrame": 2392,
+      "deviationMs": 0.0,
+      "correlation": 0.993
+    },
+    {
+      "take": "S4-14",
+      "startFrame": 2484,
+      "deviationMs": 0.0,
+      "correlation": 0.987
+    },
+    {
+      "take": "S4-15",
+      "startFrame": 2845,
+      "deviationMs": 0.0,
+      "correlation": 0.967
+    },
+    {
+      "take": "S4-16",
+      "startFrame": 3002,
+      "deviationMs": 0.0,
+      "correlation": 0.988
+    },
+    {
+      "take": "S4-17",
+      "startFrame": 3574,
+      "deviationMs": 0.0,
+      "correlation": 0.967
+    },
+    {
+      "take": "S4-18",
+      "startFrame": 3664,
+      "deviationMs": 0.0,
+      "correlation": 0.987
+    },
+    {
+      "take": "S4-19",
+      "startFrame": 3706,
+      "deviationMs": 0.0,
+      "correlation": 0.988
+    },
+    {
+      "take": "S4-20",
+      "startFrame": 3920,
+      "deviationMs": 0.0,
+      "correlation": 1.0
+    },
+    {
+      "take": "S4-21",
+      "startFrame": 4185,
+      "deviationMs": 0.0,
+      "correlation": 0.999
+    },
+    {
+      "take": "S4-22",
+      "startFrame": 4224,
+      "deviationMs": 0.0,
+      "correlation": 1.0
+    },
+    {
+      "take": "S4-23",
+      "startFrame": 4310,
+      "deviationMs": 0.0,
+      "correlation": 1.0
+    },
+    {
+      "take": "S4-24",
+      "startFrame": 4563,
+      "deviationMs": 0.0,
+      "correlation": 1.0
+    },
+    {
+      "take": "S4-25",
+      "startFrame": 4710,
+      "deviationMs": 0.0,
+      "correlation": 1.0
+    },
+    {
+      "take": "S4-26",
+      "startFrame": 4804,
+      "deviationMs": 0.0,
+      "correlation": 1.0
+    },
+    {
+      "take": "S4-27",
+      "startFrame": 5000,
+      "deviationMs": 0.0,
+      "correlation": 1.0
+    },
+    {
+      "take": "S4-28",
+      "startFrame": 5146,
+      "deviationMs": 0.0,
+      "correlation": 1.0
+    },
+    {
+      "take": "S4-29",
+      "startFrame": 5287,
+      "deviationMs": 0.0,
+      "correlation": 1.0
+    },
+    {
+      "take": "S4-30",
+      "startFrame": 5402,
+      "deviationMs": 0.0,
+      "correlation": 1.0
+    },
+    {
+      "take": "S4-31",
+      "startFrame": 5854,
+      "deviationMs": 0.0,
+      "correlation": 0.999
+    },
+    {
+      "take": "S4-32",
+      "startFrame": 5899,
+      "deviationMs": 0.0,
+      "correlation": 0.998
+    },
+    {
+      "take": "S4-33",
+      "startFrame": 5962,
+      "deviationMs": 0.0,
+      "correlation": 1.0
+    },
+    {
+      "take": "S4-34",
+      "startFrame": 6037,
+      "deviationMs": 0.0,
+      "correlation": 1.0
+    }
+  ]
+}

@@ -1,0 +1,316 @@
+{
+  "passes": true,
+  "audioFrames": 12798000,
+  "durationSeconds": 266.625,
+  "peakDbFS": -3.11,
+  "dialogueTakes": 34,
+  "silentClosingFrames": 96,
+  "takes": [
+    {
+      "id": "S4-01",
+      "source": "S4-01.mp3",
+      "shot": 2,
+      "startFrame": 84,
+      "frames": 239,
+      "raw_rms_dBFS": -20.37,
+      "waveformCorrelation": 0.988
+    },
+    {
+      "id": "S4-02",
+      "source": "S4-02.mp3",
+      "shot": 2,
+      "startFrame": 329,
+      "frames": 66,
+      "raw_rms_dBFS": -21.52,
+      "waveformCorrelation": 0.983
+    },
+    {
+      "id": "S4-03",
+      "source": "S4-03.mp3",
+      "shot": 3,
+      "startFrame": 417,
+      "frames": 39,
+      "raw_rms_dBFS": -23.66,
+      "waveformCorrelation": 0.975
+    },
+    {
+      "id": "S4-04",
+      "source": "S4-04.mp3",
+      "shot": 6,
+      "startFrame": 577,
+      "frames": 231,
+      "raw_rms_dBFS": -25.14,
+      "waveformCorrelation": 0.952
+    },
+    {
+      "id": "S4-05",
+      "source": "S4-05.mp3",
+      "shot": 8,
+      "startFrame": 889,
+      "frames": 114,
+      "raw_rms_dBFS": -20.6,
+      "waveformCorrelation": 0.993
+    },
+    {
+      "id": "S4-06",
+      "source": "S4-06.mp3",
+      "shot": 9,
+      "startFrame": 1025,
+      "frames": 214,
+      "raw_rms_dBFS": -25.53,
+      "waveformCorrelation": 0.984
+    },
+    {
+      "id": "S4-07",
+      "source": "S4-07.mp3",
+      "shot": 10,
+      "startFrame": 1257,
+      "frames": 41,
+      "raw_rms_dBFS": -15.43,
+      "waveformCorrelation": 0.994
+    },
+    {
+      "id": "S4-08",
+      "source": "S4-08.mp3",
+      "shot": 11,
+      "startFrame": 1318,
+      "frames": 108,
+      "raw_rms_dBFS": -24.77,
+      "waveformCorrelation": 0.973
+    },
+    {
+      "id": "S4-09",
+      "source": "S4-09.mp3",
+      "shot": 12,
+      "startFrame": 1453,
+      "frames": 227,
+      "raw_rms_dBFS": -22.68,
+      "waveformCorrelation": 0.981
+    },
+    {
+      "id": "S4-10",
+      "source": "S4-10.mp3",
+      "shot": 13,
+      "startFrame": 1700,
+      "frames": 64,
+      "raw_rms_dBFS": -16.51,
+      "waveformCorrelation": 0.993
+    },
+    {
+      "id": "S4-11",
+      "source": "S4-11.mp3",
+      "shot": 14,
+      "startFrame": 1786,
+      "frames": 198,
+      "raw_rms_dBFS": -25.71,
+      "waveformCorrelation": 0.979
+    },
+    {
+      "id": "S4-12",
+      "source": "S4-12.mp3",
+      "shot": 15,
+      "startFrame": 2011,
+      "frames": 352,
+      "raw_rms_dBFS": -25.24,
+      "waveformCorrelation": 0.98
+    },
+    {
+      "id": "S4-13",
+      "source": "S4-13.mp3",
+      "shot": 16,
+      "startFrame": 2392,
+      "frames": 70,
+      "raw_rms_dBFS": -18.52,
+      "waveformCorrelation": 0.993
+    },
+    {
+      "id": "S4-14",
+      "source": "S4-14.mp3",
+      "shot": 17,
+      "startFrame": 2484,
+      "frames": 106,
+      "raw_rms_dBFS": -20.78,
+      "waveformCorrelation": 0.987
+    },
+    {
+      "id": "S4-15",
+      "source": "S4-15.mp3",
+      "shot": 21,
+      "startFrame": 2845,
+      "frames": 68,
+      "raw_rms_dBFS": -33.9,
+      "waveformCorrelation": 0.966
+    },
+    {
+      "id": "S4-16",
+      "source": "S4-16.mp3",
+      "shot": 23,
+      "startFrame": 3002,
+      "frames": 546,
+      "raw_rms_dBFS": -20.34,
+      "waveformCorrelation": 0.988
+    },
+    {
+      "id": "S4-17",
+      "source": "S4-17.mp3",
+      "shot": 24,
+      "startFrame": 3574,
+      "frames": 72,
+      "raw_rms_dBFS": -31.59,
+      "waveformCorrelation": 0.953
+    },
+    {
+      "id": "S4-18",
+      "source": "S4-18.mp3",
+      "shot": 25,
+      "startFrame": 3664,
+      "frames": 25,
+      "raw_rms_dBFS": -20.44,
+      "waveformCorrelation": 0.986
+    },
+    {
+      "id": "S4-19",
+      "source": "S4-19.mp3",
+      "shot": 26,
+      "startFrame": 3706,
+      "frames": 62,
+      "raw_rms_dBFS": -33.9,
+      "waveformCorrelation": 0.987
+    },
+    {
+      "id": "S4-20",
+      "source": "S4-20.mp3",
+      "shot": 30,
+      "startFrame": 3920,
+      "frames": 93,
+      "raw_rms_dBFS": -30.42,
+      "waveformCorrelation": 1.0
+    },
+    {
+      "id": "S4-21",
+      "source": "S4-21.mp3",
+      "shot": 34,
+      "startFrame": 4185,
+      "frames": 33,
+      "raw_rms_dBFS": -19.29,
+      "waveformCorrelation": 0.999
+    },
+    {
+      "id": "S4-22",
+      "source": "S4-22.mp3",
+      "shot": 34,
+      "startFrame": 4224,
+      "frames": 58,
+      "raw_rms_dBFS": -26.23,
+      "waveformCorrelation": 1.0
+    },
+    {
+      "id": "S4-23",
+      "source": "S4-23.mp3",
+      "shot": 35,
+      "startFrame": 4310,
+      "frames": 152,
+      "raw_rms_dBFS": -23.11,
+      "waveformCorrelation": 1.0
+    },
+    {
+      "id": "S4-24",
+      "source": "S4-24.mp3",
+      "shot": 37,
+      "startFrame": 4563,
+      "frames": 120,
+      "raw_rms_dBFS": -27.76,
+      "waveformCorrelation": 1.0
+    },
+    {
+      "id": "S4-25",
+      "source": "S4-25.mp3",
+      "shot": 38,
+      "startFrame": 4710,
+      "frames": 68,
+      "raw_rms_dBFS": -16.67,
+      "waveformCorrelation": 1.0
+    },
+    {
+      "id": "S4-26",
+      "source": "S4-26.mp3",
+      "shot": 39,
+      "startFrame": 4804,
+      "frames": 175,
+      "raw_rms_dBFS": -24.58,
+      "waveformCorrelation": 1.0
+    },
+    {
+      "id": "S4-27",
+      "source": "S4-27.mp3",
+      "shot": 40,
+      "startFrame": 5000,
+      "frames": 121,
+      "raw_rms_dBFS": -16.08,
+      "waveformCorrelation": 1.0
+    },
+    {
+      "id": "S4-28",
+      "source": "S4-28.mp3",
+      "shot": 41,
+      "startFrame": 5146,
+      "frames": 114,
+      "raw_rms_dBFS": -23.65,
+      "waveformCorrelation": 1.0
+    },
+    {
+      "id": "S4-29",
+      "source": "S4-29.mp3",
+      "shot": 42,
+      "startFrame": 5287,
+      "frames": 81,
+      "raw_rms_dBFS": -28.02,
+      "waveformCorrelation": 1.0
+    },
+    {
+      "id": "S4-30",
+      "source": "S4-30.mp3",
+      "shot": 43,
+      "startFrame": 5402,
+      "frames": 229,
+      "raw_rms_dBFS": -26.68,
+      "waveformCorrelation": 1.0
+    },
+    {
+      "id": "S4-31",
+      "source": "S4-31.mp3",
+      "shot": 47,
+      "startFrame": 5854,
+      "frames": 39,
+      "raw_rms_dBFS": -15.43,
+      "waveformCorrelation": 0.999
+    },
+    {
+      "id": "S4-32",
+      "source": "S4-32.mp3",
+      "shot": 47,
+      "startFrame": 5899,
+      "frames": 27,
+      "raw_rms_dBFS": -16.5,
+      "waveformCorrelation": 0.998
+    },
+    {
+      "id": "S4-33",
+      "source": "S4-33.mp3",
+      "shot": 48,
+      "startFrame": 5962,
+      "frames": 37,
+      "raw_rms_dBFS": -29.88,
+      "waveformCorrelation": 1.0
+    },
+    {
+      "id": "S4-34",
+      "source": "S4-34.mp3",
+      "shot": 49,
+      "startFrame": 6037,
+      "frames": 214,
+      "raw_rms_dBFS": -30.45,
+      "waveformCorrelation": 1.0
+    }
+  ]
+}
