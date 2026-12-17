@@ -11,9 +11,9 @@ Brille, Gesicht). Nur das Kostüm wechselt (siehe „Characters, outfits & expre
 ## Duc (VANCE, Investor / BYSTANDER 1)
 
 Grundlage: zwei kurze Handyvideos (17.12.2026): draußen vor einem Gebäude in Daunenjacke und
-im Schulflur mit Selfie-Nahaufnahmen. In beiden Videos ist er die Hauptperson.
-**Noch vom Nutzer zu bestätigen: Ist das wirklich Duc?** Im Flur-Video sind noch zwei weitere
-Personen zu sehen. Die sind hier nicht beschrieben.
+im Schulflur mit Selfie-Nahaufnahmen. In beiden Videos ist er die Hauptperson (vom Nutzer
+bestätigt). Im Flur-Video sind noch zwei weitere Personen zu sehen. Die sind hier nicht
+beschrieben.
 
 Achtung: Die Nahaufnahmen sind mit der Frontkamera aus kurzer Entfernung gefilmt. Dabei wirken
 Nase und Mitte des Gesichts größer und das Gesicht länger, als sie sind. Für Proportionen die
@@ -56,12 +56,13 @@ dem Drehbuch)
 - Draußen: schwarze glänzende Daunenjacke mit Kapuze, weiße Jogginghose.
 - Markenlogos nicht in die Figur übernehmen.
 
-**Hinweise für seine zwei Rollen**
+**Hinweise für seine zwei Rollen** (die Rollen bleiben wie im Drehbuch, es geht nur darum,
+wie die Figur gezeichnet wird)
 
-- **VANCE** (Investor, Anzug, glänzende Uhr): Brille und Pony bleiben. Vance spielt
-  trocken, gelangweilt und überheblich. Das ist das Gegenteil von Ducs offenem Lachen. Der
-  Kontrast ist gut, aber die Figur braucht dafür eigene Ausdrücke (`gelangweilt`,
-  `ueberheblich`, siehe Drehbuch).
+- **VANCE** (Investor, Anzug, glänzende Uhr): Brille und Pony bleiben. Vance schaut
+  trocken, gelangweilt und überheblich. In den Videos lacht Duc fast nur, so einen Ausdruck
+  gibt es dort nicht. Die Figur braucht deshalb zusätzlich die Ausdrücke `gelangweilt` und
+  `ueberheblich` (siehe Drehbuch), die man nicht vom Video abschauen kann.
 - **BYSTANDER 1** (Hoodie, Cap, Handy hoch): Hier passt seine echte, verspielte Art. Die Cap
   so zeichnen, dass Pony und Brille sichtbar bleiben, zum Beispiel nach hinten gedreht.
   Alternative: nur die Kapuze. Sonst erkennt man ihn nicht.
