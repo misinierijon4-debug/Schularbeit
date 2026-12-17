@@ -119,7 +119,10 @@ async function worker(s){
  const cancel=()=>ff.kill();process.once('SIGTERM',cancel);
  try{
   for(let f=s.a;f<s.b;f++){
-   const render=new Resvg(checkedSvg(draw,f),{fitTo:{mode:'width',value:s.width},background:'black'}).render();
+   const font=process.platform==='win32'?{loadSystemFonts:false,
+    fontFiles:['arial.ttf','arialbd.ttf','consola.ttf','seguisym.ttf'].map(file=>path.join(process.env.WINDIR,'Fonts',file)),
+    defaultFontFamily:'Arial'}:undefined;
+   const render=new Resvg(checkedSvg(draw,f),{font,fitTo:{mode:'width',value:s.width},background:'black'}).render();
    if(render.width!==s.width||render.height!==h)throw Error('Unexpected dimensions for frame '+f);
    if(sample(s,f))fs.writeFileSync(path.join(s.stills,filename(f,'png')),render.asPng());
    if(pipeErr)throw pipeErr;

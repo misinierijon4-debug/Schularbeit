@@ -59,7 +59,7 @@ def main():
     # The only authored full-frame fade is the last 49 frames of 2.14.
     base = ['ffmpeg','-nostdin','-v','error','-threads','2','-i',str(args.video),
             '-map','0:v:0','-filter_threads','1']
-    raw = run(base+['-vf','scale=64:36:flags=area,format=gray','-vsync','0','-f','rawvideo','-threads','1','-']) if vs else b''
+    raw = run(base+['-vf','scale=64:36:flags=area,format=gray','-fps_mode','passthrough','-f','rawvideo','-threads','1','-']) if vs else b''
     step = 64*36
     actual_frames = len(raw)//step
     if actual_frames != length or len(raw)%step:
@@ -74,7 +74,7 @@ def main():
     select = '+'.join(f'eq(n\\,{f})' for f in mids)
     w,h = 320,180
     pixels = run(base+['-vf',f'select={select},scale={w}:{h}:flags=area,format=rgb24',
-                       '-vsync','0','-f','rawvideo','-threads','1','-']) if vs else b''
+                       '-fps_mode','passthrough','-f','rawvideo','-threads','1','-']) if vs else b''
     stride = w*h*3
     if len(pixels) != stride*sum(f < actual_frames for f in mids):
         issues.append('FFmpeg did not return the expected midpoint thumbnails')

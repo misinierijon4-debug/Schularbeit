@@ -228,6 +228,7 @@ export function V1HaendePOV({
   const h = Math.max(0, Math.min(1, heben));
   const yOffset=(1-h)*690, lag=schmutzig?Math.sin(h*Math.PI):0;
   const hesitate=schmutzig?pulse(frame,38,51,67):0;
+  const withdraw=schmutzig?e(frame,51,78):0;
 
   return (
     <svg width="1920" height="1080" viewBox="0 0 1920 1080">
@@ -235,7 +236,7 @@ export function V1HaendePOV({
 
       {/* Linke Hand von unten links */}
       <g
-        transform={`translate(${(620 + lx).toFixed(1)} ${(868 + ly + yOffset + 70*lag + 14*hesitate).toFixed(1)}) rotate(${13+7*lag-2.8*hesitate}) scale(1.16)`}
+        transform={`translate(${(620 + lx+32*withdraw).toFixed(1)} ${(868 + ly + yOffset + 70*lag + 14*hesitate+46*withdraw).toFixed(1)}) rotate(${13+7*lag-2.8*hesitate}) scale(1.16)`}
       >
         <OffeneHandPOV
           haut={haut}
@@ -248,7 +249,7 @@ export function V1HaendePOV({
 
       {/* Rechte Hand von unten rechts */}
       <g
-        transform={`translate(${(1300 + rx).toFixed(1)} ${(874 + ry + yOffset - 65*lag).toFixed(1)}) rotate(${-13-6*lag+.7*hesitate}) scale(1.16)`}
+        transform={`translate(${(1300 + rx-19*withdraw).toFixed(1)} ${(874 + ry + yOffset - 65*lag+12*withdraw).toFixed(1)}) rotate(${-13-6*lag+.7*hesitate}) scale(1.16)`}
       >
         <OffeneHandPOV
           haut={haut}
@@ -315,8 +316,8 @@ function Elbow({s,w,side,plant,grip,handRot}:{s:P;w:P;side:1|-1;plant:number;gri
   <Limb a={s} b={elbow} r={25} t={19.5} fill={side===1?'#dc9977':'#dfa37e'} shade="#c98163"/>
   <Limb a={elbow} b={w} r={18.5} t={11.5} fill="#e9ac86" shade="#ce896b"/>
   <g transform={`translate(${s}) rotate(${angles(s,elbow)})`}><path d={`M-28 1Q-28 -29 0 -29Q26 -29 29 0L30 ${Math.hypot(cuff[0]-s[0],cuff[1]-s[1])-1}Q12 ${Math.hypot(cuff[0]-s[0],cuff[1]-s[1])+6} -28 ${Math.hypot(cuff[0]-s[0],cuff[1]-s[1])+2}Z`} fill="#fffbe1"/></g>
-  {side===-1?<><g opacity={plant}><Planted w={w}/></g>{plant<1&&<g opacity={1-plant}><g transform={`translate(${w}) scale(-1 1)`}><ProtectiveHand w={[0,0]} rot={-27-112*plant}/></g></g>}</>:<>
-   {grip<.5&&<ProtectiveHand w={w} rot={handRot}/>}</>}
+  {side===-1?<><g opacity={plant}><Planted w={w}/></g>{plant<1&&<g opacity={1-plant}><g transform={`translate(${w}) scale(-1 1)`}><ProtectiveHand w={[0,0]} rot={115-83*(1-plant)}/></g></g>}</>:<>
+   {grip<=.5&&<ProtectiveHand w={w} rot={handRot}/>}</>}
  </g>;
 }
 function SeatedV1({hip,lean,breath,look,left,right,plant,grip,flinch,handRot=-55}:SeatedProps){
@@ -371,11 +372,14 @@ function GroundHit({frames,f}:{frames:number;f:number}){
  const [ox,oy]=spin(62*.79,-4*.79,angle);
  const wx=right[0]+ox,wy=right[1]+oy;
  const retreat=e(f,beat+11,beat+26);
- const px=wx+232*yank+190*retreat,py=wy-93*yank-47*retreat;
+ // Sobald Daniel zugreift, folgt das Handy nur noch seiner Hand.
+ const detached=e(f,beat+2,beat+6);
+ const px=wx+(861-wx)*detached+262*yank+429*retreat;
+ const py=wy+(647-wy)*detached-109*yank-87*retreat;
  const camHit=pulse(f,10,11,15)-.4*pulse(f,15,16,19);
  const widen=e(f,beat+12,frames-1);
  const z=2.20+.51*e(f,12,24)-1.12*widen,cx=650+68*brace-69*widen,cy=498+137*e(f,1,16)+46*widen+7*camHit;
- const c=e(f,beat-3,beat+2),gx=px+300*(1-take),gy=py-94*(1-take);
+ const c=e(f,beat-3,beat+2),gx=px+454*(1-take),gy=py-94*(1-take);
  return <svg width="1920" height="1080" viewBox={`${cx-960/z} ${cy-540/z} ${1920/z} ${1080/z}`}>
  <Plate/><V1Shadow/>
  <SeatedV1 hip={hip} lean={lean} breath={breath} left={left} right={right} plant={brace} grip={1-e(f,beat+5,beat+9)} handRot={67-125*e(f,beat+7,beat+24)} flinch={impact}
@@ -447,7 +451,7 @@ function ExitActor({x,y,k,f,phase,travel,isDaniel,mouth,look,cycle}:{x:number;y:
  const check=isDaniel?pulse(f,16,24,44):pulse(f,62,73,92);
  const yaw=-.82*look+.76*pivot-.61*check;
  const pose={kopfNeigung:(isDaniel?10:-7)+1.4*cs*w-3*look+1.6*beat-4*pivot,kopfDrehung:yaw,blickX:Math.max(-1,Math.min(1,yaw+(isDaniel?.2:-.2))),blickY:(isDaniel?.96:.63)-.52*pivot+.14*check,
- mundOffen:mouth*(isDaniel?.57:.76),mundKurve:isDaniel?.20:.13,mundBreite:isDaniel?.94:.90,brauenWinkel:-.25,brauenHoehe:isDaniel?.23:.07,
+ mundOffen:mouth*(isDaniel?.57:.76),mundKurve:isDaniel?.38+.31*check:.13,mundBreite:isDaniel?.94:.90,brauenWinkel:-.25,brauenHoehe:isDaniel?.23:.07,
  augenOffen:.90-.12*beat-.8*pulse(f,isDaniel?30:48,isDaniel?32:50,isDaniel?36:55)};
  // Pendel aus der Schulter, Unterarm leicht zeitversetzt.
  const swing=rad(14-27*w*Math.cos(2*Math.PI*(p-.04)));

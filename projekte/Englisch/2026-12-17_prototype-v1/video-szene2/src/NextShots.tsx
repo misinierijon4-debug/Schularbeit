@@ -65,7 +65,7 @@ function observer(f:number,second:boolean){
  const width=.72+.13*settle, swing=(feet[1].x-feet[0].x)/(k*1.58);
  const a=mix(sat(-swing*.27+3,-22,27),(second?18:43)+1.6*move,lift),e=mix(13+3*move,(second?143:108)-2*move,lift);
  const pose={armRechtsSchulter:a,armRechtsEllbogen:e,armLinksSchulter:sat(-swing*.30,-27,28)-4*settle,
-  armLinksEllbogen:-12-7*move,kopfNeigung:-4+1.7*move+2.6*lift,blickX:-.96,blickY:.10+.14*lift,
+  armLinksEllbogen:-12-7*move,kopfDrehung:-.63-.15*lift,kopfNeigung:-4+1.7*move+2.6*lift,blickX:-.96,blickY:.10+.14*lift,
   koerperNeigung:lean,augenOffen:.92,atem:.35,mundOffen:0,mundKurve:second?.03:.16};
  const gripAngle=mix(6,a+e-168,lift);
  const distal=rotate(pt(5,52),gripAngle),lens=rotate(pt(-(second?86:78)-4*Math.cos(a*D)-128*Math.sin(a*D)-(116+distal.y)*Math.sin((a+e)*D)-distal.x*Math.cos((a+e)*D),
@@ -150,7 +150,7 @@ function DoorProfile(){
  <path fill="#334b5a" d="M591 -16L608 -6V931L591 936Z"/>
  <path fill="#a2b0b4" d="M606 -6H610V930H606Z"/>
  <path fill="#334b59" d="M375 258L483 273V329L375 326Z"/>
- <text x="400" y="306" fill="#b9c9cf" fontFamily="Arial" fontSize="39" fontWeight="bold" transform="rotate(5 400 306)">04</text>
+ <text x="469" y="327" fill="#b9c9cf" fontFamily="Arial" fontSize="39" fontWeight="bold" transform="rotate(5 400 306)">04</text>
  </g>;
 }
 // A single hand silhouette for each camera. Actual fingertip/palm pads (left
@@ -205,7 +205,7 @@ function creature(cf:number,wf:number,profile:boolean){
  // progresses only as far as the shoulder permits, which prevents rubber-limb pops.
  const cap=(a:Pt,b:Pt,max:number)=>{const d=Math.hypot(b.x-a.x,b.y-a.y);return d<=max?b:blend(a,b,max/d);};
  const wf0=at(-105,-310),wn0=at(-48,-290);
- const farR=smooth(wf,12,42),nearR=smooth(cf,86,107);
+ const farR=smooth(wf,12,42),nearR=smooth(cf,91,107);
  const farW=cap(shoulderF,blend(blend(wf0,pt(622,392),far),at(-53+13*turn,-321-14*turn),farR),164);
  const nearW=cap(shoulderN,blend(blend(wn0,pt(622,515),near),at(-19+12*turn,-343-18*turn),nearR),185);
  nearW.y+=6.8*Math.sin(nearR*Math.PI);farW.y+=8.5*Math.sin(farR*Math.PI);
@@ -237,7 +237,7 @@ function Creature({v,cf,wf,mouth,profile,sideFace,groundInFrame}:{v:ReturnType<t
  <path fill={haut} d="M-46 -486L-14 -479Q-17 -461 -5 -447Q-25 -432 -48 -445Q-41 -457 -46 -486Z"/>
  <path fill="#c87c60" d="M-46 -481L-15 -478L-15 -469Q-27 -456 -43 -458Z"/>
  <path fill="#dedcca" d="M-50 -446Q-30 -430 -5 -446Q-16 -428 -39 -435Q-48 -437 -50 -446Z"/>
- <text x="-2" y="-394" fontSize="16" fill="#363951" fontFamily="Arial" fontWeight="bold" transform="rotate(-4 -2 -394)">V-1</text>
+ <text x="-35" y="-394" fontSize="16" fill="#363951" fontFamily="Arial" fontWeight="bold" transform="rotate(-4 -2 -394)">V-1</text>
  </g>
  <g transform={`translate(${head.x} ${head.y}) rotate(${-2-3*rise+8*sink+4*jolt-4.8*turn}) scale(${(sideFace?.515:.54)+.025*turn} .56)`}>
  <ErijonKopf licht locke={.7-3*Math.sin(cf*.14)*(1-v.settle)} pose={{...pose,augenOffen:Math.max(.05,pose.augenOffen??1)}}/>
@@ -254,7 +254,7 @@ export function NextShots({durations,mouthOpen,frameOverride}:Props={}){
  const reveal=smooth(wf,1,48),push=smooth(cf,24,89);
  const zoom=wide?1.115-.13*reveal:2.35+1.04*push;
  const cx=wide?852+109*reveal:mix(v.x-55,713,smooth(cf,5,45));
- const cy=wide?573-8*reveal:mix(v.y-458-48*(1-v.rise),437,smooth(cf,17,45))+5*v.sink;
+ const cy=wide?573-8*reveal:mix(v.y-458-106*(1-v.rise),437,smooth(cf,17,45))+5*v.sink;
  const dx=wide?1.9*Math.sin(wf*.129):.66*Math.sin(cf*.094),dy=wide?1.42*Math.cos(wf*.147):.56*Math.cos(cf*.077);
  const mouth=wide?0:sat(mouthOpen?.('S2-02',local)??0);
  return <svg width="1920" height="1080" viewBox={`${cx-960/zoom+dx} ${cy-540/zoom+dy} ${1920/zoom} ${1080/zoom}`}>

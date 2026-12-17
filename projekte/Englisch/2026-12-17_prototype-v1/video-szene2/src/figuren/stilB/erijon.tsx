@@ -66,7 +66,7 @@ export function ErijonKopf({ pose, nacht: n, licht, locke = 0 }: Props) {
               transform={`translate(32 ${-15 - p.brauenHoehe * 10}) rotate(${p.brauenWinkel * 22 - 2})`}
               d="M-22 -4L10 -6Q20 -6 27 1L12 -1L-19 5Q-23 4 -22 -4"
             />
-            <g transform={`translate(32 0) scale(1 ${licht && p.augenOffen < 0.22 ? 0 : p.augenOffen})`}>
+            <g opacity={p.augenOffen < .22 ? 0 : 1} transform={`translate(32 0) scale(1 ${Math.max(.22,p.augenOffen)})`}>
               <path fill={shade} d="M-19 -3Q-6 -15 21 -6Q0 -9 -19 -3" />
               <clipPath id={id + s}>
                 <path d={`M-19 4Q-7 ${-9 + lid} 19 -3Q11 9 -19 4`} />
