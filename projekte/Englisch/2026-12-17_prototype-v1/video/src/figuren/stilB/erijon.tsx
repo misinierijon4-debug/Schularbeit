@@ -167,12 +167,15 @@ export function ErijonFigur({
   nacht = false,
   sitzend = false,
   aufgerissen = false,
+  aufrecht = false,
 }: {
   pose?: Partial<Pose>;
   polo?: boolean;
   nacht?: boolean;
   sitzend?: boolean;
   aufgerissen?: boolean;
+  /** Aufrechte Kopfhaltung beim Sitzen (Standard: false für die zusammengesunkene Laborstuhl-Pose) */
+  aufrecht?: boolean;
 }) {
   const p = { ...grundPose, ...pose },
     skin = nacht ? "#28607a" : haut,
@@ -269,7 +272,7 @@ export function ErijonFigur({
           />
         ))}
         <g
-          transform={`translate(0 ${sitzend ? -636 : -676}) rotate(${p.kopfNeigung} 0 90) scale(.74)`}
+          transform={`translate(0 ${sitzend && !aufrecht ? -636 : -676}) rotate(${p.kopfNeigung} 0 90) scale(.74)`}
         >
           <ErijonKopf nacht={nacht} pose={p} aufgerissen={aufgerissen} />
         </g>

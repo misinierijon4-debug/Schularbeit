@@ -320,12 +320,18 @@ export function DanielFigur({
   nacht = false,
   lachen = 0,
   schief = 0,
+  sitzend = false,
+  buch = true,
 }: {
   pose?: Partial<Pose>;
   outfit: DanielOutfit;
   nacht?: boolean;
   lachen?: number;
   schief?: number;
+  /** Sitzpose für die Parkbank; Mantel fällt über die Oberschenkel */
+  sitzend?: boolean;
+  /** Buch in der Hand von De Lacey anzeigen (Standard: true) */
+  buch?: boolean;
 }) {
   const p = { ...grundPose, ...pose };
   const c = nacht ? danielNacht : danielTag;
@@ -348,7 +354,7 @@ export function DanielFigur({
       <rect x={10} y={18} width={10} height={8} rx={4} fill={c.haut} />
     </g>
   );
-  const buch = (
+  const buchGrafik = (
     <g transform="translate(-6 150) rotate(-8)">
       <rect x={-30} y={-20} width={60} height={78} rx={4} fill="#8e3b34" />
       <rect x={24} y={-16} width={8} height={70} fill="#f3ead2" />
@@ -356,28 +362,37 @@ export function DanielFigur({
     </g>
   );
 
-  return (
-    <g transform={`rotate(${p.koerperNeigung} 0 -340)`}>
-      {/* Beine und Schuhe */}
-      {seiten.map((s) => (
-        <g key={s} transform={`scale(${s} 1)`}>
-          <path d={bystander ? "M2 -352H74L66 -30H8Z" : "M4 -352H68L58 -30H14Z"} fill={k.hose} />
-          <path d="M8 -38H64L90 -16Q94 0 78 0H6Z" fill={k.schuh} />
-          <rect x={6} y={-8} width={82} height={8} fill={k.sohle} />
-        </g>
-      ))}
-
+  const hoseSchatten = outfit === "delacey" ? "#262a36" : "#252c3f";
+  const oberkoerper = (
+    <>
       {/* Oberkörper */}
       <g transform={`translate(0 ${-atem})`}>
         {bystander && (
           <path d="M-72 -556Q-82 -592 -42 -598H42Q82 -592 72 -556Z" fill={k.obenSchatten} />
         )}
         {delacey ? (
-          // langer Mantel bis zu den Knien
-          <path
-            d="M-84 -190L-96 -536Q-92 -558 -66 -564L-26 -574H26L66 -564Q92 -558 96 -536L84 -190Z"
-            fill={k.oben}
-          />
+          sitzend ? (
+            // Sitzender langer Mantel: fällt sauber über Oberschenkel und Knie, mit seitlichem Überhang
+            <>
+              <path
+                d="M-104 -244L-100 -318L-96 -536Q-92 -558 -66 -564L-26 -574H26L66 -564Q92 -558 96 -536L100 -318L104 -244Q80 -226 32 -232L6 -248H-6L-32 -232Q-80 -226 -104 -244Z"
+                fill={k.oben}
+              />
+              {/* Schattenkante wo der Mantel über die Knie nach vorn abknickt */}
+              <path
+                d="M-102 -268Q-66 -256 -10 -264H10Q66 -256 102 -268L104 -244Q80 -226 32 -232L6 -248H-6L-32 -232Q-80 -226 -104 -244Z"
+                fill={k.obenSchatten}
+              />
+              {/* Mittelfalte / Schoßöffnung */}
+              <path d="M0 -316V-248" stroke={k.obenSchatten} strokeWidth={5} />
+            </>
+          ) : (
+            // langer Mantel bis zu den Knien
+            <path
+              d="M-84 -190L-96 -536Q-92 -558 -66 -564L-26 -574H26L66 -564Q92 -558 96 -536L84 -190Z"
+              fill={k.oben}
+            />
+          )
         ) : (
           <path
             d="M-76 -330L-94 -536Q-90 -558 -64 -564L-26 -574H26L64 -564Q90 -558 94 -536L76 -330Z"
@@ -410,10 +425,10 @@ export function DanielFigur({
                 fill={k.obenSchatten}
               />
             ))}
-            {[-410, -340, -270].map((y) => (
+            {(sitzend ? [-410, -346] : [-410, -340, -270]).map((y) => (
               <circle key={y} cx={14} cy={y} r={6} fill="#5a3b28" />
             ))}
-            <path d="M-2 -260V-190" stroke={k.obenSchatten} strokeWidth={5} />
+            {!sitzend && <path d="M-2 -260V-190" stroke={k.obenSchatten} strokeWidth={5} />}
           </>
         )}
       </g>
@@ -450,8 +465,44 @@ export function DanielFigur({
         haut={c.haut}
         masse={ARM}
         kurzarm={outfit === "alltag" ? 52 : undefined}
-        kopfHand={delacey ? buch : undefined}
+        kopfHand={delacey && buch ? buchGrafik : undefined}
       />
+    </>
+  );
+
+  if (sitzend) {
+    return (
+      <g>
+        {/* Angewinkelte Beine und Schuhe (Füße bleiben auf y = 0) */}
+        {seiten.map((s) => (
+          <g key={s} transform={`scale(${s} 1)`}>
+            <path
+              d="M-2 -348H68L92 -294Q96 -284 93 -266L76 -30H24L28 -248L-2 -274Z"
+              fill={k.hose}
+            />
+            <path d="M28 -248L-2 -274H82L46 -246L24 -36Z" fill={hoseSchatten} />
+            <g transform="translate(14 0)">
+              <path d="M8 -38H64L90 -16Q94 0 78 0H6Z" fill={k.schuh} />
+              <rect x={6} y={-8} width={82} height={8} fill={k.sohle} />
+            </g>
+          </g>
+        ))}
+        <g transform={`rotate(${p.koerperNeigung} 0 -330)`}>{oberkoerper}</g>
+      </g>
+    );
+  }
+
+  return (
+    <g transform={`rotate(${p.koerperNeigung} 0 -340)`}>
+      {/* Beine und Schuhe */}
+      {seiten.map((s) => (
+        <g key={s} transform={`scale(${s} 1)`}>
+          <path d={bystander ? "M2 -352H74L66 -30H8Z" : "M4 -352H68L58 -30H14Z"} fill={k.hose} />
+          <path d="M8 -38H64L90 -16Q94 0 78 0H6Z" fill={k.schuh} />
+          <rect x={6} y={-8} width={82} height={8} fill={k.sohle} />
+        </g>
+      ))}
+      {oberkoerper}
     </g>
   );
 }
