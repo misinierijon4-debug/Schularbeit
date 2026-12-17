@@ -2,6 +2,12 @@ import { Composition } from "remotion";
 import { Bild, Vergleich } from "./stile/Bilder";
 import { Folder, Still } from "remotion";
 import { Figurenblatt } from "./blaetter/Figurenblatt";
+import {
+  FigurenblattLewis,
+  KopfLewis,
+  LewisAnimation,
+  LewisSzenenTest,
+} from "./blaetter/FigurenblattLewis";
 import { KopfTest } from "./blaetter/KopfTest";
 import { DucBlatt, DucImLabor, DucKopfBlatt } from "./blaetter/DucBlatt";
 import { DanielBlatt, DanielKopfBlatt, ZweiBystander } from "./blaetter/DanielBlatt";
@@ -28,6 +34,32 @@ export const RemotionRoot: React.FC = () => {
         <Still id="Figurenblatt-Daniel-B" component={DanielBlatt} width={1920} height={1080} />
         <Still id="Kopf-Daniel-B" component={DanielKopfBlatt} width={1300} height={800} />
         <Still id="Bystander-B" component={ZweiBystander} width={1920} height={1080} />
+        <Still
+          id="Figurenblatt-Lewis"
+          component={FigurenblattLewis}
+          width={1920}
+          height={1080}
+        />
+        <Still
+          id="Kopf-Lewis"
+          component={KopfLewis}
+          width={1920}
+          height={1080}
+        />
+        <Still
+          id="SzenenTest-Lewis"
+          component={LewisSzenenTest}
+          width={1920}
+          height={1080}
+        />
+        <Composition
+          id="Animation-Lewis"
+          component={LewisAnimation}
+          width={1920}
+          height={1080}
+          fps={30}
+          durationInFrames={90}
+        />
       </Folder>
       <Folder name="Stile">
         {(["A", "B", "C"] as const).map((s) => (
