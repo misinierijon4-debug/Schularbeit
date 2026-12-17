@@ -1,0 +1,38 @@
+[
+  {
+    "file": "03-space-between-words.flac",
+    "sample_rate": 48000,
+    "channels": 2,
+    "frames": 5775,
+    "samples_per_channel": 9240000,
+    "first_nonzero_sample": 29762,
+    "last_nonzero_sample": 5478380,
+    "sample_peak_dbfs": -14.0,
+    "flac_sha256": "190f06cacb7d19af4e72e1ee39d25a5a532f3d58890543a5b895e378987bc49a",
+    "pcm_sha256": "d291d494a5a9398ea719553f25df2c2efe7a47d4b4b39c930382533ce6758524"
+  },
+  {
+    "file": "03-last-step.flac",
+    "sample_rate": 48000,
+    "channels": 2,
+    "frames": 5775,
+    "samples_per_channel": 9240000,
+    "first_nonzero_sample": 7231519,
+    "last_nonzero_sample": 7382343,
+    "sample_peak_dbfs": -31.005,
+    "flac_sha256": "61af0815cd79380bff99d9e27a7b2f138ffcf76b1f5d3a4da7c16e38b672f391",
+    "pcm_sha256": "3c799b42345b25f085f23a7fe5d1862d3a314e6d6d4cb59d4e7072fda81e4819"
+  },
+  {
+    "file": "04-cold-return.flac",
+    "sample_rate": 48000,
+    "channels": 2,
+    "frames": 6399,
+    "samples_per_channel": 12798000,
+    "first_nonzero_sample": 144063,
+    "last_nonzero_sample": 7623961,
+    "sample_peak_dbfs": -30.636,
+    "flac_sha256": "ae8bc8455093aad91d0002abfa7031de5a5263645bfd3db0eb574a69a786ab1d",
+    "pcm_sha256": "abec5f85136229490c3c3830ef0ff6e4a887886c20ef66d1d3b058e0e5695f79"
+  }
+]

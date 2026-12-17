@@ -1,0 +1,307 @@
+{
+  "scene": "S4",
+  "source_sha256": "ce4d40d6bdd8f14df25b5e302da816b9d42ac3bc468b74e64fc1645aa8924243",
+  "audio_samples_per_channel": 12798000,
+  "video_hash_identical": true,
+  "picture_payload_sha256": "SHA256=3b259068c1b69546a4b94bb5770d83df391713b9158ca0ae2fbe9a24a3b871f8",
+  "frames": 6399,
+  "source_pcm_peak_dbfs": -2.64,
+  "summed_peak_dbfs": -2.657,
+  "aac_peak_dbfs": -2.656,
+  "pre_encode_clipped_samples": 0,
+  "added_music_exactly_zero_on_frames_from": 3812,
+  "hard_protected": [
+    "S4-16",
+    "S4-19",
+    "S4-20",
+    "S4-21",
+    "S4-22",
+    "S4-23",
+    "S4-24",
+    "S4-25",
+    "S4-26",
+    "S4-27",
+    "S4-28",
+    "S4-29",
+    "S4-30",
+    "S4-31",
+    "S4-32",
+    "S4-33",
+    "S4-34"
+  ],
+  "montage_window": 0,
+  "dialogue": [
+    {
+      "id": "S4-01",
+      "music_peak_dbfs": -40.913,
+      "unscored": false,
+      "rms_voice_minus_music_dB": 28.598,
+      "encoded_lag_samples": 0,
+      "encoded_similarity": 0.999997
+    },
+    {
+      "id": "S4-02",
+      "music_peak_dbfs": -41.459,
+      "unscored": false,
+      "rms_voice_minus_music_dB": 26.644,
+      "encoded_lag_samples": 0,
+      "encoded_similarity": 0.999997
+    },
+    {
+      "id": "S4-03",
+      "music_peak_dbfs": -47.022,
+      "unscored": false,
+      "rms_voice_minus_music_dB": 30.774,
+      "encoded_lag_samples": 0,
+      "encoded_similarity": 0.999997
+    },
+    {
+      "id": "S4-04",
+      "music_peak_dbfs": -39.705,
+      "unscored": false,
+      "rms_voice_minus_music_dB": 21.661,
+      "encoded_lag_samples": 0,
+      "encoded_similarity": 0.999579
+    },
+    {
+      "id": "S4-05",
+      "music_peak_dbfs": -41.491,
+      "unscored": false,
+      "rms_voice_minus_music_dB": 30.726,
+      "encoded_lag_samples": 0,
+      "encoded_similarity": 0.999937
+    },
+    {
+      "id": "S4-06",
+      "music_peak_dbfs": -42.42,
+      "unscored": false,
+      "rms_voice_minus_music_dB": 28.923,
+      "encoded_lag_samples": 0,
+      "encoded_similarity": 0.999996
+    },
+    {
+      "id": "S4-07",
+      "music_peak_dbfs": -44.159,
+      "unscored": false,
+      "rms_voice_minus_music_dB": 33.956,
+      "encoded_lag_samples": 0,
+      "encoded_similarity": 0.999977
+    },
+    {
+      "id": "S4-08",
+      "music_peak_dbfs": -43.227,
+      "unscored": false,
+      "rms_voice_minus_music_dB": 26.39,
+      "encoded_lag_samples": 0,
+      "encoded_similarity": 0.99995
+    },
+    {
+      "id": "S4-09",
+      "music_peak_dbfs": -42.281,
+      "unscored": false,
+      "rms_voice_minus_music_dB": 27.606,
+      "encoded_lag_samples": 0,
+      "encoded_similarity": 0.999093
+    },
+    {
+      "id": "S4-10",
+      "music_peak_dbfs": -41.714,
+      "unscored": false,
+      "rms_voice_minus_music_dB": 31.94,
+      "encoded_lag_samples": 0,
+      "encoded_similarity": 0.999997
+    },
+    {
+      "id": "S4-11",
+      "music_peak_dbfs": -40.233,
+      "unscored": false,
+      "rms_voice_minus_music_dB": 25.196,
+      "encoded_lag_samples": 0,
+      "encoded_similarity": 0.999728
+    },
+    {
+      "id": "S4-12",
+      "music_peak_dbfs": -37.499,
+      "unscored": false,
+      "rms_voice_minus_music_dB": 22.991,
+      "encoded_lag_samples": 0,
+      "encoded_similarity": 0.999996
+    },
+    {
+      "id": "S4-13",
+      "music_peak_dbfs": -39.679,
+      "unscored": false,
+      "rms_voice_minus_music_dB": 29.157,
+      "encoded_lag_samples": 0,
+      "encoded_similarity": 0.999995
+    },
+    {
+      "id": "S4-14",
+      "music_peak_dbfs": -40.51,
+      "unscored": false,
+      "rms_voice_minus_music_dB": 28.194,
+      "encoded_lag_samples": 0,
+      "encoded_similarity": 0.999998
+    },
+    {
+      "id": "S4-15",
+      "music_peak_dbfs": -50.137,
+      "unscored": false,
+      "rms_voice_minus_music_dB": 33.302,
+      "encoded_lag_samples": 0,
+      "encoded_similarity": 0.999966
+    },
+    {
+      "id": "S4-16",
+      "music_peak_dbfs": -200.0,
+      "unscored": true,
+      "rms_voice_minus_music_dB": null,
+      "encoded_lag_samples": 0,
+      "encoded_similarity": 0.99999
+    },
+    {
+      "id": "S4-17",
+      "music_peak_dbfs": -40.796,
+      "unscored": false,
+      "rms_voice_minus_music_dB": 22.927,
+      "encoded_lag_samples": 0,
+      "encoded_similarity": 0.999679
+    },
+    {
+      "id": "S4-18",
+      "music_peak_dbfs": -42.777,
+      "unscored": false,
+      "rms_voice_minus_music_dB": 30.267,
+      "encoded_lag_samples": 0,
+      "encoded_similarity": 0.999996
+    },
+    {
+      "id": "S4-19",
+      "music_peak_dbfs": -200.0,
+      "unscored": true,
+      "rms_voice_minus_music_dB": null,
+      "encoded_lag_samples": 0,
+      "encoded_similarity": 0.999987
+    },
+    {
+      "id": "S4-20",
+      "music_peak_dbfs": -200.0,
+      "unscored": true,
+      "rms_voice_minus_music_dB": null,
+      "encoded_lag_samples": 0,
+      "encoded_similarity": 0.999943
+    },
+    {
+      "id": "S4-21",
+      "music_peak_dbfs": -200.0,
+      "unscored": true,
+      "rms_voice_minus_music_dB": null,
+      "encoded_lag_samples": 0,
+      "encoded_similarity": 0.999995
+    },
+    {
+      "id": "S4-22",
+      "music_peak_dbfs": -200.0,
+      "unscored": true,
+      "rms_voice_minus_music_dB": null,
+      "encoded_lag_samples": 0,
+      "encoded_similarity": 0.999993
+    },
+    {
+      "id": "S4-23",
+      "music_peak_dbfs": -200.0,
+      "unscored": true,
+      "rms_voice_minus_music_dB": null,
+      "encoded_lag_samples": 0,
+      "encoded_similarity": 0.999995
+    },
+    {
+      "id": "S4-24",
+      "music_peak_dbfs": -200.0,
+      "unscored": true,
+      "rms_voice_minus_music_dB": null,
+      "encoded_lag_samples": 0,
+      "encoded_similarity": 0.999995
+    },
+    {
+      "id": "S4-25",
+      "music_peak_dbfs": -200.0,
+      "unscored": true,
+      "rms_voice_minus_music_dB": null,
+      "encoded_lag_samples": 0,
+      "encoded_similarity": 0.999994
+    },
+    {
+      "id": "S4-26",
+      "music_peak_dbfs": -200.0,
+      "unscored": true,
+      "rms_voice_minus_music_dB": null,
+      "encoded_lag_samples": 0,
+      "encoded_similarity": 0.999978
+    },
+    {
+      "id": "S4-27",
+      "music_peak_dbfs": -200.0,
+      "unscored": true,
+      "rms_voice_minus_music_dB": null,
+      "encoded_lag_samples": 0,
+      "encoded_similarity": 0.999998
+    },
+    {
+      "id": "S4-28",
+      "music_peak_dbfs": -200.0,
+      "unscored": true,
+      "rms_voice_minus_music_dB": null,
+      "encoded_lag_samples": 0,
+      "encoded_similarity": 0.999997
+    },
+    {
+      "id": "S4-29",
+      "music_peak_dbfs": -200.0,
+      "unscored": true,
+      "rms_voice_minus_music_dB": null,
+      "encoded_lag_samples": 0,
+      "encoded_similarity": 0.999996
+    },
+    {
+      "id": "S4-30",
+      "music_peak_dbfs": -200.0,
+      "unscored": true,
+      "rms_voice_minus_music_dB": null,
+      "encoded_lag_samples": 0,
+      "encoded_similarity": 0.999985
+    },
+    {
+      "id": "S4-31",
+      "music_peak_dbfs": -200.0,
+      "unscored": true,
+      "rms_voice_minus_music_dB": null,
+      "encoded_lag_samples": 0,
+      "encoded_similarity": 0.999906
+    },
+    {
+      "id": "S4-32",
+      "music_peak_dbfs": -200.0,
+      "unscored": true,
+      "rms_voice_minus_music_dB": null,
+      "encoded_lag_samples": 0,
+      "encoded_similarity": 0.999974
+    },
+    {
+      "id": "S4-33",
+      "music_peak_dbfs": -200.0,
+      "unscored": true,
+      "rms_voice_minus_music_dB": null,
+      "encoded_lag_samples": 0,
+      "encoded_similarity": 0.99998
+    },
+    {
+      "id": "S4-34",
+      "music_peak_dbfs": -200.0,
+      "unscored": true,
+      "rms_voice_minus_music_dB": null,
+      "encoded_lag_samples": 0,
+      "encoded_similarity": 0.999993
+    }
+  ]
+}
