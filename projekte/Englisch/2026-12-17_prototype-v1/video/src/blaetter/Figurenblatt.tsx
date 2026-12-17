@@ -66,7 +66,7 @@ export const Figurenblatt: React.FC = () => {
     <AbsoluteFill style={{ background: '#e9edf2', padding: '40px 56px', fontFamily: schrift }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 24 }}>
         <div style={{ fontSize: 44, fontWeight: 800, color: '#18202c' }}>V-1</div>
-        <div style={{ fontSize: 26, color: '#4b5563' }}>gespielt von Erijon · Figurenentwurf v2</div>
+        <div style={{ fontSize: 26, color: '#4b5563' }}>gespielt von Erijon · Figurenentwurf v3</div>
       </div>
       <div style={{ display: 'flex', gap: 36, marginTop: 24 }}>
         <Karte titel="als V-1" breite={330} hoehe={890}>
