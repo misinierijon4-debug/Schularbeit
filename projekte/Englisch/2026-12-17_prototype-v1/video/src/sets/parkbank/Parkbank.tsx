@@ -66,30 +66,30 @@ export type ParkbankProps = {
 const total: Ort = { x: 960, y: 540, k: 1 };
 
 const v1AngstPose: Partial<Pose> = {
-  augenOffen: 1.16,
+  augenOffen: 1.18,
   brauenHoehe: 0.78,
   brauenWinkel: 0.88,
   mundOffen: 0.14,
   mundBreite: 0.82,
   mundKurve: -0.68,
   blickX: 0.92,
-  kopfNeigung: 8,
-  koerperNeigung: 6,
-  armLinksSchulter: 5,
+  kopfNeigung: 6,
+  koerperNeigung: 13,
+  armLinksSchulter: 6,
   armLinksEllbogen: -18,
   armRechtsSchulter: 4,
   armRechtsEllbogen: -14,
 };
 
 const v1OffenPose: Partial<Pose> = {
-  augenOffen: 1,
-  brauenHoehe: 0.16,
-  brauenWinkel: 0.08,
+  augenOffen: 1.06,
+  brauenHoehe: 0.42,
+  brauenWinkel: 0.24,
   mundOffen: 0,
-  mundBreite: 1,
-  mundKurve: 0.24,
-  blickX: 0.78,
-  kopfNeigung: 2,
+  mundBreite: 1.04,
+  mundKurve: 0.62,
+  blickX: 0.72,
+  kopfNeigung: 3,
   koerperNeigung: 0,
   armLinksSchulter: 9,
   armLinksEllbogen: -14,
@@ -163,7 +163,7 @@ const szeneVorgabe = (szene: ParkbankSzene) => {
         buch: { x: 1064, y: 716, winkel: -5, k: 1.06 } as RequisitOrt,
         tasche: false as boolean | RequisitOrt,
         v1: {
-          x: 400,
+          x: 322,
           y: 924,
           k: 0.8,
           aus: false,
@@ -426,10 +426,12 @@ export function Parkbank({
 
   const viewBox = `${cam.x + drift.x - 960 / cam.k} ${cam.y + drift.y - 540 / cam.k} ${1920 / cam.k} ${1080 / cam.k}`;
 
+  const schrift = "Arial, Helvetica, sans-serif";
+
   // Dedizierte Inserts (3.06, 3.13, 3.26) und Untersicht (3.25)
   if (szene === "3.06") {
     return (
-      <svg width="1920" height="1080" viewBox={viewBox}>
+      <svg width="1920" height="1080" viewBox={viewBox} fontFamily={schrift}>
         <g transform={drift.r ? `rotate(${drift.r} 960 540)` : undefined}>
           <InsertBuch licht={l} />
         </g>
@@ -438,7 +440,7 @@ export function Parkbank({
   }
   if (szene === "3.13") {
     return (
-      <svg width="1920" height="1080" viewBox={viewBox}>
+      <svg width="1920" height="1080" viewBox={viewBox} fontFamily={schrift}>
         <g transform={drift.r ? `rotate(${drift.r} 960 540)` : undefined}>
           <InsertHandBank licht={l} />
         </g>
@@ -447,7 +449,7 @@ export function Parkbank({
   }
   if (szene === "3.26") {
     return (
-      <svg width="1920" height="1080" viewBox={viewBox}>
+      <svg width="1920" height="1080" viewBox={viewBox} fontFamily={schrift}>
         <g transform={drift.r ? `rotate(${drift.r} 960 540)` : undefined}>
           <InsertHandgelenk licht={licht ?? 1} />
         </g>
@@ -456,7 +458,7 @@ export function Parkbank({
   }
   if (szene === "3.25") {
     return (
-      <svg width="1920" height="1080" viewBox={viewBox}>
+      <svg width="1920" height="1080" viewBox={viewBox} fontFamily={schrift}>
         <g transform={drift.r ? `rotate(${drift.r} 960 540)` : undefined}>
           <V1VonUnten licht={l} sonnenstand={s} pose={figuren.v1?.pose} />
         </g>
@@ -504,7 +506,7 @@ export function Parkbank({
     );
 
   return (
-    <svg width="1920" height="1080" viewBox={viewBox} fontFamily="Arial, Helvetica, sans-serif">
+    <svg width="1920" height="1080" viewBox={viewBox} fontFamily={schrift}>
       <g transform={drift.r ? `rotate(${drift.r} ${cam.x} ${cam.y})` : undefined}>
         {/* 1. Hintergrund: Himmel, Sonne, ferne Bäume, Wiese, Weg rechts, hintere Bäume links */}
         <ParkHintergrund p={p} sonnenstand={s} />
@@ -568,6 +570,21 @@ export function Parkbank({
 
         {/* 10. Vorderer Baum links als eigene Ebene (V-1 kann sich dahinter verstecken) */}
         <VorderBaum p={p} sonnenstand={s} />
+
+        {/* 10b. V-1s vorsichtige Hand an der rechten Stammkante, wenn er dahinter hervorschaut */}
+        {v1.hinterBaum && !v1.aus && (
+          <g transform="translate(338 564)">
+            {/* Schatten der Finger auf der dunklen Rinde */}
+            <path d="M-24 -8H4V34H-20Q-28 12 -24 -8Z" fill={p.stammTief} opacity="0.55" />
+            {/* Vier Finger, die sich vorn an der rechten Stammkante festhalten */}
+            <rect x="-24" y="-16" width="30" height="10" rx="5" fill="#e9ac86" />
+            <rect x="-28" y="-4" width="34" height="10" rx="5" fill="#e9ac86" />
+            <rect x="-26" y="8" width="32" height="10" rx="5" fill="#e9ac86" />
+            <rect x="-20" y="20" width="26" height="9" rx="4.5" fill="#e9ac86" />
+            {/* Rechte Schattenseite der Finger an der Kante */}
+            <rect x="-4" y="-16" width="10" height="45" rx="4" fill="#c87c60" />
+          </g>
+        )}
 
         {/* 11. V-1 ganz links vor dem Baum (z. B. beim Abgang in 3.30) */}
         {!v1.hinterBaum && !v1.aus && v1.x < 380 && renderV1()}
