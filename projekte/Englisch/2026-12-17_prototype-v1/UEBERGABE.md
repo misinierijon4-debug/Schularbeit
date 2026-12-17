@@ -115,7 +115,8 @@ nicht geklärt** (nicht raten, nachfragen).
 1. Umgebung einrichten (Abschnitt 3), Figurenblatt rendern, `entwuerfe/` ansehen.
 2. Erijons Fotos vom Nutzer holen und die Figur so überarbeiten, dass er sich wiedererkennt.
    Schwerpunkt: Haare. Dem Nutzer ein Figurenblatt zeigen und gezielt nach Rückmeldung fragen.
-3. Erst wenn Erijon passt: die anderen vier Personen nach ihren Fotos (der Nutzer schickt sie),
+3. Erst wenn Erijon passt: die anderen vier Personen nach ihren Fotos (der Nutzer schickt sie;
+   was schon ausgewertet ist, steht in `figuren_merkmale.md`, bisher Duc),
    je ein Figurenblatt, jeweils Rückmeldung einholen. Den Figuren-Code dafür verallgemeinern
    (pro Person eine Datei wie `erijon.tsx`, Figurenblatt mit Person als Prop).
 4. Danach die **Testszene von ca. 30 Sekunden**: Shots 1.06–1.11 aus `drehbuch.md` (Bildschirm
