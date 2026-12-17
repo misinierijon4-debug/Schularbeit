@@ -1,0 +1,24 @@
+{"id":"S2-05","flow":"G5vBV87sIVQnkmh2YuQR","node":"uBaRGKs5jUMvEYIHqpmy","sessions":["JkZbUlfD26nnGXyMdFn8"],"status":"started"}
+{"id":"S2-03","flow":"G5vBV87sIVQnkmh2YuQR","node":"2ztVqFHapApBPBCZBcH8","sessions":["d5SRFudetjjSLSWfus7D"],"status":"started"}
+{"id":"S2-02","flow":"G5vBV87sIVQnkmh2YuQR","node":"ikQ0jtUdEObSzJ6QbOg9","sessions":["ja26u3Ts2WlkWGJWiRtg"],"status":"started"}
+{"id":"S2-04","flow":"G5vBV87sIVQnkmh2YuQR","node":"wpNq1M79dBNV20iBQ4ux","sessions":["gGkKgKIvjpneNTqhuMHm"],"status":"started"}
+{"id":"S2-09","flow":"G5vBV87sIVQnkmh2YuQR","node":"D5k4dtkCmwKacdHjanaJ","sessions":["qjBuuYFG9NRtyHCCtkpw"],"costs":[38],"status":"started"}
+{"id":"S2-08","flow":"G5vBV87sIVQnkmh2YuQR","node":"LVmDuYxeye56jrTPH2p0","sessions":["lGwiR8b1hs0HVZjvAumv"],"costs":[29],"status":"started"}
+{"id":"S2-07","flow":"G5vBV87sIVQnkmh2YuQR","node":"Ie4gEsQNBKQMb7gifJqm","sessions":["9FRsoLdZW5LQkluiK1LN"],"costs":[43],"status":"started"}
+{"id":"S2-06","flow":"G5vBV87sIVQnkmh2YuQR","node":"IBncBUb3HAsQycwuHVmE","sessions":["DHIOttc0flI1xSqyhfLW"],"costs":[62],"status":"started"}
+{"id":"S2-X2","flow":"G5vBV87sIVQnkmh2YuQR","node":"eTIyzSqMK8PUy6xM1wlN","sessions":["tuNkEBCX2IPQMIiacNiX"],"costs":[27],"status":"started"}
+{"id":"S2-11","flow":"G5vBV87sIVQnkmh2YuQR","node":"5aqyK8zKqeC5f50ycxMz","sessions":["tWbkQP16F4O5aPZDl2my"],"costs":[54],"status":"started"}
+{"id":"S2-X1","flow":"G5vBV87sIVQnkmh2YuQR","node":"phY06XXLaogQIfKhMP5o","sessions":["KeSHPnPdpmQAxA0ArnBv"],"costs":[32],"status":"started"}
+{"id":"S2-10","flow":"G5vBV87sIVQnkmh2YuQR","node":"i7fsPxv86l1FlXMwTf83","sessions":["voIGG6tT7aCW1czauWF4"],"costs":[58],"status":"started"}
+{"id":"S2-03","status":"downloaded","generation":"OUUUlwd6uuj4KZL8ZhoI","path":"public/audio/S2-03.mp3"}
+{"id":"S2-04","status":"downloaded","generation":"Cm2aH2YXO5ZENK2UchQc","path":"public/audio/S2-04.mp3"}
+{"id":"S2-05","status":"downloaded","generation":"F6TpBADfkj1Rl7qAs913","path":"public/audio/S2-05.mp3"}
+{"id":"S2-02","status":"downloaded","generation":"wgVTnkWYNkjTVx4ChiWz","path":"public/audio/S2-02.mp3"}
+{"id":"S2-08","status":"downloaded","generation":"shNUhuqZe4EKz2kcLDDh","path":"public/audio/S2-08.mp3"}
+{"id":"S2-07","status":"downloaded","generation":"wgzpUm3npmqa5Pb6laPA","path":"public/audio/S2-07.mp3"}
+{"id":"S2-09","status":"downloaded","generation":"1IbvN6AX1A5VrhVKPRCK","path":"public/audio/S2-09.mp3"}
+{"id":"S2-10","status":"downloaded","generation":"t2Otnv7vNwbCioUFtm29","path":"public/audio/S2-10.mp3"}
+{"id":"S2-06","status":"downloaded","generation":"slKAhv6PVXd6Sx1gIMZs","path":"public/audio/S2-06.mp3"}
+{"id":"S2-11","status":"downloaded","generation":"aNefC8X3k4ZFImjRdbF1","path":"public/audio/S2-11.mp3"}
+{"id": "S2-X1", "status": "failed-no-audio", "generation": "b4RWLOnrqSSX8IOZjwgg", "reason": "v4 requires nonempty text, tag-only prompt rejected; not rerun"}
+{"id": "S2-X2", "status": "failed-no-audio", "generation": "FrILjmQXsp4iCdLglhSN", "reason": "v4 requires nonempty text, tag-only prompt rejected; not rerun"}
