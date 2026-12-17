@@ -1,7 +1,9 @@
 import {SzeneEins} from "./SzeneEins";
 import {start} from "./Schnitt";
 import { Testlabor } from "./Testlabor";
+import { HinterhofOrdner } from "./sets/hinterhof/Studio";
 import { LaborOrdner } from "./sets/labor/Studio";
+import { ParkbankOrdner } from "./sets/parkbank/Studio";
 import { Composition, Folder, Still } from "remotion";
 import { DanielBlatt, DanielKopfBlatt, ZweiBystander } from "./blaetter/DanielBlatt";
 import { DucBlatt, DucImLabor, DucKopfBlatt } from "./blaetter/DucBlatt";
@@ -28,7 +30,9 @@ export const RemotionRoot: React.FC = () => {
     <>
       <Composition id="TheCreation" component={SzeneEins} width={1920} height={1080} fps={24} durationInFrames={start[25]} />
       <Composition id="Testlabor" component={Testlabor} width={1920} height={1080} fps={24} durationInFrames={696} />
+      <HinterhofOrdner />
       <LaborOrdner />
+      <ParkbankOrdner />
       <Folder name="Gruppe">
         <Still id="Gruppenbild" component={Gruppenbild} width={1920} height={1080} />
         <Still id="Kopfvergleich" component={Kopfvergleich} width={1920} height={1080} />

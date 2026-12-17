@@ -8,11 +8,12 @@ type Props = {
   locke?: number;
   pose?: Partial<Pose>;
   nacht?: boolean;
+  aufgerissen?: boolean;
 };
 const seiten = [-1, 1] as const;
 // Mittelpunkt zwischen den Augen. Die seitlichen Wellen folgen der Stirn,
 // die lange Locke fällt frei über den inneren Ansatz der Braue.
-export function ErijonKopf({ pose, nacht: n, licht, locke = 0 }: Props) {
+export function ErijonKopf({ pose, nacht: n, licht, locke = 0, aufgerissen = false }: Props) {
   const p = { ...grundPose, ...pose },
     id = useId();
   const skin = n ? "#28607a" : haut,
@@ -63,47 +64,79 @@ export function ErijonKopf({ pose, nacht: n, licht, locke = 0 }: Props) {
               transform={`translate(32 ${-15 - p.brauenHoehe * 10}) rotate(${p.brauenWinkel * 22 - 2})`}
               d="M-22 -4L10 -6Q20 -6 27 1L12 -1L-19 5Q-23 4 -22 -4"
             />
-            <g transform={`translate(32 0) scale(1 ${licht && p.augenOffen < 0.22 ? 0 : p.augenOffen})`}>
-              <path fill={shade} d="M-19 -3Q-6 -15 21 -6Q0 -9 -19 -3" />
-              <clipPath id={id + s}>
-                <path d={`M-19 4Q-7 ${-9 + lid} 19 -3Q11 9 -19 4`} />
-              </clipPath>
-              <g clipPath={`url(#${id + s})`}>
-                <rect
-                  x="-20"
-                  y="-10"
-                  width="40"
-                  height="22"
-                  fill={n ? "#bcfff5" : "#fff4dd"}
-                />
-                <g
-                  transform={`translate(${s * p.blickX * 9} ${p.blickY * 3 - 1}) scale(1 ${licht ? 1 / Math.max(0.15, p.augenOffen) : 1})`}
-                >
-                  <circle r="8" fill={n ? ink : "#492c28"} />
-                  {licht && (
-                    <path d="M-7 1Q0 5 7 1Q6 7 0 7Q-6 7 -7 1" fill="#995d39" />
-                  )}
-                  <circle r="5" />
-                  {licht && (
-                    <g transform={`scale(${s} 1)`}>
-                      <path
-                        fill="#d2fff9"
-                        opacity=".77"
-                        d="M-6 -2.6H4L5 -1.6H-5Z"
-                      />
-                      <circle cx="3.8" cy="2.9" r=".74" fill="#ffdb9e" />
-                    </g>
-                  )}
-                  <circle
-                    cx={-s * 2.7}
-                    cy="-1.7"
-                    r="1.8"
-                    fill={n ? led : "#fff"}
+            {aufgerissen ? (
+              <g transform="translate(32 0)">
+                <path fill={shade} d="M-19 -6Q-5 -21 21 -9Q0 -14 -19 -6" />
+                <clipPath id={id + s}>
+                  <path d="M-19 4Q-5 -16 20 -5Q11 14 -19 4" />
+                </clipPath>
+                <g clipPath={`url(#${id + s})`}>
+                  <rect
+                    x="-22"
+                    y="-17"
+                    width="44"
+                    height="34"
+                    fill={n ? "#bcfff5" : "#fff4dd"}
                   />
+                  <g
+                    transform={`translate(${s * p.blickX * 6} ${p.blickY * 2.5 + 0.5})`}
+                  >
+                    <circle r="5.4" fill={n ? ink : "#492c28"} />
+                    <circle r="3" />
+                    <circle
+                      cx={-s * 1.8}
+                      cy="-1.2"
+                      r="1.3"
+                      fill={n ? led : "#fff"}
+                    />
+                  </g>
                 </g>
+                <path fill={shade} d="M-18 5Q9 15 19 -3Q9 12 -18 5" />
+                <path d="M-20 5Q-9 -18 22 -6L18 -3Q-6 -14 -20 5" />
               </g>
-              <path d={`M-20 5Q-11 ${-11 + lid} 22 -4L17 -1Q-7 ${-7 + lid} -20 5`} />
-            </g>
+            ) : (
+              <g transform={`translate(32 0) scale(1 ${licht && p.augenOffen < 0.22 ? 0 : p.augenOffen})`}>
+                <path fill={shade} d="M-19 -3Q-6 -15 21 -6Q0 -9 -19 -3" />
+                <clipPath id={id + s}>
+                  <path d={`M-19 4Q-7 ${-9 + lid} 19 -3Q11 9 -19 4`} />
+                </clipPath>
+                <g clipPath={`url(#${id + s})`}>
+                  <rect
+                    x="-20"
+                    y="-10"
+                    width="40"
+                    height="22"
+                    fill={n ? "#bcfff5" : "#fff4dd"}
+                  />
+                  <g
+                    transform={`translate(${s * p.blickX * 9} ${p.blickY * 3 - 1}) scale(1 ${licht ? 1 / Math.max(0.15, p.augenOffen) : 1})`}
+                  >
+                    <circle r="8" fill={n ? ink : "#492c28"} />
+                    {licht && (
+                      <path d="M-7 1Q0 5 7 1Q6 7 0 7Q-6 7 -7 1" fill="#995d39" />
+                    )}
+                    <circle r="5" />
+                    {licht && (
+                      <g transform={`scale(${s} 1)`}>
+                        <path
+                          fill="#d2fff9"
+                          opacity=".77"
+                          d="M-6 -2.6H4L5 -1.6H-5Z"
+                        />
+                        <circle cx="3.8" cy="2.9" r=".74" fill="#ffdb9e" />
+                      </g>
+                    )}
+                    <circle
+                      cx={-s * 2.7}
+                      cy="-1.7"
+                      r="1.8"
+                      fill={n ? led : "#fff"}
+                    />
+                  </g>
+                </g>
+                <path d={`M-20 5Q-11 ${-11 + lid} 22 -4L17 -1Q-7 ${-7 + lid} -20 5`} />
+              </g>
+            )}
             {p.augenOffen < 0.22 && (
               <path
                 d="M13 1Q32 9 52 -2"
@@ -182,6 +215,8 @@ export function ErijonFigur({
   polo = false,
   nacht = false,
   sitzend = false,
+  aufgerissen = false,
+  aufrecht = false,
 }: {
   pose?: Partial<Pose>;
   polo?: boolean;
@@ -197,6 +232,9 @@ export function ErijonFigur({
   falte?: number;
   /** Nur den rechten Arm (links im Bild) zeichnen, deckungsgleich zur ganzen Figur */
   nurArm?: boolean;
+  aufgerissen?: boolean;
+  /** Aufrechte Kopfhaltung beim Sitzen (Standard: false für die zusammengesunkene Laborstuhl-Pose) */
+  aufrecht?: boolean;
 }) {
   const p = { ...grundPose, ...pose },
     skin = nacht ? "#28607a" : haut,
@@ -360,9 +398,9 @@ export function ErijonFigur({
         ))}
         {!nurArm && (
         <g
-          transform={`translate(0 ${sitzend ? -636 : -676}) rotate(${p.kopfNeigung} 0 90) scale(.74)`}
+          transform={`translate(0 ${sitzend && !aufrecht ? -636 : -676}) rotate(${p.kopfNeigung} 0 90) scale(.74)`}
         >
-          <ErijonKopf nacht={nacht} pose={p} licht={licht} locke={locke} />
+          <ErijonKopf nacht={nacht} pose={p} licht={licht} locke={locke} aufgerissen={aufgerissen} />
         </g>
         )}
       </g>
