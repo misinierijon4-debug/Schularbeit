@@ -66,8 +66,10 @@ export function Arm({
   haut,
   manschette,
   kopfHand,
+  hand,
   masse = armStandard,
   kurzarm,
+  falte,
 }: {
   seite: 1 | -1;
   schulter: number;
@@ -75,10 +77,13 @@ export function Arm({
   farbe: string;
   haut: string;
   manschette?: string;
+  hand?: React.ReactNode;
   kopfHand?: React.ReactNode;
   masse?: ArmMasse;
   /** Länge des kurzen Ärmels am Oberarm; dann sind Rest-Oberarm und Unterarm Haut */
   kurzarm?: number;
+  /** Schattenfläche unter dem Ärmel, wenn der Arm vor dem eigenen Shirt liegt */
+  falte?: { farbe: string; staerke: number };
 }) {
   const { x, y, oberarm, unterarm, dicke } = masse;
   const unterDicke = dicke - 6;
@@ -87,6 +92,12 @@ export function Arm({
       {kurzarm !== undefined ? (
         <>
           <path d={`M${(2 * kurzarm) / oberarm} ${kurzarm / 2}L4 ${oberarm}`} stroke={haut} strokeWidth={unterDicke} strokeLinecap="round" />
+          {falte && falte.staerke > 0 && (
+            <path
+              d={`M${dicke / 2 - 8} -14Q${dicke / 2 + 1 + 13 * falte.staerke} ${kurzarm * 0.3} ${dicke / 2 + 1 + 9 * falte.staerke} ${kurzarm}H${dicke / 2 - 8}Z`}
+              fill={falte.farbe}
+            />
+          )}
           <circle r={dicke / 2 + 1} fill={farbe} />
           <path d={`M0 0L${(4 * kurzarm) / oberarm} ${kurzarm}`} stroke={farbe} strokeWidth={dicke + 2} />
         </>
@@ -101,7 +112,7 @@ export function Arm({
           strokeLinecap="round"
         />
         {manschette && <rect x={-19} y={unterarm - 10} width={38} height={14} fill={manschette} />}
-        <ellipse cx={0} cy={unterarm + 24} rx={19} ry={26} fill={haut} />
+        {hand ? <g transform={`translate(0 ${unterarm})`}>{hand}</g> : <ellipse cx={0} cy={unterarm + 24} rx={19} ry={26} fill={haut} />}
         {kopfHand}
       </g>
     </g>

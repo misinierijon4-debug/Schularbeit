@@ -40,6 +40,8 @@ export type BenPose = Partial<Pose> & {
   gruebchen?: boolean;
   /** Zeigt einen stilisierten Schweißtropfen an der Schläfe (z. B. Panik / Shot 1.11) */
   schweissTropfen?: boolean;
+  /** Weg von der Schläfe bis zur Wange, relativ zum bewegten Kopf. */
+  schweissWeg?: number;
   /** Iris-Skalierung (Standard 1; < 1 verstärkt Schock/Panik) */
   irisSkala?: number;
 };
@@ -549,6 +551,8 @@ export const BenKopf: React.FC<BenKopfProps> = ({ pose, nacht = false }) => {
         {pose?.schweissTropfen && (
           <path
             fill={f.schweiss}
+            transform={`translate(${-4 * (pose.schweissWeg ?? 0)} ${62 * (pose.schweissWeg ?? 0)})`}
+            opacity={pose.schweissWeg === undefined ? 1 : Math.min(1, pose.schweissWeg * 10, (1 - pose.schweissWeg) * 8)}
             d="M 59 -28 C 64 -17 67 -10 64 -4 C 61 1 54 1 52 -4 C 50 -10 54 -17 59 -28 Z"
           />
         )}

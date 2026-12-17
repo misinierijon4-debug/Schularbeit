@@ -115,8 +115,39 @@ Kamera und Stuhlposition. Das Nachtgruppenbild zeigt 4.07. Ben und Erijon unters
 unterschiedlichen Koordinatensysteme über den Maßstab aus. Gesichter und Haare bleiben
 unverändert. Die alten Stiltests sind keine Vorlage für die weitere Raumgestaltung.
 
-**Vor der Testszene die Abnahme des Labors abwarten.** Bisher gibt es nur Standbilder
-und steuerbare Requisiten. Der Filmton und die szenische Animation stehen noch aus.
+## Szene 1 – The Creation
+
+[Komplette erste Szene](Prototype-V1-Szene-1.mp4) mit den vorhandenen 2D-Figuren,
+24 Einstellungen, 13 gesprochenen Zeilen und den beiden Geräuschen S1-X1 und S1-X2.
+Die Roboterstimme ist ein lokaler Platzhalter für alle Rollen. Keine geklonten Stimmen.
+Dauer 2:35,8. Die Animation arbeitet wie die Schnittprobe mit 24 Bildern pro Sekunde.
+Die MP4 enthält 30 Bilder pro Sekunde durch Bildwiederholung.
+
+- Unter Windows im Ordner `video` mit Microsoft David Desktop, Python und NumPy
+  `./robot.ps1` ausführen. Die Datei erzeugt aus `../zeilen.csv` lokale WAVs und Zeitmarken,
+  danach rufen `robot.py` und `szene1.py` die Mundformen, Schnittzeiten und die Mischung ab.
+  Die generierten Audiodateien in `public/robot/` werden von Git ignoriert.
+- `src/SzeneEins.tsx` enthält die Regie. Shots 1.06–1.11 nutzen weiterhin `Probe`
+  aus `src/Testlabor.tsx`. Bei einem Sprecherwechsel die Gesten auf die neuen Wortzeiten
+  abstimmen. Der Schnitt auf das erste „it“ in „Get it out of my sight“ folgt den Wortmarken.
+- Mit `npx remotion render TheCreation out/TheCreation.mp4 --gl=angle --crf=16 --jpeg-quality=96`
+  die gesamte Szene neu rendern. Für den Export im Projektformat mit FFmpeg
+  `ffmpeg -i out/TheCreation.mp4 -vf fps=30 -c:v libx264 -crf 15 -pix_fmt yuv420p -c:a aac -ar 48000 -movflags +faststart out/TheCreation-30.mp4`.
+  Der erste Export wurde abschnittsweise gerendert und mit der Testszene und der neuen Tonspur zusammengesetzt.
+
+**Arbeitsprobe 1.06–1.11** mit dem vorläufigen Labor, 29 Sekunden bei 24 fps.
+In Windows im Ordner video zuerst `./robot.ps1` ausführen (SAPI Microsoft David und Python),
+dann `npx remotion render Testlabor out/Prototype-V1-2D-v3.mp4 --crf=16 --jpeg-quality=96`.
+Fassung 3 bleibt auf Wunsch bei den vorhandenen 2D-Modellen. Die zusätzliche
+Augennahaufnahme, die subjektive Sicht und die Nahaufnahme am Stuhl stehen in
+`src/Testlabor.tsx`. Das Tageslicht in `src/sets/labor/Licht.tsx` ist für die
+Testszene aktiviert. Die übrigen Laboransichten behalten ihre bisherige Beleuchtung.
+Bei den Figuren steuert `src/Regie.ts` die Gesten, den Sturz und die Mimik.
+Der Aufprall ist bei Frame 236 (9,83 s). Für die Mundformen nutzt `robot.py`
+die Lautstärke und die Zeitmarken von Microsoft David. WAVs und Zeitmarken in
+`public/robot/` werden von Git ignoriert. Nach Änderungen an den WAVs mit `python robot.py`
+die Mundbewegungen aktualisieren und die Schnittzeiten prüfen. Die Geräusche sind selbst
+synthetisiert. Vor dem Ausbau Labor, Figuren und Bewegung abstimmen.
 
 ## 6. Nächste Schritte (in dieser Reihenfolge)
 
@@ -124,14 +155,8 @@ und steuerbare Requisiten. Der Filmton und die szenische Animation stehen noch a
    - Einheitliches Kopf-Körper-Verhältnis und gemeinsames Koordinatensystem für alle 5 Figuren festlegen (damit auch `Blazer.tsx` für Shot 4.34 direkt auf Erijon passt).
    - Technische Vereinheitlichung (Arm-Semantik links/rechts, `koerperNeigung` an der Hüfte für Duc & Daniel, `kopfDrehung` für Duc & Daniel, Nacht-Kleidung, Blinzel-Schwelle).
    - Optionale leichte Stil-Harmonisierung (Hände/Daumen in `teile.tsx`, Schatten-Deckkraft und neutrale Lippen zwischen Ben/Lewis und Erijon/Duc/Daniel angleichen – Gesichter und Frisuren bleiben erhalten).
-2. Danach die **Testszene von ca. 30 Sekunden**: Shots 1.06–1.11 aus `drehbuch.md` (Bildschirm
-   `INITIALIZING PROTOTYPE V-1...`, POV, V-1 rutscht vom Stuhl, Vance, Assistant, Victor). Sie
-   braucht das Labor, alle vier Figuren aus Szene 1 und die Aufnahmen `S1-05` bis `S1-07`.
-   Solange die Aufnahmen fehlen: Platzhalter-Timing aus der Zeitschätzung, keine KI-Stimmen
-   als Ersatz für die echten Stimmen ausgeben. Erst wenn die Figuren passen, den ganzen
-   Film bauen, Shot für Shot als eigene `<Sequence>` (Ablauf: Abschnitt „Videos (Remotion)“ in
-   `CLAUDE.md`). Die Regeln unter „Animation rules“ im Drehbuch beachten (Schnitt statt
-   Sturz-Animation, keine Ganzkörper-Posen am Boden, Inserts für Hände).
+2. Die komplette erste Szene mit der Gruppe prüfen. Zuerst die Animation ausarbeiten, dann die endgültigen Dialoge
+   einsetzen. Für die restlichen Shots die Animationsregeln in drehbuch.md beachten.
 
 ## 7. Regeln für dieses Projekt
 
@@ -139,8 +164,8 @@ und steuerbare Requisiten. Der Filmton und die szenische Animation stehen noch a
   Gruppenfoto sind auch Mitschüler, die nicht mitspielen: die nicht verwenden.
 - **Einverständnis:** Alle fünf müssen einverstanden sein, dass Figuren nach ihrem Aussehen
   entstehen.
-- **Stimmen:** Empfehlung an die Gruppe: Rollen selbst einsprechen (Einzelnote hängt laut Skript
-  an der Darstellung). Keine KI-Klone ihrer echten Stimmen. KI-Stimmen höchstens als Platzhalter.
+- **Stimmen:** Siehe auftrag.md. Der Aufnahmeplan ist eine Alternative. Die Vorschau
+  verwendet ausschließlich lokale Platzhalter. Noch kein ElevenLabs-Einsatz.
 - **Lehrkraft:** Es ist noch offen, ob ein Animationsfilm statt Dreh erlaubt ist.
 - **Qualität:** jedes Bild vor dem Zeigen selbst ansehen (nichts abgeschnitten, keine Lücken in
   Formen, keine Artefakte). Abspann mit Quellen und Kennzeichnung der KI-Hilfe einplanen.
@@ -150,6 +175,13 @@ und steuerbare Requisiten. Der Filmton und die szenische Animation stehen noch a
 
 - Klassenstufe, Abgabetermin, wörtliche Aufgabenstellung (bisher nur eine Zusammenfassung)
 - Erlaubt die Lehrkraft Animation statt Dreh? Wie wird die Einzelnote vergeben?
-- Nimmt die Gruppe ihre Stimmen wie in `aufnahmeplan.md` selbst auf? Bis wann?
+- Erlaubt die Lehrkraft synthetische Dialoge für die Einzelnote?
 - Welche der zwei eingekreisten Personen auf dem Gruppenfoto ist Erijon, wer ist der andere?
 - Outfit von V-1: helles Shirt mit „V-1“ (bisher), eigenes schwarzes Shirt oder etwas anderes?
+
+## 9. Szene 2 – The Rejection (17.12.2026, laufend)
+
+Eigener Ordner video-szene2, Figuren aus video-feinschliff/src/figuren kopiert. Szene 1 unverändert lassen. Drehbuch 2.01–2.04 zuerst. Abweichend vom alten Aufnahmeplan nur echte Takes vom ElevenLabs-MCP (eleven_v4, cloned), keine Ersatzstimmen. Erijon2 = V-1, Lewis = Assistant/Felix, Ben = Victor, Duc = Vance/Bystander 1, Daniel = Bystander 2/De Lacey. Vor Generierung Zustimmung prüfen. Noch keine S2-Aufnahme beauftragt. Bei jedem Auftrag sofort ID festhalten, lokal unter public/audio sichern und bei Abbruch vorhandenen Auftrag abrufen, nie blind wiederholen.
+Zwischenstand: MCP-Inventar bestätigt alle fünf als cloned (stimmen.json). Gasse, Tür, Lewis, V-1 und Victor in src/Root.tsx, stummer Rohschnitt 2.01–02 bei 24 fps. Timing vorläufig, noch keine Lippensynchronisation.
+Freigabe 17.12.2026: Nutzer bestätigt im Chat für alle fünf Einwilligung zur Filmvertonung mit den geklonten Stimmen sowie Klärung der Schul- und Anbietervorgaben. S2-01 Lewis wird jetzt angefordert, vor erneutem Auftrag Status prüfen.
+S2-01 einmal gestartet, 36 Credits, Flow G5vBV87sIVQnkmh2YuQR, Generation ssvPaWHAfUq8Y3NjxJEh. Nicht erneut generieren.

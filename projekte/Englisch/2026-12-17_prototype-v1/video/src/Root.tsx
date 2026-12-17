@@ -1,3 +1,6 @@
+import {SzeneEins} from "./SzeneEins";
+import {start} from "./Schnitt";
+import { Testlabor } from "./Testlabor";
 import { LaborOrdner } from "./sets/labor/Studio";
 import { Composition, Folder, Still } from "remotion";
 import { DanielBlatt, DanielKopfBlatt, ZweiBystander } from "./blaetter/DanielBlatt";
@@ -23,6 +26,8 @@ import { Bild, Vergleich } from "./stile/Bilder";
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      <Composition id="TheCreation" component={SzeneEins} width={1920} height={1080} fps={24} durationInFrames={start[25]} />
+      <Composition id="Testlabor" component={Testlabor} width={1920} height={1080} fps={24} durationInFrames={696} />
       <LaborOrdner />
       <Folder name="Gruppe">
         <Still id="Gruppenbild" component={Gruppenbild} width={1920} height={1080} />

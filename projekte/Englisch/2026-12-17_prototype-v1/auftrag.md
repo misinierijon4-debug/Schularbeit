@@ -57,8 +57,10 @@ Lewis 132. Offen: Wie wird die Einzelnote vergeben, wenn man die Gruppe im Anima
   Haarfarbe, Hautton, Brille/Bart, Statur und Kleidung. Vorlage sind Fotos der Gruppe.
 - Fotos bleiben **außerhalb des Repos** (Ordner `referenzfotos/` wird nicht committet), alle fünf
   müssen einverstanden sein. Committet werden nur die gezeichneten Figuren.
-- Stimmen: Die Gruppe spricht die eigenen Rollen selbst ein (Vorschlag in `aufnahmeplan.md`,
-  **noch von der Gruppe zu bestätigen**). Keine KI-Kopien ihrer Stimmen.
+- Zuerst animieren. Für die Vorschau spricht eine lokale synthetische Stimme die Dialoge.
+  Die Gruppe möchte die Rollen möglichst nicht selbst einsprechen. Nach dem Bildschnitt
+  ElevenLabs prüfen. Persönliche Stimmen nur mit Einwilligung der jeweiligen Person und
+  nach Klärung der Vorgaben von Schule und Anbieter verwenden.
 - Zuerst eine Testszene von ca. 30 Sekunden (Shots 1.06–1.11 in `drehbuch.md`), dann der ganze Film.
 - Im Begleittext (Punkt „creative choices“) begründen, warum der Film animiert ist.
 
