@@ -313,7 +313,7 @@ function Person({ s, x, rolle }: { s: Stil; x: number; rolle: string }) {
     </g>
   );
 }
-function Labor({ s, f = 0 }: { s: Stil; f?: number }) {
+function Labor({ s, f = 0, vance }: { s: Stil; f?: number; vance?: React.ReactNode }) {
   const Kopf = heads[s],
     b = s === "B",
     c = s === "C",
@@ -401,7 +401,7 @@ function Labor({ s, f = 0 }: { s: Stil; f?: number }) {
           />
         )}
       </g>
-      <Person s={s} x={477} rolle="Vance" />
+      {vance ?? <Person s={s} x={477} rolle="Vance" />}
       <Person s={s} x={1286} rolle="Victor" />
       <Person s={s} x={1610} rolle="Assistant" />
       <g stroke={ink} strokeWidth={w}>
@@ -551,6 +551,16 @@ export function Vergleich() {
           </svg>
         </g>
       ))}
+    </svg>
+  );
+}
+
+/** Laborbild mit einer fertigen Figur anstelle des Vance-Platzhalters (Figurenprüfung) */
+export function LaborMitVance({ s, vance }: { s: Stil; vance: React.ReactNode }) {
+  return (
+    <svg width="1920" height="1080" fontFamily="Arial" fontWeight="bold">
+      <Farben />
+      <Labor s={s} vance={vance} />
     </svg>
   );
 }

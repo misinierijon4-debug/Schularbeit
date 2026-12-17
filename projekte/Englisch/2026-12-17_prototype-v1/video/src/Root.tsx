@@ -3,6 +3,7 @@ import { Bild, Vergleich } from "./stile/Bilder";
 import { Folder, Still } from "remotion";
 import { Figurenblatt } from "./blaetter/Figurenblatt";
 import { KopfTest } from "./blaetter/KopfTest";
+import { DucBlatt, DucImLabor, DucKopfBlatt } from "./blaetter/DucBlatt";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -20,6 +21,9 @@ export const RemotionRoot: React.FC = () => {
           width={1300}
           height={800}
         />
+        <Still id="Figurenblatt-Duc-B" component={DucBlatt} width={1920} height={1080} />
+        <Still id="Kopf-Duc-B" component={DucKopfBlatt} width={1300} height={800} />
+        <Still id="Labor-Duc-B" component={DucImLabor} width={1920} height={1080} />
       </Folder>
       <Folder name="Stile">
         {(["A", "B", "C"] as const).map((s) => (
