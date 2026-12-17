@@ -105,17 +105,20 @@ teacher how they want to grade it.
 
 ### Colour script
 
+The film uses **Style B (flat graphics)**, chosen on 17 December 2026. The binding drawing
+rules and colour codes are in `entwuerfe/stile/stil.md`; this table only gives the mood.
+
 | Scene | Mood | Background and light | Accent |
 |---|---|---|---|
-| 1 The Creation | sterile, comic | white and very light grey, flat shadows | cool cyan (screens, LED) |
+| 1 The Creation | sterile, comic | ivory and light turquoise, dark petrol, flat shadows | cyan (screens, LED) |
 | 2 The Rejection | cold, exposed | desaturated grey-blue, flat light | white phone lights, red REC dot |
 | 3 The Lesson | warm, then broken | gold and orange, long soft shadows, low sun | after 3.25 the gold turns cooler |
-| 4 The Reversal | threatening | near black; one warm lamp pool, blue-green laptop glow | V-2 LED; at the end only the laptop lights V-1 from below |
+| 4 The Reversal | threatening | night blue; one ochre lamp cone, mint laptop glow | V-2 LED; at the end only the laptop lights V-1 from below |
 
 ### Animation rules
 
-1. **Cut-out style.** Characters slide, tilt and bob; there are no walk cycles. Entrances and
-   exits happen at the frame edges.
+1. **Cut-out style.** Flat shapes without outlines or gradients (Style B). Characters slide,
+   tilt and bob; there are no walk cycles. Entrances and exits happen at the frame edges.
 2. **Action between cuts.** Show the start of a fall, shove or grab, cut on the impact (sound
    plus about 4 frames of camera shake), then show the result.
 3. **No full-body floor poses.** A character on the ground is framed from the chest up, low in

@@ -9,6 +9,8 @@ import {
   LewisSzenenTest,
 } from "./blaetter/FigurenblattLewis";
 import { KopfTest } from "./blaetter/KopfTest";
+import { DucBlatt, DucImLabor, DucKopfBlatt } from "./blaetter/DucBlatt";
+import { DanielBlatt, DanielKopfBlatt, ZweiBystander } from "./blaetter/DanielBlatt";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -26,6 +28,12 @@ export const RemotionRoot: React.FC = () => {
           width={1300}
           height={800}
         />
+        <Still id="Figurenblatt-Duc-B" component={DucBlatt} width={1920} height={1080} />
+        <Still id="Kopf-Duc-B" component={DucKopfBlatt} width={1300} height={800} />
+        <Still id="Labor-Duc-B" component={DucImLabor} width={1920} height={1080} />
+        <Still id="Figurenblatt-Daniel-B" component={DanielBlatt} width={1920} height={1080} />
+        <Still id="Kopf-Daniel-B" component={DanielKopfBlatt} width={1300} height={800} />
+        <Still id="Bystander-B" component={ZweiBystander} width={1920} height={1080} />
         <Still
           id="Figurenblatt-Lewis"
           component={FigurenblattLewis}
