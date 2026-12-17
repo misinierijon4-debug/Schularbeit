@@ -1,3 +1,6 @@
+import { Ben, blazerReversGesteArme } from "../figuren/Ben";
+import { Lewis } from "../figuren/Lewis";
+import { DucFigur } from "../figuren/stilB/duc";
 import { interpolate, useCurrentFrame } from "remotion";
 import { mimik } from "../figuren/typen";
 import { A } from "./A";
@@ -197,122 +200,6 @@ function Nacht({ s }: { s: Stil }) {
     </g>
   );
 }
-function Person({ s, x, rolle }: { s: Stil; x: number; rolle: string }) {
-  const assist = rolle === "Assistant",
-    uhr = rolle === "Vance",
-    c = s === "C",
-    b = s === "B",
-    w = c ? 7 : b ? 0 : 2,
-    haut = b ? "#edb681" : "#c6af9d",
-    jacke = assist
-      ? b
-        ? "#78d2d7"
-        : "#d6ecf1"
-      : uhr
-        ? b
-          ? "#362758"
-          : "#283445"
-        : b
-          ? "#125d78"
-          : s === "A"
-            ? "url(#anzug)"
-            : "#385080";
-  return (
-    <g
-      transform={"translate(" + x + " " + (assist ? 236 : 196) + ")"}
-      stroke={ink}
-      strokeWidth={w}
-      strokeLinejoin="round"
-    >
-      {sides.map((i) => (
-        <g key={i} transform={"scale(" + i + " 1)"}>
-          <path
-            d="M0 365H76L69 710H12L1 452Z"
-            fill={uhr ? "#263246" : "#354257"}
-          />
-          <path d="M12 697H69L101 720V736H10Z" fill={ink} />
-        </g>
-      ))}
-      <path fill={jacke} d="M-84 404L-95 163L-33 136H33L95 163L84 404Z" />
-      <path fill={assist ? "#9bcad9" : "#fff9e8"} d="M-40 136H40L0 294Z" />
-      {uhr && (
-        <path
-          fill="#be5445"
-          d="M-14 149H14L6 171L17 251L0 292L-17 251L-6 171Z"
-        />
-      )}
-      {!assist &&
-        sides.map((i) => (
-          <path
-            key={i}
-            transform={"scale(" + i + " 1)"}
-            fill={b ? "#437597" : "#506079"}
-            d="M39 133L66 180L47 190L63 198L0 299Z"
-          />
-        ))}
-      {assist && (
-        <>
-          <path
-            d="M-34 135L0 253L34 135"
-            stroke="#134567"
-            strokeWidth="9"
-            fill="none"
-          />
-          <rect x="-24" y="244" width="48" height="62" fill="white" />
-          <rect x="-17" y="252" width="34" height="21" fill="#00a0bc" />
-        </>
-      )}
-      <path fill={haut} d="M-27 90V146L0 164L27 146V90Z" />
-      <g transform={uhr ? "rotate(12 0 94)" : "rotate(-5 0 94)"}>
-        <rect x="-57" width="114" height="132" rx={b ? 38 : 54} fill={haut} />
-        <path
-          d="M-31 63h3M12 63h3M-19 97h23"
-          stroke={ink}
-          strokeWidth="7"
-          strokeLinecap="round"
-        />
-      </g>
-      {sides.map((i) => {
-        const d = assist
-          ? "M90 188L114 330L37 390"
-          : uhr
-            ? i === 1
-              ? "M90 188L116 313L-24 275"
-              : "M90 188L118 294L20 270"
-            : "M90 188L113 306L47 224";
-        return (
-          <g key={i} transform={"scale(" + i + " 1)"} strokeLinecap="round">
-            <path d={d} fill="none" stroke={ink} strokeWidth={55 + 2 * w} />
-            <path d={d} fill="none" stroke={jacke} strokeWidth="55" />
-            {assist && (
-              <path d="M114 329L37 390" stroke={haut} strokeWidth="40" />
-            )}
-            <ellipse
-              cx={assist ? 37 : uhr ? -9 : 42}
-              cy={assist ? 388 : uhr ? 275 : 215}
-              rx="22"
-              ry="30"
-              fill={haut}
-            />
-          </g>
-        );
-      })}
-      {uhr && (
-        <g transform="translate(47 293)">
-          <rect x="-11" y="-29" width="22" height="58" fill="#e1ae55" />
-          <circle r="19" fill="#fff" />
-          <path d="M0 -12V0L9 5" strokeWidth="4" />
-        </g>
-      )}
-      {c && (
-        <path fill="url(#dots)" stroke="none" d="M-81 316L80 366V398H-81Z" />
-      )}
-      <text y="-34" fontSize="25" fill={ink} stroke="none" textAnchor="middle">
-        {rolle} · Platzhalter
-      </text>
-    </g>
-  );
-}
 function Labor({ s, f = 0, vance }: { s: Stil; f?: number; vance?: React.ReactNode }) {
   const Kopf = heads[s],
     b = s === "B",
@@ -401,9 +288,19 @@ function Labor({ s, f = 0, vance }: { s: Stil; f?: number; vance?: React.ReactNo
           />
         )}
       </g>
-      {vance ?? <Person s={s} x={477} rolle="Vance" />}
-      <Person s={s} x={1286} rolle="Victor" />
-      <Person s={s} x={1610} rolle="Assistant" />
+      {vance ?? <g transform="translate(477 932) scale(.92)">
+        <DucFigur outfit="vance" pose={{armLinksSchulter: 12, armLinksEllbogen: -118}} />
+      </g>}
+      <g transform="translate(1286 932) scale(.71)">
+        <svg x="-255" y="-1055" width="510" height="1080">
+          <Ben pose={blazerReversGesteArme} />
+        </svg>
+      </g>
+      <g transform="translate(1600 944) scale(.68)">
+        <svg x="-245" y="-1050" width="490" height="1075">
+          <Lewis rolle="assistant" />
+        </svg>
+      </g>
       <g stroke={ink} strokeWidth={w}>
         <path d="M1420 945V620H1875V945H1846V674H1450V945Z" fill={steel} />
         <rect

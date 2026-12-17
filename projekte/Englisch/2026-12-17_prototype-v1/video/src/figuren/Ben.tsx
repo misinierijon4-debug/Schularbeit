@@ -753,6 +753,7 @@ const BenArm: React.FC<{
 };
 
 export type BenProps = {
+  sitzend?: boolean;
   /** "blazer" (Szene 1, 2, 4 Anfang) oder "hemd" (Szene 4 ohne Blazer ab Shot 4.33) */
   outfit?: BenOutfit;
   pose?: BenPose;
@@ -774,6 +775,7 @@ const VIEWBOX: Record<NonNullable<BenProps["ausschnitt"]>, string> = {
  * Koordinaten: Fußmitte = (0, 0), y nach oben negativ.
  */
 export const Ben: React.FC<BenProps> = ({
+  sitzend = false,
   outfit = "blazer",
   pose,
   mitEinstecktuch = true,
@@ -805,6 +807,13 @@ export const Ben: React.FC<BenProps> = ({
     >
       {/* 1. Beine & elegante dunkle Schuhe */}
       <g>
+        {sitzend ? [-1,1].map(s => (
+          <g key={s} transform={`scale(${s} 1)`}>
+            <path fill={hose} d="M-2 -448H88L112 -389L79 -35H17L26 -345L-2 -368Z"/>
+            <path fill={hoseSchatten} d="M-2 -368H84L43 -331L18 -38L26 -345Z"/>
+            <path fill="#23314a" d="M19 -387L82 -416L98 -379H23Z"/>
+          </g>
+        )) : <>
         {/* Linkes Bein (Lichtseite) */}
         <polygon
           points="-82,-448 2,-448 0,-360 -8,-340 -16,-34 -71,-34 -80,-328"
@@ -820,6 +829,7 @@ export const Ben: React.FC<BenProps> = ({
         <polygon points="-16,-34 -26,-34 -18,-344 -8,-340" fill={hoseSchatten} opacity={0.55} />
         <polygon points="16,-34 26,-34 18,-344 8,-340" fill={hoseSchatten} opacity={0.55} />
 
+        </>}
         {/* Elegante dunkle Business-Schuhe */}
         {[-1, 1].map((s) => (
           <g key={s} transform={`scale(${s} 1)`}>

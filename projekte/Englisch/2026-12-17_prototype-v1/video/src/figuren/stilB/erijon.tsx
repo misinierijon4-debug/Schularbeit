@@ -132,21 +132,47 @@ export function ErijonKopf({ pose, nacht: n }: Props) {
 export function ErijonFigur({
   pose,
   polo = false,
+  nacht = false,
+  sitzend = false,
 }: {
   pose?: Partial<Pose>;
   polo?: boolean;
+  nacht?: boolean;
+  sitzend?: boolean;
 }) {
   const p = { ...grundPose, ...pose },
-    shirt = polo ? "#20202f" : "#fffbe1",
-    rand = polo ? "#131423" : "#dedcca";
+    skin = nacht ? "#28607a" : haut,
+    shirt = nacht ? "#527e95" : polo ? "#20202f" : "#fffbe1",
+    rand = nacht ? "#28516c" : polo ? "#131423" : "#dedcca";
   return (
     <g>
       {seiten.map((s) => (
         <g key={s} transform={`scale(${s} 1)`}>
-          <path fill="#343a50" d="M-1 -348H65L58 -20H13L0 -262Z" />
-          <path fill="#202539" d="M56 -330H65L58 -20H45Z" />
-          <path fill="#fffbed" d="M12 -37H59L81 -20Q87 -16 85 -4H10Z" />
-          <path fill="#93a6b0" d="M10 -9H85V0H10Z" />
+          {sitzend ? (
+            <>
+              <path
+                fill="#343a50"
+                d="M-3 -349H65L92 -297Q96 -291 94 -274L78 -20H25L28 -252L-3 -277Z"
+              />
+              <path fill="#202539" d="M28 -252L-3 -277H83L45 -251L25 -37Z" />
+              <path fill="#485166" d="M5 -315L63 -331L89 -289H27Z" />
+            </>
+          ) : (
+            <>
+              <path
+                fill={nacht ? "#192a42" : "#343a50"}
+                d="M-1 -348H65L58 -20H13L0 -262Z"
+              />
+              <path fill="#202539" d="M56 -330H65L58 -20H45Z" />
+            </>
+          )}
+          <g transform={sitzend ? "translate(12)" : undefined}>
+            <path
+              fill={nacht ? "#668799" : "#fffbed"}
+              d="M12 -37H59L81 -20Q87 -16 85 -4H10Z"
+            />
+            <path fill="#93a6b0" d="M10 -9H85V0H10Z" />
+          </g>
         </g>
       ))}
       <g
@@ -160,8 +186,11 @@ export function ErijonFigur({
           fill={rand}
           d="M-81 -501L-55 -386L-61 -342L22 -323H-70L-65 -385Z"
         />
-        <path fill={haut} d="M-26 -627H26L34 -576Q0 -549 -34 -576Z" />
-        <path fill="#c87c60" d="M-27 -623H27L29 -602L-5 -580L-30 -597Z" />
+        <path fill={skin} d="M-26 -627H26L34 -576Q0 -549 -34 -576Z" />
+        <path
+          fill={nacht ? "#18324e" : "#c87c60"}
+          d="M-27 -623H27L29 -602L-5 -580L-30 -597Z"
+        />
         {polo ? (
           <>
             <path
@@ -200,15 +229,15 @@ export function ErijonFigur({
             schulter={s === 1 ? p.armLinksSchulter : p.armRechtsSchulter}
             ellbogen={s === 1 ? p.armLinksEllbogen : p.armRechtsEllbogen}
             farbe={shirt}
-            haut={haut}
+            haut={skin}
             kurzarm={65}
             masse={{ x: 85, y: -536, dicke: 56, oberarm: 130, unterarm: 115 }}
           />
         ))}
         <g
-          transform={`translate(0 -676) rotate(${p.kopfNeigung} 0 90) scale(.74)`}
+          transform={`translate(0 ${sitzend ? -636 : -676}) rotate(${p.kopfNeigung} 0 90) scale(.74)`}
         >
-          <ErijonKopf pose={p} />
+          <ErijonKopf nacht={nacht} pose={p} />
         </g>
       </g>
     </g>

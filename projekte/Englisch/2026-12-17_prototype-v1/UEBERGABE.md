@@ -105,6 +105,19 @@ Drei Fotos wurden lokal abgeglichen. Der neue Entwurf ist [hier](entwuerfe/Figur
 Auf dem Gruppenfoto sind zwei Personen rot eingekreist; **welche davon Erijon ist, ist noch
 nicht geklärt** (nicht raten, nachfragen).
 
+## Labor für Szene 1 und 4
+
+Das [Labor](entwuerfe/labor/README.md) liegt als wiederverwendbares SVG-Set unter
+`video/src/sets/labor/`. In Remotion Studio im Ordner **Labor** und auf dem
+[Kontaktbogen](entwuerfe/labor/Kontaktbogen.png) prüfen. Die Totalen 1.01 und 4.32 teilen
+Kamera und Stuhlposition. Das Nachtgruppenbild zeigt 4.07. Ben und Erijon unterstützen
+`sitzend`, Erijon und Duc haben Nachtfarben für die Laborkleidung. Das Set gleicht die
+unterschiedlichen Koordinatensysteme über den Maßstab aus. Gesichter und Haare bleiben
+unverändert. Die alten Stiltests sind keine Vorlage für die weitere Raumgestaltung.
+
+**Vor der Testszene die Abnahme des Labors abwarten.** Bisher gibt es nur Standbilder
+und steuerbare Requisiten. Der Filmton und die szenische Animation stehen noch aus.
+
 ## 6. Nächste Schritte (in dieser Reihenfolge)
 
 1. **Gruppenbild & Qualitätsbericht mit dem Nutzer abstimmen** (`entwuerfe/gruppenbild/Gruppenbild.png`, `Kopfvergleich.png`, `Alle_Rollen.png`, `qualitaetsbericht.md`):

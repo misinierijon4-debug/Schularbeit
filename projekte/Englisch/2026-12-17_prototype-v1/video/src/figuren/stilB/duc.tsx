@@ -279,15 +279,18 @@ export function DucFigur({
 }) {
   const p = { ...grundPose, ...pose };
   const c = nacht ? ducNacht : ducTag;
-  const k = KLEIDUNG[outfit];
+  const k = nacht && outfit === "vance"
+    ? { oben: "#252545", obenSchatten: "#181934", hose: "#1d1d39", schuh: "#060c19", sohle: "#10192b" }
+    : KLEIDUNG[outfit];
+  const hemd = nacht ? "#6092a8" : "#fff9e8";
   const vance = outfit === "vance";
   const bystander = outfit === "bystander";
   const atem = p.atem * 4;
 
   const uhr = (
     <g transform="translate(0 104)">
-      <rect x={-21} y={-7} width={42} height={14} fill="#e1ae55" />
-      <circle r={11} fill="#fff9e8" />
+      <rect x={-21} y={-7} width={42} height={14} fill={nacht ? "#ae8951" : "#e1ae55"} />
+      <circle r={11} fill={hemd} />
       <path d="M0 -6V0L5 3" stroke="#141824" strokeWidth={2.5} fill="none" />
     </g>
   );
@@ -328,8 +331,8 @@ export function DucFigur({
         )}
         {vance && (
           <>
-            <path d="M-30 -572H30L0 -470Z" fill="#fff9e8" />
-            <path d="M-9 -566H9L5 -546L12 -486L0 -462L-12 -486L-5 -546Z" fill="#be5445" />
+            <path d="M-30 -572H30L0 -470Z" fill={hemd} />
+            <path d="M-9 -566H9L5 -546L12 -486L0 -462L-12 -486L-5 -546Z" fill={nacht ? "#864450" : "#be5445"} />
             {seiten.map((s) => (
               <path
                 key={s}
@@ -357,7 +360,7 @@ export function DucFigur({
         ellbogen={p.armRechtsEllbogen}
         farbe={k.obenSchatten}
         haut={c.haut}
-        manschette={vance ? "#fff9e8" : undefined}
+        manschette={vance ? hemd : undefined}
         kopfHand={bystander ? handy : undefined}
       />
 
@@ -381,7 +384,7 @@ export function DucFigur({
         ellbogen={p.armLinksEllbogen}
         farbe={k.obenSchatten}
         haut={c.haut}
-        manschette={vance ? "#fff9e8" : undefined}
+        manschette={vance ? hemd : undefined}
         kopfHand={vance ? uhr : undefined}
       />
     </g>

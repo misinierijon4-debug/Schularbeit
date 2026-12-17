@@ -1,3 +1,4 @@
+import { LaborOrdner } from "./sets/labor/Studio";
 import { Composition, Folder, Still } from "remotion";
 import { DanielBlatt, DanielKopfBlatt, ZweiBystander } from "./blaetter/DanielBlatt";
 import { DucBlatt, DucImLabor, DucKopfBlatt } from "./blaetter/DucBlatt";
@@ -22,6 +23,7 @@ import { Bild, Vergleich } from "./stile/Bilder";
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      <LaborOrdner />
       <Folder name="Gruppe">
         <Still id="Gruppenbild" component={Gruppenbild} width={1920} height={1080} />
         <Still id="Kopfvergleich" component={Kopfvergleich} width={1920} height={1080} />
