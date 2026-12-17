@@ -1,4 +1,4 @@
-"""Feste Bildrate, ungekürzte Takes. Alle Marken relativ zum Bildanfang des Shots."""
+"""Feste Bildrate, Originaltempo. Alle Marken relativ zum Bildanfang des Shots."""
 import json, csv, re, subprocess as sp, wave
 from pathlib import Path
 import numpy as np
@@ -8,7 +8,7 @@ block=SR//FPS
 audio=Path('public/audio')
 rows=list(csv.DictReader(open('../zeilen.csv',encoding='utf-8-sig'),delimiter=';'))
 lines=[r for r in rows if r['szene']=='3']
-choice='KQV 3bl tDq iyy AKP iep 15D u3T g1c 2A6 krK Mdv HeA T1t'.split()
+choice='KQV 3bl tDq iyy AKP iep 15D u3T g1c 2A6 krK Mdv HeA T1t 3uc gCT 64P keA cJx Ezb BAA iEj SCj'.split()
 pre={1:120,2:14,3:9,8:32,10:21,11:6,12:58,13:2,14:4,15:7,16:2,17:11,18:7,19:18,20:15,21:11,22:12,23:28}
 post={1:20,2:18,3:31,4:26,5:14,6:16,7:21,8:23,9:12,10:22,11:6,12:6,13:6,14:6,15:24,16:5,17:12,18:22,19:0,20:18,21:25,22:0,23:60}
 silent={4:100,5:150,6:90,7:180,8:180,23:90,25:120,26:60,27:100,30:148}
@@ -27,6 +27,12 @@ def take(n,row):
     duration=float(sp.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',mp3]))
     a=np.frombuffer(sp.check_output(['ffmpeg','-loglevel','error','-i',mp3,'-ar',str(SR),'-ac','1','-f','f32le','-']),dtype='<f4').copy()
     assert abs(duration-len(a)/SR)<.1
+    # Hörkontrolle: vorgeschobene Wiederholung von "You do not" bzw. "You".
+    cut={2:1.64,4:.405}.get(n,0)
+    a=a[round(cut*SR):]
+    for w in words:
+        w['start']-=cut
+        w['end']-=cut
     a=np.pad(a,(0,-len(a)%block))
     rms=np.sqrt(np.mean(a.reshape(-1,block)**2,axis=1))
     voice=np.percentile(rms,90)

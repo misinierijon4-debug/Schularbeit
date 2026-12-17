@@ -345,6 +345,7 @@ export function InsertHandBank({ licht = 0, abstand=0 }: { licht?: number, absta
 }
 
 export type HandgelenkProps = {
+  griff?:number; fall?:number;
   licht?: number;
   /** Optionaler eigener Hintergrund (z. B. für Labor in Shot 1.13) */
   hintergrund?: React.ReactNode;
@@ -377,7 +378,7 @@ export function InsertHandgelenk({
   hautSchatten = "#d5886d",
   greiferHaut = "#e9ac86",
   greiferSchatten = "#c87c60",
-  gegenstand = "handy",
+  gegenstand = "handy", griff=1, fall=.64,
 }: HandgelenkProps) {
   const p = parkPalette(licht);
   const t = clamp01(licht);
@@ -396,7 +397,7 @@ export function InsertHandgelenk({
       )}
 
       {/* === EBENE 1: HINTERE TEILE VON V-1s GRIFF (Daumenbasis hinter dem Handgelenk) === */}
-      <g transform="translate(1070 430) rotate(36)">
+      <g transform={`translate(${1070-900*(1-griff)} ${430+120*(1-griff)}) rotate(36)`}>
         <path
           d="M-92 -106L62 -108Q90 -106 90 -84Q90 -64 62 -64L-92 -66Z"
           fill={greiferSchatten}
@@ -495,7 +496,7 @@ export function InsertHandgelenk({
 
       {/* === EBENE 3: FALLENDES HANDY (rutscht aus Felix' gespreizten Fingern nach unten) === */}
       {gegenstand === "handy" && (
-        <g transform="translate(838 914) rotate(22)">
+        <g transform={`translate(${901-99*fall} ${663+745*fall*fall}) rotate(${34-56*fall})`}>
           <rect x="-56" y="-116" width="140" height="250" rx="22" fill={p.schatten} opacity="0.28" />
           <rect x="-66" y="-130" width="140" height="252" rx="22" fill="#2a3548" />
           <rect x="-74" y="-134" width="138" height="252" rx="22" fill="#141824" />
@@ -520,6 +521,8 @@ export function InsertHandgelenk({
       )}
       {typeof gegenstand !== "string" && gegenstand}
 
+      {gegenstand==="handy"&&<g transform="translate(1070 430) rotate(36)"><g transform={`rotate(${(1-Math.min(1,fall*4))*-61} -78 148)`}><path d="M-76 144Q-124 176 -152 228Q-166 254 -142 268Q-118 280 -100 248L-66 206Z" fill={hautFarbe}/></g></g>}
+      <g transform={`translate(${-900*(1-griff)} ${120*(1-griff)})`}>
       {/* === EBENE 4: V-1s NACKTER ARM VON LINKS & NAHTLOSER GRIFF UMS HANDGELENK === */}
       {/* 4a. Ein durchgehender Unterarm + Handrücken: läuft exakt an die Knöchellinie (1046,329)->(963,441) */}
       <g>
@@ -573,7 +576,7 @@ export function InsertHandgelenk({
           fill={greiferSchatten}
           opacity="0.4"
         />
-      </g>
+      </g></g>
 
       {t > 0 && (
         <rect x="-200" y="-100" width="2320" height="1280" fill={p.stimmung} opacity={t * 0.2} />
@@ -587,13 +590,14 @@ export function InsertHandgelenk({
  * Niedriger Horizont und asymmetrische Bäume links (wie im Parkset) erzeugen eine echte Untersicht.
  */
 export function V1VonUnten({
+  hub=1,
   licht = 1,
   sonnenstand = 0.8,
   pose,
 }: {
   licht?: number;
   sonnenstand?: number;
-  pose?: Partial<Pose>;
+  pose?: Partial<Pose>; hub?:number;
 }) {
   const p = parkPalette(licht);
   const t = clamp01(licht);
@@ -650,7 +654,7 @@ export function V1VonUnten({
       <rect x="440" y="1022" width="1040" height="62" fill={p.bankHolzTief} />
 
       {/* V-1 steht vollkommen aufrecht, ragt groß in den kalten Himmel */}
-      <g transform="translate(960 1835) scale(2.14)">
+      <g transform={`translate(960 ${1835+578*(1-hub)}) scale(2.14)`}>
         <ErijonFigur
           pose={{
             ...mimik.kalt,

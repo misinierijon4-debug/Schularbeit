@@ -358,6 +358,7 @@ export function VorderBaum({
         d="M312 0H344L336 460Q344 742 366 956L334 960Q318 740 314 456Z"
         fill={p.stammTief}
       />
+      <g transform="translate(0 -126)">
       {/* Großer Ast nach rechts oben ins Bild */}
       <path
         d="M326 248Q455 190 618 118L630 144Q465 232 332 308Z"
@@ -390,6 +391,6 @@ export function VorderBaum({
         d="M558 124Q606 72 694 68Q752 68 784 106Q716 138 624 142Z"
         fill={p.laubVornHell}
       />
-    </g>
+    </g></g>
   );
 }
