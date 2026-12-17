@@ -1,0 +1,194 @@
+{
+  "lab_room_tone": {
+    "file": "public/audio/sfx/lab_room_tone.mp3",
+    "duration_seconds": 22.0,
+    "prompt_influence": 0.45,
+    "prompt": "Subtle night laboratory room tone, deep quiet electrical transformer hum, faint distant server rack ventilation and dark empty room air, moody thriller ambience, very steady and clean, no music, no voices",
+    "bytes": 353218,
+    "generated_at": "2026-12-17T21:38:01Z"
+  },
+  "terminal_keyclicks": {
+    "file": "public/audio/sfx/terminal_keyclicks.mp3",
+    "duration_seconds": 4.0,
+    "prompt_influence": 0.55,
+    "prompt": "Series of clean crisp mechanical computer keyboard key clicks and spacebar press in a quiet dark room, close microphone, dry distinct separated keystrokes, no music, no voices",
+    "bytes": 65244,
+    "generated_at": "2026-12-17T21:38:04Z"
+  },
+  "book_slam_desk": {
+    "file": "public/audio/sfx/book_slam_desk.mp3",
+    "duration_seconds": 2.5,
+    "prompt_influence": 0.55,
+    "prompt": "Heavy worn hardcover book slammed hard onto a solid metal and glass laboratory desk, sharp flat slap with slight desk rattle and metal desk lamp wobble vibration, close foley, no voices",
+    "bytes": 40585,
+    "generated_at": "2026-12-17T21:38:05Z"
+  },
+  "paper_rustle_turn": {
+    "file": "public/audio/sfx/paper_rustle_turn.mp3",
+    "duration_seconds": 3.5,
+    "prompt_influence": 0.5,
+    "prompt": "Crisp paper contract pages rustling softly in hands followed by sudden startled clothing movement and quick shoe pivot on a smooth laboratory floor, realistic close foley, no voices",
+    "bytes": 56885,
+    "generated_at": "2026-12-17T21:38:07Z"
+  },
+  "footsteps_lab_slow": {
+    "file": "public/audio/sfx/footsteps_lab_slow.mp3",
+    "duration_seconds": 6.0,
+    "prompt_influence": 0.55,
+    "prompt": "Slow deliberate individual leather shoe footsteps on a hard smooth laboratory tile floor, clear heel toe impacts with subtle room resonance, distinct pauses between steps, quiet room, no voices",
+    "bytes": 97009,
+    "generated_at": "2026-12-17T21:38:09Z"
+  },
+  "phone_grab": {
+    "file": "public/audio/sfx/phone_grab.mp3",
+    "duration_seconds": 1.8,
+    "prompt_influence": 0.55,
+    "prompt": "Smartphone quickly snatched from a hand, subtle sleeve fabric brush and crisp plastic hand contact, close foley in a quiet room, no voices",
+    "bytes": 29300,
+    "generated_at": "2026-12-17T21:38:10Z"
+  },
+  "phone_place_desk": {
+    "file": "public/audio/sfx/phone_place_desk.mp3",
+    "duration_seconds": 1.8,
+    "prompt_influence": 0.6,
+    "prompt": "Smartphone placed firmly flat onto a hard smooth metal and glass laboratory desk surface, single crisp solid tap and settle, close dry foley, no voices",
+    "bytes": 29300,
+    "generated_at": "2026-12-17T21:38:11Z"
+  },
+  "v2_boot_hum": {
+    "file": "public/audio/sfx/v2_boot_hum.mp3",
+    "duration_seconds": 5.0,
+    "prompt_influence": 0.5,
+    "prompt": "Small electronic prototype hardware powering up, soft rising low frequency electrical hum and gentle subtle digital processor initialization tone, realistic dark laboratory equipment, restrained, no music",
+    "bytes": 81127,
+    "generated_at": "2026-12-17T21:38:12Z"
+  },
+  "v2_led_pulse": {
+    "file": "public/audio/sfx/v2_led_pulse.mp3",
+    "duration_seconds": 2.2,
+    "prompt_influence": 0.55,
+    "prompt": "Single soft subtle electronic heartbeat pulse from a glowing hardware indicator LED, gentle warm low resonant double thump, intimate quiet lab room, minimal and delicate, no music",
+    "bytes": 36405,
+    "generated_at": "2026-12-17T21:38:14Z"
+  },
+  "cable_touch_rustle": {
+    "file": "public/audio/sfx/cable_touch_rustle.mp3",
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.55,
+    "prompt": "Fingers nervously gripping a thick rubber power cable plugged into an electronics box, subtle rubber squeak and tense plastic connector creak, extreme close foley, no voices",
+    "bytes": 33061,
+    "generated_at": "2026-12-17T21:38:15Z"
+  },
+  "cable_rip_spark": {
+    "file": "public/audio/sfx/cable_rip_spark.mp3",
+    "duration_seconds": 2.5,
+    "prompt_influence": 0.6,
+    "prompt": "Thick power cable violently yanked out of a metal electronics socket, crisp plug tug followed immediately by a sharp electric arc spark snap and brief dying crackle, close intense foley, no voices",
+    "bytes": 40585,
+    "generated_at": "2026-12-17T21:38:16Z"
+  },
+  "v2_power_drop": {
+    "file": "public/audio/sfx/v2_power_drop.mp3",
+    "duration_seconds": 1.8,
+    "prompt_influence": 0.55,
+    "prompt": "Small electronic hardware box abruptly losing power, brief subtle relay click and faint dying electrical capacitor droop fading rapidly to complete silence, close foley",
+    "bytes": 29300,
+    "generated_at": "2026-12-17T21:38:17Z"
+  },
+  "chair_shove_creak": {
+    "file": "public/audio/sfx/chair_shove_creak.mp3",
+    "duration_seconds": 3.0,
+    "prompt_influence": 0.55,
+    "prompt": "Person forcefully pushed down into a heavy padded leather office swivel chair, quick fabric grab followed by heavy thud into seat cushion and metallic chair spring creak, realistic foley, no voices",
+    "bytes": 48944,
+    "generated_at": "2026-12-17T21:38:19Z"
+  },
+  "jacket_strip_cloth": {
+    "file": "public/audio/sfx/jacket_strip_cloth.mp3",
+    "duration_seconds": 3.0,
+    "prompt_influence": 0.55,
+    "prompt": "Tailored wool suit blazer smoothly pulled and slid off shoulders, crisp heavy cloth rustle and tailored fabric friction, close quiet room foley, no voices",
+    "bytes": 48944,
+    "generated_at": "2026-12-17T21:38:20Z"
+  },
+  "lapel_brush": {
+    "file": "public/audio/sfx/lapel_brush.mp3",
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.55,
+    "prompt": "Hands briefly smoothing and adjusting crisp wool suit jacket lapels, two neat soft fabric tugs, close quiet studio foley, no voices",
+    "bytes": 33061,
+    "generated_at": "2026-12-17T21:38:21Z"
+  },
+  "ragged_breath_gasp": {
+    "file": "public/audio/sfx/ragged_breath_gasp.mp3",
+    "duration_seconds": 3.0,
+    "prompt_influence": 0.65,
+    "prompt": "Very quiet voiceless nervous breathing in a silent dark room, two faint shaky shallow inhalations and soft trembling air exhales through an open dry mouth, purely air sound, zero voice, no groan, no scream, no words, intimate close microphone foley",
+    "bytes": 48944,
+    "generated_at": "2026-12-17T21:41:26Z"
+  },
+  "laptop_lift": {
+    "file": "public/audio/sfx/laptop_lift.mp3",
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.55,
+    "prompt": "Aluminum laptop lifted up off a smooth metal desk with subtle rubber feet release and light chassis handling click, close quiet room foley, no voices",
+    "bytes": 33061,
+    "generated_at": "2026-12-17T21:38:23Z"
+  },
+  "enter_key_confirm": {
+    "file": "public/audio/sfx/enter_key_confirm.mp3",
+    "duration_seconds": 1.8,
+    "prompt_influence": 0.6,
+    "prompt": "Single deliberate firm mechanical keyboard Enter key press down and crisp switch click release, followed by a very faint cold low terminal confirmation blip, extreme close up foley",
+    "bytes": 29300,
+    "generated_at": "2026-12-17T21:38:25Z"
+  },
+  "power_outage_blackout": {
+    "file": "public/audio/sfx/power_outage_blackout.mp3",
+    "duration_seconds": 5.0,
+    "prompt_influence": 0.6,
+    "prompt": "Sudden heavy electrical circuit breaker clunk tripping off laboratory power, desk lamp buzzing out and deep industrial electrical grid transformer winding down slowly into dark heavy silence, realistic thriller sound effect",
+    "bytes": 81127,
+    "generated_at": "2026-12-17T21:38:26Z"
+  },
+  "distant_city_sirens": {
+    "file": "public/audio/sfx/distant_city_sirens.mp3",
+    "duration_seconds": 6.0,
+    "prompt_influence": 0.55,
+    "prompt": "Very distant muffled city emergency police and ambulance sirens echoing faintly far away outside thick concrete building walls at night, eerie quiet aftermath, subtle atmospheric",
+    "bytes": 97009,
+    "generated_at": "2026-12-17T21:38:28Z"
+  },
+  "footsteps_run_escape": {
+    "file": "public/audio/sfx/footsteps_run_escape.mp3",
+    "duration_seconds": 5.0,
+    "prompt_influence": 0.55,
+    "prompt": "Urgent hurried footsteps of two people rushing across a hard smooth laboratory tile floor toward a doorway, quick shoe scuffs and rapid steps receding slightly into room depth, realistic thriller foley, no voices",
+    "bytes": 81127,
+    "generated_at": "2026-12-17T21:38:29Z"
+  },
+  "lab_door_open": {
+    "file": "public/audio/sfx/lab_door_open.mp3",
+    "duration_seconds": 2.2,
+    "prompt_influence": 0.6,
+    "prompt": "Heavy metallic laboratory sliding door quickly rolled open along an overhead metal rail with mechanical latch release and hollow metal slide, medium room distance, no voices",
+    "bytes": 36405,
+    "generated_at": "2026-12-17T21:38:31Z"
+  },
+  "lab_door_slam": {
+    "file": "public/audio/sfx/lab_door_slam.mp3",
+    "duration_seconds": 2.5,
+    "prompt_influence": 0.6,
+    "prompt": "Heavy metallic laboratory sliding door slammed shut hard along its metal track with a solid heavy thud, firm latch lock and brief dark room reverberation, medium distance, no voices",
+    "bytes": 40585,
+    "generated_at": "2026-12-17T21:38:32Z"
+  },
+  "laptop_lid_close": {
+    "file": "public/audio/sfx/laptop_lid_close.mp3",
+    "duration_seconds": 1.8,
+    "prompt_influence": 0.6,
+    "prompt": "Sleek aluminum laptop screen lid firmly shut closed with a single crisp damped magnetic snap into complete silence, close dry foley, no voices",
+    "bytes": 29300,
+    "generated_at": "2026-12-17T21:38:33Z"
+  }
+}

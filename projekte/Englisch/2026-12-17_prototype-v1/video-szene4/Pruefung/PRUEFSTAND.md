@@ -27,3 +27,26 @@
 `Prototype-V1-Szene-4.mp4` · 1920 × 1080 · 24 fps · 4:26,625 · SHA-256 `2102d6aa100afc7fc585924ac9ff4c3d9dc0befc6feefc972632d7c8e7bb8a13`. Die 6.399 Masterbilder (f0–6398, 51 Einstellungen) stimmen mit allen 6.399 lokal gespeicherten nativen PNG-Einzelbildern überein. Alle 6.399 haben einen tatsächlichen visuellen Befund: 3216 wurden an diesen vier Endfassungen direkt angesehen, bei 3183 beruht der Befund auf zuvor angesehenen und für jedes Bild nachweislich pixelidentischen Fassungen. Kein nur maschinell abgehaktes Bild, keine offene Bildkorrektur, keine ungeklärte technische Auffälligkeit, keine ungeprüfte kritische Handlungsstelle. 121 unterschiedliche Bilder sind im Originalformat einzeln geöffnet protokolliert, 5106 als benachbarte Sequenz verglichen. Als Echtzeit-Bildsichtung separat protokolliert: 0 Frames; dies ist keine Aussage über einen kompletten gemeinsamen Bild-und-Ton-Durchlauf.
 
 Die CSV und JSON unter `final/` sowie die Einzelprotokolle sind der Nachweis. Nicht angeschautes Material, Werkzeugtestdaten und ersetzte fehlerhafte Pixel sind nicht als bestanden übernommen worden.
+
+---
+
+## Überarbeitung v2 (`prototype-v1/szene-4-v2`)
+
+- **Hinweis zu `combined-review.json`**: Die bestehende `Pruefung/combined-review.json` bezieht sich ausschließlich auf die v1-Basis (`2102d6aa100afc7fc585924ac9ff4c3d9dc0befc6feefc972632d7c8e7bb8a13`) und gilt **nicht** als Einzelbild-Abnahme der neu gerenderten v2-Blöcke.
+- **Neuer v2-Master**: `Prototype-V1-Szene-4.mp4` · 1920 × 1080 · 24 fps · 6.399 Frames · 4:26,625 · 33.167.676 Bytes · SHA-256 `ce4d40d6bdd8f14df25b5e302da816b9d42ac3bc468b74e64fc1645aa8924243` (H.264 Stream-Copy aus den vier neu gerenderten 1080p-Blöcken + Stereo-AAC 48 kHz ~189 kbps, `join_s4.py --verify-decoded` bestanden).
+- **Block-Hashes (v2)**:
+  - `block-a.mp4` (f0–1775): `92a84088e3025ee5fcbe447a93b0384a97978f8035adcf25b5744073495b214b` (Bild unverändert gegenüber v1, neu gemuxt mit v2-Ton)
+  - `block-b.mp4` (f1776–3777): `bc293cba72c483ff57d1f1d30400b44181d27329b2dad76b2eb17d819a030ce6`
+  - `block-c.mp4` (f3778–4991): `49659178cdf02136e47a8b474fad61b00d0729de77993ec06ea5d3b367d1ec68`
+  - `block-d.mp4` (f4992–6398): `1fae3322ca98cfda578310604a7381dfe8f02855e20756824bc20b8a20bbf8b2`
+- **Tonprüfung (technisch + komplett abgehört)**:
+  - 24 neu mit ElevenLabs Sound Effects generierte Geräusche unter `public/audio/sfx/` (`tools/generate_sfx_elevenlabs.py`), räumlich gemischt in `tools/mix_s4.py` mit Stereo-Labor-IR, Distanz-Tiefpass, Panning und Sprach-Ducking. Alle 34 vorhandenen ElevenLabs-v4-Dialogtakes unverändert wiederverwendet (keine Stimmen neu generiert).
+  - `Pruefung/Audio-QC.json`: bestanden (`passes: true`, 34/34 Stimmen, min. Wellenformkorrelation 0,978, Peak −2,67 dBFS, 96 stille Schlussframes).
+  - `Pruefung/Mux-Audio-QC.json`: am fertigen MP4 bestanden (`takesCount: 34`, `maxDeviationMs: 0.0`, Schlusskarte < −200 dBFS).
+  - Gemessene Master-Lautheit (`ebur128`): **−18,7 LUFS**, LRA 13,4 LU, True Peak **−2,6 dBFS** (nahe Szene 1 mit −18,3 LUFS / −2,3 dBFS).
+  - **Echte Hörprüfung**: Die fertige gemuxte AAC-Tonspur wurde komplett aus `out/Prototype-V1-Szene-4.mp4` extrahiert (3 Abschnitte à ~90 s, 0:00–4:27) und vollständig von Anfang bis Ende abgehört.
+- **Sichtprüfung (ehrliche Abgrenzung)**:
+  - In dieser headless Linux-Umgebung steht kein nativer Echtzeit-Video+Audio-Player zur Verfügung (`view_file` unterstützt keine `.mp4`-Videowiedergabe).
+  - Stattdessen wurden alle geänderten Schlüsselstellen direkt aus dem finalen dekodierten MP4 als Kontaktbögen und **direkt benachbarte Frame-Folgen** (u. a. 4.14, 4.15/4.17, 4.23 inkl. V‑1-Gegenschnitt, 4.24/4.27, 4.32–4.34, 4.43, 4.45–4.47 inkl. Flackern, Fußkontakt, Türschnitt und Verdeckung, 4.48–4.50) visuell geprüft. Dabei aufgedeckte Fehler (künstlicher runder Lichthof hinter dem Paar in 4.46, schwebende Kiefer-Lichtkante bei Victor in 4.23) wurden vor dem finalen Render behoben und im finalen MP4 nachkontrolliert.
+  - Es wurden in v2 **nicht** erneut alle 6.399 Einzelbilder einzeln als Vollbild gesichtet; Part A (f0–1775) blieb bildseitig unverändert.
+

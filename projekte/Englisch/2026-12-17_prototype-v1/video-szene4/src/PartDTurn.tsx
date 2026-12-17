@@ -28,7 +28,7 @@ function V1Speech({pose}:{pose:BenPose}){
  </g>;
 }
 const hairRefl='M-91 -78Q-86 -106 -56 -103Q-78 -98 -91 -78ZM-54 -111Q-31 -133 -5 -119Q-33 -121 -54 -111ZM16 -107Q44 -128 63 -102Q43 -115 16 -107ZM69 -98Q93 -98 93 -76Q86 -91 69 -98Z';
-function Turned({src,who,pose,dark}:{src:El,who:'v1'|'ben',pose:BenPose,dark:boolean}){
+function Turned({src,who,pose,dark,expressive=false}:{src:El,who:'v1'|'ben',pose:BenPose,dark:boolean,expressive?:boolean}){
  const V=who==='v1',native=els(src.props.children);
  const findMouth=(g:El)=>els(g.props.children).find(e=>String(e.props.transform??'').startsWith('translate(0 6'));
  const fi=native.findIndex(z=>z.type==='g'&&findMouth(z));
@@ -36,7 +36,8 @@ function Turned({src,who,pose,dark}:{src:El,who:'v1'|'ben',pose:BenPose,dark:boo
  const face=els(native[fi].props.children),mo=findMouth(native[fi]);
  const yaw=clamp((pose.kopfDrehung??0)*1.36,-1,1),t=Math.abs(yaw),s=yaw<0?-1:1;
  const w=V?70:76,near=-w-3*t,far=w-7*t,chin=28*t,rad=between(V?22:17,14,t),h=V?105:108;
- const skin=V?(dark?'#326376':'#356980'):(dark?'#36647b':'#3b6d84'),sh=V?'#20475d':'#23465d',under=dark?'#58939a':'#5c8e91',ink='#101e30';
+ // Slightly richer laptop cyan under-light in dark shots so faces and eyes stay readable on phone screens.
+ const skin=V?(dark?'#3a7085':'#356980'):(dark?'#3e728b':'#3b6d84'),sh=V?'#20475d':'#23465d',under=dark?'#78bcc2':'#5c8e91',ink='#101e30';
  const outline=`M${near+1} -71Q0 -102 ${far-5} -67Q${far+3} -46 ${far} -15L${far-1} 11Q${far+2*t} 20 ${far+3*t} 25Q${far+6*t} 32 ${far-1} 38L${far-3-t} 52Q${far-3-3*t} 67 ${far-13} 78Q${chin+rad+6} ${h-2} ${chin+rad} ${h}Q${chin+1} ${h+3} ${chin-rad} ${h-1}Q${-35+10*t} ${h-8} ${near+12} 64Q${near+1} 40 ${near} 13Z`;
  const ear=(i:number)=>{
   const sign=i===0?-1:1,farEar=sign===s,old=sign*(V?72:76),dest=old*(1-.12*t)-s*10*t;
@@ -60,7 +61,8 @@ function Turned({src,who,pose,dark}:{src:El,who:'v1'|'ben',pose:BenPose,dark:boo
     {/* Thicker near cheek, slimmer receding jaw. Light follows the lower plane rather than tracing a fluorescent beard. */}
     <path d={`M${near} -47Q${near+6} -34 ${near+17} -26L${near+18} 17Q${near+13} 40 ${near+25} 59Q${near+33} 75 ${chin-rad-3} ${h-4}Q${near+23} 87 ${near+12} 64Q${near+1} 40 ${near} 13Z`} fill={sh}/>
     <path d={`M${far-2} 42Q${far-3} 65 ${far-14} 78Q${chin+rad+5} ${h-1} ${chin+rad} ${h}Q${chin+2} ${h+3} ${chin-rad} ${h-1}L${chin-rad-5} ${h-4}Q${chin-1} ${h} ${chin+rad-1} ${h-4}Q${far-11} 76 ${far-2} 42Z`} fill={under}/>
-    {t>.15&&<path d={`M${-8+t*4} 27Q${6+t*3} 24 ${14+t*7} 19Q${6+t*6} 29 ${-6+t*3} 31Z`} fill={dark?'#437789':'#4d7b87'}/>}
+    {dark&&<path d={`M${far-3} 14Q${far+1} 26 ${far-2} 42L${far-14} 78Q${chin+rad} ${h-3} ${chin-rad+8} ${h-5}Q${far-18} 60 ${far-10} 26Z`} fill="#63aab3" fillOpacity=".24"/>}
+    {t>.15&&<path d={`M${-8+t*4} 27Q${6+t*3} 24 ${14+t*7} 19Q${6+t*6} 29 ${-6+t*3} 31Z`} fill={dark?'#568fa0':'#4d7b87'}/>}
    </>)}
    {eyes}
    {turnShape(<g transform={`translate(${nose} 0)`}>
@@ -68,15 +70,15 @@ function Turned({src,who,pose,dark}:{src:El,who:'v1'|'ben',pose:BenPose,dark:boo
     <path d={`M${1+7*t} 37Q${4+9*t} 34 ${8+10*t} 38L${4+9*t} 40Z`} fill={ink}/>
     <path d={`M${10+12*t} 33L${15+12*t} 32Q${17+12*t} 35 ${10+12*t} 37Z`} fill={under}/>
    </g>)}
-   <g transform={`translate(${yaw*29} 0) scale(${1-.19*t} 1)`}>{V?<V1Speech pose={pose}/>:mo}</g>
+   <g transform={`translate(${yaw*29} 0) scale(${1-.19*t} 1)`}>{V&&!expressive?<V1Speech pose={pose}/>:mo}</g>
    <g transform={hairTrans}>{V?<>
-      {native.slice(fi+1).map((el,i)=><g key={i} transform={i>=3?`translate(${yaw*10} 0)`:undefined}>{i===2?<path fill={dark?'#3b5f6c':'#a97b58'} d={hairRefl}/>:el}</g>)}
+      {native.slice(fi+1).map((el,i)=><g key={i} transform={i>=3?`translate(${yaw*10} 0)`:undefined}>{i===2?<path fill={dark?'#4b7785':'#a97b58'} d={hairRefl}/>:el}</g>)}
     </>:native.slice(fi+1)}</g>
  </g>
 }
-export function ErijonD({pose,dark=false}:{pose:BenPose,dark?:boolean}){
+export function ErijonD({pose,dark=false,expressive=false}:{pose:BenPose,dark?:boolean,expressive?:boolean}){
  const src=ErijonKopf({nacht:true,licht:(pose.augenOffen??1)>.215,pose:{...pose,blickX:(pose.blickX??0)*.83},locke:(pose.kopfNeigung??0)*.2}) as El;
- return <Turned who="v1" src={src} pose={pose} dark={dark}/>;
+ return <Turned who="v1" src={src} pose={pose} dark={dark} expressive={expressive}/>;
 }
 export function BenD({pose,dark=false}:{pose:BenPose,dark?:boolean}){
  const src=BenKopf({nacht:true,pose:{...pose,blickX:(pose.blickX??0)*.81}}) as El;

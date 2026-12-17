@@ -30,10 +30,12 @@ function MacroKey({x,y,w=182,hot=false,press=0}:{x:number,y:number,w?:number,hot
 export function FingerD({p}:{p:number}){
  // Index approaches, pad meets the cap, then fingertip and cap compress together. The curled fingers stay above the keys.
  const touch=ease(.10,.62,p),press=ease(.62,.72,p),tipY=727-94*(1-touch)+14*press;
+ const glow=ease(.60,.72,p)*(1-.55*ease(.78,1,p));
  return <S><path fill="#101b29" d="M0 0H1920V1080H0Z"/><path fill="#132f3d" d="M0 0H1920V304L0 537Z"/><path fill="#243f4e" d="M0 410L1920 185V229L0 478Z"/><path fill="#0a1826" d="M0 509L1920 297V349L0 566Z"/><path fill="#304758" d="M0 601L1920 407V1080H0Z"/>
  <g transform="rotate(-4 960 740)">
   {[0,1,2,3].map(r=><g key={r} opacity={r===2?1:.75}>{Array.from({length:11},(_,i)=>r===2&&i===5?null:<MacroKey key={i} x={-220+i*209+(3-r)*83} y={557+r*107}/>)}</g>)}
   <MacroKey x={889} y={770} w={234} hot press={press}/>
+  {glow>.01&&<path d={`M886 ${772+press*14}L934 ${710+press*14}H1156L1124 ${772+press*14}Z`} fill="#7cf7e4" fillOpacity={glow*.24}/>}
  </g>
  <g transform={`translate(992 ${tipY}) rotate(${-2+2*touch} 9 -4)`}>
  <path d="M397 -325Q484 -416 585 -437L1190 -723L1190 -471L655 -319Q554 -303 477 -222Z" fill="#28536b"/>

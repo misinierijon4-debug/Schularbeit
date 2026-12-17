@@ -4,6 +4,8 @@ import {Lewis} from "./figuren/Lewis";
 import {ErijonFigur,ErijonKopf} from "./figuren/stilB/erijon";
 import {DucFigur} from "./figuren/stilB/duc";
 import {Arm} from "./figuren/stilB/teile";
+import {ErijonD,BenD} from "./PartDTurn";
+import {PartAYaw} from "./PartAPlayers";
 
 export type P={x:number;y:number};
 export const pt=(x:number,y:number):P=>({x,y});
@@ -37,8 +39,8 @@ function wash(node:React.ReactNode,change:(element:InnerEl)=>React.ReactNode|und
   // Keep the hierarchy (and all model-space rotations); replace the one working arm only.
   return React.cloneElement(e,{},React.Children.map(e.props.children,c=>wash(c,change)));
 }
-export function ActorB({who,x,y,k,pose={},workingArm=false,rim=0,halfLight=0,curl=0}:{
-  who:Actor;x:number;y:number;k:number;pose?:BenPose;workingArm?:boolean;rim?:number;halfLight?:number;curl?:number;
+export function ActorB({who,x,y,k,pose={},workingArm=false,rim=0,halfLight=0,curl=0,yaw=0,turned=false}:{
+  who:Actor;x:number;y:number;k:number;pose?:BenPose;workingArm?:boolean;rim?:number;halfLight?:number;curl?:number;yaw?:number;turned?:boolean;
 }){
   let element:React.ReactNode;
   if(who==="v1")element=ErijonFigur({pose,nacht:true,licht:true,locke:curl});
@@ -48,23 +50,36 @@ export function ActorB({who,x,y,k,pose={},workingArm=false,rim=0,halfLight=0,cur
     const wrap=(who==="victor"?Ben({pose,nacht:true,outfit:"blazer"}):Lewis({pose,nacht:true,rolle:"assistant"})) as InnerEl;
     element=<>{wrap.props.children}</>;
   }
-  return <g transform={`translate(${x} ${y}) scale(${k})`}>
-    {wash(element,e=>{
-      if(workingArm&&((who==="v1"&&e.type===Arm&&e.props.seite===-1)||(who==="vance"&&e.type===Arm&&e.props.seite===1)||
-        (who==="assistant"&&e.type==="g"&&e.props.transform==="translate(108 -656)")))return null;
-      if(who==="victor"&&e.type===BenKopf&&halfLight>0) return <>{e}
-        <g opacity={Math.min(1,halfLight)}>
+  const content=wash(element,e=>{
+    if(workingArm&&((who==="v1"&&e.type===Arm&&e.props.seite===-1)||(who==="vance"&&e.type===Arm&&e.props.seite===1)||
+      (who==="assistant"&&e.type==="g"&&e.props.transform==="translate(108 -656)")))return null;
+    if(who==="victor"&&e.type===BenKopf){
+      const head=turned?<BenD pose={pose}/>:e;
+      if(halfLight>0){
+        const kShift=turned?(pose.kopfDrehung??0)*18:0;
+        const tAmt=turned?Math.min(1,Math.abs((pose.kopfDrehung??0)*1.36)):0;
+        return <>{head}
+        <g opacity={Math.min(1,halfLight)} transform={turned?`translate(${kShift} 0) scale(${1-.10*tAmt} 1)`:undefined}>
           <path d="M-72 -63Q-37 -85 16 -62L5 -32L3 -8L-5 15L-7 31L-13 38L-2 42L-5 57L-1 67L-12 77L-16 106Q-39 101 -57 82Q-70 66 -75 27Z" fill="#060c21" opacity=".32"/>
-          <path d="M69 68Q60 88 41 99L27 105L36 97Q60 85 69 68ZM78 -2Q85 0 82 12L78 21L80 8Z" fill="#d2a16b" opacity=".55"/>
+          {(!turned||tAmt<.35)&&<path d="M69 68Q60 88 41 99L27 105L36 97Q60 85 69 68ZM78 -2Q85 0 82 12L78 21L80 8Z" fill="#d2a16b" opacity={.55*(1-tAmt)}/>}
         </g></>;
-      if(who==="v1"&&e.type===ErijonKopf&&rim>0)return <>{e}
+      }
+      return turned?head:undefined;
+    }
+    if(who==="v1"&&e.type===ErijonKopf){
+      const head=turned?<ErijonD pose={pose} expressive/>:e;
+      if(rim>0)return <>{head}
         <g fill="#c6ffeb" opacity={rim*.62}>
           <path d="M-46 60Q-35 77 -20 88L-7 94L-13 94L-28 86Z"/>
           <path d="M31 25L49 17L45 22Z"/>
           <path d="M-53 -48Q-47 -48 -42 -55L-46 -47Z"/>
         </g></>;
-      return undefined;
-    })}
+      return turned?head:undefined;
+    }
+    return undefined;
+  });
+  return <g transform={`translate(${x} ${y}) scale(${k})`}>
+    {Math.abs(yaw)>=.12?<PartAYaw yaw={yaw}>{content}</PartAYaw>:content}
   </g>;
 }
 

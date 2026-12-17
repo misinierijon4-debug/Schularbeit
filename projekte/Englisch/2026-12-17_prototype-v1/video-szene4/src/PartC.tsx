@@ -49,10 +49,12 @@ function SocketBeat({f,n}:{f:number;n:number}){
      <path d="M-23 -4Q-14 3 -2 6L-4 7Q-15 5 -20 2Z" fill="#213e57"/>
    </g>
    {f>=7&&f<=10&&<g opacity={burst} transform="translate(1697 614)" fill="#f3c477">
-    <path d="M-1 -2L-5 -13L2 -6Z M3 -2L14 -9L8 -2Z M3 3L13 7L5 6Z"/><circle r="2.4" fill="#fff5c6"/>
+    <circle r="13" fill="#7cf7e4" fillOpacity={burst*.28}/>
+    <path d="M-1 -2L-6 -16L2 -6Z M3 -2L17 -11L8 -2Z M3 3L15 9L5 6Z M-4 2L-12 7L-4 5Z"/>
+    <circle r="3.4" fill="#fff9d6"/>
    </g>}
  </g>;
- return <NightLab {...dead} x={1680-3*recoil} y={607+1.6*recoil} zoom={6.6+.06*rel} led={.86} display={<PartBMonitor state="sync" progress={1} frame={f}/>} foreground={<><CPhone/>{hand}</>}/>;
+ return <NightLab {...dead} x={1680-4.2*recoil} y={607+2.2*recoil} zoom={6.6+.09*rel+.06*recoil} led={f>=8?.25:.86} display={<PartBMonitor state="sync" progress={1} frame={f}/>} foreground={<><CPhone/>{hand}</>}/>;
 }
 function LedBeat({f,n}:{f:number;n:number}){
  const t=f/(n-1),a=keys(t,[0,.86],[.17,1],[.28,.66],[.395,.2],[.44,.32],[.55,.032],[.76,0],[1,0]);
@@ -109,10 +111,11 @@ function ChairInversion({f,n}:{f:number;n:number}){
  const t=f/(n-1),near=ramp(t,.08,.33),settle=ramp(f,46,57),give=ramp(t,.76,.98),drag=ramp(f,24,46);
  const bx=1044-84*ramp(f,21,48),by=927+keys(f,[0,0],[22,0],[36,9],[42,25],[47,73],[51,64],[59,68],[n,68]);
  const vx=762,vy=956,k=.96,lean=keys(f,[0,-1],[17,2],[28,4.4],[37,1],[46,-8.4],[51,-5.7],[64,-2.8],[n,-2.3]),ang=lean*Math.PI/180;
+ const vPushLean=3.4*drag*(1-.78*give);
  const ux=-135,uy=-565+6*drag+445,px=bx+.705*(ux*Math.cos(ang)-uy*Math.sin(ang)),py=by+.705*(-445+ux*Math.sin(ang)+uy*Math.cos(ang)),goal=towards(px-15,py+3,vx,vy,k);
  const right:CArmTarget={at:lerpt(lerpt([106,-320],goal,near),[113,-323],give),hand:near>.54&&give<.67?"sleeve":"rest",turn:near>.54&&give<.67?165:undefined,bend:-1,depth:.91};
  const p:BenPose={...benMimik.erschrocken,blickX:-.99,blickY:-.22+.33*drag,augenOffen:1.18*blink(f,46),kopfNeigung:-4-7*drag+4*settle,koerperNeigung:lean,mundKurve:-.31,mundOffen:keys(f,[0,.07],[17,.06],[29,.18],[46,.34],[58,.17],[n,.1]),armLinksSchulter:5+3*drag,armLinksEllbogen:-13-13*drag,armRechtsSchulter:13+14*drag-13*settle,armRechtsEllbogen:-26-26*drag+12*settle};
- const rig={jacket:false,pose:{augenOffen:blink(f,62)*.81,blickX:.98,blickY:.28+.46*settle,kopfNeigung:1.15+1.7*drag,kopfDrehung:.36,brauenHoehe:-.27,brauenWinkel:-.25,mundKurve:-.17,atem:0},right};
+ const rig={jacket:false,pose:{augenOffen:blink(f,62)*.81,blickX:.98,blickY:.28+.46*settle,kopfNeigung:1.15+2.1*drag,kopfDrehung:.36+.08*drag,koerperNeigung:vPushLean,brauenHoehe:-.27,brauenWinkel:-.25,mundKurve:-.17,atem:0},right};
  return <NightLab {...dead} x={960} y={540} zoom={1} foreground={<CPhone/>}>
   <FrozenLewis f={f+8}/><FrozenVance f={f+41}/>
   <g transform={vpos(vx,vy,k)}><ellipse cy="2" rx="108" ry="12" fill="#0c1628" opacity=".68"/><BlazerV1 {...rig}/></g>
@@ -146,8 +149,8 @@ function UnwornBlazer({x,y,t}:{x:number;y:number;t:number}){
 function Robe({f,n}:{f:number;n:number}){
  const seamID=useId().replace(/:/g,"")+"coat";
  const t=f/(n-1),withdraw=ramp(t,.49,.95),settle=ramp(t,.16,.52),grab=ramp(t,0,.24);
- const vx=760-12*withdraw,vy=956,k=.96;
- const coatX=960-146*withdraw,coatY=506+keys(t,[0,0],[.24,2],[.52,34],[.69,41],[.84,72],[1,144]);
+ const vx=760-18*withdraw,vy=956,k=.96;
+ const coatX=960-175*withdraw,coatY=506+keys(t,[0,0],[.24,2],[.52,32],[.69,48],[.84,88],[1,168]);
  const fold=ramp(t,.52,.87),a=-19*fold*Math.PI/180;
  const collar=(s:number):CPoint=>{
   const dx=s*(69-16*fold),dy=5+3*settle;
@@ -155,18 +158,22 @@ function Robe({f,n}:{f:number;n:number}){
  };
  const near=collar(-1),far=collar(1);
  // The far wrist really passes behind the seated man. During approach only the
- // silhouette outside the seam can be in front of his jacket. Revealing a whole
- // hand at a low, interpolated point would make it float in the middle of his shirt.
+ // silhouette outside the seam can be in front of his jacket. As the coat leaves
+ // bottom-left, both hands follow the gathered cloth down-left instead of lingering on his chest.
  const nearEdge=near[0]-27+66*ramp(t,.12,.29)+350*ramp(t,.32,.49);
  const farEdge=far[0]+35-70*ramp(t,.17,.34)-350*ramp(t,.35,.53);
+ const exitPull=ramp(t,.64,.98);
  const arm=(s:-1|1,mark:CPoint,delay:number):CArmTarget=>{
   const locked=ramp(t,delay,.22+delay),rest:CPoint=s<0?[25,-376]:[159,-410];
-  return {at:lerpt(rest,towards(mark[0]+(s===1?10:-14),mark[1]+(s===1?-8:4),vx,vy,k),locked),hand:locked>.55?"grip":"touch",turn:s<0?2:-32,bend:s===1?-1:1,depth:.93};
+  const grabTarget=towards(mark[0]+(s===1?10:-14),mark[1]+(s===1?-8:4),vx,vy,k);
+  const carryOff:CPoint=s<0?[-68,-265]:[12,-285];
+  const dest=lerpt(lerpt(rest,grabTarget,locked),carryOff,exitPull);
+  return {at:dest,hand:locked>.55?"grip":"touch",turn:s<0?2-14*exitPull:-32+22*exitPull,bend:s===1?-1:1,depth:.93};
  };
- const rig={jacket:false,pose:{augenOffen:.82,blickX:.85,blickY:.7,kopfNeigung:4,brauenHoehe:-.23,brauenWinkel:-.25},left:arm(-1,near,0),right:arm(1,far,.047)};
- return <NightLab {...dead} x={906+16*withdraw} y={421+15*settle} zoom={2.25+.24*grab}>
+ const rig={jacket:false,pose:{augenOffen:.82,blickX:.85-.22*exitPull,blickY:.7+.18*exitPull,kopfNeigung:4-1.5*withdraw,koerperNeigung:2.2*grab-3.4*withdraw,brauenHoehe:-.23,brauenWinkel:-.25},left:arm(-1,near,0),right:arm(1,far,.047)};
+ return <NightLab {...dead} x={906+14*withdraw} y={421+14*settle} zoom={2.25+.24*grab}>
   <g transform={vpos(vx,vy,k)}><BlazerV1 {...rig}/></g>
-  <Victor shirt p={{...benMimik.erschrocken,blickX:between(-.76,-.22,settle),blickY:-.14+.52*settle,augenOffen:blink(f,18)*1.12,brauenWinkel:.7,brauenHoehe:.7,irisSkala:.85,kopfNeigung:-8+3*settle,mundOffen:.095+.05*settle,armLinksSchulter:7,armLinksEllbogen:-17,armRechtsSchulter:10,armRechtsEllbogen:-21,atem:0}}/>
+  <Victor shirt p={{...benMimik.erschrocken,blickX:between(-.76,-.34,settle)-.38*withdraw,blickY:-.14+.46*settle+.28*withdraw,augenOffen:blink(f,18)*1.14,brauenWinkel:.75,brauenHoehe:.72,irisSkala:.83,kopfNeigung:-8+3*settle+2.5*withdraw,koerperNeigung:-2.8*settle+1.2*withdraw,mundOffen:.095+.05*settle,armLinksSchulter:7+5*settle,armLinksEllbogen:-17-12*settle,armRechtsSchulter:10+5*settle,armRechtsEllbogen:-21-10*settle,atem:0}}/>
   <UnwornBlazer x={coatX} y={coatY} t={t}/>
   <defs>
    <clipPath id={seamID+"near"}><rect x="0" y="0" width={nearEdge} height="1080"/></clipPath>
@@ -187,10 +194,10 @@ function lapelTarget(side:-1|1,f:number,release:number):CArmTarget{
 }
 function InheritedGesture({f,n,mouth}:{f:number;n:number;mouth:number}){
  const t=f/(n-1),release=ramp(t,.72,.95),turn=ramp(f,47,70),k=.96;
- return <NightLab {...dead} x={524} y={388} zoom={2.92+.085*ramp(t,0,1)}>
+ return <NightLab {...dead} x={524} y={388} zoom={2.92+.10*ramp(t,0,1)}>
    <Victor shirt p={{...benMimik.erschrocken,augenOffen:blink(f,86)*.97,blickX:-.95,kopfNeigung:-6,mundOffen:0}}/>
    <g transform={vpos(552,955,k)}><BlazerV1 left={lapelTarget(-1,f,release)} right={lapelTarget(1,f,release)}
-    pose={{augenOffen:blink(f,23,87)*(.83+.03*turn),blickX:.08+.86*turn,blickY:.65-.35*turn,kopfNeigung:2.5-2.8*turn,kopfDrehung:.1+.24*turn,brauenHoehe:-.16,brauenWinkel:-.12,mundKurve:-.04,mundOffen:mouth*.69,mundBreite:.94+.11*mouth,atem:breathe(f)*.38}}/></g>
+    pose={{augenOffen:blink(f,23,87)*(.83+.03*turn),blickX:.08+.86*turn,blickY:.65-.32*turn,kopfNeigung:2.5-3.4*turn,kopfDrehung:.1+.26*turn,koerperNeigung:.6*turn,brauenHoehe:-.16-.06*turn,brauenWinkel:-.12-.10*turn,mundKurve:-.04+.12*turn,mundOffen:mouth*.69,mundBreite:.94+.11*mouth,atem:breathe(f)*.38}}/></g>
  </NightLab>;
 }
 /** A single shape identifies the back of Victor's shoulder, as he sees V-1 above him.

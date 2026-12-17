@@ -2,7 +2,7 @@
   "passes": true,
   "audioFrames": 12798000,
   "durationSeconds": 266.625,
-  "peakDbFS": -3.11,
+  "peakDbFS": -2.67,
   "dialogueTakes": 34,
   "silentClosingFrames": 96,
   "takes": [
@@ -13,7 +13,7 @@
       "startFrame": 84,
       "frames": 239,
       "raw_rms_dBFS": -20.37,
-      "waveformCorrelation": 0.988
+      "waveformCorrelation": 0.996
     },
     {
       "id": "S4-02",
@@ -22,7 +22,7 @@
       "startFrame": 329,
       "frames": 66,
       "raw_rms_dBFS": -21.52,
-      "waveformCorrelation": 0.983
+      "waveformCorrelation": 0.991
     },
     {
       "id": "S4-03",
@@ -31,7 +31,7 @@
       "startFrame": 417,
       "frames": 39,
       "raw_rms_dBFS": -23.66,
-      "waveformCorrelation": 0.975
+      "waveformCorrelation": 0.983
     },
     {
       "id": "S4-04",
@@ -40,7 +40,7 @@
       "startFrame": 577,
       "frames": 231,
       "raw_rms_dBFS": -25.14,
-      "waveformCorrelation": 0.952
+      "waveformCorrelation": 0.981
     },
     {
       "id": "S4-05",
@@ -49,7 +49,7 @@
       "startFrame": 889,
       "frames": 114,
       "raw_rms_dBFS": -20.6,
-      "waveformCorrelation": 0.993
+      "waveformCorrelation": 0.997
     },
     {
       "id": "S4-06",
@@ -58,7 +58,7 @@
       "startFrame": 1025,
       "frames": 214,
       "raw_rms_dBFS": -25.53,
-      "waveformCorrelation": 0.984
+      "waveformCorrelation": 0.995
     },
     {
       "id": "S4-07",
@@ -67,7 +67,7 @@
       "startFrame": 1257,
       "frames": 41,
       "raw_rms_dBFS": -15.43,
-      "waveformCorrelation": 0.994
+      "waveformCorrelation": 0.998
     },
     {
       "id": "S4-08",
@@ -76,7 +76,7 @@
       "startFrame": 1318,
       "frames": 108,
       "raw_rms_dBFS": -24.77,
-      "waveformCorrelation": 0.973
+      "waveformCorrelation": 0.982
     },
     {
       "id": "S4-09",
@@ -85,7 +85,7 @@
       "startFrame": 1453,
       "frames": 227,
       "raw_rms_dBFS": -22.68,
-      "waveformCorrelation": 0.981
+      "waveformCorrelation": 0.992
     },
     {
       "id": "S4-10",
@@ -94,7 +94,7 @@
       "startFrame": 1700,
       "frames": 64,
       "raw_rms_dBFS": -16.51,
-      "waveformCorrelation": 0.993
+      "waveformCorrelation": 0.998
     },
     {
       "id": "S4-11",
@@ -103,7 +103,7 @@
       "startFrame": 1786,
       "frames": 198,
       "raw_rms_dBFS": -25.71,
-      "waveformCorrelation": 0.979
+      "waveformCorrelation": 0.988
     },
     {
       "id": "S4-12",
@@ -112,7 +112,7 @@
       "startFrame": 2011,
       "frames": 352,
       "raw_rms_dBFS": -25.24,
-      "waveformCorrelation": 0.98
+      "waveformCorrelation": 0.992
     },
     {
       "id": "S4-13",
@@ -121,7 +121,7 @@
       "startFrame": 2392,
       "frames": 70,
       "raw_rms_dBFS": -18.52,
-      "waveformCorrelation": 0.993
+      "waveformCorrelation": 0.996
     },
     {
       "id": "S4-14",
@@ -130,7 +130,7 @@
       "startFrame": 2484,
       "frames": 106,
       "raw_rms_dBFS": -20.78,
-      "waveformCorrelation": 0.987
+      "waveformCorrelation": 0.995
     },
     {
       "id": "S4-15",
@@ -139,7 +139,7 @@
       "startFrame": 2845,
       "frames": 68,
       "raw_rms_dBFS": -33.9,
-      "waveformCorrelation": 0.966
+      "waveformCorrelation": 0.978
     },
     {
       "id": "S4-16",
@@ -148,7 +148,7 @@
       "startFrame": 3002,
       "frames": 546,
       "raw_rms_dBFS": -20.34,
-      "waveformCorrelation": 0.988
+      "waveformCorrelation": 0.995
     },
     {
       "id": "S4-17",
@@ -157,7 +157,7 @@
       "startFrame": 3574,
       "frames": 72,
       "raw_rms_dBFS": -31.59,
-      "waveformCorrelation": 0.953
+      "waveformCorrelation": 0.986
     },
     {
       "id": "S4-18",
@@ -166,7 +166,7 @@
       "startFrame": 3664,
       "frames": 25,
       "raw_rms_dBFS": -20.44,
-      "waveformCorrelation": 0.986
+      "waveformCorrelation": 0.99
     },
     {
       "id": "S4-19",
@@ -175,7 +175,7 @@
       "startFrame": 3706,
       "frames": 62,
       "raw_rms_dBFS": -33.9,
-      "waveformCorrelation": 0.987
+      "waveformCorrelation": 0.993
     },
     {
       "id": "S4-20",
@@ -184,7 +184,7 @@
       "startFrame": 3920,
       "frames": 93,
       "raw_rms_dBFS": -30.42,
-      "waveformCorrelation": 1.0
+      "waveformCorrelation": 0.998
     },
     {
       "id": "S4-21",
@@ -202,7 +202,7 @@
       "startFrame": 4224,
       "frames": 58,
       "raw_rms_dBFS": -26.23,
-      "waveformCorrelation": 1.0
+      "waveformCorrelation": 0.998
     },
     {
       "id": "S4-23",
@@ -211,7 +211,7 @@
       "startFrame": 4310,
       "frames": 152,
       "raw_rms_dBFS": -23.11,
-      "waveformCorrelation": 1.0
+      "waveformCorrelation": 0.998
     },
     {
       "id": "S4-24",
@@ -220,7 +220,7 @@
       "startFrame": 4563,
       "frames": 120,
       "raw_rms_dBFS": -27.76,
-      "waveformCorrelation": 1.0
+      "waveformCorrelation": 0.997
     },
     {
       "id": "S4-25",
@@ -229,7 +229,7 @@
       "startFrame": 4710,
       "frames": 68,
       "raw_rms_dBFS": -16.67,
-      "waveformCorrelation": 1.0
+      "waveformCorrelation": 0.999
     },
     {
       "id": "S4-26",
@@ -238,7 +238,7 @@
       "startFrame": 4804,
       "frames": 175,
       "raw_rms_dBFS": -24.58,
-      "waveformCorrelation": 1.0
+      "waveformCorrelation": 0.997
     },
     {
       "id": "S4-27",
@@ -256,7 +256,7 @@
       "startFrame": 5146,
       "frames": 114,
       "raw_rms_dBFS": -23.65,
-      "waveformCorrelation": 1.0
+      "waveformCorrelation": 0.998
     },
     {
       "id": "S4-29",
@@ -265,7 +265,7 @@
       "startFrame": 5287,
       "frames": 81,
       "raw_rms_dBFS": -28.02,
-      "waveformCorrelation": 1.0
+      "waveformCorrelation": 0.999
     },
     {
       "id": "S4-30",
@@ -274,7 +274,7 @@
       "startFrame": 5402,
       "frames": 229,
       "raw_rms_dBFS": -26.68,
-      "waveformCorrelation": 1.0
+      "waveformCorrelation": 0.997
     },
     {
       "id": "S4-31",
@@ -283,7 +283,7 @@
       "startFrame": 5854,
       "frames": 39,
       "raw_rms_dBFS": -15.43,
-      "waveformCorrelation": 0.999
+      "waveformCorrelation": 0.988
     },
     {
       "id": "S4-32",
@@ -292,7 +292,7 @@
       "startFrame": 5899,
       "frames": 27,
       "raw_rms_dBFS": -16.5,
-      "waveformCorrelation": 0.998
+      "waveformCorrelation": 0.99
     },
     {
       "id": "S4-33",
@@ -310,7 +310,7 @@
       "startFrame": 6037,
       "frames": 214,
       "raw_rms_dBFS": -30.45,
-      "waveformCorrelation": 1.0
+      "waveformCorrelation": 0.999
     }
   ]
 }
