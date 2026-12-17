@@ -50,7 +50,7 @@ entwuerfe/stile/                 Stil B ist verbindlich, siehe stil.md und Stil-
 entwuerfe/gruppenbild/           Gruppenbild.png, Kopfvergleich.png, Alle_Rollen.png, qualitaetsbericht.md
 ```
 
-**Wichtig zum aktuellen Stand (17.12.2026):** Alle fünf Charaktere sind in `main` zusammengeführt und in Remotion Studio registriert. Im direkten Vergleich (`entwuerfe/gruppenbild/`) zeigen sich technische und stilistische Unterschiede zwischen den `stilB/`-Figuren (Erijon, Duc, Daniel: Höhe ~778, Kopfskala 0,74, `<g>`) und `Ben.tsx`/`Lewis.tsx` (Höhe ~998, Kopfskala 1,12, `<svg>`). Details und konkrete Verbesserungsvorschläge stehen in `entwuerfe/gruppenbild/qualitaetsbericht.md`.
+**Wichtig zum aktuellen Stand (17.12.2026):** Alle fünf Charaktere sind in `main` zusammengeführt und in Remotion Studio registriert. Das Kopf-Körper-Verhältnis ist seit dem Nachmittag bei allen fünf gleich: Ben und Lewis haben jetzt Kopfskala 0,95 bei Höhe ~998, das entspricht 0,74 bei Höhe ~778 (`stilB/`). Schultern und Arme wurden mit angepasst, Gesichter und Frisuren sind unverändert. Offen sind noch die zwei Koordinatensysteme (`<g>` und `<svg>`) sowie die weicheren Schatten und schmaleren Münder von Ben und Lewis. Details stehen in `entwuerfe/gruppenbild/qualitaetsbericht.md`.
 
 ## 3. Umgebung einrichten (getestet aus frischem Klon)
 
@@ -121,7 +121,7 @@ und steuerbare Requisiten. Der Filmton und die szenische Animation stehen noch a
 ## 6. Nächste Schritte (in dieser Reihenfolge)
 
 1. **Gruppenbild & Qualitätsbericht mit dem Nutzer abstimmen** (`entwuerfe/gruppenbild/Gruppenbild.png`, `Kopfvergleich.png`, `Alle_Rollen.png`, `qualitaetsbericht.md`):
-   - Einheitliches Kopf-Körper-Verhältnis und gemeinsames Koordinatensystem für alle 5 Figuren festlegen (damit auch `Blazer.tsx` für Shot 4.34 direkt auf Erijon passt).
+   - Das einheitliche Kopf-Körper-Verhältnis ist erledigt. Offen ist das gemeinsame Koordinatensystem. Bis dahin passt der Torso aus `Blazer.tsx` mit `scale(778 / 998)` auf Erijon (als Probe gerendert, die Arme müssen für Shot 4.34 noch durch die Blazerärmel ersetzt werden).
    - Technische Vereinheitlichung (Arm-Semantik links/rechts, `koerperNeigung` an der Hüfte für Duc & Daniel, `kopfDrehung` für Duc & Daniel, Nacht-Kleidung, Blinzel-Schwelle).
    - Optionale leichte Stil-Harmonisierung (Hände/Daumen in `teile.tsx`, Schatten-Deckkraft und neutrale Lippen zwischen Ben/Lewis und Erijon/Duc/Daniel angleichen – Gesichter und Frisuren bleiben erhalten).
 2. Danach die **Testszene von ca. 30 Sekunden**: Shots 1.06–1.11 aus `drehbuch.md` (Bildschirm

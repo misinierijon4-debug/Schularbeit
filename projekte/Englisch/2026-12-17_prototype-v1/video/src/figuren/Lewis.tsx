@@ -253,11 +253,11 @@ export const LewisKopf: React.FC<LewisKopfProps> = ({ pose, nacht = false }) => 
         d="M 73 -60 L 74 4 Q 73 24 68 38 L 58 60 Q 44 82 21 97 Q 8 103 -2 103 Q 16 96 44 62 Q 58 34 61 -48 Z"
       />
 
-      {/* Optionaler Nachtlicht-Reflex von unten (Laptop/LED wie Stil-B-Nacht.png) */}
+      {/* Nachtlicht-Reflex: schmale Lichtkante am Kiefer wie bei V-1. Nicht bis zum Mund ziehen, sonst wirkt sie wie ein Bart. */}
       {nacht && (
         <path
           fill={f.ledLicht}
-          d="M -70 36 Q 0 80 71 24 L 58 60 Q 44 82 21 97 Q 0 106 -21 97 Q -44 82 -58 60 Z"
+          d="M -60 56 L -26 86 Q 0 97 18 87 Q 38 76 49 55 L 73 22 Q 72 29 68 38 L 58 60 Q 44 82 21 97 Q 0 106 -21 97 Q -44 82 -58 60 Z"
         />
       )}
 
@@ -486,8 +486,8 @@ export const LewisKopf: React.FC<LewisKopfProps> = ({ pose, nacht = false }) => 
 
 // --- Vollkörper-Komponente in Stil B ---
 
-const ARM_OBEN = 136;
-const ARM_UNTEN = 128;
+const ARM_OBEN = 163;
+const ARM_UNTEN = 148;
 
 const LewisArm: React.FC<{
   rolle: LewisRolle;
@@ -535,19 +535,19 @@ const LewisArm: React.FC<{
             {/* Hochgekrempeltes Hemd: sportlicher Unterarm darunter sichtbar */}
             <path
               fill={f.haut}
-              d={`M -21 80 L 21 80 L 19 ${ARM_OBEN} L -19 ${ARM_OBEN} Z`}
+              d={`M -21 98 L 21 98 L 19 ${ARM_OBEN} L -19 ${ARM_OBEN} Z`}
             />
             <path
               fill={f.hautSchatten}
-              d={`M 7 80 L 21 80 L 19 ${ARM_OBEN} L 9 ${ARM_OBEN} Z`}
+              d={`M 7 98 L 21 98 L 19 ${ARM_OBEN} L 9 ${ARM_OBEN} Z`}
             />
             {/* Hemd-Oberarm */}
-            <path fill={aermel} d="M -27 4 L 27 4 L 25 92 L -26 92 Z" />
-            <path fill={aermelSchatten} d="M 10 4 L 27 4 L 25 92 L 12 92 Z" />
+            <path fill={aermel} d="M -27 4 L 27 4 L 25 110 L -26 110 Z" />
+            <path fill={aermelSchatten} d="M 10 4 L 27 4 L 25 110 L 12 110 Z" />
             {/* Hochgekrempelter Ärmelumschlag */}
-            <rect x={-27} y={74} width={54} height={22} rx={5} fill={umschlag} />
-            <rect x={-26} y={93} width={52} height={6} fill={aermelSchatten} />
-            <rect x={-21} y={99} width={42} height={8} fill={f.hautSchatten} />
+            <rect x={-27} y={92} width={54} height={22} rx={5} fill={umschlag} />
+            <rect x={-26} y={111} width={52} height={6} fill={aermelSchatten} />
+            <rect x={-21} y={117} width={42} height={8} fill={f.hautSchatten} />
           </>
         ) : (
           <>
@@ -686,7 +686,7 @@ export type LewisProps = {
 const VIEWBOX: Record<NonNullable<LewisProps["ausschnitt"]>, string> = {
   ganz: "-245 -1050 490 1075",
   oberkoerper: "-220 -1040 440 585",
-  kopf: "-148 -1024 296 338",
+  kopf: "-126 -1019 252 288",
 };
 
 /**
@@ -772,43 +772,43 @@ export const Lewis: React.FC<LewisProps> = ({
             {/* Hemd-Grundform mit sauber abgerundetem Schulterübergang */}
             <path
               fill={hemd}
-              d="M -40 -694 L 40 -694 L 106 -678 Q 124 -674 124 -654 L 88 -438 L -88 -438 L -124 -654 Q -124 -674 -106 -678 Z"
+              d="M -40 -741 L 40 -741 L 106 -722 Q 124 -717 124 -694 L 88 -438 L -88 -438 L -124 -694 Q -124 -717 -106 -722 Z"
             />
             {/* Schattenseite rechts */}
             <path
               fill={hemdSchatten}
-              d="M 66 -686 L 106 -678 Q 124 -674 124 -654 L 88 -438 L 56 -438 Z"
+              d="M 66 -732 L 106 -722 Q 124 -717 124 -694 L 88 -438 L 56 -438 Z"
             />
             {/* Gürtel & Bund */}
             <rect x={-88} y={-458} width={176} height={22} fill={nacht ? "#0A1220" : "#1C2434"} />
             <rect x={-14} y={-456} width={28} height={18} rx={3} fill={nacht ? "#486378" : "#9BB0C2"} />
 
             {/* Knopfleiste & Brusttasche */}
-            <rect x={-8} y={-678} width={16} height={220} fill={hemdSchatten} opacity={0.45} />
-            {[-614, -566, -518, -474].map((cy) => (
+            <rect x={-8} y={-722} width={16} height={264} fill={hemdSchatten} opacity={0.45} />
+            {[-646, -590, -533, -481].map((cy) => (
               <circle key={cy} cx={0} cy={cy} r={3.5} fill={nacht ? "#3F7D96" : "#25677B"} />
             ))}
             <polygon
-              points="30,-608 76,-608 74,-556 53,-548 32,-556"
+              points="30,-639 76,-639 74,-578 53,-568 32,-578"
               fill={hemdSchatten}
               opacity={0.5}
             />
 
             {/* Hemdkragen (offenes V am Hals) */}
-            <polygon points="-40,-694 40,-694 0,-642" fill={hemdKragen} />
-            <polygon points="-40,-694 -10,-658 -28,-638 -58,-672" fill={hemdKragen} />
-            <polygon points="40,-694 10,-658 28,-638 58,-672" fill={hemdKragen} />
+            <polygon points="-40,-741 40,-741 0,-680" fill={hemdKragen} />
+            <polygon points="-40,-741 -10,-698 -28,-675 -58,-715" fill={hemdKragen} />
+            <polygon points="40,-741 10,-698 28,-675 58,-715" fill={hemdKragen} />
 
             {/* Mitarbeiterausweis am Band (Lanyard + ID-Badge wie in Stil-B-Labor.png) */}
             <path
-              d="M -35 -692 L 0 -556 L 35 -692"
+              d="M -35 -739 L 0 -578 L 35 -739"
               fill="none"
               stroke={nacht ? "#0B243B" : "#134567"}
               strokeWidth="10"
               strokeLinejoin="round"
             />
-            <rect x={-7} y={-562} width={14} height={16} rx={3} fill={nacht ? "#58788E" : "#9BB2C4"} />
-            <g transform="translate(0 -546)">
+            <rect x={-7} y={-584} width={14} height={16} rx={3} fill={nacht ? "#58788E" : "#9BB2C4"} />
+            <g transform="translate(0 -568)">
               <rect x={-26} y={4} width={56} height={74} rx={5} fill={hemdSchatten} />
               <rect
                 x={-28}
@@ -843,36 +843,36 @@ export const Lewis: React.FC<LewisProps> = ({
           <g>
             {/* Felix: Helles T-Shirt unter offener Freizeitjacke */}
             <polygon
-              points="-40,-694 40,-694 94,-666 84,-438 -84,-438 -94,-666"
+              points="-40,-741 40,-741 94,-708 84,-438 -84,-438 -94,-708"
               fill={innenShirt}
             />
             <polygon
-              points="-40,-694 40,-694 36,-668 0,-658 -36,-668"
+              points="-40,-741 40,-741 36,-710 0,-698 -36,-710"
               fill={innenShirtSchatten}
             />
 
             {/* Offene Jacken-Hälften mit glattem, athletischem Schulterübergang */}
             <path
               fill={jacke}
-              d="M -40 -694 L -24 -694 L -32 -432 L -94 -432 L -126 -654 Q -126 -674 -106 -678 Z"
+              d="M -40 -741 L -24 -741 L -32 -432 L -94 -432 L -126 -694 Q -126 -717 -106 -722 Z"
             />
             <path
               fill={jacke}
-              d="M 40 -694 L 24 -694 L 32 -432 L 94 -432 L 126 -654 Q 126 -674 106 -678 Z"
+              d="M 40 -741 L 24 -741 L 32 -432 L 94 -432 L 126 -694 Q 126 -717 106 -722 Z"
             />
             {/* Schattenseite rechts an der Jacke */}
             <path
               fill={jackeSchatten}
-              d="M 74 -684 L 106 -678 Q 126 -674 126 -654 L 94 -432 L 62 -432 Z"
+              d="M 74 -729 L 106 -722 Q 126 -717 126 -694 L 94 -432 L 62 -432 Z"
             />
             {/* Jackenkragen / Revers */}
-            <polygon points="-44,-696 -24,-694 -28,-634 -64,-658" fill={jackeSchatten} />
-            <polygon points="44,-696 24,-694 28,-634 64,-658" fill={jackeSchatten} />
+            <polygon points="-44,-743 -24,-741 -28,-670 -64,-698" fill={jackeSchatten} />
+            <polygon points="44,-743 24,-741 28,-670 64,-698" fill={jackeSchatten} />
             {/* Reißverschluss-Kante & Seitentaschen */}
-            <rect x={-35} y={-686} width={5} height={254} fill={jackeDetail} />
-            <rect x={30} y={-686} width={5} height={254} fill={jackeDetail} />
-            <polygon points="-76,-524 -42,-516 -44,-504 -78,-512" fill={jackeSchatten} />
-            <polygon points="76,-524 42,-516 44,-504 78,-512" fill={jackeSchatten} />
+            <rect x={-35} y={-732} width={5} height={300} fill={jackeDetail} />
+            <rect x={30} y={-732} width={5} height={300} fill={jackeDetail} />
+            <polygon points="-76,-540 -42,-531 -44,-516 -78,-526" fill={jackeSchatten} />
+            <polygon points="76,-540 42,-531 44,-516 78,-526" fill={jackeSchatten} />
             {/* Jackenbund unten */}
             <rect x={-94} y={-446} width={62} height={16} fill={jackeSchatten} />
             <rect x={32} y={-446} width={62} height={16} fill={jackeSchatten} />
@@ -880,7 +880,7 @@ export const Lewis: React.FC<LewisProps> = ({
         )}
 
         {/* Arme (nahtlos in die breiten Schultern integriert) */}
-        <g transform="translate(-108 -656)">
+        <g transform="translate(-108 -696)">
           <LewisArm
             rolle={rolle}
             seite="links"
@@ -891,7 +891,7 @@ export const Lewis: React.FC<LewisProps> = ({
             mitTasche={mitTasche}
           />
         </g>
-        <g transform="translate(108 -656)">
+        <g transform="translate(108 -696)">
           <LewisArm
             rolle={rolle}
             seite="rechts"
@@ -904,24 +904,24 @@ export const Lewis: React.FC<LewisProps> = ({
         </g>
 
         {/* Hals & Kopf (kompakter, kräftig-athletischer Hals wie auf Fotos 1 & 2) */}
-        <g transform={`rotate(${p.kopfNeigung} 0 -692)`}>
+        <g transform={`rotate(${p.kopfNeigung} 0 -739)`}>
           <path
             fill={f.haut}
-            d="M -32 -762 L 32 -762 L 39 -690 Q 0 -664 -39 -690 Z"
+            d="M -32 -809 L 32 -809 L 39 -737 Q 0 -711 -39 -737 Z"
           />
           {/* Kantiger Kinn-Schlagschatten auf dem Hals (wie in Stil-B-Kopf.png) */}
           <polygon
             fill={f.hautSchatten}
-            points="-33,-754 33,-754 36,-718 -6,-696 -36,-716"
+            points="-33,-801 33,-801 36,-765 -6,-743 -36,-763"
           />
           <polygon
             fill={f.hautTief}
             opacity={0.42}
-            points="-33,-754 33,-754 27,-734 -8,-716 -34,-734"
+            points="-33,-801 33,-801 27,-781 -8,-763 -34,-781"
           />
 
-          {/* Kopf in Stil-B-Proportionen */}
-          <g transform="translate(0 -844) scale(1.12)">
+          {/* Kopf-Körper-Verhältnis wie stilB/ (Kopfskala 0,74 bei Höhe 778 ≙ 0,95 bei 998) */}
+          <g transform="translate(0 -866) scale(0.95)">
             <LewisKopf pose={pose} nacht={nacht} />
           </g>
         </g>
