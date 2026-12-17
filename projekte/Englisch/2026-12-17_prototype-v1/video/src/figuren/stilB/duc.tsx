@@ -295,9 +295,17 @@ export function DucFigur({
     </g>
   );
   const handy = (
-    <g transform="translate(0 128) rotate(180)">
-      <rect x={-16} y={-4} width={32} height={58} rx={6} fill="#141824" />
-      <rect x={-12} y={2} width={24} height={44} rx={3} fill="#fff9e8" />
+    <g transform="translate(0 140)">
+      {/* Handy vor der Handfläche, steht deutlich über die Hand hinaus */}
+      <rect x={-19} y={-14} width={38} height={74} rx={7} fill="#141824" />
+      <rect x={-15} y={-6} width={30} height={56} rx={3.5} fill="#fff9e8" />
+      <rect x={-7} y={53} width={14} height={3.5} rx={1.7} fill="#364154" />
+      {/* Daumen und Finger greifen sichtbar um den unteren Handy-Rand */}
+      <path d="M-21 4Q-23 -12 -8 -12Q-2 -12 -3 -2Q-4 8 -14 11Z" fill={c.haut} />
+      <path d="M-19 2Q-12 6 -5 2L-8 8Q-15 10 -20 6Z" fill={c.schatten} />
+      <rect x={11} y={-4} width={11} height={9} rx={4.5} fill={c.haut} />
+      <rect x={12} y={7} width={11} height={9} rx={4.5} fill={c.haut} />
+      <rect x={10} y={18} width={10} height={8} rx={4} fill={c.haut} />
     </g>
   );
 
