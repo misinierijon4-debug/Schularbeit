@@ -5,15 +5,22 @@ Lies vorher `AGENTS.md` und `CLAUDE.md` im Repo-Hauptordner.
 
 ## 1. Worum es geht
 
-Eine Gruppe von fünf Schülern hat für den Unterricht (vermutlich Englisch) einen Kurzfilm
+Eine Gruppe von fünf Schülern hat für den Englischunterricht einen Kurzfilm
 geschrieben: **„Prototype V-1“**, frei nach Nick Dears Bühnenfassung von *Frankenstein*,
-ca. 9 Minuten, 4 Szenen, Dialoge auf Englisch. Ursprünglich sollte er gefilmt werden. Jetzt soll
+ca. 9 bis 10 Minuten, 4 Szenen, Dialoge auf Englisch. Ursprünglich sollte er gefilmt werden. Jetzt soll
 er **animiert** werden, und zwar so, dass die Figuren den fünf Gruppenmitgliedern ähnlich sehen
 und man sie **wiedererkennt**.
 
-- Skript: `material/Prototype_V-1_Film_Script_v3.pdf` (Szenen, Dialoge, Motive, Bildschirmgrafiken)
-- Drehplan der gefilmten Fassung: `material/Prototype_V-1_Drehplan.pdf` (nur noch Referenz)
-- Rahmen und offene Punkte: `auftrag.md`
+- **Drehbuch für die Animation: `drehbuch.md`** (Skript Version 4). Dialog wörtlich aus v3,
+  dazu nummerierte Shots (`1.04`) mit Bild, Ton und Gesichtsausdruck, Sets, Figuren und Outfits,
+  Requisiten, Bildschirmgrafiken, Farbschema, Abspann. **Danach baust du den Film.**
+- Sprachaufnahme der Gruppe: `aufnahmeplan.md` (Anleitung und Rollenblätter, ersetzt den Drehplan)
+- Alle Sprechzeilen maschinenlesbar: `zeilen.csv` (ID, Szene, Shot, Rolle, Sprecher, Dateiname,
+  Text). Die Aufnahmen heißen `<datei>.<endung>` und kommen nach `video/public/stimmen/`.
+  `build/zeilen.py` erzeugt `zeilen.csv` und die Rollenblätter neu, wenn sich das Drehbuch ändert.
+- Originale: `material/Prototype_V-1_Film_Script_v3.pdf` (Skript v3) und
+  `material/Prototype_V-1_Drehplan.pdf` (Drehplan der gefilmten Fassung, nur noch Referenz)
+- Rahmen, Aufgabenstellung und Bewertungskriterien: `auftrag.md`
 
 | Person | Rolle(n) |
 |---|---|
@@ -111,9 +118,14 @@ nicht geklärt** (nicht raten, nachfragen).
 3. Erst wenn Erijon passt: die anderen vier Personen nach ihren Fotos (der Nutzer schickt sie),
    je ein Figurenblatt, jeweils Rückmeldung einholen. Den Figuren-Code dafür verallgemeinern
    (pro Person eine Datei wie `erijon.tsx`, Figurenblatt mit Person als Prop).
-4. Danach eine **Testszene von ca. 30 Sekunden**: Anfang von Szene 1 im Labor (Victor, V-1, Vance,
-   Assistant, Bildschirmtext `INITIALIZING PROTOTYPE V-1...`). Erst wenn Stil und Figuren passen,
-   den ganzen Film bauen (Ablauf siehe Abschnitt „Videos (Remotion)“ in `CLAUDE.md`).
+4. Danach die **Testszene von ca. 30 Sekunden**: Shots 1.06–1.11 aus `drehbuch.md` (Bildschirm
+   `INITIALIZING PROTOTYPE V-1...`, POV, V-1 rutscht vom Stuhl, Vance, Assistant, Victor). Sie
+   braucht das Labor, alle vier Figuren aus Szene 1 und die Aufnahmen `S1-05` bis `S1-07`.
+   Solange die Aufnahmen fehlen: Platzhalter-Timing aus der Zeitschätzung, keine KI-Stimmen
+   als Ersatz für die echten Stimmen ausgeben. Erst wenn Stil und Figuren passen, den ganzen
+   Film bauen, Shot für Shot als eigene `<Sequence>` (Ablauf: Abschnitt „Videos (Remotion)“ in
+   `CLAUDE.md`). Die Regeln unter „Animation rules“ im Drehbuch beachten (Schnitt statt
+   Sturz-Animation, keine Ganzkörper-Posen am Boden, Inserts für Hände).
 
 ## 7. Regeln für dieses Projekt
 
@@ -130,8 +142,8 @@ nicht geklärt** (nicht raten, nachfragen).
 
 ## 8. Offene Fragen an den Nutzer
 
-- Fach, Klassenstufe, Abgabetermin, Aufgabenstellung der Lehrkraft
+- Klassenstufe, Abgabetermin, wörtliche Aufgabenstellung (bisher nur eine Zusammenfassung)
 - Erlaubt die Lehrkraft Animation statt Dreh? Wie wird die Einzelnote vergeben?
-- Wer spricht die Stimmen?
+- Nimmt die Gruppe ihre Stimmen wie in `aufnahmeplan.md` selbst auf? Bis wann?
 - Welche der zwei eingekreisten Personen auf dem Gruppenfoto ist Erijon, wer ist der andere?
 - Outfit von V-1: helles Shirt mit „V-1“ (bisher), eigenes schwarzes Shirt oder etwas anderes?

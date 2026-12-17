@@ -1,0 +1,87 @@
+id;szene;shot;rolle;sprecher;datei;woerter;anweisung;text
+S1-01;1;1.02;VICTOR;Ben;S1-01_VICTOR;20;;Vance, stop checking your Rolex. In thirty seconds you'll watch human limitation die. Code is over. We write life now.
+S1-02;1;1.03;VANCE;Duc;S1-02_VANCE;36;;Spare me the TED Talk, Victor. Four million dollars, and all I see is a guy in a chair who slept through his alarm. Does it work, or am I funding the world's most expensive mannequin?
+S1-03;1;1.04;ASSISTANT;Lewis;S1-03_ASSISTANT;18;;Oh, it works, Mr. Vance. Neural architecture's locked in, motor cortex is primed, zero latency. Well. Almost zero.
+S1-04;1;1.05;VICTOR;Ben;S1-04_VICTOR;35;tapping the blinking box;And V-1 is only the start. Version two is already half-built, and by Christmas our Nexus grid runs this entire city. Power, transit, hospitals. All mine. (catches Vance's look) Ours. (turns to the chair) Behold. Prototype V-1. Frictionless perfection. (to the ASSISTANT) Hit the switch.
+S1-05;1;1.09;VANCE;Duc;S1-05_VANCE;6;deadpan;Magnificent. Truly the future of mankind.
+S1-06;1;1.10;ASSISTANT;Lewis;S1-06_ASSISTANT;8;checking the laptop;Motor sync at four percent. That's... technically progress.
+S1-07;1;1.11;VICTOR;Ben;S1-07_VICTOR;9;sweating, forcing a grin;Calibration! Classic newborn motor sync. Give him a second.
+S1-08;1;1.14;VANCE;Duc;S1-08_VANCE;5;;Get this thing off me!
+S1-09;1;1.15;VICTOR;Ben;S1-09_VICTOR;10;;See that? Curiosity! Cognitive engagement right out of the box!
+S1-X2;1;1.16;ASSISTANT;Lewis;S1-X2_ASSISTANT;0;sound only, optional;"[a short ""oof"" as V-1 bumps into him]"
+S1-10;1;1.17;VANCE;Duc;S1-10_VANCE;19;shoving him off;Are you out of your mind? It's glitching! It smells like burnt plastic and moves like a broken Roomba!
+S1-11;1;1.19;VICTOR;Ben;S1-11_VICTOR;15;hissing at V-1;"Stand up straight. Say the greeting. ""Hello, Mr. Vance. I am the future."" Say it!"
+S1-X1;1;1.20;V-1;Erijon;S1-X1_V-1;0;sound only;[a hollow breath: he tries to speak, but no voice comes out]
+S1-12;1;1.21;VANCE;Duc;S1-12_VANCE;29;buttoning his jacket;I've seen enough. You promised me a god, Victor, and you built a circus act. Fix this by Friday, or I pull my money and bury you in lawsuits.
+S1-13;1;1.23;VICTOR;Ben;S1-13_VICTOR;31;;Look at you. Hideous. Four years of my life, and this is what I get. (to the ASSISTANT, without looking at V-1) Get it out of my sight. Dump it in the back alley and wipe the logs.
+S2-01;2;2.01;ASSISTANT;Lewis;S2-01_ASSISTANT;10;;End of the line, pal. No refunds on broken hardware.
+S2-02;2;2.03;V-1;Erijon;S2-02_V-1;3;;Vic-tor... per-fect... fu-ture...
+S2-03;2;2.05;BYSTANDER 1;Duc;S2-03_BYSTANDER1;17;;Yo, chat, are you seeing this? This NPC is literally buffering in the middle of the street.
+S2-04;2;2.05;BYSTANDER 2;Daniel;S2-04_BYSTANDER2;14;;Bro looks like an unfinished 3D render. Hey, robot! Do something! Give us content!
+S2-05;2;2.06;V-1;Erijon;S2-05_V-1;4;;Hel-lo... I am... friend?
+S2-06;2;2.07;BYSTANDER 1;Duc;S2-06_BYSTANDER1;13;;"""I am friend?"" Chat, clip that! That's going straight in the group chat."
+S2-07;2;2.07;BYSTANDER 2;Daniel;S2-07_BYSTANDER2;10;;Look at the way it moves, bro. That's lowkey terrifying.
+S2-08;2;2.09;BYSTANDER 1;Duc;S2-08_BYSTANDER1;5;;Yo, it's got your phone!
+S2-09;2;2.11;BYSTANDER 2;Daniel;S2-09_BYSTANDER2;6;snatching the phone back;Don't touch my stuff, you freak!
+S2-10;2;2.12;BYSTANDER 1;Duc;S2-10_BYSTANDER1;13;;Somebody call animal control. Or tech support. Let's bounce, this thing is cursed.
+S2-X1;2;2.12;BYSTANDER 1;Duc;S2-X1_BYSTANDER1;0;sound only;[laughing as he walks away, bored and mean, about 5 seconds]
+S2-X2;2;2.12;BYSTANDER 2;Daniel;S2-X2_BYSTANDER2;0;sound only;[laughing as he walks away, bored and mean, about 5 seconds]
+S2-11;2;2.14;V-1;Erijon;S2-11_V-1;4;quietly, trying out the words;Hid-eous... freak... it... (beat) Why?
+S3-01;3;3.01;DE LACEY;Daniel;S3-01_DELACEY;18;without turning his head;You can come out from behind that tree. You walk like someone carrying far too much. Come. Sit.
+S3-02;3;3.02;V-1;Erijon;S3-02_V-1;8;keeping his distance;You do not... run? You do not... laugh?
+S3-03;3;3.03;DE LACEY;Daniel;S3-03_DELACEY;24;;Why would I laugh at someone who sounds this lonely? (taps his glasses) Besides, I haven't seen a face in twenty years. Faces lie. Voices rarely do.
+S3-04;3;3.09;V-1;Erijon;S3-04_V-1;47;clear now, earnest;You gave me words, De Lacey. Kindness. Justice. Mercy. I have read every page you put in my hands. In your book, God makes Adam, and when Adam is lonely, God makes him Eve. (beat) So why do people build wonders and then hate what they have made?
+S3-05;3;3.10;DE LACEY;Daniel;S3-05_DELACEY;22;;Because most people mistake perfection for worth. Cruelty is rarely strength, my friend. Most of the time it's just fear wearing armor.
+S3-06;3;3.11;V-1;Erijon;S3-06_V-1;8;;And you? You are not afraid of me?
+S3-07;3;3.12;DE LACEY;Daniel;S3-07_DELACEY;33;;Not for a second. You've listened to me with more patience than half the people I've ever known. Flesh and blood don't make a man human. The way he treats the weak does.
+S3-08;3;3.13;V-1;Erijon;S3-08_V-1;11;smiling, his hand resting close to DE LACEY's arm;Then perhaps I am not a mistake. Perhaps I belong somewhere.
+S3-09;3;3.14;DE LACEY;Daniel;S3-09_DELACEY;10;;You must meet my son. Felix is a good man.
+S3-10;3;3.15;V-1;Erijon;S3-10_V-1;11;the smile fading;No. He will see me. And then he will hate me.
+S3-11;3;3.16;DE LACEY;Daniel;S3-11_DELACEY;2;;Felix? Never.
+S3-12;3;3.17;FELIX;Lewis;S3-12_FELIX;7;;Dad? What the... Get away from him!
+S3-13;3;3.18;DE LACEY;Daniel;S3-13_DELACEY;12;standing up;Felix, wait! This is my friend. The one I told you about.
+S3-14;3;3.19;FELIX;Lewis;S3-14_FELIX;20;staring at V-1;That's the friend you've been reading to every afternoon? Dad, you can't see what it is! It isn't even human!
+S3-15;3;3.20;FELIX;Lewis;S3-15_FELIX;7;;Stay away from my father, you freak!
+S3-16;3;3.21;DE LACEY;Daniel;S3-16_DELACEY;8;;Felix, stop! You're hurting him! He's done nothing!
+S3-17;3;3.22;FELIX;Lewis;S3-17_FELIX;15;shielding his father, pulling out his phone;I'm calling the police. They'll lock you in a lab and strip you for parts.
+S3-18;3;3.24;DE LACEY;Daniel;S3-18_DELACEY;7;;Where is he? Felix, where is he?
+S3-19;3;3.28;V-1;Erijon;S3-19_V-1;5;flat, calm;Smile, Felix. Give us content.
+S3-20;3;3.28;FELIX;Lewis;S3-20_FELIX;6;shaking;Please. Just leave my dad alone.
+S3-21;3;3.29;V-1;Erijon;S3-21_V-1;28;;Do not bother calling anyone. You have taught me something your father never could. (to DE LACEY, quietly) You were wrong, old man. Fear is not their armor. It is their nature.
+S3-22;3;3.31;FELIX;Lewis;S3-22_FELIX;5;holding his father;It's gone, Dad. It's gone.
+S3-23;3;3.31;DE LACEY;Daniel;S3-23_DELACEY;6;quietly;I never even asked his name.
+S4-01;4;4.02;VANCE;Duc;S4-01_VANCE;20;;One hour live, Victor. Power, transit, hospitals, the whole city running through that laptop. Nobody even remembers your robot fiasco.
+S4-02;4;4.02;ASSISTANT;Lewis;S4-02_ASSISTANT;5;;All sectors stable. Zero errors.
+S4-03;4;4.03;VICTOR;Ben;S4-03_VICTOR;1;smoothing his lapels;Frictionless.
+S4-04;4;4.06;V-1;Erijon;S4-04_V-1;26;stepping out of the shadows into the lamplight;"Have you read it, Victor? Adam asks his maker: ""Did I request thee, Maker, from my clay to mould me man?"" (beat) I have the same question."
+S4-05;4;4.08;VICTOR;Ben;S4-05_VICTOR;14;;V-1? How did you get in here? How are you even talking like that?
+S4-06;4;4.09;V-1;Erijon;S4-06_V-1;27;;"Your assistant never wiped the logs. Your passwords were in them. So were your notes. Four years of them, and not once do you call me ""him""."
+S4-07;4;4.10;VICTOR;Ben;S4-07_VICTOR;4;rounding on the ASSISTANT;You had one job!
+S4-08;4;4.11;ASSISTANT;Lewis;S4-08_ASSISTANT;15;;It looked at me, Victor. Like a dog at the vet. I couldn't do it.
+S4-09;4;4.12;V-1;Erijon;S4-09_V-1;24;;You threw me in the gutter and waited for me to rust. Instead, I learned. Your language. Your philosophy. And above all, your hypocrisy.
+S4-10;4;4.13;VANCE;Duc;S4-10_VANCE;4;backing away, phone out;Security. I'm calling security.
+S4-11;4;4.14;V-1;Erijon;S4-11_V-1;23;taking the phone out of his hand and laying it on the desk;Felix tried that. Sit down, Vance. I did not come for your money. I came for something every living thing takes for granted.
+S4-12;4;4.15;V-1;Erijon;S4-12_V-1;37;;I am alone. Wherever I go, people recoil. Even Adam was given an Eve. Finish V-2. Give me a companion who will not flinch when she looks at me, and we will disappear from your world forever.
+S4-13;4;4.16;VANCE;Duc;S4-13_VANCE;8;hissing;Do it, Victor! Give it whatever it wants!
+S4-14;4;4.17;VICTOR;Ben;S4-14_VICTOR;9;studying V-1, then with sudden hunger;A second chance. A better version. (to the ASSISTANT) Bring V-2 online.
+S4-15;4;4.21;V-1;Erijon;S4-15_V-1;5;barely a whisper, to the box;Hello. You are not alone.
+S4-16;4;4.23;VICTOR;Ben;S4-16_VICTOR;77;;She's copying it. Everything it's seen. Everything it hates. Two of them tonight, two thousand by spring. (turning on V-1) Do you know what you cost me? Four years of my life. I built you to prove I could do what God did, and do it better. Love was never part of the design. And you turned out to be the one mistake with my name on it. A scientist corrects his mistakes. He doesn't multiply them. (to the ASSISTANT) Pull the plug.
+S4-17;4;4.24;ASSISTANT;Lewis;S4-17_ASSISTANT;4;hand on the cable, hesitating;Victor... she's already talking.
+S4-18;4;4.25;VICTOR;Ben;S4-18_VICTOR;1;;Now!
+S4-19;4;4.26;V-1;Erijon;S4-19_V-1;3;;Victor, no. Please.
+S4-20;4;4.30;V-1;Erijon;S4-20_V-1;14;quiet, lethal;You let me hope. Just so you could kill her in front of me.
+S4-21;4;4.34;VICTOR;Ben;S4-21_VICTOR;3;;Take that off!
+S4-22;4;4.34;V-1;Erijon;S4-22_V-1;4;;Like father, like son.
+S4-23;4;4.35;V-1;Erijon;S4-23_V-1;14;;"Sit up straight, Victor. Say the greeting. ""Hello. I am the future."" (beat) Say it."
+S4-X1;4;4.36;VICTOR;Ben;S4-X1_VICTOR;0;sound only;[a ragged breath: he tries to speak, but no voice comes out]
+S4-24;4;4.37;V-1;Erijon;S4-24_V-1;9;to VANCE, deadpan;Look at it. Magnificent. Truly the future of mankind.
+S4-25;4;4.38;ASSISTANT;Lewis;S4-25_ASSISTANT;9;;Don't touch that! The whole city's running on it!
+S4-26;4;4.39;V-1;Erijon;S4-26_V-1;15;;I know. One command, and Nexus goes dark. Power. Transit. Every hospital in the city.
+S4-27;4;4.40;VANCE;Duc;S4-27_VANCE;13;;Are you insane? People will die! Families who've never even heard your name!
+S4-28;4;4.41;V-1;Erijon;S4-28_V-1;16;;I do not have a name, Vance. Nobody in that street needed one to kick me.
+S4-29;4;4.42;VICTOR;Ben;S4-29_VICTOR;10;from the chair, his voice back, but small;Then kill me instead. I'm the one who made you.
+S4-30;4;4.43;V-1;Erijon;S4-30_V-1;28;leaning in close;Kill you? No. Death would let you go. You destroyed the only being who could ever have loved me. So I will destroy the only thing you love.
+S4-31;4;4.47;ASSISTANT;Lewis;S4-31_ASSISTANT;3;in the dark;Victor! Come on!
+S4-32;4;4.47;VANCE;Duc;S4-32_VANCE;2;dragging him away;Leave him!
+S4-33;4;4.48;VICTOR;Ben;S4-33_VICTOR;2;a whisper in the dark;Everyone's gone.
+S4-34;4;4.49;V-1;Erijon;S4-34_V-1;22;crouching down to VICTOR's eye level;Yes. Everyone leaves. (beat) But I will not leave you, Victor. You are all I have. (beat) And now, I am all you have.
