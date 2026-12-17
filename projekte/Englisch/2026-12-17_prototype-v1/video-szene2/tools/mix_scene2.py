@@ -9,7 +9,11 @@ ROOT=Path(__file__).resolve().parents[1]
 parser=argparse.ArgumentParser()
 parser.add_argument("--accent",action="store_true",help="mix separately recorded German-accent takes")
 parser.add_argument("--opening-only-align",action="store_true",help="prepare Lewis viseme map without changing the mix")
+parser.add_argument("--v5",action="store_true",help="new V-1 performance and location Foley")
 args=parser.parse_args()
+if args.v5:
+    args.accent=True
+assets=ROOT/"public/foley-v5"
 FPS=24
 SR=48000
 UNIT=SR//FPS
@@ -71,9 +75,25 @@ if args.opening_only_align:
     lewis_sync(opening_track(ROOT/'public/audio-accent/S2-01.mp3'))
     raise SystemExit(0)
 
+if args.v5:
+    preroll[2]=12
+    base[2]=112
+
+def performance():
+    voice=read(assets/'voice0.mp3')
+    # Nur Vorlauf und stille Pause schneiden. Die Wörter bleiben in Originalgeschwindigkeit.
+    first=voice[int(.39*SR):int(1.55*SR)].copy()
+    rest=voice[int(2.03*SR):int(4.60*SR)].copy()
+    for part in (first,rest):
+        fade=np.sin(np.linspace(0,np.pi/2,720))**2
+        part[:720]*=fade
+        part[-720:]*=fade[::-1]
+    return np.concatenate([first,rest])
+
 tracks={}; cue={}; durations=base.copy()
 for k in [k for a in ids.values() for k in a]:
     accented=list((ROOT/'public/audio-accent').glob(k+'*.mp3')) if args.accent else []
+    if args.v5 and k=="S2-02": accented=[assets/"voice0.mp3"]
     sources=accented or list((ROOT/'public/audio').glob(k+'*.mp3'))
     if args.accent and not accented and k not in {'S2-X1','S2-X2'}:
         raise SystemExit(f'Expected an accented take for {k}')
@@ -81,11 +101,13 @@ for k in [k for a in ids.values() for k in a]:
         print('Optional nonverbal take missing:',k); continue
     if len(sources)!=1: raise SystemExit(f'Expected exactly one take for {k}, got {len(sources)}')
     raw=opening_track(sources[0]) if args.accent and k=='S2-01' else read(sources[0])
+    if args.v5 and k=="S2-02": raw=performance()
     if args.accent and k=='S2-01':lewis_sync(raw)
     if not len(raw):raise SystemExit(f'Empty take {k}')
     peak=float(np.max(np.abs(raw))); rms=float(np.sqrt(np.mean(raw**2)))
     if peak<.006:raise SystemExit(f'Inaudible take {k}')
     gain=min(.7/peak,.105/max(rms,.01),3)
+    if args.v5 and k=="S2-02": gain=min(.68/peak,.085/rms,4.2)
     samples=raw*gain
     if args.accent and k in {'S2-03','S2-04','S2-06','S2-07'}:
         # Soft phone-speaker coloration; keep dialogue legible and avoid hard cuts.
@@ -138,10 +160,38 @@ drift=np.interp(np.arange(n),knots,rng.normal(0,.008,len(knots)))
 air=drift+(.006+.003*np.sin(2*np.pi*.09*bed_t))*np.sin(2*np.pi*53*bed_t)+.003*np.sin(2*np.pi*91*bed_t+.4*np.sin(bed_t))
 env=np.minimum(1,bed_t*1.3)*np.minimum(1,(bed_t[-1]-bed_t)*.8)
 add(0,air*env,0)
-strike(13,.45,[74,152,308,891],.13,-.2,.6)
-cloth(24,.27,.14,-.08);strike(43 if args.accent else 45,.33,[58,104,176],.14,.1,.44)
+def foley(name,frame,anchor,level,pan,lo=55,hi=13000,limit=None):
+    # Anchor in Sekunden ab Dateianfang. Direktimpuls auf das Kontaktbild legen.
+    buf=read(assets/(name+'.mp3'))
+    if limit: buf=buf[:round(limit*SR)]
+    buf=signal.sosfilt(signal.butter(2,[lo,hi],fs=SR,btype="bandpass",output="sos"),buf)
+    buf*=level/max(float(np.max(np.abs(buf))),1e-6)
+    buf[:60]*=np.linspace(0,1,60)
+    buf[-720:]*=np.linspace(1,0,720)
+    start=frame-anchor*FPS
+    add(start,buf,pan)
+    # Zwei kurze Reflexionen der gegenüberliegenden Gassenwand.
+    add(start+.033*FPS,buf,-pan,.095)
+    add(start+.069*FPS,buf,pan,.05)
+
+if args.v5:
+    foley("door1",13,.035,.28,-.23)
+    foley("body0",43,.014,.29,.12)
+    foley("body1",44.6,.053,.19,.15,45,3000)
+    foley("door0",156,.415,.48,-.22,43)
+    foley("door3",165,.024,.16,-.22,620,9600,.22)
+    foley("phone1",starts[7]+79,.013,.46,.27,150)
+    foley("phone0",starts[7]+92,.032,.17,.31,250)
+    foley("body1",starts[9]+15,.053,.13,-.04,120,3800,.29)
+    foley("body2",starts[10]+10,.046,.42,-.11,38,8000)
+    foley("body0",starts[10]+11.8,.014,.14,-.16,330,7200)
+    cloth(starts[10]+31,.16,.085,.23)
+else:
+    strike(13,.45,[74,152,308,891],.13,-.2,.6)
+cloth(24,.27,.14,-.08)
+if not args.v5: strike(43 if args.accent else 45,.33,[58,104,176],.14,.1,.44)
 cloth(69,.18,.10,-.17);cloth(79,.15,.079,-.17)
-strike(156,.64,[72,138,281,540,1009],.19,-.21,.58);strike(165,.18,[255,605,1470],.067,-.25,.75)
+if not args.v5: strike(156,.64,[72,138,281,540,1009],.19,-.21,.58);strike(165,.18,[255,605,1470],.067,-.25,.75)
 if args.accent:
     for frame,gain,pan in [(18,.020,.73),(30,.026,.64),(42,.034,.49),(53,.034,.40),(60,.024,.33)]:
         strike(starts[3]+round(frame*(durations[3]-1)/79),.13,[61,111,205],gain,pan,.9)
@@ -151,11 +201,12 @@ if args.accent:
         cloth(starts[2]+round(frame*(durations[2]-1)/107),.13,gain,-.30)
 else:
     for f in [10,23,36,49]:strike(starts[3]+f,.14,[62,122,197],.023,.32,.64)
-strike(starts[7]+79,.25,[191,510,1250,2890],.095,.38,.9)
-strike(starts[7]+92,.16,[240,845,1850],.047,.36,.67)
+if not args.v5: strike(starts[7]+79,.25,[191,510,1250,2890],.095,.38,.9)
+if not args.v5: strike(starts[7]+92,.16,[240,845,1850],.047,.36,.67)
 cloth(starts[8]+10,.20,.11,.13)
 cloth(starts[9]+15,.25,.14,.20)
-strike(starts[10]+10,.43,[53,83,196],.19,.05,.37);cloth(starts[10]+15,.28,.13,.22)
+if not args.v5: strike(starts[10]+10,.43,[53,83,196],.19,.05,.37)
+cloth(starts[10]+15,.28,.13,.22)
 if args.accent:
     for begin,finish,track,k,cycle,phase in ((16,.96,1215,.96,252,.035),(9,.89,912,.9,249,.02)):
         prev=int(phase*2)
@@ -174,10 +225,10 @@ mix[last*UNIT:]*=np.linspace(1,0,n-last*UNIT)[:,None]
 peak=max(float(np.max(np.abs(mix))),.01)
 if peak>.93:mix*=.93/peak
 out=ROOT/'out';out.mkdir(exist_ok=True)
-wav=out/('scene-2-accent-mix.wav' if args.accent else 'scene-2-mix.wav')
+wav=out/'scene-2-v5.wav' if args.v5 else out/('scene-2-accent-mix.wav' if args.accent else 'scene-2-mix.wav')
 with wave.open(str(wav),'wb') as w:
     w.setnchannels(2);w.setsampwidth(2);w.setframerate(SR);w.writeframes(np.int16(np.clip(mix,-1,1)*32767).tobytes())
 data={'fps':FPS,'durations':durations,'starts':starts,'lines':cue,'length':sum(durations)}
-(ROOT/('src/scene2-accent-cues.json' if args.accent else 'src/scene2-cues.json')).write_text(json.dumps(data,separators=(',',':'))+'\n')
+(ROOT/('src/scene2-v5-cues.json' if args.v5 else 'src/scene2-accent-cues.json' if args.accent else 'src/scene2-cues.json')).write_text(json.dumps(data,separators=(',',':'))+'\n')
 print('duration',sum(durations)/FPS,'s, peak',round(peak,3));print(durations)
 print({k:(c['shot'],c['local'],c['length']) for k,c in cue.items()})

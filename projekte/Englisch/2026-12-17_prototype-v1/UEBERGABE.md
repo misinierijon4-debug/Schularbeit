@@ -248,3 +248,11 @@ Die Bewegungsprüfung braucht NumPy und Pillow. Sie vergleicht jedes benachbarte
 - V4 hat 1.856 Bilder bei 24 fps, 1920 × 1080, 77,333 s, H.264/AAC. TypeScript und beide Prüfskripte bestanden. Nur Frames 1848–1855 sind nahezu schwarz. Der Tonabgleich ergab in jeder Einstellung 0 Samples Versatz bei 12 kHz gegenüber dem gespeicherten Mix.
 - Kontrolle über dekodierte Bildfolgen und Bewegungsdifferenzen, mit dichteren Ausschnitten an Tür, Stoß, Hand und Abgang. Keine vollständige audiovisuelle Echtzeitsichtung. Die automatische Prüfung kann einzelne unnatürliche Zwischenposen nicht ausschließen. Besonders den schnellen Wechsel des freien Arms um 52,5 s und die perspektivisch verkürzten Handygriffe bei der Abnahme ansehen.
 - Die Lippen folgen gemessenen Sprachhüllkurven und ausgewählten Lautformen. Keine vollständige Phonemabnahme. Die Akzentstärke wurde nicht nach Gehör bestätigt. S2-X1 und S2-X2 fehlen weiterhin, keine Ersatzlacher und keine neuen Sprachaufträge.
+
+## Szene 2 – V5 vom 17.12.2026
+
+[Film in Full HD](Prototype-V1-Szene-2-V5.mp4) · Branch `prototype-v1/szene-2-v3` · Komposition `TheRejectionFull` in `video-szene2`. V3 und V4 bleiben im Repo erhalten.
+
+- **Stimme S2-02 (Sekunde 9):** Zeile *„Victor… perfect… future…“* mit ElevenLabs v4 (**Erijon2**, `public/foley-v5/voice0.mp3`) ohne künstliche Silbentrennung neu aufgenommen; Mundbewegung und Timing in `FullScene.tsx`, `NextShots.tsx` und `src/scene2-v5-cues.json` angepasst.
+- **Soundeffekte (Foley):** Synthetische Effekte für Tür, Handy-Fall und Stürze durch ElevenLabs-Foley ersetzt (`public/foley-v5/door*.mp3`, `phone*.mp3`, `body*.mp3`), nach Kontaktbildern ausgerichtet und per `python tools/mix_scene2.py --v5` nach `public/scene-2-v5.m4a` gemischt. Generierungsnachweise stehen in `tools/v5-recordings.json` (ohne Schlüssel oder temporäre URLs).
+- **Abnahme:** 1.856 Bilder bei 24 fps, 1920 × 1080, 77,333 s, H.264 (`yuv420p`) / AAC 48 kHz Stereo (14,6 MB). `qc_full.py` (`passed: true`, 0 Fehler, Dunkelbild nur in der Schlussblende 1848–1855), `npx tsc --noEmit`, komplette Audio-Abhörprüfung und Sichtprüfung aller 14 Einstellungen bestanden.

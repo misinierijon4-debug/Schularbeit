@@ -3,7 +3,7 @@ import {Opening} from './Root';
 import {NextShots} from './NextShots';
 import {MiddleShots} from './MiddleShots';
 import {EndingShots} from './EndingShots';
-import cues from './scene2-accent-cues.json';
+import cues from './scene2-v5-cues.json';
 
 export const FULL_FRAMES=cues.length;
 const starts=cues.starts;
@@ -16,7 +16,7 @@ const mouthOpen=(id:string,localFrame:number)=> {
  const amp=(k:number)=>row.mouth[i+k]??0;
  // Kurzer Kiefervorlauf. Die Pausen und die Verschlüsse bleiben still.
  const jaw=.24*amp(1)+.59*amp(0)+.17*amp(-1);
- const closed=(id==='S2-02'&&i>=30&&i<=32)||(id==='S2-05'&&i>=62&&i<=66);
+ const closed=(id==='S2-02'&&(i<7||(i>=26&&i<=36)))||(id==='S2-05'&&i>=62&&i<=66);
  return closed||jaw<.065?0:Math.min(1,jaw);
 };
 
@@ -32,5 +32,5 @@ export function FullScene() {
  } else {
    child=<EndingShots durations={DURATIONS.slice(10,14)} mouthOpen={mouthOpen}/>;from=starts[10];end=FULL_FRAMES;
  }
- return <><Audio src={staticFile('audio-accent/scene-2-accent-mix.m4a')}/><Sequence from={from} durationInFrames={end-from} layout="none">{child}</Sequence></>;
+ return <><Audio src={staticFile('scene-2-v5.m4a')}/><Sequence from={from} durationInFrames={end-from} layout="none">{child}</Sequence></>;
 }

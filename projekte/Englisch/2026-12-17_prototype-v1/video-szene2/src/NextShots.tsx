@@ -214,11 +214,11 @@ function creature(cf:number,wf:number,profile:boolean){
 function Creature({v,cf,wf,mouth,profile,sideFace,groundInFrame}:{v:ReturnType<typeof creature>;cf:number;wf:number;mouth:number;profile:boolean;sideFace:boolean;groundInFrame:boolean}){
  const {x,y,tilt,rise,sink,turn,jolt,breathe,far,near}=v;
  const blink=(smooth(cf,42,45)-smooth(cf,46,51))+(smooth(wf,41,43)-smooth(wf,43,48));
- const secondWord=smooth(cf,47,54)-smooth(cf,60,67),lastWord=smooth(cf,69,76)-smooth(cf,86,98);
+ const secondWord=smooth(cf,44,51)-smooth(cf,59,68),lastWord=smooth(cf,74,81)-smooth(cf,88,99);
  const head=pt(-20-10*rise-3*v.settle+14*turn,-523+25*(1-rise)+7*sink+breathe-2*jolt-2.1*secondWord+3.0*lastWord+2*turn);
  const pose:Partial<Pose>={kopfDrehung:-.62-.38*rise+1.86*turn,blickX:-.78+1.69*smooth(wf,37,52),blickY:-.05-.12*rise+1.10*sink-.98*smooth(wf,37,44),
   augenOffen:.91-.16*sink+.1*turn-.77*blink,brauenWinkel:.55+.36*v.settle,
-  brauenHoehe:.25+.19*v.settle+.18*jolt,mundKurve:-.20-.38*sink,mundOffen:mouth*.84,mundBreite:.89-.19*lastWord-.14*(smooth(cf,29,33)-smooth(cf,39,44))};
+  brauenHoehe:.25+.19*v.settle+.18*jolt,mundKurve:-.20-.38*sink,mundOffen:mouth*.84,mundBreite:.89-.19*lastWord-.14*(smooth(cf,22,26)-smooth(cf,31,37))};
  const legs=[foot(cf,1012,[[2,19,862],[32,46,724]],910),foot(cf+wf,1157,[[15,34,788],[164,179,804]],915)];
  const sleeveAngle=-18+9*turn,torso=`translate(${x} ${y}) rotate(${tilt} 0 -259)`;
  return <g>
