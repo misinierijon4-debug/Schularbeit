@@ -101,3 +101,61 @@ Bilder: `entwuerfe/Duc_Figurenblatt_StilB.png`, `entwuerfe/Duc_Kopf_StilB.png`,
   geschätzt, nicht gemessen: Im Flur-Video färbt das gelbe Licht die Haut deutlich wärmer,
   draußen wirkt sie heller und neutraler. Nachts werden alle Töne wie bei Erijon ins
   Nachtschema aus `stil.md` übertragen.
+
+## Daniel (BYSTANDER 2 / DE LACEY, blinder Lehrer)
+
+Grundlage: drei Fotos vom Nutzer (17.12.2026), alle abends mit Blitz bzw. Kunstlicht. Auf
+zwei Fotos sind noch andere Personen zu sehen. Die sind hier nicht beschrieben. Das Blitzlicht
+macht rote Augen und die Haut rosiger; die Augenfarbe ist deshalb nur grob zu erkennen.
+
+**Erkennungsmerkmale, nach Wichtigkeit**
+
+1. **Haare:** mittelbraun mit helleren, goldbraunen Strähnen, **wellig bis lockig**,
+   mittellang. Oben Volumen, an den Seiten bis zu den Ohren, hinter den Ohren kringeln sich die
+   Spitzen nach außen. Die **Stirn ist größtenteils frei**; vorne fallen ein paar Locken hinein,
+   auf seiner rechten Seite (links im Bild) tiefer. Auf einem Foto sind die Haare nach hinten
+   geschoben.
+2. **Gesicht:** länglich, hohe Stirn, deutliche Wangenknochen, **kantiger Kiefer** und klares
+   Kinn.
+3. **Augen und Brauen:** tief liegende Augen mit etwas schweren Lidern (wirkt entspannt,
+   leicht verschlafen), Lidfalte sichtbar. Brauen gerade, kräftig, hellbraun, tief über den
+   Augen.
+
+**Weitere Merkmale**
+
+- Nase: lang und gerade, runde Spitze. Am Nasenflügel ist auf einem Foto vielleicht ein
+  kleiner Stecker zu sehen; das ist nicht sicher und wird nicht gezeichnet.
+- Mund: volle Lippen, mittelbreit, oft ein geschlossenes, leicht schiefes Lächeln.
+- Ohren: stehen etwas ab und sind gut zu sehen.
+- Haut: hell, rosig (die hellste Haut der bisherigen Figuren).
+- Statur: sportlich, breite Schultern, kräftiger Hals und Arme.
+- Kleidung auf den Fotos: schwarzes T-Shirt, schwarze Hose. Logos nicht übernehmen.
+
+**Hinweise für seine zwei Rollen**
+
+- **BYSTANDER 2** (Hoodie, Cap, Handy hoch): spöttisch, lacht V-1 aus, springt erschrocken
+  zurück. Damit man ihn neben Bystander 1 (Duc) sofort unterscheidet: ziegelroter Hoodie statt
+  Ocker und Cap mit Schirm nach vorne statt nach hinten. Die Locken schauen seitlich und vorne
+  unter der Cap heraus.
+- **DE LACEY** (dunkle Brille, Mantel, altes Buch): gleiches Gesicht, damit das Publikum sieht,
+  dass dieselbe Person erst grausam und dann gütig ist (so steht es im Drehbuch). Runde dunkle
+  Brille, die Augen sind nicht zu sehen; die Gefühle laufen über Brauen, Mund und Kopfhaltung.
+  Er wird nicht älter gezeichnet.
+
+**Umsetzung in Stil B (umgesetzt in `video/src/figuren/stilB/daniel.tsx`)**
+
+Bilder: `entwuerfe/Daniel_Figurenblatt_StilB.png`, `entwuerfe/Daniel_Kopf_StilB.png`,
+`entwuerfe/Bystander_1_und_2_StilB.png`. Stills in Remotion: `Figurenblatt-Daniel-B`,
+`Kopf-Daniel-B`, `Bystander-B`.
+
+- **Haare:** eine Fläche mit runden, welligen Bögen (Funktion `locken` in `teile.tsx`), freie
+  Stirn mit Lockenrand, links im Bild tiefer. Hellere Bogenstücke als Glanz.
+- **Gesicht:** Kieferwinkel auf Mundhöhe, eckiges Kinn, eine Schattenfläche an der rechten
+  Wange und Kieferseite. Augen mit Lidfalte und brauner Iris, gerade Brauen tief darüber.
+  Nase als lange Schattenfläche, volle Lippen, große Ohren mit Schatten innen.
+- **Körper:** breitere Schultern und dickere Arme als Duc.
+- **Farben (Tag):** Haut `#F2B08A`, Schatten `#D27B5C`, Haare `#5B3A25`, Glanz `#8C5F3D`,
+  Brauen `#4A2E1E`, Iris `#7A5236`, Lippen `#DE8577` / Oberlippe `#C9665A`. Hoodie `#A8473D`,
+  Mantel `#B98A52`. Die Werte sind geschätzt: Alle Fotos haben Blitz oder warmes Kunstlicht.
+  Nachts gilt das Nachtschema aus `stil.md`, die Haare etwas heller (`#1B2440`), damit sie sich
+  von schwarzen Haaren abheben.

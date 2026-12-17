@@ -7,6 +7,7 @@
 // (Gesicht schmaler und länger als bei Erijon, Brille mit Augen im oberen Drittel).
 import { useId } from "react";
 import { grundPose, type Pose } from "../typen";
+import { Arm, zotteln } from "./teile";
 
 export type DucFarben = {
   haut: string;
@@ -66,23 +67,6 @@ const seiten = [-1, 1] as const;
 // bis knapp über die Brauen fällt (wie auf den Fotos).
 // Die Umrisspunkte wechseln zwischen Spitze und Kerbe; jede Kante wird leicht gebogen, damit
 // zottelige, geschwungene Strähnen entstehen statt runder Locken.
-type P = [number, number];
-function zotteln(punkte: P[], schwung = 0.22): string {
-  let d = `M${punkte[0][0]} ${punkte[0][1]}`;
-  for (let i = 0; i < punkte.length; i++) {
-    const [ax, ay] = punkte[i];
-    const [bx, by] = punkte[(i + 1) % punkte.length];
-    const dx = bx - ax;
-    const dy = by - ay;
-    const n = Math.hypot(dx, dy) || 1;
-    // Normale zeigt bei Umlauf im Uhrzeigersinn ins Haar hinein; negativ = nach außen gewölbt
-    const k = (i % 2 === 0 ? -schwung : schwung * 0.5) * n;
-    const cx = (ax + bx) / 2 + (-dy / n) * k;
-    const cy = (ay + by) / 2 + (dx / n) * k;
-    d += `Q${cx.toFixed(1)} ${cy.toFixed(1)} ${bx} ${by}`;
-  }
-  return d + "Z";
-}
 
 const HAARE = zotteln(
   [
@@ -278,35 +262,6 @@ const KLEIDUNG: Record<DucOutfit, Kleidung> = {
   bystander: { oben: "#d98b3a", obenSchatten: "#b86e27", hose: "#4a5570", schuh: "#f2efe4", sohle: "#c9d2d6" },
 };
 
-function Arm({
-  seite,
-  schulter,
-  ellbogen,
-  farbe,
-  haut,
-  manschette,
-  kopfHand,
-}: {
-  seite: 1 | -1;
-  schulter: number;
-  ellbogen: number;
-  farbe: string;
-  haut: string;
-  manschette?: string;
-  kopfHand?: React.ReactNode;
-}) {
-  return (
-    <g transform={`scale(${seite} 1) translate(78 -538) rotate(${-schulter})`}>
-      <path d="M0 0L4 128" stroke={farbe} strokeWidth={46} strokeLinecap="round" />
-      <g transform={`translate(4 128) rotate(${-ellbogen})`}>
-        <path d="M0 0L0 116" stroke={farbe} strokeWidth={40} strokeLinecap="round" />
-        {manschette && <rect x={-19} y={106} width={38} height={14} fill={manschette} />}
-        <ellipse cx={0} cy={140} rx={19} ry={26} fill={haut} />
-        {kopfHand}
-      </g>
-    </g>
-  );
-}
 
 /** Ganze Figur, Füße bei (0, 0). Höhe bis zum Scheitel ca. 780 Einheiten. */
 export function DucFigur({

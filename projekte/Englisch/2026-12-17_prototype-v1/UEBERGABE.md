@@ -103,7 +103,7 @@ nicht geklärt** (nicht raten, nachfragen).
 2. Erijons Fotos vom Nutzer holen und die Figur so überarbeiten, dass er sich wiedererkennt.
    Schwerpunkt: Haare. Dem Nutzer ein Figurenblatt zeigen und gezielt nach Rückmeldung fragen.
 3. Erst wenn Erijon passt: die anderen vier Personen in Stil B nach ihren Fotos (der Nutzer
-   schickt sie; was schon ausgewertet ist, steht in `figuren_merkmale.md`, bisher Duc),
+   schickt sie; was schon ausgewertet ist, steht in `figuren_merkmale.md`; Duc und Daniel sind schon fertig gebaut, siehe `video/src/figuren/stilB/`),
    je ein Figurenblatt, jeweils Rückmeldung einholen. Den Figuren-Code dafür verallgemeinern
    (pro Person eine Datei wie `erijon.tsx`, Figurenblatt mit Person als Prop).
 4. Danach die **Testszene von ca. 30 Sekunden**: Shots 1.06–1.11 aus `drehbuch.md` (Bildschirm
