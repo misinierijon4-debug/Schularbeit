@@ -1,5 +1,7 @@
 # Prototype V‑1 · Gesamtfilm für die Vorführung
 
+Die neue [Fassung mit Stadtprolog](stadtschnitt/README.md) dauert 11:59. Der folgende Export bleibt als Ausgangsfassung V6 erhalten.
+
 **Vier Szenen, 11:52 inklusive Abspann, 1920 × 1080 bei konstanten 30 Bildern/s.** Englisch, Stereo. Alle ursprünglichen gesprochenen Zeilen und die Stille der Schlusskarte bleiben erhalten.
 
 ## Den fertigen Film öffnen
