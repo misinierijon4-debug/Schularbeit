@@ -1,0 +1,47 @@
+{
+  "A": "Prototype-V1-Gesamtfilm-30fps-V5.mp4",
+  "B": "Prototype-V1-Gesamtfilm-30fps-V6.mp4",
+  "fileA_sha256": "2e13e28e8d4f437587bcd5d339b208cd3401464d51eb8f079f6311e39ac5ba2a",
+  "fileB_sha256": "81c3443a003420c808588fa8fc841ced731281fe415681261369e95dc43b6a01",
+  "scene3_prop_stem_sha256": "6defac7b553bf096b413bac8b4dd2e737e28c3b42f711d622c911ca9420e102e",
+  "onset_film_sample": 16644400,
+  "cue_stereo_samples": 10992,
+  "encoded_delta_vs_cue_pearson": 0.99333,
+  "peak_time_ms_from_cue": [
+    12.35,
+    12.35
+  ],
+  "regions": {
+    "before_minus_250ms": {
+      "samples": 16632400,
+      "changed_stereo_frames": 0,
+      "rms_delta_dbfs": null,
+      "peak_delta_dbfs": null
+    },
+    "preroll_250ms": {
+      "samples": 12000,
+      "changed_stereo_frames": 2352,
+      "rms_delta_dbfs": -89.521,
+      "peak_delta_dbfs": -69.924
+    },
+    "cue": {
+      "samples": 10992,
+      "changed_stereo_frames": 10992,
+      "rms_delta_dbfs": -39.711,
+      "peak_delta_dbfs": -22.665
+    },
+    "rollout_250ms": {
+      "samples": 12000,
+      "changed_stereo_frames": 992,
+      "rms_delta_dbfs": -114.494,
+      "peak_delta_dbfs": -91.928
+    },
+    "after_plus_250ms": {
+      "samples": 17497344,
+      "changed_stereo_frames": 2043083,
+      "rms_delta_dbfs": -77.777,
+      "peak_delta_dbfs": -25.457
+    }
+  },
+  "notes": "null dBFS = digital zero; AAC may differ outside a cue (psychoacoustic coding), do not call those samples bitwise identical unless measured."
+}

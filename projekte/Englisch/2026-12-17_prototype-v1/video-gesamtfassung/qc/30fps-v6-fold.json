@@ -1,0 +1,837 @@
+{
+  "film": "Prototype-V1-Gesamtfilm-30fps-V6.mp4",
+  "sha256": "81c3443a003420c808588fa8fc841ced731281fe415681261369e95dc43b6a01",
+  "band_hz": [
+    300,
+    3500
+  ],
+  "block_ms": 100,
+  "gate": "active baseline RMS >= larger of -42 dBFS and within 22dB of strongest 100ms block of same line",
+  "metrics": "mono fold vs stereo channel-energy mean; original band energy vs subtraction residual (all added effects, score, AAC differences). No speech recognition or subjective ear check.",
+  "lines": [
+    {
+      "id": "S1-01_VICTOR",
+      "scene": 1,
+      "tested_blocks": 61,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.0,
+      "source_over_added_p05_db": 38.57,
+      "source_over_added_worst_db": 37.29,
+      "source_over_added_total_db": 48.89
+    },
+    {
+      "id": "S1-02_VANCE",
+      "scene": 1,
+      "tested_blocks": 84,
+      "fold_loss_p05_db": -0.04,
+      "fold_loss_worst_db": -0.04,
+      "source_over_added_p05_db": 31.0,
+      "source_over_added_worst_db": 29.86,
+      "source_over_added_total_db": 40.51
+    },
+    {
+      "id": "S1-03_ASSISTANT",
+      "scene": 1,
+      "tested_blocks": 54,
+      "fold_loss_p05_db": -0.04,
+      "fold_loss_worst_db": -0.04,
+      "source_over_added_p05_db": 29.11,
+      "source_over_added_worst_db": 25.15,
+      "source_over_added_total_db": 34.0
+    },
+    {
+      "id": "S1-04_VICTOR",
+      "scene": 1,
+      "tested_blocks": 105,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.01,
+      "source_over_added_p05_db": 40.5,
+      "source_over_added_worst_db": 31.41,
+      "source_over_added_total_db": 44.15
+    },
+    {
+      "id": "S1-05_VANCE",
+      "scene": 1,
+      "tested_blocks": 33,
+      "fold_loss_p05_db": -0.04,
+      "fold_loss_worst_db": -0.04,
+      "source_over_added_p05_db": 23.56,
+      "source_over_added_worst_db": 23.31,
+      "source_over_added_total_db": 38.4
+    },
+    {
+      "id": "S1-06_ASSISTANT",
+      "scene": 1,
+      "tested_blocks": 28,
+      "fold_loss_p05_db": -0.03,
+      "fold_loss_worst_db": -0.04,
+      "source_over_added_p05_db": 24.85,
+      "source_over_added_worst_db": 22.39,
+      "source_over_added_total_db": 36.61
+    },
+    {
+      "id": "S1-07_VICTOR",
+      "scene": 1,
+      "tested_blocks": 31,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.0,
+      "source_over_added_p05_db": 40.43,
+      "source_over_added_worst_db": 39.94,
+      "source_over_added_total_db": 53.43
+    },
+    {
+      "id": "S1-08_VANCE",
+      "scene": 1,
+      "tested_blocks": 11,
+      "fold_loss_p05_db": -0.04,
+      "fold_loss_worst_db": -0.04,
+      "source_over_added_p05_db": 33.87,
+      "source_over_added_worst_db": 33.53,
+      "source_over_added_total_db": 38.72
+    },
+    {
+      "id": "S1-09_VICTOR",
+      "scene": 1,
+      "tested_blocks": 32,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.0,
+      "source_over_added_p05_db": 34.86,
+      "source_over_added_worst_db": 32.2,
+      "source_over_added_total_db": 42.73
+    },
+    {
+      "id": "S1-10_VANCE",
+      "scene": 1,
+      "tested_blocks": 49,
+      "fold_loss_p05_db": -0.04,
+      "fold_loss_worst_db": -0.04,
+      "source_over_added_p05_db": 31.29,
+      "source_over_added_worst_db": 21.48,
+      "source_over_added_total_db": 39.57
+    },
+    {
+      "id": "S1-11_VICTOR",
+      "scene": 1,
+      "tested_blocks": 33,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.0,
+      "source_over_added_p05_db": 35.87,
+      "source_over_added_worst_db": 33.24,
+      "source_over_added_total_db": 46.1
+    },
+    {
+      "id": "S1-12_VANCE",
+      "scene": 1,
+      "tested_blocks": 53,
+      "fold_loss_p05_db": -0.04,
+      "fold_loss_worst_db": -0.04,
+      "source_over_added_p05_db": 27.88,
+      "source_over_added_worst_db": 24.15,
+      "source_over_added_total_db": 39.7
+    },
+    {
+      "id": "S1-13_VICTOR",
+      "scene": 1,
+      "tested_blocks": 60,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.0,
+      "source_over_added_p05_db": 37.2,
+      "source_over_added_worst_db": 31.39,
+      "source_over_added_total_db": 42.51
+    },
+    {
+      "id": "S2-01",
+      "scene": 2,
+      "tested_blocks": 27,
+      "fold_loss_p05_db": -0.01,
+      "fold_loss_worst_db": -0.02,
+      "source_over_added_p05_db": 27.11,
+      "source_over_added_worst_db": 26.49,
+      "source_over_added_total_db": 34.41
+    },
+    {
+      "id": "S2-02",
+      "scene": 2,
+      "tested_blocks": 27,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.02,
+      "source_over_added_p05_db": 30.88,
+      "source_over_added_worst_db": 30.15,
+      "source_over_added_total_db": 35.63
+    },
+    {
+      "id": "S2-03",
+      "scene": 2,
+      "tested_blocks": 47,
+      "fold_loss_p05_db": -0.04,
+      "fold_loss_worst_db": -0.04,
+      "source_over_added_p05_db": 31.03,
+      "source_over_added_worst_db": 24.4,
+      "source_over_added_total_db": 41.57
+    },
+    {
+      "id": "S2-04",
+      "scene": 2,
+      "tested_blocks": 35,
+      "fold_loss_p05_db": -0.02,
+      "fold_loss_worst_db": -0.02,
+      "source_over_added_p05_db": 32.64,
+      "source_over_added_worst_db": 31.0,
+      "source_over_added_total_db": 41.74
+    },
+    {
+      "id": "S2-05",
+      "scene": 2,
+      "tested_blocks": 26,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.0,
+      "source_over_added_p05_db": 28.85,
+      "source_over_added_worst_db": 27.84,
+      "source_over_added_total_db": 33.99
+    },
+    {
+      "id": "S2-06",
+      "scene": 2,
+      "tested_blocks": 31,
+      "fold_loss_p05_db": -0.04,
+      "fold_loss_worst_db": -0.04,
+      "source_over_added_p05_db": 33.06,
+      "source_over_added_worst_db": 32.68,
+      "source_over_added_total_db": 40.4
+    },
+    {
+      "id": "S2-07",
+      "scene": 2,
+      "tested_blocks": 26,
+      "fold_loss_p05_db": -0.02,
+      "fold_loss_worst_db": -0.02,
+      "source_over_added_p05_db": 31.24,
+      "source_over_added_worst_db": 28.82,
+      "source_over_added_total_db": 35.62
+    },
+    {
+      "id": "S2-08",
+      "scene": 2,
+      "tested_blocks": 13,
+      "fold_loss_p05_db": -0.04,
+      "fold_loss_worst_db": -0.04,
+      "source_over_added_p05_db": 38.13,
+      "source_over_added_worst_db": 37.52,
+      "source_over_added_total_db": 40.34
+    },
+    {
+      "id": "S2-09",
+      "scene": 2,
+      "tested_blocks": 15,
+      "fold_loss_p05_db": -0.02,
+      "fold_loss_worst_db": -0.02,
+      "source_over_added_p05_db": 24.26,
+      "source_over_added_worst_db": 23.35,
+      "source_over_added_total_db": 40.43
+    },
+    {
+      "id": "S2-10",
+      "scene": 2,
+      "tested_blocks": 34,
+      "fold_loss_p05_db": -0.04,
+      "fold_loss_worst_db": -0.04,
+      "source_over_added_p05_db": 29.38,
+      "source_over_added_worst_db": 26.32,
+      "source_over_added_total_db": 37.65
+    },
+    {
+      "id": "S2-11",
+      "scene": 2,
+      "tested_blocks": 40,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.0,
+      "source_over_added_p05_db": 21.44,
+      "source_over_added_worst_db": 18.69,
+      "source_over_added_total_db": 33.54
+    },
+    {
+      "id": "S3-01",
+      "scene": 3,
+      "tested_blocks": 39,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.0,
+      "source_over_added_p05_db": 36.72,
+      "source_over_added_worst_db": 32.83,
+      "source_over_added_total_db": 46.29
+    },
+    {
+      "id": "S3-02",
+      "scene": 3,
+      "tested_blocks": 22,
+      "fold_loss_p05_db": 0.0,
+      "fold_loss_worst_db": 0.0,
+      "source_over_added_p05_db": 35.16,
+      "source_over_added_worst_db": 34.54,
+      "source_over_added_total_db": 44.71
+    },
+    {
+      "id": "S3-03",
+      "scene": 3,
+      "tested_blocks": 52,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.0,
+      "source_over_added_p05_db": 33.6,
+      "source_over_added_worst_db": 32.55,
+      "source_over_added_total_db": 39.83
+    },
+    {
+      "id": "S3-04",
+      "scene": 3,
+      "tested_blocks": 106,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.0,
+      "source_over_added_p05_db": 26.53,
+      "source_over_added_worst_db": 24.35,
+      "source_over_added_total_db": 31.56
+    },
+    {
+      "id": "S3-05",
+      "scene": 3,
+      "tested_blocks": 53,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.0,
+      "source_over_added_p05_db": 33.99,
+      "source_over_added_worst_db": 31.45,
+      "source_over_added_total_db": 42.03
+    },
+    {
+      "id": "S3-06",
+      "scene": 3,
+      "tested_blocks": 23,
+      "fold_loss_p05_db": 0.0,
+      "fold_loss_worst_db": 0.0,
+      "source_over_added_p05_db": 32.96,
+      "source_over_added_worst_db": 32.06,
+      "source_over_added_total_db": 39.35
+    },
+    {
+      "id": "S3-07",
+      "scene": 3,
+      "tested_blocks": 58,
+      "fold_loss_p05_db": 0.0,
+      "fold_loss_worst_db": -0.0,
+      "source_over_added_p05_db": 40.09,
+      "source_over_added_worst_db": 33.47,
+      "source_over_added_total_db": 44.13
+    },
+    {
+      "id": "S3-08",
+      "scene": 3,
+      "tested_blocks": 36,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.0,
+      "source_over_added_p05_db": 31.36,
+      "source_over_added_worst_db": 29.94,
+      "source_over_added_total_db": 36.92
+    },
+    {
+      "id": "S3-09",
+      "scene": 3,
+      "tested_blocks": 22,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.0,
+      "source_over_added_p05_db": 28.81,
+      "source_over_added_worst_db": 28.76,
+      "source_over_added_total_db": 36.98
+    },
+    {
+      "id": "S3-10",
+      "scene": 3,
+      "tested_blocks": 31,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.0,
+      "source_over_added_p05_db": 29.51,
+      "source_over_added_worst_db": 27.85,
+      "source_over_added_total_db": 36.39
+    },
+    {
+      "id": "S3-11",
+      "scene": 3,
+      "tested_blocks": 11,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.0,
+      "source_over_added_p05_db": 24.84,
+      "source_over_added_worst_db": 23.13,
+      "source_over_added_total_db": 41.12
+    },
+    {
+      "id": "S3-12",
+      "scene": 3,
+      "tested_blocks": 14,
+      "fold_loss_p05_db": 0.0,
+      "fold_loss_worst_db": 0.0,
+      "source_over_added_p05_db": 45.67,
+      "source_over_added_worst_db": 44.67,
+      "source_over_added_total_db": 50.76
+    },
+    {
+      "id": "S3-13",
+      "scene": 3,
+      "tested_blocks": 26,
+      "fold_loss_p05_db": 0.0,
+      "fold_loss_worst_db": 0.0,
+      "source_over_added_p05_db": 42.03,
+      "source_over_added_worst_db": 41.39,
+      "source_over_added_total_db": 51.42
+    },
+    {
+      "id": "S3-14",
+      "scene": 3,
+      "tested_blocks": 50,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.0,
+      "source_over_added_p05_db": 39.37,
+      "source_over_added_worst_db": 28.96,
+      "source_over_added_total_db": 46.02
+    },
+    {
+      "id": "S3-15",
+      "scene": 3,
+      "tested_blocks": 18,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.01,
+      "source_over_added_p05_db": 21.53,
+      "source_over_added_worst_db": 15.78,
+      "source_over_added_total_db": 33.16
+    },
+    {
+      "id": "S3-16",
+      "scene": 3,
+      "tested_blocks": 22,
+      "fold_loss_p05_db": 0.0,
+      "fold_loss_worst_db": 0.0,
+      "source_over_added_p05_db": 45.41,
+      "source_over_added_worst_db": 44.51,
+      "source_over_added_total_db": 54.0
+    },
+    {
+      "id": "S3-17",
+      "scene": 3,
+      "tested_blocks": 33,
+      "fold_loss_p05_db": 0.0,
+      "fold_loss_worst_db": 0.0,
+      "source_over_added_p05_db": 37.82,
+      "source_over_added_worst_db": 34.75,
+      "source_over_added_total_db": 47.54
+    },
+    {
+      "id": "S3-18",
+      "scene": 3,
+      "tested_blocks": 19,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.0,
+      "source_over_added_p05_db": 42.96,
+      "source_over_added_worst_db": 42.51,
+      "source_over_added_total_db": 52.84
+    },
+    {
+      "id": "S3-19",
+      "scene": 3,
+      "tested_blocks": 17,
+      "fold_loss_p05_db": 0.0,
+      "fold_loss_worst_db": 0.0,
+      "source_over_added_p05_db": 31.02,
+      "source_over_added_worst_db": 28.48,
+      "source_over_added_total_db": 35.81
+    },
+    {
+      "id": "S3-20",
+      "scene": 3,
+      "tested_blocks": 21,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.0,
+      "source_over_added_p05_db": 35.18,
+      "source_over_added_worst_db": 35.01,
+      "source_over_added_total_db": 45.78
+    },
+    {
+      "id": "S3-21",
+      "scene": 3,
+      "tested_blocks": 53,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.0,
+      "source_over_added_p05_db": 29.86,
+      "source_over_added_worst_db": 26.46,
+      "source_over_added_total_db": 35.73
+    },
+    {
+      "id": "S3-22",
+      "scene": 3,
+      "tested_blocks": 15,
+      "fold_loss_p05_db": 0.0,
+      "fold_loss_worst_db": 0.0,
+      "source_over_added_p05_db": 39.61,
+      "source_over_added_worst_db": 37.35,
+      "source_over_added_total_db": 47.67
+    },
+    {
+      "id": "S3-23",
+      "scene": 3,
+      "tested_blocks": 14,
+      "fold_loss_p05_db": 0.0,
+      "fold_loss_worst_db": 0.0,
+      "source_over_added_p05_db": 37.59,
+      "source_over_added_worst_db": 37.16,
+      "source_over_added_total_db": 41.54
+    },
+    {
+      "id": "S4-01",
+      "scene": 4,
+      "tested_blocks": 66,
+      "fold_loss_p05_db": -0.02,
+      "fold_loss_worst_db": -0.05,
+      "source_over_added_p05_db": 31.18,
+      "source_over_added_worst_db": 28.01,
+      "source_over_added_total_db": 38.45
+    },
+    {
+      "id": "S4-02",
+      "scene": 4,
+      "tested_blocks": 16,
+      "fold_loss_p05_db": -0.04,
+      "fold_loss_worst_db": -0.04,
+      "source_over_added_p05_db": 22.18,
+      "source_over_added_worst_db": 19.93,
+      "source_over_added_total_db": 32.4
+    },
+    {
+      "id": "S4-03",
+      "scene": 4,
+      "tested_blocks": 6,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.0,
+      "source_over_added_p05_db": 30.11,
+      "source_over_added_worst_db": 29.17,
+      "source_over_added_total_db": 41.5
+    },
+    {
+      "id": "S4-04",
+      "scene": 4,
+      "tested_blocks": 57,
+      "fold_loss_p05_db": -0.01,
+      "fold_loss_worst_db": -0.01,
+      "source_over_added_p05_db": 25.12,
+      "source_over_added_worst_db": 22.75,
+      "source_over_added_total_db": 30.69
+    },
+    {
+      "id": "S4-05",
+      "scene": 4,
+      "tested_blocks": 35,
+      "fold_loss_p05_db": -0.01,
+      "fold_loss_worst_db": -0.01,
+      "source_over_added_p05_db": 27.33,
+      "source_over_added_worst_db": 25.09,
+      "source_over_added_total_db": 34.44
+    },
+    {
+      "id": "S4-06",
+      "scene": 4,
+      "tested_blocks": 48,
+      "fold_loss_p05_db": -0.01,
+      "fold_loss_worst_db": -0.01,
+      "source_over_added_p05_db": 24.71,
+      "source_over_added_worst_db": 23.48,
+      "source_over_added_total_db": 33.94
+    },
+    {
+      "id": "S4-07",
+      "scene": 4,
+      "tested_blocks": 12,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.0,
+      "source_over_added_p05_db": 26.63,
+      "source_over_added_worst_db": 23.28,
+      "source_over_added_total_db": 36.71
+    },
+    {
+      "id": "S4-08",
+      "scene": 4,
+      "tested_blocks": 29,
+      "fold_loss_p05_db": -0.03,
+      "fold_loss_worst_db": -0.03,
+      "source_over_added_p05_db": 25.04,
+      "source_over_added_worst_db": 22.42,
+      "source_over_added_total_db": 32.59
+    },
+    {
+      "id": "S4-09",
+      "scene": 4,
+      "tested_blocks": 53,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.01,
+      "source_over_added_p05_db": 26.57,
+      "source_over_added_worst_db": 25.06,
+      "source_over_added_total_db": 32.63
+    },
+    {
+      "id": "S4-10",
+      "scene": 4,
+      "tested_blocks": 16,
+      "fold_loss_p05_db": -0.02,
+      "fold_loss_worst_db": -0.02,
+      "source_over_added_p05_db": 27.93,
+      "source_over_added_worst_db": 27.64,
+      "source_over_added_total_db": 36.84
+    },
+    {
+      "id": "S4-11",
+      "scene": 4,
+      "tested_blocks": 61,
+      "fold_loss_p05_db": -0.02,
+      "fold_loss_worst_db": -0.08,
+      "source_over_added_p05_db": 23.45,
+      "source_over_added_worst_db": 21.43,
+      "source_over_added_total_db": 28.77
+    },
+    {
+      "id": "S4-12",
+      "scene": 4,
+      "tested_blocks": 90,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.01,
+      "source_over_added_p05_db": 25.19,
+      "source_over_added_worst_db": 16.19,
+      "source_over_added_total_db": 31.5
+    },
+    {
+      "id": "S4-13",
+      "scene": 4,
+      "tested_blocks": 18,
+      "fold_loss_p05_db": -0.02,
+      "fold_loss_worst_db": -0.02,
+      "source_over_added_p05_db": 23.2,
+      "source_over_added_worst_db": 22.52,
+      "source_over_added_total_db": 34.39
+    },
+    {
+      "id": "S4-14",
+      "scene": 4,
+      "tested_blocks": 20,
+      "fold_loss_p05_db": -0.01,
+      "fold_loss_worst_db": -0.01,
+      "source_over_added_p05_db": 27.57,
+      "source_over_added_worst_db": 26.5,
+      "source_over_added_total_db": 37.44
+    },
+    {
+      "id": "S4-15",
+      "scene": 4,
+      "tested_blocks": 17,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.0,
+      "source_over_added_p05_db": 27.28,
+      "source_over_added_worst_db": 26.46,
+      "source_over_added_total_db": 35.51
+    },
+    {
+      "id": "S4-16",
+      "scene": 4,
+      "tested_blocks": 153,
+      "fold_loss_p05_db": -0.01,
+      "fold_loss_worst_db": -0.01,
+      "source_over_added_p05_db": 27.96,
+      "source_over_added_worst_db": 23.25,
+      "source_over_added_total_db": 33.89
+    },
+    {
+      "id": "S4-17",
+      "scene": 4,
+      "tested_blocks": 20,
+      "fold_loss_p05_db": -0.03,
+      "fold_loss_worst_db": -0.03,
+      "source_over_added_p05_db": 22.21,
+      "source_over_added_worst_db": 21.74,
+      "source_over_added_total_db": 29.06
+    },
+    {
+      "id": "S4-18",
+      "scene": 4,
+      "tested_blocks": 4,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.0,
+      "source_over_added_p05_db": 43.77,
+      "source_over_added_worst_db": 43.63,
+      "source_over_added_total_db": 44.9
+    },
+    {
+      "id": "S4-19",
+      "scene": 4,
+      "tested_blocks": 18,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.0,
+      "source_over_added_p05_db": 23.72,
+      "source_over_added_worst_db": 18.65,
+      "source_over_added_total_db": 30.42
+    },
+    {
+      "id": "S4-20",
+      "scene": 4,
+      "tested_blocks": 26,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.0,
+      "source_over_added_p05_db": 24.55,
+      "source_over_added_worst_db": 22.61,
+      "source_over_added_total_db": 35.15
+    },
+    {
+      "id": "S4-21",
+      "scene": 4,
+      "tested_blocks": 8,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.0,
+      "source_over_added_p05_db": 33.56,
+      "source_over_added_worst_db": 32.98,
+      "source_over_added_total_db": 35.97
+    },
+    {
+      "id": "S4-22",
+      "scene": 4,
+      "tested_blocks": 13,
+      "fold_loss_p05_db": -0.01,
+      "fold_loss_worst_db": -0.01,
+      "source_over_added_p05_db": 24.76,
+      "source_over_added_worst_db": 23.79,
+      "source_over_added_total_db": 28.95
+    },
+    {
+      "id": "S4-23",
+      "scene": 4,
+      "tested_blocks": 26,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.0,
+      "source_over_added_p05_db": 26.24,
+      "source_over_added_worst_db": 25.42,
+      "source_over_added_total_db": 32.3
+    },
+    {
+      "id": "S4-24",
+      "scene": 4,
+      "tested_blocks": 30,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.01,
+      "source_over_added_p05_db": 25.94,
+      "source_over_added_worst_db": 25.49,
+      "source_over_added_total_db": 33.53
+    },
+    {
+      "id": "S4-25",
+      "scene": 4,
+      "tested_blocks": 20,
+      "fold_loss_p05_db": -0.03,
+      "fold_loss_worst_db": -0.03,
+      "source_over_added_p05_db": 26.65,
+      "source_over_added_worst_db": 23.97,
+      "source_over_added_total_db": 38.29
+    },
+    {
+      "id": "S4-26",
+      "scene": 4,
+      "tested_blocks": 31,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.0,
+      "source_over_added_p05_db": 25.83,
+      "source_over_added_worst_db": 24.65,
+      "source_over_added_total_db": 30.4
+    },
+    {
+      "id": "S4-27",
+      "scene": 4,
+      "tested_blocks": 38,
+      "fold_loss_p05_db": -0.02,
+      "fold_loss_worst_db": -0.02,
+      "source_over_added_p05_db": 32.02,
+      "source_over_added_worst_db": 28.18,
+      "source_over_added_total_db": 40.82
+    },
+    {
+      "id": "S4-28",
+      "scene": 4,
+      "tested_blocks": 33,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.02,
+      "source_over_added_p05_db": 24.41,
+      "source_over_added_worst_db": 19.51,
+      "source_over_added_total_db": 31.69
+    },
+    {
+      "id": "S4-29",
+      "scene": 4,
+      "tested_blocks": 24,
+      "fold_loss_p05_db": -0.01,
+      "fold_loss_worst_db": -0.01,
+      "source_over_added_p05_db": 20.92,
+      "source_over_added_worst_db": 16.7,
+      "source_over_added_total_db": 32.72
+    },
+    {
+      "id": "S4-30",
+      "scene": 4,
+      "tested_blocks": 64,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.0,
+      "source_over_added_p05_db": 25.46,
+      "source_over_added_worst_db": 23.01,
+      "source_over_added_total_db": 30.67
+    },
+    {
+      "id": "S4-31",
+      "scene": 4,
+      "tested_blocks": 12,
+      "fold_loss_p05_db": -1.23,
+      "fold_loss_worst_db": -1.32,
+      "source_over_added_p05_db": 31.89,
+      "source_over_added_worst_db": 30.17,
+      "source_over_added_total_db": 41.99
+    },
+    {
+      "id": "S4-32",
+      "scene": 4,
+      "tested_blocks": 8,
+      "fold_loss_p05_db": -0.66,
+      "fold_loss_worst_db": -0.85,
+      "source_over_added_p05_db": 29.2,
+      "source_over_added_worst_db": 27.75,
+      "source_over_added_total_db": 36.89
+    },
+    {
+      "id": "S4-33",
+      "scene": 4,
+      "tested_blocks": 12,
+      "fold_loss_p05_db": -0.01,
+      "fold_loss_worst_db": -0.01,
+      "source_over_added_p05_db": 17.58,
+      "source_over_added_worst_db": 15.77,
+      "source_over_added_total_db": 31.42
+    },
+    {
+      "id": "S4-34",
+      "scene": 4,
+      "tested_blocks": 55,
+      "fold_loss_p05_db": -0.0,
+      "fold_loss_worst_db": -0.01,
+      "source_over_added_p05_db": 26.14,
+      "source_over_added_worst_db": 15.3,
+      "source_over_added_total_db": 33.16
+    }
+  ],
+  "summary": {
+    "lines": 81,
+    "active_100ms_blocks": 2849,
+    "worst_line_integrated_margin_db": 28.77,
+    "active_block_margin_p01_db": 22.87,
+    "fold_loss_worst_db": -1.32,
+    "fold_loss_p01_db": -0.04,
+    "counts": [
+      13,
+      11,
+      23,
+      34
+    ]
+  }
+}

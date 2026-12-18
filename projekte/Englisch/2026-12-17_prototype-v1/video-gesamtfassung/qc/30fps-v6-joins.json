@@ -1,0 +1,47 @@
+{
+  "file": "Prototype-V1-Gesamtfilm-30fps-V6.mp4",
+  "sha256": "81c3443a003420c808588fa8fc841ced731281fe415681261369e95dc43b6a01",
+  "description": "Decoded AAC stereo at original 48k; adjacent-sample jump & actual signal around precise scene cuts. null = digital zero. Not an ear check.",
+  "transitions": [
+    {
+      "after_scene": 1,
+      "sample": 7454000,
+      "source_zerobased_seconds": 155.29166666666666,
+      "exact_single_sample_jump_dbfs": -107.08,
+      "peak_anywhere_within_5ms_dbfs": -80.84,
+      "peak_transient_diff_within_5ms_dbfs": -94.51,
+      "rms_before_50ms_dbfs": -69.93,
+      "rms_after_50ms_dbfs": -68.5
+    },
+    {
+      "after_scene": 2,
+      "sample": 11166000,
+      "source_zerobased_seconds": 232.625,
+      "exact_single_sample_jump_dbfs": -53.46,
+      "peak_anywhere_within_5ms_dbfs": -33.73,
+      "peak_transient_diff_within_5ms_dbfs": -38.81,
+      "rms_before_50ms_dbfs": -42.01,
+      "rms_after_50ms_dbfs": -44.81
+    },
+    {
+      "after_scene": 3,
+      "sample": 20406000,
+      "source_zerobased_seconds": 425.125,
+      "exact_single_sample_jump_dbfs": null,
+      "peak_anywhere_within_5ms_dbfs": null,
+      "peak_transient_diff_within_5ms_dbfs": null,
+      "rms_before_50ms_dbfs": null,
+      "rms_after_50ms_dbfs": null
+    },
+    {
+      "after_scene": 4,
+      "sample": 33204000,
+      "source_zerobased_seconds": 691.75,
+      "exact_single_sample_jump_dbfs": null,
+      "peak_anywhere_within_5ms_dbfs": null,
+      "peak_transient_diff_within_5ms_dbfs": null,
+      "rms_before_50ms_dbfs": null,
+      "rms_after_50ms_dbfs": null
+    }
+  ]
+}

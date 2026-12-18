@@ -1,0 +1,14 @@
+{
+  "master_sha256": "81c3443a003420c808588fa8fc841ced731281fe415681261369e95dc43b6a01",
+  "movie_audio_start_seconds": 687.75,
+  "duration_seconds": 24.0,
+  "l_r_samples_each": 1152000,
+  "nonzero_l_r_values": [
+    0,
+    0
+  ],
+  "peak_l_r": [
+    0.0,
+    0.0
+  ]
+}

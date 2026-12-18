@@ -1,0 +1,210 @@
+{
+  "source_master_sha256": "81c3443a003420c808588fa8fc841ced731281fe415681261369e95dc43b6a01",
+  "total_presentation_frames": 21353,
+  "all_native_pictures_represented": true,
+  "all_presentation_frames_compared_at_expected_native_image": true,
+  "maximum_low_resolution_luma_mae_0_255": 0.2961,
+  "scenes": [
+    {
+      "scene": 1,
+      "native_drawings": 3727,
+      "presentation_frames": 4659,
+      "held_ticks": 932,
+      "exact_cadence_all_native_seen": true,
+      "luma_fingerprint_size": [
+        96,
+        54
+      ],
+      "mean_abs_luma_error": 0.0528759300994491,
+      "p99": 0.16145833333333334,
+      "worst_frame_errors": [
+        {
+          "global_frame": 110,
+          "source_frame": 88,
+          "abs_error_0_255": 0.2961
+        },
+        {
+          "global_frame": 120,
+          "source_frame": 96,
+          "abs_error_0_255": 0.28106
+        },
+        {
+          "global_frame": 100,
+          "source_frame": 80,
+          "abs_error_0_255": 0.26871
+        },
+        {
+          "global_frame": 90,
+          "source_frame": 72,
+          "abs_error_0_255": 0.25694
+        },
+        {
+          "global_frame": 60,
+          "source_frame": 48,
+          "abs_error_0_255": 0.25463
+        }
+      ]
+    },
+    {
+      "scene": 2,
+      "native_drawings": 1856,
+      "presentation_frames": 2320,
+      "held_ticks": 464,
+      "exact_cadence_all_native_seen": true,
+      "luma_fingerprint_size": [
+        96,
+        54
+      ],
+      "mean_abs_luma_error": 0.03680380946679438,
+      "p99": 0.11555748456790119,
+      "worst_frame_errors": [
+        {
+          "global_frame": 6437,
+          "source_frame": 1422,
+          "abs_error_0_255": 0.15046
+        },
+        {
+          "global_frame": 6522,
+          "source_frame": 1490,
+          "abs_error_0_255": 0.14217
+        },
+        {
+          "global_frame": 6472,
+          "source_frame": 1450,
+          "abs_error_0_255": 0.1385
+        },
+        {
+          "global_frame": 6447,
+          "source_frame": 1430,
+          "abs_error_0_255": 0.13831
+        },
+        {
+          "global_frame": 6482,
+          "source_frame": 1458,
+          "abs_error_0_255": 0.13542
+        }
+      ]
+    },
+    {
+      "scene": 3,
+      "native_drawings": 5775,
+      "presentation_frames": 5775,
+      "held_ticks": 0,
+      "exact_cadence_all_native_seen": true,
+      "luma_fingerprint_size": [
+        96,
+        54
+      ],
+      "mean_abs_luma_error": 0.04669071669071669,
+      "p99": 0.09187114197530868,
+      "worst_frame_errors": [
+        {
+          "global_frame": 8061,
+          "source_frame": 1082,
+          "abs_error_0_255": 0.18441
+        },
+        {
+          "global_frame": 8052,
+          "source_frame": 1073,
+          "abs_error_0_255": 0.17188
+        },
+        {
+          "global_frame": 8048,
+          "source_frame": 1069,
+          "abs_error_0_255": 0.16397
+        },
+        {
+          "global_frame": 8056,
+          "source_frame": 1077,
+          "abs_error_0_255": 0.14873
+        },
+        {
+          "global_frame": 8060,
+          "source_frame": 1081,
+          "abs_error_0_255": 0.13754
+        }
+      ]
+    },
+    {
+      "scene": 4,
+      "native_drawings": 6399,
+      "presentation_frames": 7999,
+      "held_ticks": 1600,
+      "exact_cadence_all_native_seen": true,
+      "luma_fingerprint_size": [
+        96,
+        54
+      ],
+      "mean_abs_luma_error": 0.039435726147867244,
+      "p99": 0.10165895061728394,
+      "worst_frame_errors": [
+        {
+          "global_frame": 13024,
+          "source_frame": 216,
+          "abs_error_0_255": 0.15992
+        },
+        {
+          "global_frame": 13084,
+          "source_frame": 264,
+          "abs_error_0_255": 0.15374
+        },
+        {
+          "global_frame": 13064,
+          "source_frame": 248,
+          "abs_error_0_255": 0.15046
+        },
+        {
+          "global_frame": 13144,
+          "source_frame": 312,
+          "abs_error_0_255": 0.14796
+        },
+        {
+          "global_frame": 13204,
+          "source_frame": 360,
+          "abs_error_0_255": 0.13715
+        }
+      ]
+    },
+    {
+      "scene": 5,
+      "native_drawings": 480,
+      "presentation_frames": 600,
+      "held_ticks": 120,
+      "exact_cadence_all_native_seen": true,
+      "luma_fingerprint_size": [
+        96,
+        54
+      ],
+      "mean_abs_luma_error": 0.02579539609053498,
+      "p99": 0.047839506172839504,
+      "worst_frame_errors": [
+        {
+          "global_frame": 21003,
+          "source_frame": 200,
+          "abs_error_0_255": 0.05324
+        },
+        {
+          "global_frame": 21011,
+          "source_frame": 206,
+          "abs_error_0_255": 0.05266
+        },
+        {
+          "global_frame": 21007,
+          "source_frame": 203,
+          "abs_error_0_255": 0.05189
+        },
+        {
+          "global_frame": 21005,
+          "source_frame": 201,
+          "abs_error_0_255": 0.0515
+        },
+        {
+          "global_frame": 21004,
+          "source_frame": 201,
+          "abs_error_0_255": 0.05131
+        }
+      ]
+    }
+  ],
+  "pass": true
+}

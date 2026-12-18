@@ -1,0 +1,9 @@
+{
+  "source": "R6 30fps",
+  "input_location": "eleven content SHA-256; no fixed filenames required",
+  "full_mp4_rebuilt_with_portable_helper": true,
+  "existing_checked_picture_cache_used": true,
+  "source_sha256": "81c3443a003420c808588fa8fc841ced731281fe415681261369e95dc43b6a01",
+  "rebuild_sha256": "81c3443a003420c808588fa8fc841ced731281fe415681261369e95dc43b6a01",
+  "bit_identical": true
+}

@@ -1,0 +1,534 @@
+{
+  "film_sha256": "81c3443a003420c808588fa8fc841ced731281fe415681261369e95dc43b6a01",
+  "frame_scope": "Full 1920x1080 Y plus encoded 960x540 U+V samples; performance/seam sample only, not a visual anatomy sign-off",
+  "measurements": 52,
+  "minimum": {
+    "luma_psnr_db": 50.23,
+    "u_psnr_db": 52.62,
+    "v_psnr_db": 53.53,
+    "avg_block_ssim_y": 0.998118
+  },
+  "frames": [
+    {
+      "scene": 1,
+      "native_frame": 0,
+      "master_frame": 0,
+      "luma_psnr_db": 56.59,
+      "u_psnr_db": 57.48,
+      "v_psnr_db": 57.17,
+      "avg_block_ssim_y": 0.999734,
+      "p999_luma_abs_error": 3.0
+    },
+    {
+      "scene": 1,
+      "native_frame": 1,
+      "master_frame": 1,
+      "luma_psnr_db": 56.41,
+      "u_psnr_db": 57.29,
+      "v_psnr_db": 56.93,
+      "avg_block_ssim_y": 0.999716,
+      "p999_luma_abs_error": 3.0
+    },
+    {
+      "scene": 1,
+      "native_frame": 135,
+      "master_frame": 169,
+      "luma_psnr_db": 55.6,
+      "u_psnr_db": 59.17,
+      "v_psnr_db": 58.42,
+      "avg_block_ssim_y": 0.99959,
+      "p999_luma_abs_error": 5.0
+    },
+    {
+      "scene": 1,
+      "native_frame": 1056,
+      "master_frame": 1320,
+      "luma_psnr_db": 52.94,
+      "u_psnr_db": 56.61,
+      "v_psnr_db": 55.35,
+      "avg_block_ssim_y": 0.999263,
+      "p999_luma_abs_error": 7.0
+    },
+    {
+      "scene": 1,
+      "native_frame": 1494,
+      "master_frame": 1868,
+      "luma_psnr_db": 55.92,
+      "u_psnr_db": 58.98,
+      "v_psnr_db": 57.93,
+      "avg_block_ssim_y": 0.998512,
+      "p999_luma_abs_error": 3.0
+    },
+    {
+      "scene": 1,
+      "native_frame": 2630,
+      "master_frame": 3288,
+      "luma_psnr_db": 55.41,
+      "u_psnr_db": 55.16,
+      "v_psnr_db": 55.09,
+      "avg_block_ssim_y": 0.999469,
+      "p999_luma_abs_error": 5.0
+    },
+    {
+      "scene": 1,
+      "native_frame": 3067,
+      "master_frame": 3834,
+      "luma_psnr_db": 54.56,
+      "u_psnr_db": 56.19,
+      "v_psnr_db": 56.49,
+      "avg_block_ssim_y": 0.999587,
+      "p999_luma_abs_error": 6.0
+    },
+    {
+      "scene": 1,
+      "native_frame": 3370,
+      "master_frame": 4213,
+      "luma_psnr_db": 54.12,
+      "u_psnr_db": 58.14,
+      "v_psnr_db": 56.77,
+      "avg_block_ssim_y": 0.999393,
+      "p999_luma_abs_error": 7.0
+    },
+    {
+      "scene": 1,
+      "native_frame": 3725,
+      "master_frame": 4656,
+      "luma_psnr_db": 56.01,
+      "u_psnr_db": 58.59,
+      "v_psnr_db": 58.16,
+      "avg_block_ssim_y": 0.999583,
+      "p999_luma_abs_error": 5.0
+    },
+    {
+      "scene": 1,
+      "native_frame": 3726,
+      "master_frame": 4658,
+      "luma_psnr_db": 55.85,
+      "u_psnr_db": 58.64,
+      "v_psnr_db": 58.25,
+      "avg_block_ssim_y": 0.999575,
+      "p999_luma_abs_error": 5.0
+    },
+    {
+      "scene": 2,
+      "native_frame": 0,
+      "master_frame": 4659,
+      "luma_psnr_db": 60.7,
+      "u_psnr_db": 66.59,
+      "v_psnr_db": 68.75,
+      "avg_block_ssim_y": 0.999809,
+      "p999_luma_abs_error": 2.0
+    },
+    {
+      "scene": 2,
+      "native_frame": 1,
+      "master_frame": 4660,
+      "luma_psnr_db": 56.05,
+      "u_psnr_db": 64.72,
+      "v_psnr_db": 66.42,
+      "avg_block_ssim_y": 0.999447,
+      "p999_luma_abs_error": 5.0
+    },
+    {
+      "scene": 2,
+      "native_frame": 23,
+      "master_frame": 4688,
+      "luma_psnr_db": 50.74,
+      "u_psnr_db": 55.53,
+      "v_psnr_db": 53.76,
+      "avg_block_ssim_y": 0.998632,
+      "p999_luma_abs_error": 9.0
+    },
+    {
+      "scene": 2,
+      "native_frame": 216,
+      "master_frame": 4929,
+      "luma_psnr_db": 56.41,
+      "u_psnr_db": 58.19,
+      "v_psnr_db": 57.63,
+      "avg_block_ssim_y": 0.999593,
+      "p999_luma_abs_error": 4.0
+    },
+    {
+      "scene": 2,
+      "native_frame": 706,
+      "master_frame": 5542,
+      "luma_psnr_db": 56.5,
+      "u_psnr_db": 60.2,
+      "v_psnr_db": 59.43,
+      "avg_block_ssim_y": 0.999653,
+      "p999_luma_abs_error": 5.0
+    },
+    {
+      "scene": 2,
+      "native_frame": 1215,
+      "master_frame": 6178,
+      "luma_psnr_db": 53.59,
+      "u_psnr_db": 57.35,
+      "v_psnr_db": 56.67,
+      "avg_block_ssim_y": 0.99905,
+      "p999_luma_abs_error": 6.0
+    },
+    {
+      "scene": 2,
+      "native_frame": 1356,
+      "master_frame": 6354,
+      "luma_psnr_db": 53.64,
+      "u_psnr_db": 58.15,
+      "v_psnr_db": 57.37,
+      "avg_block_ssim_y": 0.999014,
+      "p999_luma_abs_error": 5.0
+    },
+    {
+      "scene": 2,
+      "native_frame": 1663,
+      "master_frame": 6738,
+      "luma_psnr_db": 55.56,
+      "u_psnr_db": 57.51,
+      "v_psnr_db": 56.85,
+      "avg_block_ssim_y": 0.999581,
+      "p999_luma_abs_error": 5.0
+    },
+    {
+      "scene": 2,
+      "native_frame": 1854,
+      "master_frame": 6977,
+      "luma_psnr_db": 111.3,
+      "u_psnr_db": 92.97,
+      "v_psnr_db": 208.13,
+      "avg_block_ssim_y": 1.0,
+      "p999_luma_abs_error": 0.0
+    },
+    {
+      "scene": 2,
+      "native_frame": 1855,
+      "master_frame": 6978,
+      "luma_psnr_db": 208.13,
+      "u_psnr_db": 208.13,
+      "v_psnr_db": 208.13,
+      "avg_block_ssim_y": 1.0,
+      "p999_luma_abs_error": 0.0
+    },
+    {
+      "scene": 3,
+      "native_frame": 0,
+      "master_frame": 6979,
+      "luma_psnr_db": 57.66,
+      "u_psnr_db": 56.21,
+      "v_psnr_db": 56.83,
+      "avg_block_ssim_y": 0.999542,
+      "p999_luma_abs_error": 3.0
+    },
+    {
+      "scene": 3,
+      "native_frame": 1,
+      "master_frame": 6980,
+      "luma_psnr_db": 53.94,
+      "u_psnr_db": 54.89,
+      "v_psnr_db": 55.64,
+      "avg_block_ssim_y": 0.999059,
+      "p999_luma_abs_error": 6.0
+    },
+    {
+      "scene": 3,
+      "native_frame": 138,
+      "master_frame": 7117,
+      "luma_psnr_db": 52.48,
+      "u_psnr_db": 53.15,
+      "v_psnr_db": 53.53,
+      "avg_block_ssim_y": 0.998603,
+      "p999_luma_abs_error": 6.0
+    },
+    {
+      "scene": 3,
+      "native_frame": 1566,
+      "master_frame": 8545,
+      "luma_psnr_db": 54.07,
+      "u_psnr_db": 56.05,
+      "v_psnr_db": 56.3,
+      "avg_block_ssim_y": 0.999307,
+      "p999_luma_abs_error": 6.0
+    },
+    {
+      "scene": 3,
+      "native_frame": 3504,
+      "master_frame": 10483,
+      "luma_psnr_db": 53.24,
+      "u_psnr_db": 55.94,
+      "v_psnr_db": 55.67,
+      "avg_block_ssim_y": 0.999086,
+      "p999_luma_abs_error": 6.0
+    },
+    {
+      "scene": 3,
+      "native_frame": 3919,
+      "master_frame": 10898,
+      "luma_psnr_db": 50.23,
+      "u_psnr_db": 52.62,
+      "v_psnr_db": 53.78,
+      "avg_block_ssim_y": 0.998118,
+      "p999_luma_abs_error": 8.0
+    },
+    {
+      "scene": 3,
+      "native_frame": 3964,
+      "master_frame": 10943,
+      "luma_psnr_db": 50.27,
+      "u_psnr_db": 53.26,
+      "v_psnr_db": 53.71,
+      "avg_block_ssim_y": 0.998209,
+      "p999_luma_abs_error": 8.0
+    },
+    {
+      "scene": 3,
+      "native_frame": 3980,
+      "master_frame": 10959,
+      "luma_psnr_db": 53.52,
+      "u_psnr_db": 53.33,
+      "v_psnr_db": 53.61,
+      "avg_block_ssim_y": 0.999056,
+      "p999_luma_abs_error": 6.0
+    },
+    {
+      "scene": 3,
+      "native_frame": 4665,
+      "master_frame": 11644,
+      "luma_psnr_db": 57.64,
+      "u_psnr_db": 60.67,
+      "v_psnr_db": 59.68,
+      "avg_block_ssim_y": 0.99954,
+      "p999_luma_abs_error": 4.0
+    },
+    {
+      "scene": 3,
+      "native_frame": 5373,
+      "master_frame": 12352,
+      "luma_psnr_db": 52.0,
+      "u_psnr_db": 55.34,
+      "v_psnr_db": 55.3,
+      "avg_block_ssim_y": 0.998342,
+      "p999_luma_abs_error": 6.0
+    },
+    {
+      "scene": 3,
+      "native_frame": 5773,
+      "master_frame": 12752,
+      "luma_psnr_db": 54.36,
+      "u_psnr_db": 57.03,
+      "v_psnr_db": 56.58,
+      "avg_block_ssim_y": 0.999162,
+      "p999_luma_abs_error": 6.0
+    },
+    {
+      "scene": 3,
+      "native_frame": 5774,
+      "master_frame": 12753,
+      "luma_psnr_db": 54.03,
+      "u_psnr_db": 56.87,
+      "v_psnr_db": 56.44,
+      "avg_block_ssim_y": 0.9991,
+      "p999_luma_abs_error": 6.0
+    },
+    {
+      "scene": 4,
+      "native_frame": 0,
+      "master_frame": 12754,
+      "luma_psnr_db": 81.56,
+      "u_psnr_db": 208.13,
+      "v_psnr_db": 208.13,
+      "avg_block_ssim_y": 1.0,
+      "p999_luma_abs_error": 0.0
+    },
+    {
+      "scene": 4,
+      "native_frame": 1,
+      "master_frame": 12755,
+      "luma_psnr_db": 81.56,
+      "u_psnr_db": 208.13,
+      "v_psnr_db": 208.13,
+      "avg_block_ssim_y": 1.0,
+      "p999_luma_abs_error": 0.0
+    },
+    {
+      "scene": 4,
+      "native_frame": 133,
+      "master_frame": 12920,
+      "luma_psnr_db": 55.27,
+      "u_psnr_db": 58.06,
+      "v_psnr_db": 56.76,
+      "avg_block_ssim_y": 0.999023,
+      "p999_luma_abs_error": 4.0
+    },
+    {
+      "scene": 4,
+      "native_frame": 840,
+      "master_frame": 13804,
+      "luma_psnr_db": 60.52,
+      "u_psnr_db": 62.17,
+      "v_psnr_db": 61.14,
+      "avg_block_ssim_y": 0.999775,
+      "p999_luma_abs_error": 2.0
+    },
+    {
+      "scene": 4,
+      "native_frame": 2008,
+      "master_frame": 15264,
+      "luma_psnr_db": 53.64,
+      "u_psnr_db": 59.45,
+      "v_psnr_db": 57.38,
+      "avg_block_ssim_y": 0.999295,
+      "p999_luma_abs_error": 6.0
+    },
+    {
+      "scene": 4,
+      "native_frame": 2590,
+      "master_frame": 15992,
+      "luma_psnr_db": 52.4,
+      "u_psnr_db": 56.67,
+      "v_psnr_db": 54.43,
+      "avg_block_ssim_y": 0.998625,
+      "p999_luma_abs_error": 6.0
+    },
+    {
+      "scene": 4,
+      "native_frame": 3528,
+      "master_frame": 17164,
+      "luma_psnr_db": 55.74,
+      "u_psnr_db": 60.07,
+      "v_psnr_db": 58.26,
+      "avg_block_ssim_y": 0.999171,
+      "p999_luma_abs_error": 5.0
+    },
+    {
+      "scene": 4,
+      "native_frame": 3811,
+      "master_frame": 17518,
+      "luma_psnr_db": 58.24,
+      "u_psnr_db": 60.13,
+      "v_psnr_db": 60.66,
+      "avg_block_ssim_y": 0.999739,
+      "p999_luma_abs_error": 4.0
+    },
+    {
+      "scene": 4,
+      "native_frame": 4700,
+      "master_frame": 18629,
+      "luma_psnr_db": 59.38,
+      "u_psnr_db": 60.42,
+      "v_psnr_db": 59.06,
+      "avg_block_ssim_y": 0.999769,
+      "p999_luma_abs_error": 3.0
+    },
+    {
+      "scene": 4,
+      "native_frame": 5338,
+      "master_frame": 19427,
+      "luma_psnr_db": 56.11,
+      "u_psnr_db": 58.3,
+      "v_psnr_db": 56.24,
+      "avg_block_ssim_y": 0.999175,
+      "p999_luma_abs_error": 4.0
+    },
+    {
+      "scene": 4,
+      "native_frame": 6330,
+      "master_frame": 20667,
+      "luma_psnr_db": 64.16,
+      "u_psnr_db": 208.13,
+      "v_psnr_db": 208.13,
+      "avg_block_ssim_y": 0.999992,
+      "p999_luma_abs_error": 2.0
+    },
+    {
+      "scene": 4,
+      "native_frame": 6397,
+      "master_frame": 20750,
+      "luma_psnr_db": 64.08,
+      "u_psnr_db": 208.13,
+      "v_psnr_db": 208.13,
+      "avg_block_ssim_y": 0.999992,
+      "p999_luma_abs_error": 2.0
+    },
+    {
+      "scene": 4,
+      "native_frame": 6398,
+      "master_frame": 20752,
+      "luma_psnr_db": 64.08,
+      "u_psnr_db": 208.13,
+      "v_psnr_db": 208.13,
+      "avg_block_ssim_y": 0.999992,
+      "p999_luma_abs_error": 2.0
+    },
+    {
+      "scene": 5,
+      "native_frame": 0,
+      "master_frame": 20753,
+      "luma_psnr_db": 208.13,
+      "u_psnr_db": 208.13,
+      "v_psnr_db": 208.13,
+      "avg_block_ssim_y": 1.0,
+      "p999_luma_abs_error": 0.0
+    },
+    {
+      "scene": 5,
+      "native_frame": 1,
+      "master_frame": 20754,
+      "luma_psnr_db": 64.75,
+      "u_psnr_db": 208.13,
+      "v_psnr_db": 66.61,
+      "avg_block_ssim_y": 0.999867,
+      "p999_luma_abs_error": 2.0
+    },
+    {
+      "scene": 5,
+      "native_frame": 105,
+      "master_frame": 20884,
+      "luma_psnr_db": 54.81,
+      "u_psnr_db": 208.13,
+      "v_psnr_db": 69.42,
+      "avg_block_ssim_y": 0.99994,
+      "p999_luma_abs_error": 6.0
+    },
+    {
+      "scene": 5,
+      "native_frame": 224,
+      "master_frame": 21033,
+      "luma_psnr_db": 54.34,
+      "u_psnr_db": 208.13,
+      "v_psnr_db": 64.63,
+      "avg_block_ssim_y": 0.999923,
+      "p999_luma_abs_error": 5.0
+    },
+    {
+      "scene": 5,
+      "native_frame": 360,
+      "master_frame": 21203,
+      "luma_psnr_db": 54.69,
+      "u_psnr_db": 208.13,
+      "v_psnr_db": 75.16,
+      "avg_block_ssim_y": 0.999954,
+      "p999_luma_abs_error": 6.0
+    },
+    {
+      "scene": 5,
+      "native_frame": 478,
+      "master_frame": 21351,
+      "luma_psnr_db": 103.52,
+      "u_psnr_db": 208.13,
+      "v_psnr_db": 208.13,
+      "avg_block_ssim_y": 1.0,
+      "p999_luma_abs_error": 0.0
+    },
+    {
+      "scene": 5,
+      "native_frame": 479,
+      "master_frame": 21352,
+      "luma_psnr_db": 103.52,
+      "u_psnr_db": 208.13,
+      "v_psnr_db": 208.13,
+      "avg_block_ssim_y": 1.0,
+      "p999_luma_abs_error": 0.0
+    }
+  ],
+  "passed": true
+}
