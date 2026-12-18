@@ -1,0 +1,20 @@
+{
+  "master_source_blob": "54bf8a350e92471685af2a0ebea82e9c62d6530d",
+  "total_frames": 5775,
+  "affected_inclusive": [
+    5341,
+    5488
+  ],
+  "geometry": [
+    1920,
+    1080,
+    30
+  ],
+  "audio_packets_bit_identical": 9026,
+  "all_presentation_times_identical": true,
+  "export_sha256": "81bd06eda1e69db2c5138759c187592d594cdb2368d32df76bef75dce4ce7cc5",
+  "original_sha256": "8e31d03fcf3a64aa9df731b48dcde1970850fc13c0cff72a805a78d077d505c1",
+  "shot30_sha256": "f013c8e6d1a5a5ecd9191fbc7b0dd551796b0b43b408b82f5410d33e30a16b73",
+  "ffmpeg": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "fps": 30
+}

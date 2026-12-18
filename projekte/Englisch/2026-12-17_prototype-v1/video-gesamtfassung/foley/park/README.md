@@ -1,0 +1,9 @@
+# Szene 3 · vier fehlende Geräusche im Park
+
+Zum unveränderten Szenenton kommt ein eigener synchroner Stereobus. Die Einkaufstüte knickt auf dem Weg zusammen, Stoff reibt beim Griff an die Schulter, V‑1 landet weich im Gras. In der späteren Nahaufnahme rutscht das Handy aus dem Bild und trifft hörbar auf weichen Boden. Kein überzeichnetes Schlaggeräusch oder Glassplittern. Dialog und Musik sind nicht in diesem Stem.
+
+**Einbau:** `S3-Objekte-und-Gras.flac` mit Faktor **1,0** ab dem ersten Sample von Szene 3 zusätzlich zum normalen Szenenmix mischen. Die +1,8 dB Sprachangleichung gelten nur für den bereits vorhandenen Szenenton. Nicht an den Filmanfang legen, nicht normalisieren. Beispiel für den gemeinsamen Schnitt: `--stem 3:0:1:S3-Objekte-und-Gras.flac`.
+
+**Quelle:** selbst erzeugte, reproduzierbare Papier-, Stoff-, Gehäuse- und Grastexturen (Filterrauschen, kurz gedämpfte Materialschwingungen); keine externen Samples, neuen Stimmen oder kostenpflichtigen Aufrufe. Bei Bedarf `python3 make_park_foley.py` ausführen. Die Szene umfasst exakt 9 240 000 Stereo-Samples bei 48 kHz. Die Bildpunkte stammen aus der Animation und Gegenprüfung der exportierten Bilder bei 30 fps: global 3919 / 3964 / 3980 / 4665. Der vierte Kontakt ist im Off; die Animation des Falls endet dort.
+
+**Vergleich am echten Szenenexport:** Außerhalb dieser vier kurzen Stellen stimmen 9 147 840 Sampleframes mit dem +1,8-dB-Original bitgleich überein. Das zuvor stumme Handy landet bei −23,5 dBFS; unter dem gesprochenen Satz bleibt die Tüte im Sprachband 27,5 dB unter der Sprache. Szenenpegel mit den Einsätzen, vor Musik: −18,71 LUFS-I, −3,02 dBTP. Bildquellen-Hash, Einsatzzeiten/Pegel und Messungen siehe `cues.json` und `A-B-QC.json`. Absolute Tonqualität, Aussprache oder menschliche Hörabnahme lassen sich aus diesen Messwerten nicht ableiten.

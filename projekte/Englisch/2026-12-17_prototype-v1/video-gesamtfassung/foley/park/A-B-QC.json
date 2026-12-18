@@ -1,0 +1,54 @@
+{
+  "source_sha256": "8e31d03fcf3a64aa9df731b48dcde1970850fc13c0cff72a805a78d077d505c1",
+  "shown_length_samples": 9240000,
+  "original_gain_db": 1.8,
+  "stem_gain": 1,
+  "true_peak_dbtp": -3.02,
+  "loudness_i_lufs": -18.71,
+  "lra_lu": 8.1,
+  "unmodified_samples_except_four_half_second_windows": 9147840,
+  "outside_identical": true,
+  "baseline_and_candidate_peak_dBFS": [
+    -3.02,
+    -3.02
+  ],
+  "nonzero_stem_sample_frames": 62317,
+  "events": [
+    {
+      "kind": "bag",
+      "scene_frame": 3919,
+      "peak_before_dBFS": -7.42,
+      "peak_foley_dBFS": -24.5,
+      "peak_after_dBFS": -7.37,
+      "speechband_source_rms_dbfs": -17.76,
+      "speechband_foley_rms_dbfs": -45.26
+    },
+    {
+      "kind": "sleeve",
+      "scene_frame": 3964,
+      "peak_before_dBFS": -11.37,
+      "peak_foley_dBFS": -31.5,
+      "peak_after_dBFS": -11.37,
+      "speechband_source_rms_dbfs": -41.71,
+      "speechband_foley_rms_dbfs": -47.75
+    },
+    {
+      "kind": "body",
+      "scene_frame": 3980,
+      "peak_before_dBFS": -22.64,
+      "peak_foley_dBFS": -22.0,
+      "peak_after_dBFS": -19.08,
+      "speechband_source_rms_dbfs": -40.91,
+      "speechband_foley_rms_dbfs": -40.41
+    },
+    {
+      "kind": "phone",
+      "scene_frame": 4665,
+      "peak_before_dBFS": null,
+      "peak_foley_dBFS": -23.5,
+      "peak_after_dBFS": -23.5,
+      "speechband_source_rms_dbfs": null,
+      "speechband_foley_rms_dbfs": -41.94
+    }
+  ]
+}
