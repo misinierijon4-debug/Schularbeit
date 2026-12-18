@@ -1,5 +1,9 @@
 # Prototype V-1 · Stadtschnitt
 
+**[Film als MP4 herunterladen](https://github.com/misinierijon4-debug/Schularbeit/releases/download/prototype-v1-stadtschnitt/Prototype-V1-Stadtschnitt.mp4)** · [Englische Untertitel als SRT](Prototype-V1-Stadtschnitt.en.srt)
+
+Für den Download mit einem GitHub-Konto anmelden, das Zugriff auf das private Repository hat.
+
 Diese Schnittfassung baut auf dem unveränderten [V6-Export](../README.md) auf. Der Film dauert 11:58,967 einschließlich Abspann. Das Bild hat 1920 × 1080 Pixel bei 30 fps. Die MP4 enthält englischen Stereoton und eine wählbare englische Untertitelspur. Einige Player schalten sie beim Öffnen ein. Für die Vorführung ohne Text im Menü „Untertitel“ die Spur deaktivieren.
 
 ## Änderungen gegenüber V6

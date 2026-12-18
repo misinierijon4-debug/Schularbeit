@@ -1,6 +1,10 @@
 # Prototype V‑1 · Gesamtfilm für die Vorführung
 
-Die neue [Fassung mit Stadtprolog](stadtschnitt/README.md) dauert 11:59. Der folgende Export bleibt als Ausgangsfassung V6 erhalten.
+**[Aktuellen Film mit Stadtprolog herunterladen](https://github.com/misinierijon4-debug/Schularbeit/releases/download/prototype-v1-stadtschnitt/Prototype-V1-Stadtschnitt.mp4)** · 11:59 · Full HD · 197 MB
+
+[Änderungen und Bauanleitung](stadtschnitt/README.md) · [Englische Untertitel](stadtschnitt/Prototype-V1-Stadtschnitt.en.srt)
+
+## Ausgangsfassung V6
 
 **Vier Szenen, 11:52 inklusive Abspann, 1920 × 1080 bei konstanten 30 Bildern/s.** Englisch, Stereo. Alle ursprünglichen gesprochenen Zeilen und die Stille der Schlusskarte bleiben erhalten.
 
