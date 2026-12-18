@@ -1,0 +1,17 @@
+{
+  "dialogue_lines": 81,
+  "captions": 153,
+  "max_characters_per_line": 42,
+  "min_duration_s": 1.0,
+  "median_duration_s": 2.797,
+  "first_last_s": [
+    5.283,
+    685.52
+  ],
+  "all_81_source_line_texts_match_after_wrapping": true,
+  "exact_source_word_or_onset_records_S1_S3": 36,
+  "take_envelope_plus_approximate_phrase_alignment_S2_S4": 45,
+  "not_SDH": true,
+  "physical_listening_claim": false,
+  "overlap_count": 0
+}

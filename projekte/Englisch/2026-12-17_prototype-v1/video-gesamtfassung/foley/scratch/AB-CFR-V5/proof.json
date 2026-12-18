@@ -1,0 +1,209 @@
+{
+  "film": "Prototype-V1-Gesamtfilm-30fps-V5.mp4",
+  "film_sha256": "2e13e28e8d4f437587bcd5d339b208cd3401464d51eb8f079f6311e39ac5ba2a",
+  "stem": "S3-Bei-Felix.flac",
+  "stem_sha256": "6defac7b553bf096b413bac8b4dd2e737e28c3b42f711d622c911ca9420e102e",
+  "scene_3_cut_frame": 3424,
+  "scene_3_cut_sample": 5478400,
+  "scene_3_cut_seconds": 114.13333333333334,
+  "movie_cut_sample": 16644400,
+  "movie_cut_seconds": 346.7583333333333,
+  "frames_held_audio": 6.87,
+  "length_s": 0.229,
+  "attack_peak_after_cut_ms": 12.354166666666666,
+  "movie_undecoded_audio_bit_equal_outside_patch": true,
+  "voices_after_prev_take_end_ms": 200.0,
+  "voices_before_next_take_ms": 1704.3333333333333,
+  "window": {
+    "original": {
+      "peak_dBFS": -87.456,
+      "rms_dBFS": -110.435
+    },
+    "cue": {
+      "peak_dBFS": -22.8,
+      "rms_dBFS": -39.631
+    },
+    "proposed": {
+      "peak_dBFS": -22.8,
+      "rms_dBFS": -39.631
+    },
+    "encoded_A": {
+      "peak_dBFS": -87.025,
+      "rms_dBFS": -108.12
+    },
+    "encoded_B": {
+      "peak_dBFS": -22.953,
+      "rms_dBFS": -39.766
+    },
+    "encoded_delta": {
+      "peak_dBFS": -22.953,
+      "rms_dBFS": -39.766
+    }
+  },
+  "original_rest_half_second": {
+    "peak_dBFS": -200.0,
+    "rms_dBFS": -200.0
+  },
+  "proposed_rest_half_second": {
+    "peak_dBFS": -200.0,
+    "rms_dBFS": -200.0
+  },
+  "decoded_local_windows_50ms": {
+    "-100ms": {
+      "original": {
+        "peak_dBFS": -42.074,
+        "rms_dBFS": -48.947
+      },
+      "proposed": {
+        "peak_dBFS": -42.074,
+        "rms_dBFS": -48.947
+      },
+      "delta": {
+        "peak_dBFS": -200.0,
+        "rms_dBFS": -200.0
+      }
+    },
+    "-50ms": {
+      "original": {
+        "peak_dBFS": -40.8,
+        "rms_dBFS": -48.827
+      },
+      "proposed": {
+        "peak_dBFS": -40.8,
+        "rms_dBFS": -48.827
+      },
+      "delta": {
+        "peak_dBFS": -200.0,
+        "rms_dBFS": -200.0
+      }
+    },
+    "+0ms": {
+      "original": {
+        "peak_dBFS": -87.456,
+        "rms_dBFS": -103.826
+      },
+      "proposed": {
+        "peak_dBFS": -22.8,
+        "rms_dBFS": -36.795
+      },
+      "delta": {
+        "peak_dBFS": -22.8,
+        "rms_dBFS": -36.795
+      }
+    },
+    "+50ms": {
+      "original": {
+        "peak_dBFS": -200.0,
+        "rms_dBFS": -200.0
+      },
+      "proposed": {
+        "peak_dBFS": -23.909,
+        "rms_dBFS": -37.117
+      },
+      "delta": {
+        "peak_dBFS": -23.909,
+        "rms_dBFS": -37.117
+      }
+    },
+    "+100ms": {
+      "original": {
+        "peak_dBFS": -200.0,
+        "rms_dBFS": -200.0
+      },
+      "proposed": {
+        "peak_dBFS": -28.973,
+        "rms_dBFS": -41.528
+      },
+      "delta": {
+        "peak_dBFS": -28.973,
+        "rms_dBFS": -41.528
+      }
+    },
+    "+150ms": {
+      "original": {
+        "peak_dBFS": -200.0,
+        "rms_dBFS": -200.0
+      },
+      "proposed": {
+        "peak_dBFS": -33.65,
+        "rms_dBFS": -46.864
+      },
+      "delta": {
+        "peak_dBFS": -33.65,
+        "rms_dBFS": -46.864
+      }
+    },
+    "+200ms": {
+      "original": {
+        "peak_dBFS": -200.0,
+        "rms_dBFS": -200.0
+      },
+      "proposed": {
+        "peak_dBFS": -38.334,
+        "rms_dBFS": -53.629
+      },
+      "delta": {
+        "peak_dBFS": -38.334,
+        "rms_dBFS": -53.629
+      }
+    },
+    "+250ms": {
+      "original": {
+        "peak_dBFS": -200.0,
+        "rms_dBFS": -200.0
+      },
+      "proposed": {
+        "peak_dBFS": -200.0,
+        "rms_dBFS": -200.0
+      },
+      "delta": {
+        "peak_dBFS": -200.0,
+        "rms_dBFS": -200.0
+      }
+    },
+    "+300ms": {
+      "original": {
+        "peak_dBFS": -200.0,
+        "rms_dBFS": -200.0
+      },
+      "proposed": {
+        "peak_dBFS": -200.0,
+        "rms_dBFS": -200.0
+      },
+      "delta": {
+        "peak_dBFS": -200.0,
+        "rms_dBFS": -200.0
+      }
+    },
+    "+350ms": {
+      "original": {
+        "peak_dBFS": -200.0,
+        "rms_dBFS": -200.0
+      },
+      "proposed": {
+        "peak_dBFS": -200.0,
+        "rms_dBFS": -200.0
+      },
+      "delta": {
+        "peak_dBFS": -200.0,
+        "rms_dBFS": -200.0
+      }
+    },
+    "+400ms": {
+      "original": {
+        "peak_dBFS": -200.0,
+        "rms_dBFS": -200.0
+      },
+      "proposed": {
+        "peak_dBFS": -200.0,
+        "rms_dBFS": -200.0
+      },
+      "delta": {
+        "peak_dBFS": -200.0,
+        "rms_dBFS": -200.0
+      }
+    }
+  },
+  "encoded_first_delta_above_minus60dBFS_ms": -0.20833333333333334,
+  "AB_proxy_continuity_picture": "SHA256=ebbd661fe908fb92b4fd3a94366b97aada19168a87305e3f935fa33d97571fc4"
+}
