@@ -1,0 +1,46 @@
+{
+  "title": "PROTOTYPE V-1",
+  "roles": [
+    [
+      "VICTOR",
+      "Ben"
+    ],
+    [
+      "V-1",
+      "Erijon"
+    ],
+    [
+      "VANCE  /  BYSTANDER 1",
+      "Duc"
+    ],
+    [
+      "ASSISTANT  /  FELIX",
+      "Lewis"
+    ],
+    [
+      "BYSTANDER 2  /  DE LACEY",
+      "Daniel"
+    ]
+  ],
+  "credit_blocks": [
+    [
+      "INSPIRED BY",
+      "Mary Shelley’s Frankenstein",
+      "Nick Dear’s stage adaptation for the National Theatre"
+    ],
+    [
+      "QUOTATION",
+      "John Milton, Paradise Lost, Book X"
+    ],
+    [
+      "PRODUCTION",
+      "A film by Ben, Erijon, Duc, Lewis and Daniel",
+      "Animation and editing made with Remotion and FFmpeg",
+      "AI-assisted animation, voice production and audio"
+    ]
+  ],
+  "sound": [
+    "Original score: The Space Between Words · Last Step · Cold Return",
+    "Original synthesized cues and existing licensed ElevenLabs effects"
+  ]
+}

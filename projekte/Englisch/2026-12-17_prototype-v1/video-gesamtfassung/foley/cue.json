@@ -1,0 +1,19 @@
+{
+  "source_sha256": "ce4d40d6bdd8f14df25b5e302da816b9d42ac3bc468b74e64fc1645aa8924243",
+  "source_main": "6d80dde269937e50e7d7f9244c7268ac444d5932",
+  "allowed_sources": [
+    "ce4d40d6bdd8f14df25b5e302da816b9d42ac3bc468b74e64fc1645aa8924243",
+    "9d673d61a52b6ae65c4ed932f3d2022b2e85d84785f6ea5a0f1e955d51f728e4"
+  ],
+  "source_sample_frames": 12798000,
+  "duration": 266.625,
+  "start_sample_frame": 8960000,
+  "end_sample_frame_exclusive": 9104000,
+  "scene_relative_frames": [
+    4480,
+    4552
+  ],
+  "delta_file": "s4-36-breath-delta.flac",
+  "delta_sha256": "e8c54410b7a39f5c0f4bc8aabe9665df9919ff308854841bf81d030daa211de9",
+  "change": "Re-anchor the two existing voiceless ElevenLabs SFX fragments to Victor\u2019s failed attempts to speak. Do not mix as an independent audible effect; the delta contains phase cancellation of old breath only. Add before score."
+}

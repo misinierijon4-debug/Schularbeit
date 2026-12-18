@@ -1,0 +1,24 @@
+--- a/tools/mix_s4.py
++++ b/tools/mix_s4.py
+@@ -479,11 +479,16 @@
+ place_sfx(lapel_1, 34, 30, anchor_sec=0.12, gain=0.060, pan=-0.04, distance=0.20, lpf_hz=3000.0, hpf_hz=160.0)
+ place_sfx(lapel_2, 34, 52, anchor_sec=0.12, gain=0.052, pan=-0.04, distance=0.20, lpf_hz=3000.0, hpf_hz=160.0)
+ 
+-# 4.36 Victor's voiceless ragged breath (S4-X1): two trembling breaths synced to jaw/chest heaves f14 & f49
+-breath_1 = normalize_peak(slice_sfx("ragged_breath_gasp", 0.05, 1.35, 0.04, 0.14), 0.72)
+-breath_2 = normalize_peak(slice_sfx("ragged_breath_gasp", 1.45, 2.75, 0.04, 0.18), 0.65)
+-place_sfx(breath_1, 36, 14, anchor_sec=0.16, gain=0.17, pan=0.0, distance=0.08, hpf_hz=140.0, lpf_hz=5800.0)
+-place_sfx(breath_2, 36, 48, anchor_sec=0.14, gain=0.13, pan=0.0, distance=0.08, hpf_hz=140.0, lpf_hz=5400.0)
++# 4.36: Victor tries to speak twice; no words. Follow the actual open-jaw and
++# chest animation (PartC LostGreeting: breath crests f14/f49, jaw f15/f49).
++# The old 0.05..1.35 / 1.45..2.75 split cut THROUGH the strongest inhalation.
++# Keep the sustained gasp intact for the first failed attempt, then use a
++# separate quieter breath from the same authorized generated SFX, never a voice.
++# Both anchors below are measured in the SOURCE clip, relative to each slice.
++breath_1 = normalize_peak(slice_sfx("ragged_breath_gasp", 1.08, 2.19, 0.035, 0.16), 0.75)
++breath_2 = normalize_peak(slice_sfx("ragged_breath_gasp", 0.035, 0.845, 0.045, 0.12), 0.68)
++place_sfx(breath_1, 36, 15, anchor_sec=1.44 - 1.08, gain=0.205, pan=0.0, distance=0.08, hpf_hz=135.0, lpf_hz=5700.0)
++place_sfx(breath_2, 36, 49, anchor_sec=0.445 - 0.035, gain=0.134, pan=0.0, distance=0.08, hpf_hz=140.0, lpf_hz=5200.0)
+ 
+ # 4.38 V-1 lifts laptop off desk (lift starts t=0.20 -> f19)
+ lap_lift = normalize_peak(slice_sfx("laptop_lift", 0.00, 0.95, 0.01, 0.08), 0.72)

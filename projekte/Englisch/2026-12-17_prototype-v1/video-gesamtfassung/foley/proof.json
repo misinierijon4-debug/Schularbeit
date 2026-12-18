@@ -1,0 +1,35 @@
+{
+  "baseline_github_v2_mp4_sha256": "ce4d40d6bdd8f14df25b5e302da816b9d42ac3bc468b74e64fc1645aa8924243",
+  "recreated_mix_AAC_corr_in_shot": 0.999887,
+  "before": {
+    "jaw_envelope_pearson_descriptive": 0.6578,
+    "stronger_crest_local_frame": 48,
+    "two_local_crest_frames": [
+      21,
+      48
+    ],
+    "f38_rms_dbfs": -43.76,
+    "f14_rms_dbfs": -45.63,
+    "f49_rms_dbfs": -40.73,
+    "first_over_second_crest_db": -0.62
+  },
+  "after": {
+    "jaw_envelope_pearson_descriptive": 0.9027,
+    "stronger_crest_local_frame": 16,
+    "two_local_crest_frames": [
+      16,
+      50
+    ],
+    "f38_rms_dbfs": -77.95,
+    "f14_rms_dbfs": -41.37,
+    "f49_rms_dbfs": -39.55,
+    "first_over_second_crest_db": 1.17
+  },
+  "musical_or_spoken_dialogue_affected": false,
+  "original_dialogue_takes": 34,
+  "dry_dialogue_timing_changed_samples": 0,
+  "full_scene_stereo_frames": 12798000,
+  "stereo_frames_verified_identical_outside_patch": 12654000,
+  "applied_wav_sha256": "df4bd97f6a8b794a4025a1e70c4e39ee89ddd1d0bef0b4476259371f07e2570d",
+  "endcard_last_96_frames_before_equals_after": true
+}
