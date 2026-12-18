@@ -1,0 +1,178 @@
+--- a/src/EndingShots.tsx
++++ b/src/EndingShots.tsx
+@@ -10,7 +10,6 @@
+ 
+ // Standalone snapshot of the production's paired 1.07/2.13 hand asset.
+ // Keep even the asymmetry of the silhouettes: the visual rhyme is the point.
+-const gasse={spiegelung:'#5e7084',spiegelungHell:'#798da2'};
+ export type V1HaendePOVProps = {
+   localFrame?:number;
+   /** Straßenschmutz auf Handflächen und Fingern (Shot 2.13: true, Shot 1.07: false) */
+@@ -34,70 +33,31 @@
+  * Reine Stil-B-Flächengrafik: einfarbige Flächen, keine Verläufe, keine Texturen.
+  */
+ export function AsphaltPOV() {
+-  return (
+-    <g>
+-      <rect width="1920" height="1080" fill="#3a4554" />
+-      <path d="M0 0H1920V250L0 310Z" fill="#313b48" />
+-      <path d="M0 840L1920 790V1080H0Z" fill="#2d3643" />
+-
+-      {/* Flache Asphalt-Fuge / Regenrinne schräg im oberen Drittel */}
+-      <path d="M0 244L1920 198V212L0 258Z" fill="#252e3a" />
+-      <path d="M0 258L1920 212V220L0 266Z" fill="#4f5d70" opacity="0.6" />
+-
+-      {/* Große flache Pfütze links-mittig mit kühler Himmelsspiegelung */}
+-      <path
+-        d="M170 390Q380 316 690 342Q960 364 1030 486Q985 636 690 658Q350 676 196 574Q110 500 170 390Z"
+-        fill={gasse.spiegelung}
+-      />
+-      <path
+-        d="M276 418Q496 364 764 402Q888 424 912 496Q762 562 490 546Q300 534 276 418Z"
+-        fill={gasse.spiegelungHell}
+-        opacity="0.7"
+-      />
+-
+-      {/* Zweite flache Pfütze rechts */}
+-      <path
+-        d="M1240 432Q1490 378 1756 440Q1864 510 1796 636Q1662 720 1420 698Q1196 668 1170 554Q1156 474 1240 432Z"
+-        fill={gasse.spiegelung}
+-      />
+-      <path
+-        d="M1324 468Q1524 432 1696 488Q1710 564 1564 596Q1384 606 1310 538Z"
+-        fill={gasse.spiegelungHell}
+-        opacity="0.62"
+-      />
+-
+-      {/* Wenige kleine flache Pfützensplitter & dunkle Steinchen (Stil B) */}
+-      <path
+-        d="M840 760Q965 734 1110 764Q1062 824 934 818Q844 812 840 760Z"
+-        fill={gasse.spiegelung}
+-        opacity="0.82"
+-      />
+-      <path
+-        d="M88 732Q188 712 296 742Q252 794 144 786Z"
+-        fill={gasse.spiegelung}
+-        opacity="0.68"
+-      />
+-      {[
+-        [390, 294, 14, 7],
+-        [1140, 312, 18, 8],
+-        [1560, 276, 12, 6],
+-        [635, 728, 16, 7],
+-        [1360, 810, 14, 7],
+-        [240, 858, 18, 8],
+-      ].map(([x, y, w, h], i) => (
+-        <rect
+-          key={i}
+-          x={x}
+-          y={y}
+-          width={w}
+-          height={h}
+-          rx="3"
+-          fill="#262f3b"
+-          opacity="0.72"
+-        />
+-      ))}
++  // Irregular shallow water across a single pavement slab. The reflections are
++  // cut by one shoreline, never twin round highlights behind the palms.
++  const puddle=useId().replace(/:/g,'')+'water';
++  const shore="M-25 256L81 244 117 248 179 231 280 229 327 216 409 223 457 216 553 227 614 221 675 230 735 225 819 247 853 247 876 261 943 269 984 287 1052 300 1067 312 1120 324 1103 335 1157 348 1205 357 1183 370 1264 390 1219 397 1266 416 1216 430 1176 428 1139 439 1066 430 980 440 925 435 869 447 787 438 736 450 651 445 600 455 578 453 539 463 441 454 389 467 350 464 306 479 239 471 185 492 141 488 65 514 7 514 -25 524Z";
++  return <g>
++    <rect width="1920" height="1080" fill="#394957"/>
++    <path d="M0 0H1920V143L0 246Z" fill="#33424e"/>
++    <path d="M0 215L1920 119V133L0 230Z" fill="#263643"/>
++    <path d="M0 231L1920 133V139L0 237Z" fill="#53646e"/>
++    <path d="M0 934L850 817 1075 807 1240 776 1291 779 1438 752 1457 754 1920 681V1080H0Z" fill="#344450"/>
++    <path d="M0 873L336 828 385 815 483 808 549 794 643 784 702 766 800 757 786 764 717 777 650 793 563 803 507 818 393 828 344 839 0 885Z" fill="#2b3c48"/>
++    <defs><clipPath id={puddle}><path d={shore}/></clipPath></defs>
++    <path d={shore} fill="#506674"/>
++    <g clipPath={`url(#${puddle})`}>
++      <path d="M-30 130H776L790 213 855 233 900 289 861 288 914 306 848 309 880 319 813 320 790 335 665 327 623 344 509 337 432 357 262 354 121 377 -30 370Z" fill="#657c88"/>
++      <path d="M-25 98H131L194 228 269 234 287 268 353 274 378 293 306 294 349 302 270 305 298 314 220 310 217 322 -25 341Z" fill="#3c515f"/>
++      <path d="M430 181L467 179 517 248 481 246Z M483 252L521 252 539 265 505 263Z M505 268L545 267 557 275 518 277Z M529 281L551 282 562 286 533 288Z" fill="#425b67"/>
++      <path d="M119 353L293 338 332 340 226 352 176 351Z M392 380L483 372 470 377 409 384Z M627 349L728 343 777 346 687 351Z M879 400L1008 391 1054 395 973 400Z" fill="#889ba1" opacity=".70"/>
++      <path d="M250 386L344 377 381 380 280 389Z M543 405L612 398 624 400 559 406Z M768 371L859 362 889 364 798 372Z" fill="#3e5462"/>
+     </g>
+-  );
++    <path d="M22 516L76 504 128 500 153 494 115 506 82 508Z M862 446L913 439 943 441 875 449Z M1129 444L1180 436 1193 437 1152 445Z" fill="#798d96"/>
++    <path d="M1461 597L1565 573 1614 574 1691 559 1745 565 1782 564 1808 572 1754 579 1717 579 1639 593 1603 591 1547 601 1490 603Z" fill="#516876"/>
++    <path d="M1567 584L1670 570 1694 571 1644 577 1610 578Z" fill="#758a93"/>
++    <path fill="#293d4b" d="M233 617L244 611 254 614 246 619Z M259 610L266 605 275 608 270 611Z M1305 322L1320 312 1337 315 1327 320Z M1328 336L1334 332 1343 334 1337 338Z M955 754L968 748 978 751 971 755Z M1677 848L1692 840 1702 842 1687 850Z"/>
++  </g>;
+ }
+ 
+ // Gemeinsame Hand-Umrisspfade für Basisform UND ClipPath (damit Schmutz nie über den Handrand ragt)
+@@ -203,6 +163,46 @@
+   );
+ }
+ 
++// A clean hand is still exactly the scene-1 model. For the dirty POV, peel
++// the ORIGINAL palm and all five original digit paths into local layers so
++// the marks and highlights actually move with each finger. Nothing floats
++// or grows out of the side of the palm as the knuckles turn.
++function ReadingHand({seite,frame,haut,schatten,licht,schmutzig}:{
++  seite:'links'|'rechts';frame:number;haut:string;schatten:string;licht:string;schmutzig:boolean;
++}) {
++  const id=useId().replace(/:/g,'')+'pov';
++  const rev=seite==='rechts', mirror=rev?'scale(-1 1)':undefined;
++  const stroke=[[-86,-176,84],[-49,-199,117],[1,-205,127],[51,-193,120],[82,-103,57]];
++  const fingers=[.34,.30,.21,.10,.16], roll=[8,6,3,-1,-8];
++  const tips=[[-105,-319],[-50,-397],[12,-423],[87,-387],[174,-203]];
++  if(!schmutzig)return <OffeneHandPOV {...{seite,haut,schatten,licht,schmutzig}}/>;
++  return <g transform={mirror}>
++    <defs>
++      <g id={id+'paint'} transform={mirror}><OffeneHandPOV {...{seite,haut,schatten,licht,schmutzig}}/></g>
++      <clipPath id={id+'base'}>{HAND_PFADE.slice(0,2).map((d,i)=><path key={i} d={d}/>)}</clipPath>
++      {HAND_PFADE.slice(2).map((d,i)=><clipPath key={i} id={id+'f'+i}><path d={d}/></clipPath>)}
++    </defs>
++    {stroke.map(([x,y,len],i)=>{
++      const delay=(rev?7:0)+i*1.35;
++      const beat=e(frame,21+delay,38+delay)*(1-.75*e(frame,48+delay,71+delay))*(rev?.48:1);
++      const dip=fingers[i]*beat;
++      return <g key={i} transform={`translate(${x} ${y}) rotate(${roll[i]*beat}) scale(${1+.05*dip} ${1-dip}) translate(${-x} ${-y})`}>
++        <g clipPath={`url(#${id+'f'+i})`}>
++          <use href={'#'+id+'paint'} xlinkHref={'#'+id+'paint'}/>
++          {i<4&&<>
++            <path d={`M${x-30} ${y-len}q23 -13 55 2l-4 5q-21 -10 -51 1Z`} fill={schatten} opacity={Math.min(.68,dip*2.15)}/>
++            <g transform={`translate(${tips[i][0]} ${tips[i][1]})`} opacity={Math.min(.72,dip*2.2)}>
++              <path d="M-23 23Q-16 0 3 0Q20 5 23 25Q10 19 -1 20Q-14 20 -23 28Z" fill={licht}/>
++              <path d="M-23 34Q-3 23 20 34Q10 34 -2 32Q-16 32 -23 37Z" fill={schatten}/>
++            </g>
++          </>}
++        </g>
++      </g>;
++    })}
++    <g clipPath={`url(#${id+'base'})`}><use href={'#'+id+'paint'} xlinkHref={'#'+id+'paint'}/></g>
++  </g>;
++}
++
+ /**
+  * Wiederverwendbare POV-Hände von V-1 (Shot 2.13 im Hinterhof UND später Shot 1.07 im Labor).
+  * Gleicher Bildausschnitt, über `schmutzig` und `hintergrund` für beide Szenen nutzbar.
+@@ -231,14 +231,14 @@
+   const withdraw=schmutzig?e(frame,51,78):0;
+ 
+   return (
+-    <svg width="1920" height="1080" viewBox="0 0 1920 1080">
++    <svg xmlnsXlink="http://www.w3.org/1999/xlink" width="1920" height="1080" viewBox="0 0 1920 1080">
+       {hintergrund ?? <AsphaltPOV />}
+ 
+       {/* Linke Hand von unten links */}
+       <g
+         transform={`translate(${(620 + lx+32*withdraw).toFixed(1)} ${(868 + ly + yOffset + 70*lag + 14*hesitate+46*withdraw).toFixed(1)}) rotate(${13+7*lag-2.8*hesitate}) scale(1.16)`}
+       >
+-        <OffeneHandPOV
++        <ReadingHand frame={frame}
+           haut={haut}
+           schatten={schatten}
+           licht={licht}
+@@ -251,7 +251,7 @@
+       <g
+         transform={`translate(${(1300 + rx-19*withdraw).toFixed(1)} ${(874 + ry + yOffset - 65*lag+12*withdraw).toFixed(1)}) rotate(${-13-6*lag+.7*hesitate}) scale(1.16)`}
+       >
+-        <OffeneHandPOV
++        <ReadingHand frame={frame}
+           haut={haut}
+           schatten={schatten}
+           licht={licht}

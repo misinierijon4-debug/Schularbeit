@@ -1,0 +1,20 @@
+{
+  "original_sha256": "ce4d40d6bdd8f14df25b5e302da816b9d42ac3bc468b74e64fc1645aa8924243",
+  "new_sha256": "58a2d76eb0c26def8cc78d67713993519f37f730a9c85dbc878fed30a610f224",
+  "original_audio_packets_identical": 12500,
+  "timeline_frames": 6399,
+  "fps": 24,
+  "changed_shots_exclusive": [
+    [
+      1996,
+      2385
+    ],
+    [
+      2472,
+      2605
+    ]
+  ],
+  "revised_frames": 522,
+  "unchanged_video_packets_identical": 5877,
+  "complete_decode": true
+}
