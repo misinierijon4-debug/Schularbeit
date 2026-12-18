@@ -1,0 +1,207 @@
+{
+  "sha256": "81c3443a003420c808588fa8fc841ced731281fe415681261369e95dc43b6a01",
+  "duration": 711.7666666666667,
+  "total_expected_duration": 711.75,
+  "average_picture_rate": "30/1",
+  "export_frames": "21353",
+  "maximum_absolute_last_card_and_credits_audio_sample": 0.0,
+  "speech_references": [
+    {
+      "scene": 1,
+      "original_seconds": 155.29166666666666,
+      "expected_start": 0.0,
+      "max_absolute_offset_ms": 0.0,
+      "minimum_similarity": 0.99985,
+      "windows": [
+        {
+          "original_second": 18.55,
+          "offset_ms": 0.0,
+          "similarity": 0.99995
+        },
+        {
+          "original_second": 28.7302,
+          "offset_ms": 0.0,
+          "similarity": 0.99985
+        },
+        {
+          "original_second": 51.1604,
+          "offset_ms": 0.0,
+          "similarity": 1.0
+        },
+        {
+          "original_second": 72.8406,
+          "offset_ms": 0.0,
+          "similarity": 0.99998
+        },
+        {
+          "original_second": 79.5208,
+          "offset_ms": 0.0,
+          "similarity": 1.0
+        },
+        {
+          "original_second": 105.201,
+          "offset_ms": 0.0,
+          "similarity": 1.0
+        },
+        {
+          "original_second": 128.3812,
+          "offset_ms": 0.0,
+          "similarity": 0.99998
+        },
+        {
+          "original_second": 151.3115,
+          "offset_ms": 0.0,
+          "similarity": 1.0
+        }
+      ]
+    },
+    {
+      "scene": 2,
+      "original_seconds": 77.33333333333333,
+      "expected_start": 155.29166666666666,
+      "max_absolute_offset_ms": 0.0,
+      "minimum_similarity": 0.99979,
+      "windows": [
+        {
+          "original_second": 1.55,
+          "offset_ms": 0.0,
+          "similarity": 0.99984
+        },
+        {
+          "original_second": 16.7354,
+          "offset_ms": 0.0,
+          "similarity": 0.99996
+        },
+        {
+          "original_second": 25.6708,
+          "offset_ms": 0.0,
+          "similarity": 1.0
+        },
+        {
+          "original_second": 30.6062,
+          "offset_ms": 0.0,
+          "similarity": 0.99985
+        },
+        {
+          "original_second": 42.5417,
+          "offset_ms": 0.0,
+          "similarity": 0.99979
+        },
+        {
+          "original_second": 56.4771,
+          "offset_ms": 0.0,
+          "similarity": 0.99994
+        },
+        {
+          "original_second": 59.4125,
+          "offset_ms": 0.0,
+          "similarity": 0.99985
+        },
+        {
+          "original_second": 67.0979,
+          "offset_ms": 0.0,
+          "similarity": 0.99987
+        }
+      ]
+    },
+    {
+      "scene": 3,
+      "original_seconds": 192.5,
+      "expected_start": 232.625,
+      "max_absolute_offset_ms": 0.0,
+      "minimum_similarity": 0.99963,
+      "windows": [
+        {
+          "original_second": 4.3,
+          "offset_ms": 0.0,
+          "similarity": 1.0
+        },
+        {
+          "original_second": 24.6313,
+          "offset_ms": 0.0,
+          "similarity": 1.0
+        },
+        {
+          "original_second": 57.2125,
+          "offset_ms": 0.0,
+          "similarity": 0.99963
+        },
+        {
+          "original_second": 90.0438,
+          "offset_ms": 0.0,
+          "similarity": 1.0
+        },
+        {
+          "original_second": 117.625,
+          "offset_ms": 0.0,
+          "similarity": 1.0
+        },
+        {
+          "original_second": 130.7063,
+          "offset_ms": 0.0,
+          "similarity": 0.99999
+        },
+        {
+          "original_second": 146.2875,
+          "offset_ms": 0.0,
+          "similarity": 1.0
+        },
+        {
+          "original_second": 167.6188,
+          "offset_ms": 0.0,
+          "similarity": 0.99991
+        }
+      ]
+    },
+    {
+      "scene": 4,
+      "original_seconds": 266.625,
+      "expected_start": 425.125,
+      "max_absolute_offset_ms": 0.0,
+      "minimum_similarity": 0.99976,
+      "windows": [
+        {
+          "original_second": 6.05,
+          "offset_ms": 0.0,
+          "similarity": 0.99976
+        },
+        {
+          "original_second": 48.3969,
+          "offset_ms": 0.0,
+          "similarity": 0.99988
+        },
+        {
+          "original_second": 72.2438,
+          "offset_ms": 0.0,
+          "similarity": 0.9999
+        },
+        {
+          "original_second": 106.5906,
+          "offset_ms": 0.0,
+          "similarity": 0.9999
+        },
+        {
+          "original_second": 133.6875,
+          "offset_ms": 0.0,
+          "similarity": 0.99997
+        },
+        {
+          "original_second": 197.7844,
+          "offset_ms": 0.0,
+          "similarity": 0.99991
+        },
+        {
+          "original_second": 212.1312,
+          "offset_ms": 0.0,
+          "similarity": 0.99999
+        },
+        {
+          "original_second": 244.4781,
+          "offset_ms": 0.0,
+          "similarity": 0.99998
+        }
+      ]
+    }
+  ],
+  "note": "Technical matched waveform samples, not a listening pass."
+}

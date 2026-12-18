@@ -1,0 +1,92 @@
+{
+  "version": "R6 (30 fps, 1080p)",
+  "stems": [
+    [
+      "s3-score1",
+      3,
+      0,
+      0.72
+    ],
+    [
+      "s3-score2",
+      3,
+      0,
+      0.72
+    ],
+    [
+      "s4-score",
+      4,
+      0,
+      0.73
+    ],
+    [
+      "s3-foley",
+      3,
+      0,
+      1.0
+    ],
+    [
+      "s3-scratch",
+      3,
+      5478400,
+      1.0
+    ]
+  ],
+  "assets": {
+    "scene1": {
+      "name": "Szene1-R2-Nacht-Tuer2.mp4",
+      "size": 28990199,
+      "sha256": "e6abe503a2cc82f0c7c836f0ba104b507ab929dc9305f47010a715de7bd485b5"
+    },
+    "scene2": {
+      "name": "Prototype-V1-Szene-2-V7.mp4",
+      "size": 14587519,
+      "sha256": "e365bf10e38806aeadc937d3bd9b86f0ee10e3fcefd9565c89dc123873728051"
+    },
+    "scene3": {
+      "name": "Prototype-V1-Szene-3-Buch-und-Geste.mp4",
+      "size": 54078113,
+      "sha256": "be50448ae8ef4858ca8ffb6e3704b39180d30acbb99c37115296fd8ecc1f4604"
+    },
+    "scene4": {
+      "name": "Szene4-Nacht-Monitor.mp4",
+      "size": 33240795,
+      "sha256": "5f8a52686ddefc85c08ced574cc5a3e832ba174478138398ed00228e9b4eb527"
+    },
+    "credits": {
+      "name": "Prototype-V1-Credits.mp4",
+      "size": 401306,
+      "sha256": "cb335f59ef90fc39ee5b99967c1f132ff6339898906b2cc6dcead6d6810d38c2"
+    },
+    "s4-bed": {
+      "name": "scene-4-official-with-breath.wav",
+      "size": 51192044,
+      "sha256": "df4bd97f6a8b794a4025a1e70c4e39ee89ddd1d0bef0b4476259371f07e2570d"
+    },
+    "s3-score1": {
+      "name": "03-space-between-words.flac",
+      "size": 1339389,
+      "sha256": "190f06cacb7d19af4e72e1ee39d25a5a532f3d58890543a5b895e378987bc49a"
+    },
+    "s3-score2": {
+      "name": "03-last-step.flac",
+      "size": 116420,
+      "sha256": "61af0815cd79380bff99d9e27a7b2f138ffcf76b1f5d3a4da7c16e38b672f391"
+    },
+    "s4-score": {
+      "name": "04-cold-return.flac",
+      "size": 3249893,
+      "sha256": "ae8bc8455093aad91d0002abfa7031de5a5263645bfd3db0eb574a69a786ab1d"
+    },
+    "s3-foley": {
+      "name": "S3-Objekte-und-Gras.flac",
+      "size": 100161,
+      "sha256": "f5b585a488d785e66a00b4e2c6440e648c8b0f0b7bf380c5eb13406798c9a3f8"
+    },
+    "s3-scratch": {
+      "name": "S3-Bei-Felix.flac",
+      "size": 45571,
+      "sha256": "6defac7b553bf096b413bac8b4dd2e737e28c3b42f711d622c911ca9420e102e"
+    }
+  }
+}

@@ -1,0 +1,251 @@
+{
+  "format": "PrototypeV1/assembly-v2",
+  "mode": "30",
+  "scenes": [
+    {
+      "scene": 1,
+      "name": "The Creation",
+      "source": "Szene1-R2-Nacht-Tuer2.mp4",
+      "source_sha256": "e6abe503a2cc82f0c7c836f0ba104b507ab929dc9305f47010a715de7bd485b5",
+      "source_frames": 3727,
+      "source_rate": "24",
+      "native_duration": 155.29166666666666,
+      "movie_start_seconds": 0.0,
+      "audio_start_sample": 0,
+      "video_frames": 4659,
+      "output_rate": "30",
+      "original_bus_gain_db": 0,
+      "copied_picture": false,
+      "audio_override_sha": null
+    },
+    {
+      "scene": 2,
+      "name": "The Rejection",
+      "source": "Prototype-V1-Szene-2-V7.mp4",
+      "source_sha256": "e365bf10e38806aeadc937d3bd9b86f0ee10e3fcefd9565c89dc123873728051",
+      "source_frames": 1856,
+      "source_rate": "24",
+      "native_duration": 77.33333333333333,
+      "movie_start_seconds": 155.3,
+      "audio_start_sample": 7454000,
+      "video_frames": 2320,
+      "output_rate": "30",
+      "original_bus_gain_db": 0,
+      "copied_picture": false,
+      "audio_override_sha": null
+    },
+    {
+      "scene": 3,
+      "name": "The Lesson",
+      "source": "Prototype-V1-Szene-3-Buch-und-Geste.mp4",
+      "source_sha256": "be50448ae8ef4858ca8ffb6e3704b39180d30acbb99c37115296fd8ecc1f4604",
+      "source_frames": 5775,
+      "source_rate": "30",
+      "native_duration": 192.5,
+      "movie_start_seconds": 232.63333333333333,
+      "audio_start_sample": 11166000,
+      "video_frames": 5775,
+      "output_rate": "30",
+      "original_bus_gain_db": 1.8,
+      "copied_picture": false,
+      "audio_override_sha": null
+    },
+    {
+      "scene": 4,
+      "name": "The Reversal",
+      "source": "Szene4-Nacht-Monitor.mp4",
+      "source_sha256": "5f8a52686ddefc85c08ced574cc5a3e832ba174478138398ed00228e9b4eb527",
+      "source_frames": 6399,
+      "source_rate": "24",
+      "native_duration": 266.625,
+      "movie_start_seconds": 425.1333333333333,
+      "audio_start_sample": 20406000,
+      "video_frames": 7999,
+      "output_rate": "30",
+      "original_bus_gain_db": 0,
+      "copied_picture": false,
+      "audio_override_sha": "df4bd97f6a8b794a4025a1e70c4e39ee89ddd1d0bef0b4476259371f07e2570d"
+    },
+    {
+      "scene": 5,
+      "name": "End Credits",
+      "source": "Prototype-V1-Credits.mp4",
+      "source_sha256": "cb335f59ef90fc39ee5b99967c1f132ff6339898906b2cc6dcead6d6810d38c2",
+      "source_frames": 480,
+      "source_rate": "24",
+      "native_duration": 20.0,
+      "movie_start_seconds": 691.7666666666667,
+      "audio_start_sample": 33204000,
+      "video_frames": 600,
+      "output_rate": "30",
+      "original_bus_gain_db": 0,
+      "copied_picture": false,
+      "audio_override_sha": null
+    }
+  ],
+  "sound_events": [
+    {
+      "name": "original park J-cut; scene 3 time -0.72s to +3.74s",
+      "gain": 1.0,
+      "offset_sample": 11131440,
+      "samples": 214080,
+      "active_samples": 209428,
+      "delta_peak_dBFS": -28.00344687127633,
+      "before_active_peak_dBFS": -50.36528989314783
+    },
+    {
+      "name": "03-space-between-words.flac",
+      "gain": 0.72,
+      "offset_sample": 11166000,
+      "samples": 9240000,
+      "active_samples": 1768277,
+      "delta_peak_dBFS": -16.85344979698867,
+      "before_active_peak_dBFS": -4.626129219702586,
+      "stem_sha256": "190f06cacb7d19af4e72e1ee39d25a5a532f3d58890543a5b895e378987bc49a"
+    },
+    {
+      "name": "03-last-step.flac",
+      "gain": 0.72,
+      "offset_sample": 11166000,
+      "samples": 9240000,
+      "active_samples": 150359,
+      "delta_peak_dBFS": -33.85831478196026,
+      "before_active_peak_dBFS": -240.0,
+      "stem_sha256": "61af0815cd79380bff99d9e27a7b2f138ffcf76b1f5d3a4da7c16e38b672f391"
+    },
+    {
+      "name": "04-cold-return.flac",
+      "gain": 0.73,
+      "offset_sample": 20406000,
+      "samples": 12798000,
+      "active_samples": 6257740,
+      "delta_peak_dBFS": -33.37001587495507,
+      "before_active_peak_dBFS": -2.6402319940612484,
+      "stem_sha256": "ae8bc8455093aad91d0002abfa7031de5a5263645bfd3db0eb574a69a786ab1d"
+    },
+    {
+      "name": "S3-Objekte-und-Gras.flac",
+      "gain": 1.0,
+      "offset_sample": 11166000,
+      "samples": 9240000,
+      "active_samples": 62317,
+      "delta_peak_dBFS": -21.999515337009644,
+      "before_active_peak_dBFS": -5.910634370416195,
+      "stem_sha256": "f5b585a488d785e66a00b4e2c6440e648c8b0f0b7bf380c5eb13406798c9a3f8"
+    },
+    {
+      "name": "S3-Bei-Felix.flac",
+      "gain": 1.0,
+      "offset_sample": 16644400,
+      "samples": 10992,
+      "active_samples": 10982,
+      "delta_peak_dBFS": -22.79999898544159,
+      "before_active_peak_dBFS": -240.0,
+      "stem_sha256": "6defac7b553bf096b413bac8b4dd2e737e28c3b42f711d622c911ca9420e102e"
+    }
+  ],
+  "validation": {
+    "mix_original_peak_dbfs": -1.7825872204184678,
+    "mix_final_peak_dbfs": -1.7825872204184678,
+    "scene4_last4s_unchanged": true,
+    "scene4_last4s_peak_dbfs": -240.0,
+    "pcm_samples_each_channel": 34164000,
+    "display_clock": "Every packet display timestamp matches the authored scene clock within 1/120000 s",
+    "vcl_hashes": "All conformed H.264 VCL slice payload SHA-256 hashes identical across final mux; no picture re-encode on native paths",
+    "picture_frames": 21353,
+    "picture_duration": 711.7666666666667,
+    "sound_duration": 711.75,
+    "fps_reported_average": "30/1",
+    "max_A_V_cut_displacement_s": 0.016666666666666666,
+    "encoded_true_peak_dbtp": -1.8,
+    "encoded_integrated_lufs": -18.5,
+    "dialogue_timing_traces": [
+      {
+        "scene": 1,
+        "trace": 1,
+        "film_time_seconds": 18.5867,
+        "lag_samples": 0,
+        "similarity": 0.999954
+      },
+      {
+        "scene": 1,
+        "trace": 2,
+        "film_time_seconds": 93.2608,
+        "lag_samples": 0,
+        "similarity": 0.999985
+      },
+      {
+        "scene": 1,
+        "trace": 3,
+        "film_time_seconds": 129.5263,
+        "lag_samples": 0,
+        "similarity": 0.999994
+      },
+      {
+        "scene": 2,
+        "trace": 1,
+        "film_time_seconds": 181.385,
+        "lag_samples": 0,
+        "similarity": 0.999999
+      },
+      {
+        "scene": 2,
+        "trace": 2,
+        "film_time_seconds": 197.9283,
+        "lag_samples": 0,
+        "similarity": 0.999781
+      },
+      {
+        "scene": 2,
+        "trace": 3,
+        "film_time_seconds": 208.9017,
+        "lag_samples": 0,
+        "similarity": 0.999928
+      },
+      {
+        "scene": 3,
+        "trace": 1,
+        "film_time_seconds": 256.075,
+        "lag_samples": 0,
+        "similarity": 0.999998
+      },
+      {
+        "scene": 3,
+        "trace": 2,
+        "film_time_seconds": 306.775,
+        "lag_samples": 0,
+        "similarity": 0.999999
+      },
+      {
+        "scene": 3,
+        "trace": 3,
+        "film_time_seconds": 400.2,
+        "lag_samples": 0,
+        "similarity": 0.999998
+      },
+      {
+        "scene": 4,
+        "trace": 1,
+        "film_time_seconds": 497.415,
+        "lag_samples": 0,
+        "similarity": 0.999941
+      },
+      {
+        "scene": 4,
+        "trace": 2,
+        "film_time_seconds": 526.6925,
+        "lag_samples": 0,
+        "similarity": 0.999934
+      },
+      {
+        "scene": 4,
+        "trace": 3,
+        "film_time_seconds": 637.3463,
+        "lag_samples": 0,
+        "similarity": 0.99999
+      }
+    ]
+  },
+  "intended": "hard cuts 1→2 and 3→4; no picture overlap. S2 already fades to black. Original organic park half-phrase leads S3 while last rejection/release remains.",
+  "output_sha256": "81c3443a003420c808588fa8fc841ced731281fe415681261369e95dc43b6a01"
+}
