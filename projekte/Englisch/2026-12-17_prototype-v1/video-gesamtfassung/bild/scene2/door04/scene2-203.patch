@@ -1,0 +1,13 @@
+--- a/src/NextShots.tsx
++++ b/src/NextShots.tsx
+@@ -150,7 +150,9 @@
+  <path fill="#334b5a" d="M591 -16L608 -6V931L591 936Z"/>
+  <path fill="#a2b0b4" d="M606 -6H610V930H606Z"/>
+  <path fill="#334b59" d="M375 258L483 273V329L375 326Z"/>
+- <text x="469" y="327" fill="#b9c9cf" fontFamily="Arial" fontSize="39" fontWeight="bold" transform="rotate(5 400 306)">04</text>
++ {/* Center the door number in the perspective plaque, including its baseline.
++     The old start-aligned x=469 pushed the 4 completely over the right edge. */}
++ <text x="429" y="308" textAnchor="middle" fill="#b9c9cf" fontFamily="Arial" fontSize="38" fontWeight="bold" transform="rotate(5 429 297)">04</text>
+  </g>;
+ }
+ // A single hand silhouette for each camera. Actual fingertip/palm pads (left

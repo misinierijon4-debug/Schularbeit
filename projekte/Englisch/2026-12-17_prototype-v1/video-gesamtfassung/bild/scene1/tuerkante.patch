@@ -1,0 +1,61 @@
+--- a/src/SzeneEins.tsx
++++ b/src/SzeneEins.tsx
+@@ -1068,13 +1068,30 @@
+   };
+   const door=m([-4,0],[2,.06],[10,.83],[18,1],[34,1],[40,.48],[42,0]);
+   const through = d >= 35;
++  const edge = 402 - 310 * door;
++  // The door slab and the opposite wall share the same paint. A short cast
++  // shadow and two facets make the closing leaf legible in front of the hand.
++  // Fade them into the jamb at either end; never leave an outline on the wall.
++  const reveal = Math.min(1, door * 14, (1 - door) * 13);
++  const bevel = reveal > 0 && door > .002 ? (
++    <g opacity={reveal}>
++      <defs><linearGradient id="s1-exit-door-penumbra" x1="0%" x2="100%" y1="0%" y2="0%">
++        <stop offset="0" stopColor="#203745" stopOpacity=".41"/><stop offset=".33" stopColor="#243d48" stopOpacity=".24"/>
++        <stop offset="1" stopColor="#314b55" stopOpacity="0"/>
++      </linearGradient></defs>
++      <rect x={edge} y="172" width={Math.min(11, 402-edge)} height="570" fill="url(#s1-exit-door-penumbra)"/>
++      <rect x={edge-3.1} y="172" width="1.25" height="570" fill="#d2e2df"/>
++      <rect x={edge-1.85} y="172" width="1.85" height="570" fill="#4a6975"/>
++    </g>
++  ) : null;
+   const actor = <LateVanceExit pose={pose} floor={feet} body={2.8*step+3*stride} side={turn}/>;
+   return labor(cam(429,452,1.96),{
+     vance:{x,y,k:scale,aus:through,einlage:actor},
+-  },{stuhl:false,tisch:false,offen:door,vorne:through&&door>.002 ? (
++  },{stuhl:false,tisch:false,offen:door,hinterFiguren:!through ? bevel : null,vorne:through && door>.002 ? (
+     <g>
+-      <defs><clipPath id="s1-vance-door-slice"><rect x={402-310*door} y="172" width={310*door} height="570"/></clipPath></defs>
++      <defs><clipPath id="s1-vance-door-slice"><rect x={edge} y="172" width={310*door} height="570"/></clipPath></defs>
+       <g clipPath="url(#s1-vance-door-slice)"><g transform={`translate(${x} ${y}) scale(${scale})`}>{actor}</g></g>
++      {bevel}
+     </g>
+   ) : undefined});
+ }
+--- a/src/sets/labor/Labor.tsx
++++ b/src/sets/labor/Labor.tsx
+@@ -48,6 +48,7 @@
+   /** Mit vanceVorn: V-1s rechter Arm bleibt trotzdem vor Vance */
+   v1ArmVorn?: boolean;
+   tisch?: boolean;
++  hinterFiguren?: React.ReactNode;
+   vorne?: React.ReactNode;
+   kamera?: Partial<Ort>;
+   figuren?: Regie;
+@@ -64,6 +65,7 @@
+   vanceVorn = false,
+   v1ArmVorn = false,
+   tisch = true,
++  hinterFiguren,
+   vorne,
+   kamera,
+   figuren = {},
+@@ -216,6 +218,7 @@
+       ) : (
+         buehne
+       )}
++      {hinterFiguren}
+       {tageslicht ? (
+         tisch && (
+           <>

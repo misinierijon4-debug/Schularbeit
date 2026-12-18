@@ -1,0 +1,27 @@
+{
+  "input_master_sha256": "81bd06eda1e69db2c5138759c187592d594cdb2368d32df76bef75dce4ce7cc5",
+  "total_frames": 5775,
+  "affected_inclusive": [
+    3902,
+    3969
+  ],
+  "geometry": [
+    1920,
+    1080,
+    30
+  ],
+  "audio_packets_bit_identical": 9026,
+  "all_presentation_times_identical": true,
+  "export_sha256": "be50448ae8ef4858ca8ffb6e3704b39180d30acbb99c37115296fd8ecc1f4604",
+  "original_sha256": "81bd06eda1e69db2c5138759c187592d594cdb2368d32df76bef75dce4ce7cc5",
+  "shot20_sha256": "df627cabe7cc094b176d3d6c38fbc967095a3b116cf51e9440ff78995b37f6ec",
+  "ffmpeg": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "frame_rate": 30,
+  "minimum_wrist_distance_before_in_1080p_local_frames_50to67": 73.1,
+  "minimum_wrist_distance_after_in_1080p_local_frames_50to67": 106.0,
+  "visual_review": "68 chronologische Bildausschnitte; Vergleich Vorher/Nachher in der vollständigen Einstellung bei Bild 3960. Hand, Ärmel und Silhouetten sind wieder getrennt.",
+  "decoded_untouched_frames_identical": 5707,
+  "changed_shot_frames_verified_in_final": 68,
+  "full_rebuild_from_canonical_5775_frame_original": "Byteweise identisch nach zwei separaten, wiederholbaren Bildpatches.",
+  "scope": "Übrige Einstellungen einschließlich 3.30 behalten exakt dieselben decodierten Pixel wie im Eingangs-Master 81bd06."
+}

@@ -1,0 +1,74 @@
+{
+  "test": "Eight losslessly rendered source A/B frames at 960px; max channel delta >2. Foreground skin and purple suit test uses a one-pixel eroded mask excluding antialias at edges.",
+  "rows": [
+    {
+      "frame": 3278,
+      "changed_pixels_at_960": 0,
+      "actor_interior_pixels_changed": 0,
+      "span_x": null
+    },
+    {
+      "frame": 3279,
+      "changed_pixels_at_960": 382,
+      "actor_interior_pixels_changed": 0,
+      "span_x": [
+        448,
+        450
+      ]
+    },
+    {
+      "frame": 3281,
+      "changed_pixels_at_960": 925,
+      "actor_interior_pixels_changed": 0,
+      "span_x": [
+        441,
+        449
+      ]
+    },
+    {
+      "frame": 3283,
+      "changed_pixels_at_960": 660,
+      "actor_interior_pixels_changed": 0,
+      "span_x": [
+        432,
+        442
+      ]
+    },
+    {
+      "frame": 3285,
+      "changed_pixels_at_960": 3165,
+      "actor_interior_pixels_changed": 0,
+      "span_x": [
+        393,
+        406
+      ]
+    },
+    {
+      "frame": 3287,
+      "changed_pixels_at_960": 7450,
+      "actor_interior_pixels_changed": 0,
+      "span_x": [
+        320,
+        333
+      ]
+    },
+    {
+      "frame": 3291,
+      "changed_pixels_at_960": 7450,
+      "actor_interior_pixels_changed": 0,
+      "span_x": [
+        198,
+        211
+      ]
+    },
+    {
+      "frame": 3295,
+      "changed_pixels_at_960": 5422,
+      "actor_interior_pixels_changed": 0,
+      "span_x": [
+        161,
+        171
+      ]
+    }
+  ]
+}

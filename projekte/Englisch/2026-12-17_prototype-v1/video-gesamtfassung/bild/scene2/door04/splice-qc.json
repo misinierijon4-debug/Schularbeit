@@ -1,0 +1,15 @@
+{
+  "source_sha256": "a8b30186edd7de8a1548ca3c595a2a789bc22b03c02e419148589db7be0ccf38",
+  "cut_sha256": "3c421074823755c4e2a8f239b8fcfffaf8f1c18e8037092e91d009d4602fe336",
+  "output_sha256": "e365bf10e38806aeadc937d3bd9b86f0ee10e3fcefd9565c89dc123873728051",
+  "frames": 1856,
+  "changed_interval_inclusive": [
+    192,
+    303
+  ],
+  "old_picture_frames_pixel_exact": 1744,
+  "new_picture_frames_pixel_exact": 112,
+  "untouched_audio_packets_including_timestamps": 3626,
+  "audio_reencoded": false,
+  "presentation": "1920x1080, 24 fps"
+}

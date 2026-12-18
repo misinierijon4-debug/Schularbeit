@@ -1,0 +1,17 @@
+{
+  "checked_frames": 112,
+  "native_qa_size": [
+    480,
+    270
+  ],
+  "large_delta_rgb_threshold": 30,
+  "max_changed_pixel_fraction": 0.00654320987654321,
+  "mean_changed_pixel_fraction": 0.004233010912698413,
+  "p99_abs_rgb_difference": 5.0,
+  "common_difference_bbox_pixels": [
+    0,
+    1,
+    249,
+    197
+  ]
+}
