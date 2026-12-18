@@ -1,0 +1,51 @@
+{
+  "scene": "3",
+  "source": "Szene-3-Complete-Final.mp4",
+  "source_sha256": "8e31d03fcf3a64aa9df731b48dcde1970850fc13c0cff72a805a78d077d505c1",
+  "track": "S3-Objekte-und-Gras.flac",
+  "sha256": "f5b585a488d785e66a00b4e2c6440e648c8b0f0b7bf380c5eb13406798c9a3f8",
+  "fps": 30,
+  "sample_rate": 48000,
+  "total_frames": 5775,
+  "total_stereo_samples": 9240000,
+  "stem_gain": 1,
+  "scene_start_offset_samples": 0,
+  "events": [
+    {
+      "kind": "bag",
+      "scene_frame": 3919,
+      "offset_sample": 6270400,
+      "scene_time_seconds": 130.63333333333333,
+      "description": "Shopping bag makes bottom contact, then the paper creases settle.",
+      "peak_dBFS": -24.5,
+      "pan": 0.4
+    },
+    {
+      "kind": "sleeve",
+      "scene_frame": 3964,
+      "offset_sample": 6342400,
+      "scene_time_seconds": 132.13333333333333,
+      "description": "Felix reaches the shoulder: jacket/fabric, no punch.",
+      "peak_dBFS": -31.5,
+      "pan": -0.05
+    },
+    {
+      "kind": "body",
+      "scene_frame": 3980,
+      "offset_sample": 6368000,
+      "scene_time_seconds": 132.66666666666666,
+      "description": "V-1 settles on the grass; a single weighted, damped impact.",
+      "peak_dBFS": -22.0,
+      "pan": -0.27
+    },
+    {
+      "kind": "phone",
+      "scene_frame": 4665,
+      "offset_sample": 7464000,
+      "scene_time_seconds": 155.5,
+      "description": "Phone drops out of frame; one muted case/grass contact at fall end.",
+      "peak_dBFS": -23.5,
+      "pan": -0.1
+    }
+  ]
+}
