@@ -1,0 +1,61 @@
+{
+  "test": "All 512 replacement frames decoded at 320x180 and compared to their baseline counterparts. Physical cursor bounds expanded by 2px at test resolution. RGB absolute error per level (0..255).",
+  "shots": [
+    {
+      "shot": 18,
+      "n": 96,
+      "mean_absolute_rgb_difference_outside_cursor_320px": 0.166,
+      "worst_average_frame": 0.202,
+      "highest_frame": 2686
+    },
+    {
+      "shot": 20,
+      "n": 48,
+      "mean_absolute_rgb_difference_outside_cursor_320px": 0.06,
+      "worst_average_frame": 0.112,
+      "highest_frame": 2773
+    },
+    {
+      "shot": 22,
+      "n": 48,
+      "mean_absolute_rgb_difference_outside_cursor_320px": 0.121,
+      "worst_average_frame": 0.127,
+      "highest_frame": 2960
+    },
+    {
+      "shot": 24,
+      "n": 95,
+      "mean_absolute_rgb_difference_outside_cursor_320px": 0.296,
+      "worst_average_frame": 0.341,
+      "highest_frame": 3611
+    },
+    {
+      "shot": 29,
+      "n": 36,
+      "mean_absolute_rgb_difference_outside_cursor_320px": 0.094,
+      "worst_average_frame": 0.111,
+      "highest_frame": 3830
+    },
+    {
+      "shot": 31,
+      "n": 24,
+      "mean_absolute_rgb_difference_outside_cursor_320px": 0.206,
+      "worst_average_frame": 0.226,
+      "highest_frame": 4044
+    },
+    {
+      "shot": 32,
+      "n": 72,
+      "mean_absolute_rgb_difference_outside_cursor_320px": 0.135,
+      "worst_average_frame": 0.216,
+      "highest_frame": 4080
+    },
+    {
+      "shot": 38,
+      "n": 93,
+      "mean_absolute_rgb_difference_outside_cursor_320px": 0.28,
+      "worst_average_frame": 0.37,
+      "highest_frame": 4743
+    }
+  ]
+}

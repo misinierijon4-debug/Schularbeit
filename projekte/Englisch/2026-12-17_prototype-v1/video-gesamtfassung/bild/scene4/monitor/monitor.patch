@@ -1,0 +1,12 @@
+--- a/src/sets/labor/Tisch.tsx
++++ b/src/sets/labor/Tisch.tsx
+@@ -54,7 +54,8 @@
+                   ))}
+                 </>
+               )}
+-              <path d="M7 52H12" stroke="#76ffcf" strokeWidth="2" />
++              {/* The illustrated interfaces draw their own prompt, or none after a lost link. */}
++              {typeof display === "string" && <path d="M7 52H12" stroke="#76ffcf" strokeWidth="2" />}
+             </>
+           )}
+         </svg>

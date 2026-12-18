@@ -1,0 +1,20 @@
+{
+  "original_sha256": "58a2d76eb0c26def8cc78d67713993519f37f730a9c85dbc878fed30a610f224",
+  "new_sha256": "5f8a52686ddefc85c08ced574cc5a3e832ba174478138398ed00228e9b4eb527",
+  "identical_audio_packets": 12500,
+  "total_frames": 6399,
+  "replacement_frames": 512,
+  "unaffected_video_packets_identical": 5887,
+  "fps": 24,
+  "affected_shots": [
+    18,
+    20,
+    22,
+    24,
+    29,
+    31,
+    32,
+    38
+  ],
+  "complete_decode": true
+}
