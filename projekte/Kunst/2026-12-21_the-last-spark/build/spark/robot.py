@@ -387,7 +387,7 @@ def solve(p, stand=None):
     M = M @ T(0, 0, .004)
     for i in range(5):
         M = M @ R("x", st[i][0]) @ R("y", st[i][1]); O[f"stem{i}"] = M; M = M @ T(0, 0, .030)
-    bl = q["bloom"]; sc = max(1e-3, min(1.0, bl * 1.6))
+    bl = q["bloom"]; sc = max(1e-3, min(1.0, bl * 1.6)) * (1 + .85 * min(1.0, bl))
     for i in range(6): O[f"petal{i}"] = M @ R("z", i * TAU / 6) @ T(0, -.004, 0) @ R("x", .1 + 1.15 * bl) @ S(sc)
     O["pistil"] = M @ T(0, 0, .004) @ S(sc)
     # Arme
