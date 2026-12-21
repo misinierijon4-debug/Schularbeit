@@ -48,6 +48,15 @@ def clean_depth(d, rgb, mz, r=3):
     l = np.log(d + .05).astype(np.float32); v = cv2.blur((l - cv2.medianBlur(l, 3)) ** 2, (2 * r + 1,) * 2); w = np.clip(v * 120, 0, 1); g = np.log1p(rgb.mean(-1) * 4).astype(np.float32); q = _guided(l, g, r, 2e-3); return np.clip(np.exp(l * (1 - w) + q * w) - .05, 0, mz).astype(np.float32)
 
 
+def edge_depth(d, al, mz):
+    """Flaechentiefe an halbdurchsichtigen Kanten: sichere (deckende) Nachbarn bestimmen die Tiefe, sonst der entmischte Wert.
+    d und al muessen aus denselben Strahlen stammen (vor dem Glaetten der Deckkraft), sonst entstehen dort Scheintiefen vor den Wolken."""
+    raw = np.clip((d - (1 - al) * mz) / np.maximum(al, 1e-3), .02, mz); L = np.log(raw).astype(np.float32); c = np.clip((al - .96) / .035, 0, 1).astype(np.float32); out, left = L * c, 1 - c
+    for s in (1.6, 5.0):                                         # erst die nahen, dann weitere Nachbarn
+        w = cv2.GaussianBlur(c, (0, 0), s); q = cv2.GaussianBlur(L * c, (0, 0), s) / np.maximum(w, 1e-6); k = np.clip(w * 12, 0, 1) * left; out += q * k; left -= k
+    m = cv2.GaussianBlur(L * al, (0, 0), 2.0) / np.maximum(cv2.GaussianBlur(al, (0, 0), 2.0), 1e-4); return np.exp(out + m * left).astype(np.float32)
+
+
 def chord(d, M, lens, r=(33.4, 30.2, 30.6)):
     """Weglaenge des Sehstrahls innerhalb des Brustkorbs (Ellipsoid) bis zur Tiefe d: nur dort liegt Innennebel."""
     h, w = d.shape; fx = 18.0 / lens; ys, xs = np.mgrid[0:h, 0:w].astype(np.float32); D = np.stack([(xs + .5 - w / 2) / (w / 2) * fx, -(ys + .5 - h / 2) / (w / 2) * fx, -np.ones_like(xs)], -1); D /= np.linalg.norm(D, axis=-1, keepdims=True); D = D @ M[:3, :3].T

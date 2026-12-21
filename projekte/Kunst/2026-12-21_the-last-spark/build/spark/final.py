@@ -5,6 +5,7 @@ import cv2
 from . import bl, shots, apply, post, look, sky, world, fx
 from .kit import *
 from .layout import SCALE
+from .anim import sstep
 
 EXT = ("s5", "s6")                       # Einstellungen mit Aussenwelt
 def mist(name): return 9000.0 if name in EXT else 90.0
@@ -52,11 +53,11 @@ def comp(sh, i, fb, fv, half=2):
     mz = mist(sh.name); b, d, al = post.read(fb, True); v, dv, alv = post.read(fv, True); d, dv = d * mz, dv * mz; d = post.clean_depth(d, b, mz) if sh.name not in EXT else d; st = look.state(sh, i + 1); s = st["fog"]; M = np.asarray(sh.cam[i + 1])
     if sh.name not in EXT: img = b * np.exp(-s * d)[..., None] + post.upsample(v, dv, d)
     else:
-        h, w = d.shape; lens = float(sh.lens[i + 1]); al = post.clean(al, b); ds = np.clip((d - (1 - al) * mz) / np.maximum(al, 1e-3), 0, mz); ds = np.where(al > .02, ds, mz).astype(np.float32); ds = post.clean_depth(ds, b, mz)
+        h, w = d.shape; lens = float(sh.lens[i + 1]); ds = post.edge_depth(d, al, mz); al = post.clean(al, b); ds = np.where(al > .02, ds, mz).astype(np.float32); ds = post.clean_depth(ds, b, mz)
         import cv2; am = cv2.erode(al, np.ones((9, 9))); lo = lambda x: x[half // 2::half, half // 2::half]; fr = float(sh.g["front"][i + 1])      # Tiefe je Pixel in Flaechen- und Himmelsanteil zerlegen: saubere Silhouetten
         o = sky.render(lo(ds), lo(am), M, lens, (sh.f0 + i) / 24.0, fr, far_mats() if sh.name == "s6" else (), seed=0); To = post.up_depth(o[..., :4], lo(ds), ds); E8 = cv2.resize(o[..., 4:], (w, h), interpolation=cv2.INTER_LINEAR); a = al[..., None]; To, E = To[..., 3:], To[..., :3] * a + E8 * (1 - a)
         ch, chv = post.chord(ds, M, lens), post.chord(np.where(alv > .02, np.clip((dv - (1 - alv) * mz) / np.maximum(alv, 1e-3), 0, mz), mz), M, lens); Ti = np.exp(-s * ch)[..., None]; vi = post.upsample(v, chv, ch); ins = np.linalg.norm(M[:3, 3] / (33, 30, 30)) < 1
-        if st["flare"] > 0: vi = vi + post.airlight(ds, (M, 18.0 / lens), (0, 0, 0), np.array((1.0, .50, .16)) * st["flare"], .01) * (ch > 0)[..., None]
+        if st["flare"] > 0: vi = vi + post.airlight(ds, (M, 18.0 / lens), (0, 0, 0), np.array((1.0, .50, .16)) * st["flare"], .01) * ((ch > 0) if ins else sstep(ch, 2.5, 7.0))[..., None]        # Aussenhaut, die knapp im Nebelkoerper liegt, bekommt kein Innenlicht
         img = (b * To + E) * Ti + vi if ins else (b * Ti + vi) * To + E
     if not hasattr(sh, "fx"): sh.fx = fx.FX(sh, getattr(sh, "info", None))
     pf = sh.fx.puffs(float(sh.t[i + 1]))
