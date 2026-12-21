@@ -73,13 +73,13 @@ def build(detail=1, mats=None, titan=False):
     lathe(g, [(.0, .150), (.078, .150), (.088, .162), (.084, .174), (.055, .178), (0, .178)], BR, None, 48, .003)
     # Bullauge in der Brust (Sitz des Herzens)
     P0 = T(0, -.118, -.002) @ F
-    lathe(g, [(.104, 0), (.104, .058), (.110, .062), (.110, .074), (.094, .080), (.084, .074), (.084, .046), (0, .046)], BR, P0, 56, .003)
-    for i in range(10): bolt(g, .0052, ST, P0 @ R("z", i * TAU / 10) @ T(.1015, 0, .0745))
+    if not titan: lathe(g, [(.104, 0), (.104, .058), (.110, .062), (.110, .074), (.094, .080), (.084, .074), (.084, .046), (0, .046)], BR, P0, 56, .003)
+    for i in range(0 if titan else 10): bolt(g, .0052, ST, P0 @ R("z", i * TAU / 10) @ T(.1015, 0, .0745))
     for i in range(8):
         iris_blade(g, .084, 8, .0024, ST, .4, .07) if False else None
-    cyl(g, .012, .012, m_["CORE"], P0 @ T(0, 0, .0475), 24, .002)
-    for i in range(8):
-        b = Mesh(); iris_blade(b, .086, 8, .0022, ST, .35, .06, BR); g.join(b, iris_mats(.086, 8, math.radians(9), P0 @ T(0, 0, .055))[i])
+    if not titan: cyl(g, .012, .012, m_["CORE"], P0 @ T(0, 0, .0475), 24, .002)
+    for i in range(0 if titan else 8):
+        b = Mesh(); iris_blade(b, .086, 8, .0022, DK, .35, .06, BR); g.join(b, iris_mats(.086, 8, math.radians(9), P0 @ T(0, 0, .055))[i])
     # Schultersockel, Rippen, Entlueftung, Nieten
     for s in (1, -1):
         MS = T(s * .158, 0, .088) @ R("y", s * math.pi / 2)

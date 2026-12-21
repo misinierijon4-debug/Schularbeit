@@ -4,6 +4,7 @@ import os
 import bpy
 
 TEX = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "tex")
+SKY = []
 GLOBAL = {}          # Name -> Value-Nodes, die pro Frame gesetzt werden
 
 
@@ -109,7 +110,7 @@ def pbr(name, tex, scale=1.0, tint=(1, 1, 1), sat=1.0, val=1.0, metal=None, roug
         big = n("TexNoise", {"noise_dimensions": "3D"}, Vector=wp, Scale=.55, Detail=3.0, Roughness=.65).outputs[0]
         k = n.math("MULTIPLY", n.ramp(nz, .1, .75), n.ramp(n.math("ADD", big, n.math("MULTIPLY", lum, .25)), .62 - .3 * moss, .72 - .3 * moss))
         md = n("TexImage", {**P, "image": img(mt_, "diff")}, Vector=n("VectorMath", {"operation": "SCALE"}, i0=wp, Scale=ms_).outputs[0]).outputs[0]
-        md = n.mix(1.0, md, (1.0, 1.15, .7), "MULTIPLY")
+        md = n.mix(1.0, md, (.60, .74, .42), "MULTIPLY")
         col = n.mix(k, col, md); mtl = n.mixf(k, mtl, 0.0); r = n.mixf(k, r, .95)
     if grime:
         col = n.mix(n.math("MULTIPLY", n.ramp(ao, .35, .95, 1.0, 0.0), grime), col, (.02, .016, .012))
@@ -171,7 +172,7 @@ def leaf(name, a=(.05, .16, .025), b=(.16, .30, .05), trans=(.30, .55, .06), vei
 
 
 def library():
-    L = {}
+    GLOBAL.clear(); L = {}
     steelE = ((.62, .60, .57), .28); warmE = ((.78, .56, .34), .3)
     # --- Roboter (Objektkoordinaten, Masse ~1 Einheit)
     L["enamel"] = pbr("enamel", "rusty_metal_02", 1.55, (1.02, .97, .86), .85, 1.12, 0.0, (.12, .75), .25, .004, steelE, 1.0, coat=.35, grime=.35)
@@ -196,20 +197,23 @@ def library():
     L["plate"] = pbr("plate", "metal_plate_02", .45, (.80, .84, .86), .35, 1.0, .85, (.22, .85), .35, .012, steelE, .9, dust=.5, moss=.36)
     L["tread"] = pbr("tread", "metal_plate", .9, (.95, .97, 1.0), .6, .9, .8, (.25, .9), .9, .014, steelE, .8, dust=.45, moss=.42)
     L["verdigris"] = pbr("verdigris", "metal_plate_02", .5, (1.0, .55, .33), .45, 1.9, .95, (.25, .75), .25, .012, warmE, 1.0, dust=.35, verdigris=((.085, .235, .20), .16, .36))
+    L["irisbronze"] = pbr("irisbronze", "rusty_metal_04", .13, (.95, .78, .55), .75, 1.0, .55, (.3, .85), .5, .03, warmE, 1.0, dust=.2, verdigris=((.09, .24, .21), .16, .34), grime=.4)
     L["wbrass"] = pbr("wbrass", "metal_plate_02", .7, (1.0, .66, .30), .3, 2.4, 1.0, (.18, .6), .2, .01, ((.95, .74, .42), .2), 1.0, dust=.35, grime=.4)
     L["rail"] = pbr("rail", "metal_plate_02", 1.1, (1.0, .67, .33), .3, 2.6, 1.0, (.12, .42), .08, .004, ((.95, .74, .42), .18), 1.0, grime=.3)
     L["chain"] = pbr("chain", "rust_coarse_01", 1.2, (.72, .70, .70), .6, .8, .8, (.3, .85), .3, .004)
     L["shell"] = pbr("shell", "rusty_metal_02", .11, (.80, .84, .86), .8, .75, .1, (.4, 1.0), .5, .08, steelE, .5, dust=.4, moss=.45, moss_tex=("concrete_moss", .3))
     L["shellin"] = pbr("shellin", "metal_plate_02", .075, (.62, .70, .74), .4, .62, .6, (.35, 1.0), .6, .1, None, dust=.3)
     L["mossbase"] = simple("mossbase", (.022, .035, .010), 0, .95)
-    L["energy"] = energy("energy")
-    L["lampglass"] = energy("lampglass", (1.0, .58, .22), (1, .8, .5), 14.0, (.05, .05, .045))
+    L["energy"] = energy("energy", (1.0, .36, .06), (1, .66, .32), 3.4)
+    L["lampglass"] = energy("lampglass", (1.0, .45, .12), (1, .7, .36), 6.0, (.05, .05, .045))
+    L["skyglow"] = emit("skyglow", (.55, .78, 1.0), 1.0, "sky", 6.0); L["skyglow"].cycles.emission_sampling = "AUTO"; SKY.append(L["skyglow"])
     # --- Kugel
     L["orbglass"] = glass("orbglass", (.985, .99, 1.0), 1.46, 0.0)
     L["bubble"] = glass("bubble", (1, 1, 1), .75, 0.0)
     m, n = new("plasma"); h = n("Attribute", {"attribute_name": "edge"}).outputs["Fac"]
-    n.set(n.out, "Surface", n("Emission", Color=n.mix(h, (1.0, .30, .045), (1.0, .80, .46)), Strength=n.math("MULTIPLY", n.glob("orb", 1.0), n.math("ADD", n.math("MULTIPLY", n.math("POWER", h, 2.0), 9.0), 1.0)))); m.cycles.emission_sampling = "NONE"; L["plasma"] = m
-    L["plasmacore"] = emit("plasmacore", (1, .78, .45), 16.0, "orb", 1.0)
+    n.set(n.out, "Surface", n("Emission", Color=n.mix(h, (1.0, .24, .030), (1.0, .70, .34)), Strength=n.math("MULTIPLY", n.glob("orb", 1.0), n.math("ADD", n.math("MULTIPLY", n.math("POWER", h, 2.0), 4.6), .62)))); m.cycles.emission_sampling = "NONE"; L["plasma"] = m
+    L["plasmacore"] = emit("plasmacore", (1, .66, .30), 7.0, "orb", 1.0)
+    L["chip"] = pbr("chip", "rust_coarse_01", 1.0, (.9, .8, .75), .9, .9, .1, (.6, 1.0), .2); L["spark"] = emit("spark", (1.0, .46, .12), 26.0)
     # --- organisch
     L["moss"] = leaf("moss", (.018, .045, .008), (.06, .12, .018), (.12, .22, .025))
     L["leaf"] = leaf("leaf")

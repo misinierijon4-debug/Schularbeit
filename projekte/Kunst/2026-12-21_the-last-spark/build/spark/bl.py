@@ -120,7 +120,7 @@ def render_exr(s, path):
     s.render.filepath = path; bpy.ops.render.render(write_still=True)
 
 
-def volume_mode(s, density=.012, albedo=(.93, .97, 1.0), g=.35, size=(90, 90, 80), centre=(0, 0, 0), spp=24, res=(480, 270)):
+def volume_mode(s, density=.012, albedo=(.93, .97, 1.0), g=.35, size=(90, 90, 80), centre=(0, 0, 0), spp=24, res=(480, 270), mesh=None):
     """Alle Oberflaechen schwarz, homogenes Medium: liefert nur gestreutes Licht mit echten Schatten."""
     from .kit import T, S
     k = bpy.data.materials.new("black"); nt = k.node_tree; nt.nodes.clear(); o = nt.nodes.new("ShaderNodeOutputMaterial"); d = nt.nodes.new("ShaderNodeBsdfDiffuse"); d.inputs[0].default_value = (0, 0, 0, 1); nt.links.new(d.outputs[0], o.inputs[0])
@@ -128,8 +128,9 @@ def volume_mode(s, density=.012, albedo=(.93, .97, 1.0), g=.35, size=(90, 90, 80
         for i in range(len(me.materials)): me.materials[i] = k
     v = bpy.data.materials.new("fog"); nt = v.node_tree; nt.nodes.clear(); o = nt.nodes.new("ShaderNodeOutputMaterial"); sc = nt.nodes.new("ShaderNodeVolumeScatter"); sc.inputs["Color"].default_value = (*albedo, 1); sc.inputs["Density"].default_value = density; sc.inputs["Anisotropy"].default_value = g; nt.links.new(sc.outputs[0], o.inputs["Volume"])
     me = bpy.data.meshes.new("fogbox"); c = [(x, y, z) for x in (-.5, .5) for y in (-.5, .5) for z in (-.5, .5)]; me.from_pydata(c, [], [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]); me.materials.append(v)
-    b = obj("fogbox", me, T(*centre) @ S(*size)); b.display_type = "WIRE"
+    if mesh: mesh.materials.clear(); mesh.materials.append(v); b = obj("fogbox", mesh)
+    else: b = obj("fogbox", me, T(*centre) @ S(*size))
     c = s.cycles; c.samples = spp; c.max_bounces = 0; c.diffuse_bounces = c.glossy_bounces = c.transmission_bounces = 0; c.volume_bounces = 0; c.transparent_max_bounces = 4
     c.use_denoising = True; c.denoising_input_passes = "RGB"; s.render.resolution_x, s.render.resolution_y = res; s.render.use_motion_blur = False
     s.world.node_tree.nodes["Background"].inputs[1].default_value = 0
-    return b
+    return b, sc

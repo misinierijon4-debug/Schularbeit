@@ -394,7 +394,7 @@ def ribcage(OUT):
 def iris_big(ms):
     Rp, n = IRIS_RP, IRIS_N; d = TAU / n * 1.42; tilt = .055; t = .16
     P = [(-Rp * 1.004, 0)] + [(-Rp + Rp * 1.03 * math.cos(a), Rp * 1.03 * math.sin(a)) for a in np.linspace(0, d, 7)] + [(-Rp + Rp * .55 * math.cos(d), Rp * .55 * math.sin(d))]
-    M = R("x", tilt); prism(ms, P, t, "verdigris", M, .03, 0)
+    M = R("x", tilt); prism(ms, P, t, "irisbronze", M, .03, 0)
     prism(ms, [(-Rp * .985, .08), (-.6, .08), (-.6, .62), (-Rp * .93, .62)], t * 2.6, "iron", M, .03, 0)
     for s in (1, -1): prism(ms, [(-Rp * .93, .28), (-1.2, .28), (-1.2, .40), (-Rp * .915, .40)], .05, "energy", M @ T(0, 0, s * t * 1.32), .008, 0)
     for k in range(1, 5):

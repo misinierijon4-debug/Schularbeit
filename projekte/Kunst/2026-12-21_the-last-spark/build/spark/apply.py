@@ -2,7 +2,7 @@
 import math
 import bpy
 import numpy as np
-from . import bl, robot, world
+from . import bl, robot, world, mats, look, fx
 from .kit import *
 from .layout import *
 from .scene import Scene
@@ -32,14 +32,28 @@ class Applier:
             for k in ("orb", "orbband", "orbcore"): self.obs.append((S.o[k], O))
             self.obs += [(S.o["plasma"], Q), (S.lo, O)]
         self.obs.append((S.cam, np.asarray(sh.cam)))
+        self.fx = fx.FX(sh, getattr(sh, "info", None)); S.o["fxc"] = bl.obj("fxc", self.fx.mesh_c().to_mesh("fxc", S.L)); S.o["fxs"] = bl.obj("fxs", self.fx.mesh_s().to_mesh("fxs", S.L, 180)); S.o["fxs"].visible_shadow = False
+
+    def bake(self):
+        """Schreibt alle Spuren als F-Kurven (Bild i -> Blender-Frame i+1), damit Cycles echte Bewegungsunschaerfe rechnet."""
+        for o, Ms in self.obs: bl.bake(o, Ms, 0)
+        bl.bake_prop(self.S.cam.data, "lens", self.sh.lens, 0); self.baked = True
+
+    baked = False
 
     def set(self, i):
         """Bild i des Shots (Index 0..n-1; Spuren haben 1 Randbild)."""
-        sh, S = self.sh, self.S; j = i + 1
-        for o, Ms in self.obs: bl.set_m(o, Ms[j])
+        if self.baked: self.S.s.frame_set(i + 1)
+        else:
+            for o, Ms in self.obs: bl.set_m(o, Ms[i + 1])
         self.scalars(i)
 
     def scalars(self, i):
-        sh, S = self.sh, self.S; j = i + 1; c = S.cam.data; c.lens = float(sh.lens[j])
+        sh, S = self.sh, self.S; j = i + 1; c = S.cam.data
+        if not self.baked: c.lens = float(sh.lens[j])
         if sh.focus is not None: c.dof.use_dof = not self.clay; c.dof.focus_distance = float(sh.focus[j]); c.dof.aperture_fstop = float(sh.fstop[j]) * .04
-        if sh.orb is not None: S.set_energy(sh.f0 + i)
+        for k, v in sh.g.items(): mats.set_global(k, float(v[j]))
+        mats.set_global("time", (sh.f0 + i) / FPS); mats.set_global("orb", float(np.clip(sh.orbl[j], 0, 1.5)))
+        if sh.orb is not None: S.set_energy(sh.f0 + i, float(np.clip(.75 + .25 * sh.orbl[j], .6, 1.35)))
+        for k, V in (("fxc", self.fx.chips(float(sh.t[j]))), ("fxs", self.fx.sparks(float(sh.t[j])))): me = S.o[k].data; me.vertices.foreach_set("co", V.astype(np.float32).ravel()); me.update()
+        if not self.clay: look.apply(S, sh, j)

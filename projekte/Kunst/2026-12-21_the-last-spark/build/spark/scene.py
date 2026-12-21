@@ -2,7 +2,7 @@
 import math, time
 import bpy
 import numpy as np
-from . import bl, mats, robot, world, orb
+from . import bl, mats, robot, world, orb, look
 from .kit import *
 from .layout import *
 
@@ -72,11 +72,14 @@ class Scene:
         out = n.new("ShaderNodeOutputLight"); em = n.new("ShaderNodeEmission"); g = n.new("ShaderNodeTexCoord"); no = n.new("ShaderNodeTexNoise"); no.noise_dimensions = "4D"; no.inputs["Scale"].default_value = 3.2; no.inputs["Detail"].default_value = 1.5; no.inputs["Distortion"].default_value = 1.1
         mr = n.new("ShaderNodeMapRange"); mr.interpolation_type = "SMOOTHSTEP"; mr.inputs["From Min"].default_value = .36; mr.inputs["From Max"].default_value = .66; mr.inputs["To Min"].default_value = .42; mr.inputs["To Max"].default_value = 1.9
         nt.links.new(g.outputs["Normal"], no.inputs["Vector"]); nt.links.new(no.outputs[0], mr.inputs["Value"]); nt.links.new(mr.outputs[0], em.inputs["Strength"]); nt.links.new(em.outputs[0], out.inputs["Surface"]); self.gobo = no.inputs["W"]
-        self.sun = bl.light("sun", "SUN", 9.0, (.62, .82, 1.0), bl.look((0, -40, 17), (0, 0, -1)), .012)
+        self.sun = bl.light("sun", "SUN", 9.0, (.62, .82, 1.0), bl.look(look.SUN_DIR * 60, (0, 0, 0)), .010); self.volmode = False
+        self.heart = bl.light("heart", "POINT", 0, (1.0, .58, .24), T(0, 0, 0), .16)
         self.neck = bl.light("neck", "SPOT", 26000, (.50, .78, 1.0), bl.look((-7, -4, 27), (-9, -2.5, -8)), 1.6, spot_size=.95, spot_blend=.8)
         self.neck2 = bl.light("neck2", "SPOT", 9000, (.42, .74, .92), bl.look((9, 6, 26), (3, -3, -10)), 2.0, spot_size=1.1, spot_blend=.9)
         self.fill = bl.light("fill", "AREA", 1500, (.26, .52, .62), bl.look((-10, 13, 11), (-10, -8, -2)), 16.0); self.deep = bl.light("deep", "AREA", 1300, (.10, .42, .46), bl.look((-6, -8, -27), (-6, -6, 0)), 18.0)
         for o in (self.fill, self.deep): o.visible_glossy = False; o.visible_camera = False
+        for o in (self.lo, self.heart, self.neck, self.neck2): o.visible_camera = False; o.visible_transmission = False; o.visible_glossy = o is not self.lo and o is not self.heart
+        g = Mesh(); g.add(np.array([(-70, 0, -50), (70, 0, -50), (70, 0, 60), (-70, 0, 60)], float), [(0, 1, 2, 3)], "skyglow", np.zeros(1), T(0, -46, 0)); self.o["skyglow"] = bl.obj("skyglow", g.to_mesh("skyglow", self.L)); self.o["skyglow"].visible_shadow = False
         w = bpy.data.worlds.new("w"); s.world = w; w.node_tree.nodes["Background"].inputs[0].default_value = (.25, .42, .55, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .6
 
     def set_energy(self, f, boost=1.0):
