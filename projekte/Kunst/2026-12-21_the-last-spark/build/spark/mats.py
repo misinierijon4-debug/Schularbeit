@@ -132,6 +132,17 @@ def emit(name, col, strength=1.0, glob=None, default=1.0):
     return m
 
 
+def eye(name, glob, default, strength=10.0, c=(0.0, .012)):
+    """Netzhaut aus Gluehfaeden: heller Kern, dunkler Pupillenring, radiale Faeden, die nach aussen verglimmen (Augenachse = lokale y-Achse)."""
+    m, n = new(name); q = n("SeparateXYZ", i0=n("TexCoord").outputs["Object"]).outputs; x = n.math("SUBTRACT", q[0], c[0]); z = n.math("SUBTRACT", q[2], c[1]); M_ = n.math
+    r = M_("SQRT", M_("ADD", M_("MULTIPLY", x, x), M_("MULTIPLY", z, z))); a = M_("ARCTAN2", z, x)
+    no = n("TexNoise", Vector=n("CombineXYZ", X=M_("MULTIPLY", M_("COSINE", a), 9.0), Y=M_("MULTIPLY", M_("SINE", a), 9.0), Z=M_("MULTIPLY", r, 26.0)), Scale=1.0, Detail=2.0).outputs[0]
+    fil = M_("POWER", M_("ABSOLUTE", M_("SINE", M_("ADD", M_("MULTIPLY", a, 27.0), M_("MULTIPLY", no, 7.0)))), 2.2); rim = n.ramp(r, .066, .030); inner = n.ramp(r, .0165, .021); core = n.ramp(r, .0150, .0050)
+    ring = M_("MULTIPLY", n.ramp(r, .0175, .0190), n.ramp(r, .0225, .0205)); g2 = M_("MULTIPLY", n.ramp(r, .0435, .0450), n.ramp(r, .0480, .0465))
+    k = M_("ADD", M_("MULTIPLY", M_("MULTIPLY", inner, M_("ADD", M_("MULTIPLY", rim, rim), .035)), M_("ADD", M_("MULTIPLY", fil, .62), .05)), M_("ADD", M_("MULTIPLY", core, 1.25), M_("ADD", M_("MULTIPLY", ring, .55), M_("MULTIPLY", g2, .22)))); k = M_("MAXIMUM", k, n.ramp(r, .092, .100))
+    n.set(n.out, "Surface", n("Emission", Color=n.mix(n.math("MINIMUM", k, 1.0), (1.0, .30, .035), (1.0, .68, .30)), Strength=M_("MULTIPLY", M_("MULTIPLY", n.glob(glob, default), strength), k))); m.cycles.emission_sampling = "NONE"; return m
+
+
 def energy(name, col=(1.0, .5, .13), hot=(1, .82, .5), strength=9.0, dormant=(.012, .017, .016), centre=(0, 0, 0)):
     """Energie-Intarsie: dunkles Glas, bis die Wellenfront (Global 'front', Radius ums Herz) sie erreicht."""
     m, n = new(name)
@@ -187,8 +198,8 @@ def library():
     L["rubber"] = simple("rubber", (.018, .018, .02), 0, .62)
     L["void"] = simple("void", (.004, .004, .005), 0, .4)
     L["lens"] = glass("lens", (.97, .985, 1.0), 1.5, 0.0, thin=True)
-    L["eye"] = emit("eye", (1.0, .60, .24), 7.0, "eye", 1.0)
-    L["eye_sib"] = emit("eye_sib", (1.0, .60, .24), 7.0, "eye_sib", 0.0)
+    L["eye"] = eye("eye", "eye", 1.0)
+    L["eye_sib"] = eye("eye_sib", "eye_sib", 0.0)
     L["core"] = emit("core", (1.0, .55, .2), 3.0, "core", .25)
     # --- Welt
     L["iron"] = pbr("iron", "rusty_metal_05", .42, (.62, .66, .70), .55, .62, .55, (.25, .95), .5, .02, steelE, .9, dust=.55, moss=0)
@@ -211,7 +222,7 @@ def library():
     L["orbglass"] = glass("orbglass", (.985, .99, 1.0), 1.46, 0.0)
     L["bubble"] = glass("bubble", (1, 1, 1), .75, 0.0)
     m, n = new("plasma"); h = n("Attribute", {"attribute_name": "edge"}).outputs["Fac"]
-    n.set(n.out, "Surface", n("Emission", Color=n.mix(h, (1.0, .24, .030), (1.0, .70, .34)), Strength=n.math("MULTIPLY", n.glob("orb", 1.0), n.math("ADD", n.math("MULTIPLY", n.math("POWER", h, 2.0), 4.6), .62)))); m.cycles.emission_sampling = "NONE"; L["plasma"] = m
+    n.set(n.out, "Surface", n("Emission", Color=n.mix(h, (1.0, .30, .030), (1.0, .66, .22)), Strength=n.math("MULTIPLY", n.glob("orb", 1.0), n.math("ADD", n.math("MULTIPLY", n.math("POWER", h, 2.0), 7.5), .7)))); m.cycles.emission_sampling = "NONE"; L["plasma"] = m
     L["plasmacore"] = emit("plasmacore", (1, .66, .30), 7.0, "orb", 1.0)
     L["chip"] = pbr("chip", "rust_coarse_01", 1.0, (.9, .8, .75), .9, .9, .1, (.6, 1.0), .2); L["spark"] = emit("spark", (1.0, .46, .12), 26.0)
     # --- organisch

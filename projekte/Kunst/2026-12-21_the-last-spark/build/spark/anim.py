@@ -47,6 +47,9 @@ class Steps:
             while t < t1 - 1e-6:
                 stance = duty * 2 * T_; swing = 2 * T_ - stance; land = t + swing; tm = land + stance / 2
                 P = self.plant(min(tm, t1 + stance * .3), s); L = st[s][-1]; L = (L[0], t, *L[2:]); st[s][-1] = L; st[s].append((land, None, P, lift)); t += T_; s = -s
+        for s in (1, -1):                                       # Aufsatzpunkt = Mitte des Wurzelwegs waehrend der tatsaechlichen Standphase (bremsen/antreten ohne Nachziehen)
+            for i, (la, li, P, *q) in enumerate(st[s]):
+                if i and li is not None: st[s][i] = (la, li, .5 * (self.plant(la, s) + self.plant(li, s)) * (1, 1, 0) + (0, 0, .5 * (float(self.yawf(la)) + float(self.yawf(li)))), *q)
         self.st = st; return self
 
     def foot(self, t, s, z=FLOOR):
@@ -127,5 +130,5 @@ def smooth(x, s):
 
 def grip(orbp, yaw, side, spread=1.0, up=.0, tilt=0.0):
     """Hand seitlich-unten an der Kugel: Handflaeche zeigt zum Mittelpunkt, Finger nach vorn."""
-    l = left(yaw) * side; f = fwd(yaw); d = norm(l * .80 - np.array([0, 0, .42 - up]) - f * .28); c = np.asarray(orbp) + d * (ORB_R + .019 + .10 * (spread - 1))
+    l = left(yaw) * side; f = fwd(yaw); d = norm(l * .80 - np.array([0, 0, .42 - up]) - f * .28); c = np.asarray(orbp) + d * (ORB_R + .025 + .10 * (spread - 1))
     fing = norm(f * .85 - np.array([0, 0, .15]) - d * .25); return hand(c - fing * .036, fing, -d)

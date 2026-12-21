@@ -6,7 +6,7 @@ import cv2
 from .kit import *
 from .layout import *
 
-NC, NS = 900, 260
+NC, NS = 900, 560
 
 
 def events(sh, info=None):
@@ -15,10 +15,10 @@ def events(sh, info=None):
     for e in sh.log:
         k, t, p = e["kind"], e["t"] - (S3T0 if sh.name == "s3" else 0), e.get("pos")
         if k == "trip": a(t, p, (.03,) * 3, (.5, 0, .6), .9, 8, 8, 3, .07)
-        elif k == "pawl": a(t, p, (.10, .05, .10), (.3, .2, .5), 1.6, 34, 26, 9, .18)
-        elif k == "hook": a(t, p, (.08, .08, .08), (0, .3, .3), 1.6, 26, 22, 7, .18)
-        elif k == "post_hit": a(t, p, (.05, .05, .30), (0, 1.0, .35), 5.2, 70, 84, 12, .15)
-        elif k == "bolt": a(t, p, (.05, .5, .03), (0, 0, .5), 1.5, 14, 14, 3, .10)
+        elif k == "pawl": a(t, p, (.10, .05, .10), (.3, .2, .5), 1.6, 34, 60, 9, .18)
+        elif k == "hook": a(t, p, (.08, .08, .08), (0, .3, .3), 1.6, 26, 50, 7, .18)
+        elif k == "post_hit": a(t, p, (.05, .05, .30), (0, 1.0, .35), 5.2, 70, 230, 12, .15)
+        elif k == "bolt": a(t, p, (.05, .5, .03), (0, 0, .5), 1.5, 14, 30, 3, .10)
         elif k == "plate_free": a(t, p, (.4, .7, .04), (0, 0, -.2), .8, 46, 0, 9, .20)
         elif k == "catch": a(t, (p[0], p[1] - .1, FLOOR + .02), (.18, .05, .01), (.3, .3, .3), .7, 8, 0, 4, .08)
         elif k == "claw":
@@ -70,7 +70,7 @@ class FX:
     def sparks(self, t):
         V = np.full((NS, 6, 3), (0., 0., -300.)); n = len(self.Q)
         if n:
-            Q = self.Q; a = t - Q[:, :1]; life = .16 + .42 * Q[:, 7:8] ** 2; act = ((a > 0) & (a < life))[:, 0]; p, v = drag_path(Q[:, 1:4], Q[:, 4:7] * 1.9, np.maximum(a, 0), 2.2); w = (1 - np.clip(a / life, 0, 1)) * .0042 + .0008; d = v / np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-6); L = np.linalg.norm(v, axis=1, keepdims=True) / 60 + .006; x = np.cross(d, (0.3, .2, 1)); x /= np.linalg.norm(x, axis=1, keepdims=True); y = np.cross(d, x)
+            Q = self.Q; a = t - Q[:, :1]; life = .16 + .42 * Q[:, 7:8] ** 2; act = ((a > 0) & (a < life))[:, 0]; p, v = drag_path(Q[:, 1:4], Q[:, 4:7] * 1.9, np.maximum(a, 0), 2.2); w = (1 - np.clip(a / life, 0, 1)) * .0017 + .0005; d = v / np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-6); L = np.linalg.norm(v, axis=1, keepdims=True) / 75 + .004; x = np.cross(d, (0.3, .2, 1)); x /= np.linalg.norm(x, axis=1, keepdims=True); y = np.cross(d, x)
             q = np.stack([p + d * L * .5, p + x * w, p + y * w, p - x * w, p - y * w, p - d * L * .5], 1); V[:n][act] = q[act]
         return V.reshape(-1, 3)
 
@@ -83,11 +83,11 @@ class FX:
         for q in self.P:
             a = t - q[0]
             if a <= 0 or a > 2.6: continue
-            e = (1 - math.exp(-2.2 * a)) / 2.2; p = q[1:4] + q[4:7] * 2.4 * e + (0, 0, -.10 * a * (1 + q[7] * 2)); R_ = q[7] * (.45 + 1.7 * (1 - math.exp(-1.5 * a))); out.append((p, R_, .55 * min(a * 14, 1) * math.exp(-a * 1.35) * min(1, (2.6 - a) * 2), q[8]))
+            e = (1 - math.exp(-2.2 * a)) / 2.2; p = q[1:4] + q[4:7] * 2.4 * e + (0, 0, -.10 * a * (1 + q[7] * 2)); R_ = q[7] * (.45 + 1.7 * (1 - math.exp(-1.5 * a))); out.append((p, R_, .27 * min(a * 14, 1) * math.exp(-a * 1.35) * min(1, (2.6 - a) * 2), q[8]))
         return out
 
 
-def splat(img, d, puffs, M, lens, light, amb, NZ):
+def splat(img, d, puffs, M, lens, light, amb, NZ, dof=(1e9, 1e9)):
     """Staubballen ins lineare Bild: weiche Kugeln mit Rauschstruktur, tiefengetestet mit weichem Uebergang, beleuchtet durch Kugel und Raum."""
     h, w = d.shape; fx = 18.0 / lens; f = (w / 2) / fx; I = np.linalg.inv(M); lp, lc = light; L_ = sorted(((I @ np.array([*p, 1]))[:3], p, r, a, q) for p, r, a, q in puffs) if False else sorted([((I @ np.array([*p, 1]))[:3], p, r, a, q) for p, r, a, q in puffs], key=lambda e: e[0][2]); s_ = 2
     for c, p, r, a, q in L_:
@@ -99,5 +99,6 @@ def splat(img, d, puffs, M, lens, light, amb, NZ):
         st = max(1, int(R_ / 60)); X, Y = np.meshgrid(np.arange(x0, x1, st), np.arange(y0, y1, st)); u, v = (X - cx) / R_, (Y - cy) / R_; g = np.exp(-(u * u + v * v) * 2.2); g = np.clip(g - .06, 0, 1)
         n = NZ.shape[0]; nn = NZ[((u * 9 + q * 90) % n).astype(int), ((v * 9 + q * 55) % n).astype(int), int(q * n) % n, 0] * .6 + NZ[((u * 20 + q * 30) % n).astype(int), ((v * 20 + q * 70) % n).astype(int), int(q * 77) % n, 1] * .5; g = cv2.GaussianBlur((g * np.clip(nn * 1.9 - .30, 0, 1.4)).astype(np.float32), (0, 0), max(.6, 2.2)) * a
         if st > 1: g = cv2.resize(g, (x1 - x0, y1 - y0), interpolation=cv2.INTER_CUBIC)
-        dd = d[y0:y1, x0:x1]; dist = np.linalg.norm(c); g = np.clip(g * np.clip((dd - dist + r * .5) / (r * 1.0), 0, 1), 0, .9)[..., None]; D2 = float(((lp - p) ** 2).sum()) + .03; col = np.asarray(lc) / (4 * math.pi * D2) * .10 + np.asarray(amb); img[y0:y1, x0:x1] = img[y0:y1, x0:x1] * (1 - g) + g * col
+        dd = d[y0:y1, x0:x1]; dist = np.linalg.norm(c); coc = f * lens * 5e-4 / dof[1] * abs(1 / dof[0] - 1 / dist); pad = int(min(coc * 2, 60)) + 1      # Verdeckung mit derselben Unschaerfe wie die Kante im Bild
+        Y0, X0_ = max(0, y0 - pad), max(0, x0 - pad); mk = np.clip((d[Y0:y1 + pad, X0_:x1 + pad] - dist + r * .5) / r, 0, 1).astype(np.float32); mk = cv2.GaussianBlur(mk, (0, 0), max(.8, coc * .55))[y0 - Y0:y0 - Y0 + dd.shape[0], x0 - X0_:x0 - X0_ + dd.shape[1]]; g = np.clip(g * mk, 0, .9)[..., None]; D2 = float(((lp - p) ** 2).sum()) + .30; col = np.asarray(lc) / (4 * math.pi * D2) * .065 + np.asarray(amb); img[y0:y1, x0:x1] = img[y0:y1, x0:x1] * (1 - g) + g * col
     return img

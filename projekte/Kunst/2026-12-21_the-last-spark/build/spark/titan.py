@@ -100,7 +100,7 @@ def pose(wake=0.0, breathe=0.0, kind=0):
 def far_frames():
     """Weltlagen der fernen Titanen, angeordnet um die Blickachse der Schlusskamera."""
     ca = np.array([-380., -425.]); base = math.atan2(.745, .67); out = []
-    for d, a, z, yaw, sc in [(1330, 17.5, -8, .55, 1.0), (1900, -20.5, -20, -.45, 1.05), (2700, -9.5, 0, .75, 1.1), (3700, 27.0, -10, .2, 1.15), (4700, 8.5, 0, .7, 1.2)]:
+    for d, a, z, yaw, sc in [(1330, 17.5, 24, .55, 1.0), (1900, -20.5, 8, -.45, 1.05), (2700, -9.5, 18, .75, 1.1), (3700, 27.0, 14, .2, 1.15), (4700, 8.5, 20, .7, 1.2)]:
         an = base + math.radians(a); out.append(T(ca[0] + d * math.cos(an), ca[1] + d * math.sin(an), z) @ R("z", an - math.pi / 2 + yaw) @ S(SCALE * sc))
     return out
 

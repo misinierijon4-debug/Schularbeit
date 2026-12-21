@@ -56,7 +56,7 @@ class Energy:
     def __init__(self, frames, seed=4):
         self.tr = trails(frames, 1.0, seed); t = np.arange(frames) / FPS; self.t = t
         r = np.random.RandomState(seed + 1); self.az = np.stack([noise1(t * .35, 10 + k, 2) * 2.2 + r.rand() * TAU for k in range(NA)], 1); self.el = np.stack([noise1(t * .3, 40 + k, 2) * .9 for k in range(NA)], 1)
-        self.ph = r.rand((NA)) * 9; self.rt = np.linspace(1.0, .12, NP_) * .0036; self.ra = np.linspace(.0030, .0012, NQ)
+        self.ph = r.rand((NA)) * 9; self.rt = np.linspace(1.0, .15, NP_) * .0017; self.ra = np.linspace(.0016, .0007, NQ)
 
     def verts(self, f, boost=1.0):
         f = min(f, len(self.tr) - 1); A = tube_batch(self.tr[f] * ORB_R * .80, self.rt * boost); t = self.t[f]; u = np.linspace(0, 1, NQ)

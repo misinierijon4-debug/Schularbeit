@@ -20,6 +20,9 @@ class Renderer:
         self.sh = getattr(shots, name)(); self.A = apply.Applier(); self.S = self.A.S; self.mode = mode; s = self.S.s; self.name = name; self.T = None
         if name in EXT: from . import titan; self.T = titan.Titan(self.S)
         self.A.load(self.sh); self.A.bake(); bl.render_setup(s, *res, spp); bl.exr_output(s, (0, mist(name))); s.render.film_transparent = name in EXT; s.render.image_settings.color_mode = "RGBA"
+        if name == "s5":                                         # Gegenlicht: das Herzlicht laesst OHM aus, er steht als Silhouette vor dem Morgen (die Kugel beleuchtet ihn weiter)
+            import bpy; c = bpy.data.collections.new("ohne_ohm"); [c.objects.link(o) for o in self.S.rob.values()]; self.S.heart.light_linking.receiver_collection = c
+            for q in c.collection_objects: q.light_linking.link_state = "EXCLUDE"
         if mode == "vol": self.S.volmode = True; cm = chest().to_mesh("chest", self.S.L) if self.T else None; _, self.S.fogn = bl.volume_mode(s, spp=vspp, res=vres, mesh=cm)
 
     def set(self, i):
@@ -37,6 +40,14 @@ def far_mats():
     return _far
 
 
+def overlay(img, k):
+    """Titel und Abspann: blendet von links nach rechts ein."""
+    if k <= 0: return img
+    h, w = img.shape[:2]; t = cv2.imread(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "titel.png"), -1).astype(np.float32) / 255
+    if w != t.shape[1]: t = cv2.resize(t, (w, h), interpolation=cv2.INTER_AREA)
+    x = np.linspace(0, 1, w, dtype=np.float32)[None]; a = t[..., 3] * np.clip(k * 1.6 - x * 1.2, 0, 1); a = a[..., None]; return img * (1 - a) + t[..., 2::-1] * a
+
+
 def comp(sh, i, fb, fv, half=2):
     mz = mist(sh.name); b, d, al = post.read(fb, True); v, dv, alv = post.read(fv, True); d, dv = d * mz, dv * mz; d = post.clean_depth(d, b, mz) if sh.name not in EXT else d; st = look.state(sh, i + 1); s = st["fog"]; M = np.asarray(sh.cam[i + 1])
     if sh.name not in EXT: img = b * np.exp(-s * d)[..., None] + post.upsample(v, dv, d)
@@ -49,5 +60,5 @@ def comp(sh, i, fb, fv, half=2):
         img = (b * To + E) * Ti + vi if ins else (b * Ti + vi) * To + E
     if not hasattr(sh, "fx"): sh.fx = fx.FX(sh, getattr(sh, "info", None))
     pf = sh.fx.puffs(float(sh.t[i + 1]))
-    if pf: q = float(st["heart"]) * .25 + float(st["orb"]) * float(sh.orbl[i + 1]); amb = np.asarray(st["neckc"]) * .050 + np.asarray(st["fillc"]) * .03; img = fx.splat(img, d if sh.name not in EXT else ds, pf, M, float(sh.lens[i + 1]), (np.asarray(sh.orb[i + 1]), np.array((1., .56, .22)) * q), amb, sky.noise())
-    return post.finish(img, sh.f0 + i, st["exp"], st["tint"])
+    if pf: q = float(st["heart"]) * .25 + float(st["orb"]) * float(sh.orbl[i + 1]); amb = np.asarray(st["neckc"]) * .050 + np.asarray(st["fillc"]) * .03; img = fx.splat(img, d if sh.name not in EXT else ds, pf, M, float(sh.lens[i + 1]), (np.asarray(sh.orb[i + 1]), np.array((1., .56, .22)) * q), amb, sky.noise(), (float(sh.focus[i + 1]) if sh.focus is not None else 1e9, float(sh.fstop[i + 1])))
+    out = post.finish(img, sh.f0 + i, st["exp"], st["tint"], amber=st["amber"]); return overlay(out, float(sh.title[i + 1])) if hasattr(sh, "title") else out

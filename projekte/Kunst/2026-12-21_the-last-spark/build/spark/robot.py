@@ -407,6 +407,7 @@ def solve(p, stand=None):
         for k_, x, sp in (("f1", -.017, -.10), ("f2", .017, .10)):
             a_ = W @ T(x, 0, -.056) @ R("y", sp * (1 - c) * 1.6) @ R("x", -(.05 + 1.15 * c)); O[k_ + "a" + sd] = a_
             O[k_ + "b" + sd] = a_ @ T(0, 0, -.038) @ R("x", -(.1 + 1.2 * c))
+        c = q.get("thumb" + sd, c)
         a_ = W @ T(-s * .030, -.004, -.030) @ R("y", s * (1.05 - .35 * c)) @ R("x", -(.25 + 1.0 * c)); O["tha" + sd] = a_
         O["thb" + sd] = a_ @ T(0, 0, -.038) @ R("y", -s * (.25 + .5 * c)) @ R("x", -.5 * c)
     # Beine: Federbein taucht ein, wenn der Abstand kleiner wird

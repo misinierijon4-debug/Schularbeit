@@ -95,7 +95,7 @@ def render_setup(s, w=1920, h=1080, spp=16, denoise=True, bounces=4, exr=False, 
     c.max_bounces = max(bounces, 8); c.diffuse_bounces = 2; c.glossy_bounces = 3; c.transmission_bounces = 8; c.transparent_max_bounces = 12
     c.volume_bounces = 0; c.caustics_reflective = False; c.caustics_refractive = False; c.blur_glossy = 1.0
     c.sample_clamp_indirect = 4.0; c.sample_clamp_direct = 0; c.use_light_tree = True
-    r.use_persistent_data = True; r.use_motion_blur = mblur; r.motion_blur_shutter = .5
+    r.use_persistent_data = True; r.use_motion_blur = mblur; r.motion_blur_shutter = .26
     if denoise: c.denoiser = "OPENIMAGEDENOISE"; c.denoising_input_passes = "RGB_ALBEDO_NORMAL"; c.denoising_prefilter = "ACCURATE"
     s.view_settings.view_transform = "AgX"; s.view_settings.look = "AgX - Medium High Contrast"
     r.film_transparent = False

@@ -41,11 +41,11 @@ def _guided(x, g, r, eps):
 
 def clean(al, rgb, r=3):
     """Rauschen der (nicht entrauschten) Deckkraft in Bewegungsunschaerfe glaetten, gefuehrt vom entrauschten Bild; harte Kanten bleiben."""
-    m = cv2.blur(al, (3, 3)); v = cv2.blur((al - cv2.medianBlur(al, 3)) ** 2, (2 * r + 1,) * 2); w = np.clip(v * 60, 0, 1); g = np.log1p(rgb.mean(-1) * 4).astype(np.float32); return np.clip(al * (1 - w) + np.clip(_guided(al, g, r, 2e-3), 0, 1) * w, 0, 1).astype(np.float32)
+    m = cv2.blur(al, (3, 3)); v = cv2.blur((al - cv2.medianBlur(al, 3)) ** 2, (2 * r + 1,) * 2); w = np.clip(cv2.GaussianBlur(np.clip(v * 420, 0, 1), (0, 0), 2.0) * 1.3, 0, 1); g = np.log1p(rgb.mean(-1) * 4).astype(np.float32); return np.clip(al * (1 - w) + np.clip(_guided(al, g, r, 2e-3), 0, 1) * w, 0, 1).astype(np.float32)
 
 
 def clean_depth(d, rgb, mz, r=3):
-    l = np.log(d + .05).astype(np.float32); v = cv2.blur((l - cv2.medianBlur(l, 3)) ** 2, (2 * r + 1,) * 2); w = np.clip(v * 40, 0, 1); g = np.log1p(rgb.mean(-1) * 4).astype(np.float32); q = _guided(l, g, r, 2e-3); return np.clip(np.exp(l * (1 - w) + q * w) - .05, 0, mz).astype(np.float32)
+    l = np.log(d + .05).astype(np.float32); v = cv2.blur((l - cv2.medianBlur(l, 3)) ** 2, (2 * r + 1,) * 2); w = np.clip(v * 120, 0, 1); g = np.log1p(rgb.mean(-1) * 4).astype(np.float32); q = _guided(l, g, r, 2e-3); return np.clip(np.exp(l * (1 - w) + q * w) - .05, 0, mz).astype(np.float32)
 
 
 def chord(d, M, lens, r=(33.4, 30.2, 30.6)):
@@ -94,12 +94,14 @@ def bloom(img, amt=.035, thr=1.2):
     return img + amt * out
 
 
-def finish(img, f=0, exposure=0.0, grade=None, grain=.006, vig=.22, bl=.05, thr=1.2, look="AgX - Medium High Contrast", sat=1.14):
+def finish(img, f=0, exposure=0.0, grade=None, grain=.006, vig=.22, bl=.05, thr=1.2, look="AgX - Medium High Contrast", sat=1.14, con=.14, amber=.42):
     h, w = img.shape[:2]; img = bloom(img, bl, thr)
     if grade:                                            # (Schatten-, Lichter-Tint) in linear
         sh, hi = np.array(grade[0], np.float32), np.array(grade[1], np.float32); L = img.mean(-1, keepdims=True); k = L / (L + .18); img = img * (sh * (1 - k) + hi * k)
     y, x = np.mgrid[0:h, 0:w].astype(np.float32); r2 = ((x / w - .5) ** 2 + ((y / h - .5) * h / w) ** 2) * 4; img = img * (1 - vig * np.clip(r2, 0, 1.4) ** 1.2)[..., None]
     o = agx(img, look, exposure); m = o.mean(-1, keepdims=True); o = np.clip(m + (o - m) * sat, 0, 1)
+    d = np.clip(o[..., 0] - o[..., 2], 0, 1); k = np.clip((o[..., 0] - o[..., 1]) * 9 + .15, 0, 1) * np.clip(d * 6, 0, 1); o = np.stack([o[..., 0], o[..., 1] - .12 * amber * d * k, np.clip(o[..., 2] - amber * d * k, 0, 1)], -1)      # Bernstein statt Pfirsich: AgX entsaettigt warme Lichter zu stark
+    o = o + con * (o - .36) * 4 * o * (1 - o); o = np.clip(o, 0, 1)                                              # sanfte S-Kurve
     if grain:
         g = np.random.RandomState(1000 + f).normal(0, 1, (h, w)).astype(np.float32); g = cv2.GaussianBlur(g, (0, 0), .7 * max(w / 1920, .5)) * 1.7; Lm = o.mean(-1); o = o + (g * grain * (.35 + 1.2 * Lm * (1 - Lm) * 2))[..., None]
     return np.clip(o, 0, 1)

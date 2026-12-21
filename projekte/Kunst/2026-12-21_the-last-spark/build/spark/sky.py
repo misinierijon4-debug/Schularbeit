@@ -34,15 +34,19 @@ def smp(V, x, y, z, c):
 
 
 @nb.njit(fastmath=True, cache=True, inline="always")
-def dens(V, x, y, z, t, far):
+def dens(V, P, x, y, z, t, far):
     """Wolkendichte; Oberkante = grosse Duenung + Ballen, erodiert durch feines Rauschen."""
     if z > 24.0: return 0.0
     q = smp(V, x * .0042 + t * .006, y * .0042, 3.7, 0); q2 = smp(V, x * .0135 + t * .012, y * .0135, z * .012 + 9.1, 0); q3 = smp(V, x * .034 + t * .02, y * .034, z * .034 + 21.3, 0)
-    b2 = abs(2 * q2 - 1); b3 = abs(2 * q3 - 1); top = -88.0 + 62.0 * q * q + 62.0 * b2 ** .7 * (.35 + q) + 24.0 * (b3 ** .7 - .5); s = top - z
+    b2 = abs(2 * q2 - 1); b3 = abs(2 * q3 - 1); top = -88.0 + 62.0 * q * q + 62.0 * b2 ** .7 * (.35 + q) + 24.0 * (b3 ** .7 - .5); w = 0.0
+    for i in range(P.shape[0]):                                  # um die Beine der Titanen liegt die Wolkendecke ruhig und weich auf Schienbeinhoehe
+        r2 = ((x - P[i, 0]) ** 2 + (y - P[i, 1]) ** 2) / 14400.0
+        if r2 < 4.0: w = math.exp(-r2 * r2 * 1.3); top = top * (1 - w) + (P[i, 2] + 9.0 * (q2 - .5)) * w; break
+    s = top - z
     if s < -9.0: return 0.0
-    if far < 2600.0: s += 13.0 * (abs(2 * smp(V, x * .075 + t * .04, y * .075, z * .075 - t * .02, 0) - 1) ** .7 - .60) + 6.0 * (smp(V, x * .19, y * .19 + t * .06, z * .19, 1) - .5)
+    if far < 2600.0: s += (1 - .72 * w) * (13.0 * (abs(2 * smp(V, x * .075 + t * .04, y * .075, z * .075 - t * .02, 0) - 1) ** .7 - .60) + 6.0 * (smp(V, x * .19, y * .19 + t * .06, z * .19, 1) - .5))
     if s <= 0: return 0.0
-    s = s / 6.5
+    s = s / (6.5 + 3.5 * w)
     return (s if s < 1 else 1.0) * .11
 
 
@@ -71,7 +75,7 @@ def sky(dx, dy, dz, S, V, t):
 
 
 @nb.njit(fastmath=True, parallel=True, cache=True)
-def march(V, D, A, M, fx, S, E, t, front, sun, jit, zmin):
+def march(V, P, D, A, M, fx, S, E, t, front, sun, jit, zmin):
     h, w = D.shape; out = np.zeros((h, w, 7), np.float32); cx, cy, cz = M[0, 3], M[1, 3], M[2, 3]
     for j in nb.prange(h):
         for i in range(w):
@@ -94,12 +98,12 @@ def march(V, D, A, M, fx, S, E, t, front, sun, jit, zmin):
                 if (not done) and x >= dS: Rs, Gs, Bs, tS, done = R_, G_, B_, T_, True
                 st = 1.4 + x * .0105; px = cx + dx * x; py = cy + dy * x; pz = cz + dz * x
                 if pz < zmin: break
-                de = dens(V, px, py, pz, t, x)
+                de = dens(V, P, px, py, pz, t, x)
                 if px * px + py * py + pz * pz < 1500.0: de = 0.0
                 if de > 1e-4:
                     od = 0.0; ls = 4.0; lx = 0.0
-                    for k in range(5): lx += ls; od += dens(V, px + S[0] * lx, py + S[1] * lx, pz + S[2] * lx + 0.0, t, x) * ls; ls *= 1.75
-                    sh = shadow(E, px, py, pz, S[0], S[1], S[2]); be = math.exp(-od * .75) * .84 + math.exp(-od * .16) * .16; pw = 1 - .55 * math.exp(-de * 42.); li = sun * sh * be * ph * pw; up = min(1.0, max(0.0, (pz + 105.0) / 75.0)); ao = math.exp(-1.6 * max(0.0, min(1.0, (dens(V, px, py, pz + 9.0, t, x) + dens(V, px, py, pz + 20.0, t, x)) * 8.0))); am = .12 + .88 * up * ao
+                    for k in range(5): lx += ls; od += dens(V, P, px + S[0] * lx, py + S[1] * lx, pz + S[2] * lx + 0.0, t, x) * ls; ls *= 1.75
+                    sh = shadow(E, px, py, pz, S[0], S[1], S[2]); be = math.exp(-od * .75) * .84 + math.exp(-od * .16) * .16; pw = 1 - .55 * math.exp(-de * 42.); li = sun * sh * be * ph * pw; up = min(1.0, max(0.0, (pz + 105.0) / 75.0)); ao = math.exp(-1.6 * max(0.0, min(1.0, (dens(V, P, px, py, pz + 9.0, t, x) + dens(V, P, px, py, pz + 20.0, t, x)) * 8.0))); am = .12 + .88 * up * ao
                     cr = li * 1.0 + am * (.060 + .09 * az); cg = li * .58 + am * (.098 + .03 * az); cb = li * .27 + am * (.225 - .05 * az)
                     rr = math.sqrt(px * px + py * py); f = (rr - front) / (26.0 + .10 * front); f = math.exp(-f * f) * (1.0 if front > 60 else 0.0) * min(1.0, 260.0 / (front + 1)) ** .5 * 2.6; behind = .11 * math.exp(-max(front - rr, 0) / 700.0) if (rr < front and front > 60) else 0.0; f = (f + behind * math.exp(-rr / 260.)) * (1 - .55 * up); cr += f * 1.0; cg += f * .46; cb += f * .12
                     hz = 1 - math.exp(-x / 2600.0); cr = cr * (1 - hz) + hr * hz; cg = cg * (1 - hz) + hg * hz; cb = cb * (1 - hz) + hb * hz
@@ -128,4 +132,5 @@ def ellipsoids(far=()):
 def render(D, A, M, lens, t, front, far=(), sun=3.4, seed=0):
     """D Tiefe (h,w), A Deckkraft; -> (Licht RGB, Transmission). t in Sekunden."""
     J = (np.random.RandomState(seed).permutation(4096).reshape(64, 64) / 4096.).astype(np.float32)
-    return march(noise(), D.astype(np.float32), A.astype(np.float32), np.asarray(M, np.float64), 18.0 / lens, np.asarray(SUN_DIR, np.float64), ellipsoids(far), float(t), float(front), float(sun), J, -210.0)
+    P = np.array([(0, 0, -71.0)] + [(X[0, 3], X[1, 3], X[2, 3] - 68.0 * np.linalg.norm(X[:3, 0]) / 170) for X in far], np.float64)
+    return march(noise(), P, D.astype(np.float32), A.astype(np.float32), np.asarray(M, np.float64), 18.0 / lens, np.asarray(SUN_DIR, np.float64), ellipsoids(far), float(t), float(front), float(sun), J, -210.0)
