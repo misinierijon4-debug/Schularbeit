@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Asymmetrisches Ein-Stock-Haus</title>
+<meta name="claude:search" content="Interaktives 3D-Architekturmodell eines kleinen Hauses aus Ästen auf einer Holzbohle, gebaut mit Three.js. Man dreht das Modell, wechselt zwischen 3D-Ansicht, Grundriss, Vorder- und Seitenansicht, blendet Maße in Zentimetern ein, geht fünf Bauphasen durch und nimmt das Dach ab. Bauplan, Blockhaus, Kunstprojekt, Modellbau, Naturmaterial.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;--ink:#261b12;--karton:#d2ad7b;--karton-tief:#bd9560;--hell:#fbf3e6;--rot:#a8231a;--studio:#dedbd5}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--karton);color:var(--ink);font:16px/1.45 Barlow,"DIN Alternate","Segoe UI",sans-serif;
+  display:grid;grid-template:"buehne kopf" auto "buehne pult" 1fr / minmax(0,1fr) 348px;overflow:hidden}
+header{grid-area:kopf;padding:28px 24px 0}
+h1{margin:0;font:600 34px/1.05 "Barlow Semi Condensed","DIN Condensed","Arial Narrow",sans-serif;text-wrap:balance}
+header p{margin:8px 0 0}
+#buehne{grid-area:buehne;position:relative;overflow:hidden;
+  background:radial-gradient(ellipse 80% 70% at 50% 42%,#f3f1ed,#dedbd5 62%,#cbc7bf)}
+#buehne.blau{background:
+  linear-gradient(#ffffff2e 1px,transparent 1px) 0 0/100% 120px,linear-gradient(90deg,#ffffff2e 1px,transparent 1px) 0 0/120px 100%,
+  linear-gradient(#ffffff14 1px,transparent 1px) 0 0/100% 24px,linear-gradient(90deg,#ffffff14 1px,transparent 1px) 0 0/24px 100%,#1c4f85}
+#buehne canvas{display:block;position:absolute;inset:0;width:100%;height:100%;cursor:grab;outline-offset:-4px}
+#buehne canvas:active{cursor:grabbing}
+#hinweis{position:absolute;left:16px;right:16px;bottom:12px;margin:0;font-size:14px;color:#4d433a;pointer-events:none;text-align:center}
+.blau #hinweis{color:#e6f0fa}
+#hinweis .touch{display:none}
+@media(pointer:coarse){#hinweis .touch{display:inline}#hinweis .maus{display:none}}
+#laden{position:absolute;inset:0;display:grid;place-content:center;padding:24px;text-align:center;font-size:18px}
+#pult{grid-area:pult;overflow:auto;padding:22px 24px 24px;display:grid;gap:22px;align-content:start}
+h2{margin:0 0 8px;font:600 18px/1.2 "Barlow Semi Condensed","DIN Condensed","Arial Narrow",sans-serif}
+button{font:500 16px/1.15 Barlow,"DIN Alternate","Segoe UI",sans-serif;color:var(--ink);background:var(--hell);border:0;border-radius:3px;min-height:44px;padding:8px 12px;cursor:pointer}
+button:hover{background:#fff}
+button[aria-pressed=true]{background:var(--ink);color:var(--hell)}
+button:disabled{background:transparent;box-shadow:inset 0 0 0 1px #261b1266;color:#4c3a28;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--rot);outline-offset:2px}
+.ansichten,.schalter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.kurz{display:none}
+.ansichten button small{display:block;font-size:13px;font-weight:400;margin-top:2px}
+#masse[aria-pressed=true]{background:var(--rot);color:#fff}
+.schalter #grund{grid-column:1/-1}
+/* Bauphasen: Regler mit einer Astscheibe als Griff */
+.phasenkopf{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:4px}
+.phasenkopf h2{margin:0}
+#phase{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:none;cursor:pointer;
+  --p:calc((var(--n,5) - 1)/4*100%)}
+#phase::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#5e432b var(--p),#fbf3e6 var(--p))}
+#phase::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#5e432b var(--p),#fbf3e6 var(--p))}
+#phase::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-12px;border-radius:50%;
+  background:repeating-radial-gradient(circle at 46% 52%,#e3bf8c 0 2px,#b98a55 2px 3.4px);border:3px solid #4a3220;box-shadow:0 2px 4px #0004}
+#phase::-moz-range-thumb{width:28px;height:28px;border-radius:50%;
+  background:repeating-radial-gradient(circle at 46% 52%,#e3bf8c 0 2px,#b98a55 2px 3.4px);border:3px solid #4a3220;box-shadow:0 2px 4px #0004}
+#stufen{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:-8px -8px 0}
+#stufen button{background:none;padding:6px 0;font-size:14px;color:#3d2c1d}
+#stufen button:first-child{text-align:left;padding-left:8px}#stufen button:last-child{text-align:right;padding-right:8px}
+#stufen button:nth-child(2){text-align:left;padding-left:14%}#stufen button:nth-child(4){text-align:right;padding-right:14%}
+#stufen button[aria-current]{font-weight:600;color:#000;text-decoration:underline 2px var(--rot);text-underline-offset:5px}
+#text{margin:8px 0 0;min-height:7.3em}
+#text b{display:block;font-weight:600}
+@media(max-width:860px) and (orientation:portrait),(max-width:620px){
+  body{grid-template:"kopf" auto "buehne" minmax(220px,1fr) "pult" auto / minmax(0,1fr)}
+  header{padding:12px 16px 10px}h1{font-size:25px}header p{margin-top:2px;font-size:15px}
+  #pult{padding:14px 16px 16px;gap:14px 24px;grid-template-columns:repeat(2,minmax(0,1fr));max-height:52vh}
+  .bau{grid-column:2;grid-row:1/3}
+  #text{min-height:6em;font-size:15px;line-height:1.35}
+}
+@media(max-width:560px){
+  #pult{grid-template-columns:minmax(0,1fr);gap:12px;max-height:56vh}
+  .bau{grid-column:1;grid-row:auto}
+  #pult h2{font-size:16px;margin-bottom:6px}
+  .ansichten{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .ansichten button{padding:6px 2px;font-size:14px}.ansichten button small,.lang{display:none}.kurz{display:inline}
+  .schalter{grid-template-columns:repeat(3,minmax(0,1fr))}.schalter #grund{grid-column:auto}.schalter button{padding:6px;font-size:14px}
+  #pult .versteckt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #text{margin-top:2px;min-height:5.5em}
+  #hinweis{font-size:13px;bottom:6px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Asymmetrisches Ein-Stock-Haus</h1>
+  <p>Äst-Version. Alle Maße in Zentimetern.</p>
+</header>
+<main id="buehne">
+  <div id="laden" role="status">Das Modell wird aufgebaut …</div>
+  <p id="hinweis"><span class="maus">Ziehen dreht, Mausrad zoomt, rechte Maustaste verschiebt.</span><span class="touch">Ein Finger dreht, zwei Finger zoomen und verschieben.</span></p>
+</main>
+<section id="pult" aria-label="Bedienfeld">
+  <div>
+    <h2 class="versteckt">Ansicht</h2>
+    <div class="ansichten" id="ansichten">
+      <button type="button" data-a="frei" aria-pressed="true"><span class="lang">3D-Ansicht</span><span class="kurz">3D</span><small>frei drehbar</small></button>
+      <button type="button" data-a="oben" aria-pressed="false"><span class="lang">Draufsicht</span><span class="kurz">Grundriss</span><small>Grundriss</small></button>
+      <button type="button" data-a="sued" aria-pressed="false"><span class="lang">Vorderansicht</span><span class="kurz">Vorne</span><small>Süd</small></button>
+      <button type="button" data-a="west" aria-pressed="false"><span class="lang">Seitenansicht</span><span class="kurz">Seite</span><small>West</small></button>
+    </div>
+  </div>
+  <div class="bau">
+    <div class="phasenkopf"><h2><label for="phase">Bauphase</label></h2><button type="button" id="abspielen">Aufbau abspielen</button></div>
+    <input type="range" id="phase" min="1" max="5" step="1" value="5">
+    <div id="stufen"></div>
+    <p id="text" aria-live="polite"></p>
+  </div>
+  <div>
+    <h2 class="versteckt">Anzeigen</h2>
+    <div class="schalter">
+      <button type="button" id="masse" aria-pressed="false">Maße zeigen</button>
+      <button type="button" id="dach" aria-pressed="false">Dach abnehmen</button>
+      <button type="button" id="grund" aria-pressed="false">Blueprint-Hintergrund</button>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+// ───────────────────────── Bibliotheken laden (mit Ausweich-CDN) ─────────────────────────
+const V3 = '0.147.0';
+const lade = urls => urls.reduce((p, url) => p.catch(() => new Promise((ok, nein) => {
+  const s = document.createElement('script'); s.src = url; s.onload = ok; s.onerror = nein; document.head.append(s);
+})), Promise.reject());
+const $ = id => document.getElementById(id);
+
+lade([`https://cdnjs.cloudflare.com/ajax/libs/three.js/${V3}/three.min.js`, `https://cdn.jsdelivr.net/npm/three@${V3}/build/three.min.js`, `https://unpkg.com/three@${V3}/build/three.min.js`])
+  .then(() => lade([`https://cdn.jsdelivr.net/npm/three@${V3}/examples/js/controls/OrbitControls.js`, `https://unpkg.com/three@${V3}/examples/js/controls/OrbitControls.js`]))
+  .then(() => new Promise(r => setTimeout(r, 30)))
+  .then(start)
+  .catch(e => { console.error(e); $('laden').hidden = false; $('laden').textContent = window.THREE
+    ? 'Das 3D-Modell lässt sich hier nicht anzeigen. Bitte in einem Browser mit WebGL öffnen.'
+    : 'Three.js konnte nicht geladen werden. Bitte Internetverbindung prüfen und neu laden.'; });
+
+// ───────────────────────── Bauplan: alle Maße in cm ─────────────────────────
+// x: West (−) → Ost (+)   y: Höhe über der Bohle   z: Nord/hinten (−) → Süd/vorne (+)
+const GRAD = Math.PI / 180;
+const BOHLE  = { b: 42, t: 30, h: 2.2 };
+const LINKS  = { x0: -18.5, x1: 1.5, z0: -7, z1: 9, h: 10, neig: 12 };            // 20 × 16, Blockbau
+const RECHTS = { x0: 3, x1: 18, z0: -13, z1: -1, first: 17.4, zf: -9, neig: 20 };  // 15 × 12, senkrechte Äste
+const TERR   = { x0: 3, x1: 18, z0: -1, z1: 7, h: 2.4 };                           // 15 × 8
+const DACH_L = { x0: -20, x1: 2.7, z0: -8.5, z1: 10.8 };
+const DACH_R = { x0: 1.4, x1: 20, z0: -14.6, z1: 8.8 };
+const TUER   = { x0: -5.5, x1: -1.5, y0: 0, y1: 7 };
+const FENS_L = { x0: -15, x1: -10, y0: 4, y1: 7 };
+const FENS_R = { x0: 10, x1: 15, y0: 5, y1: 10 };
+const TL = Math.tan(LINKS.neig * GRAD), TR = Math.tan(RECHTS.neig * GRAD);
+const dachLinks  = (x, z) => LINKS.h + (z - LINKS.z1) * TL;                 // Unterseite Pultdach
+const dachRechts = (x, z) => RECHTS.first - Math.abs(z - RECHTS.zf) * TR;   // Unterseite Schrägdach
+
+const PHASEN = [
+  ['Platte',  'Bodenplatte', 'Holzbohle, 42 × 30 cm. An den Längskanten bleibt die Rinde dran.'],
+  ['Pfosten', 'Eckpfosten', 'Acht gerade Äste, etwa 1 cm dick: vier innen in die Ecken des Blockhauses, vier an die Ecken des rechten Baukörpers.'],
+  ['Wände',   'Wandaufbau', 'Links Äste waagerecht stapeln und an den Ecken abwechselnd überkreuzen. Rechts Äste senkrecht Seite an Seite stellen. Tür und Fenster aussparen.'],
+  ['Dach',    'Dachkonstruktion', 'Links Wellpappe, 12° nach hinten geneigt. Rechts Rindenstücke auf Pappe, 20° geneigt. Das Vordach abstützen, bis in Phase 5 die Astgabeln stehen.'],
+  ['Fertig',  'Vollständiges Modell', 'Terrasse, drei Astgabeln als Stützen, Stufen und Tür einbauen. Zum Schluss Moos und Steine aufkleben.']
+];
+
+// ───────────────────────── Zufall & Rauschen (immer gleiches Modell) ─────────────────────────
+let saat = 20261;
+const zuf = () => { saat = saat + 0x6D2B79F5 | 0; let t = Math.imul(saat ^ saat >>> 15, 1 | saat); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const zw = (a, b) => a + (b - a) * zuf();
+const mix = (a, b, t) => a + (b - a) * t;
+const stufe = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+const misch = (c, d, t) => [mix(c[0], d[0], t), mix(c[1], d[1], t), mix(c[2], d[2], t)];
+const hash = (x, y, s) => { let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(s, 1274126177); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967295; };
+const um = (a, p) => ((a % p) + p) % p;
+const rausch = (x, y, px, py, s) => { const X = Math.floor(x), Y = Math.floor(y); let u = x - X, v = y - Y; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
+  const a = um(X, px), b = um(X + 1, px), c = um(Y, py), d = um(Y + 1, py);
+  return mix(mix(hash(a, c, s), hash(b, c, s), u), mix(hash(a, d, s), hash(b, d, s), u), v); };
+const fbm = (x, y, px, py, s, o = 4) => { let a = .5, f = 1, t = 0, n = 0; for (let i = 0; i < o; i++) { t += a * rausch(x * f, y * f, px * f, py * f, s + i); n += a; a *= .5; f *= 2; } return t / n; };
+
+function start() {
+const T = THREE;
+const buehne = $('buehne');
+const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.outputEncoding = T.sRGBEncoding;
+renderer.toneMapping = T.ACESFilmicToneMapping;
+renderer.toneMappingExposure = .92;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = T.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false; // Schatten nur neu rechnen, wenn sich Bauteile bewegen
+const szene = new T.Scene();
+
+// ───────────────────────── Licht ─────────────────────────
+szene.add(new T.AmbientLight(0xfff3e4, .34));
+szene.add(new T.HemisphereLight(0xffffff, 0xb59a7c, .52));
+const sonne = new T.DirectionalLight(0xfff0d8, 1.75);
+sonne.position.set(-19, 46, 40);
+sonne.castShadow = true;
+const sg = matchMedia('(pointer: coarse)').matches ? 2048 : 4096; sonne.shadow.mapSize.set(sg, sg);
+Object.assign(sonne.shadow.camera, { left: -36, right: 36, top: 34, bottom: -34, near: 5, far: 120 });
+sonne.shadow.normalBias = .05; sonne.shadow.bias = -.0004; sonne.shadow.radius = 5;
+szene.add(sonne);
+const fuell = new T.DirectionalLight(0xdfe9ff, .42);
+fuell.position.set(40, 18, 14);
+szene.add(fuell);
+const boden = new T.Mesh(new T.PlaneGeometry(500, 500), new T.ShadowMaterial({ color: 0x2a2018, opacity: .3, depthWrite: false }));
+boden.rotation.x = -Math.PI / 2; boden.position.y = -BOHLE.h; boden.receiveShadow = true; boden.renderOrder = -1;
+szene.add(boden);
+
+// ───────────────────────── Texturen, Pixel für Pixel berechnet ─────────────────────────
+const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+function textur(b, h, fn) {
+  const f = document.createElement('canvas'), r = document.createElement('canvas');
+  f.width = r.width = b; f.height = r.height = h;
+  const fc = f.getContext('2d'), rc = r.getContext('2d'), F = fc.createImageData(b, h), R = rc.createImageData(b, h), H = new Float32Array(b * h);
+  for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < b; x++, i++) {
+    const p = fn(x / b, y / h), k = i * 4;
+    F.data[k] = p[0]; F.data[k + 1] = p[1]; F.data[k + 2] = p[2]; F.data[k + 3] = 255;
+    R.data[k] = R.data[k + 1] = R.data[k + 2] = p[3] * 255; R.data[k + 3] = 255; H[i] = p[3];
+  }
+  fc.putImageData(F, 0, 0); rc.putImageData(R, 0, 0);
+  const mach = (c, enc) => { const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = aniso; t.flipY = false; if (enc) t.encoding = T.sRGBEncoding; return t; };
+  return { map: mach(f, 1), bump: mach(r), hoehe: (u, v) => H[Math.floor(um(v, 1) * h) * b + Math.floor(um(u, 1) * b)] };
+}
+// Astrinde: feine Längsstreifen, kleine Querporen
+const TX_AST = textur(256, 512, (u, v) => {
+  const a = fbm(u * 9, v * 5, 9, 5, 3), s = fbm(u * 26, v * 6, 26, 6, 9, 3), q = rausch(u * 9, v * 58, 9, 58, 21), g = fbm(u * 3, v * 4, 3, 4, 40, 3);
+  let c = misch([84, 60, 42], [160, 126, 93], a * .55 + s * .45);
+  c = misch(c, [150, 140, 124], stufe(.5, .8, g) * .45);
+  const pore = stufe(.8, .9, q), riss = stufe(.62, .74, s) * .35;
+  c = misch(c, [62, 42, 29], riss); c = misch(c, [186, 158, 126], pore * .55);
+  return [...c, .55 * s + .3 * a + pore * .25];
+});
+// Grobe Borke: tiefe Längsrisse
+const TX_BORKE = textur(512, 512, (u, v) => {
+  const w = fbm(u * 6, v * 3, 6, 3, 5, 3), a = fbm(u * 9 + w * 2.4, v * 3, 9, 3, 11, 3), b = fbm(u * 18 + w * 2, v * 9, 18, 9, 17, 3), f = fbm(u * 60, v * 40, 60, 40, 23, 2);
+  const r1 = 1 - Math.abs(2 * a - 1), r2 = 1 - Math.abs(2 * b - 1);
+  const h = Math.max(0, 1 - stufe(.8, .98, r1) * .85 - stufe(.86, .98, r2) * .4) * (.72 + .28 * f);
+  let c = misch([34, 24, 18], [112, 84, 62], stufe(.08, .85, h));
+  c = misch(c, [142, 124, 104], stufe(.75, 1, h) * .55 * w * 1.6);
+  c = misch(c, [112, 116, 74], stufe(.62, .78, fbm(u * 5, v * 5, 5, 5, 71, 4)) * .4);
+  return [...c, h];
+});
+// Geschnittenes Holz, Maserung entlang v
+const TX_HOLZ = textur(256, 512, (u, v) => {
+  const w = fbm(u * 3, v * 2, 3, 2, 31, 3), r = Math.abs(((u * 7 + w * 3.2) % 1) * 2 - 1), f = rausch(u * 80, v * 6, 80, 6, 33);
+  const c = misch(misch([200, 164, 120], [160, 116, 76], stufe(.45, 1, r)), [134, 96, 62], f * .3);
+  return [...c, .6 * (1 - r) + .4 * f];
+});
+// Bohle: Fladerung mit Ästen, Maserung entlang u
+const AESTE = [[-12.5, 11.6, .55], [7.6, 13, .42], [19, 9.6, .5], [-20, -10.6, .55], [-1.5, 12.7, .3]];
+const TX_BOHLE = textur(1024, 732, (u, v) => {
+  const x = (u - .5) * 42, z = (v - .5) * 30;
+  let t = z * .62 + Math.pow(Math.abs(z) / 15, 2) * Math.sin(x * .09 + 1) * 1.6 + 2.6 * fbm(x * .05 + 9, z * .1 + 9, 999, 999, 51, 3), kn = 0, kr = 0;
+  for (const [ax, az, r] of AESTE) { const dx = (x - ax) / (r * 4.2), dz = (z - az) / (r * 2.1), g = Math.exp(-(dx * dx + dz * dz)); t += g * 1.5 * Math.sign(z - az || 1);
+    const d = Math.hypot((x - ax) / 1.35, z - az) / r; if (d < 1.15) { kn = 1 - stufe(.8, 1.15, d); kr = d; } }
+  const ring = um(t * 1.15, 1), spaet = stufe(.55, .95, ring) * (1 - stufe(.95, 1, ring)), faser = rausch(x * .9 + 50, z * 13 + 500, 9999, 9999, 53), f2 = fbm(x * .3 + 50, z * 3 + 90, 999, 999, 57, 3);
+  let c = misch([186, 146, 104], [132, 90, 58], spaet * .75);
+  c = misch(c, [110, 76, 48], faser * .28 + f2 * .16);
+  if (kn) c = misch(c, misch([104, 62, 34], [60, 34, 19], stufe(.4, 1, um(kr * 3.2, 1))), kn);
+  return [...c, .5 + .3 * faser - .3 * spaet - kn * .15];
+});
+// Hirnholz: Jahresringe
+const TX_RING = textur(256, 256, (u, v) => {
+  const x = u - .48, y = v - .52, w = Math.atan2(y, x), d = Math.hypot(x, y) * 2 + .03 * Math.sin(w * 3 + 1) + .02 * Math.sin(w * 7), r = um(d * 6.5, 1), f = rausch(u * 60, v * 60, 60, 60, 61);
+  let c = misch([212, 178, 134], [160, 116, 76], stufe(.5, .95, r) * .8 + f * .14);
+  c = misch(c, [130, 86, 50], 1 - stufe(.0, .07, d));
+  return [...c, 1 - .5 * r];
+});
+// Stirnseite der Bohle: Bögen der Jahresringe (u = 30 cm Tiefe, v = 2,2 cm Höhe)
+const TX_STIRN = textur(1536, 112, (u, v) => {
+  const z = (u - .5) * 30 - 1.6, y = 2.2 * (1 - v) + 8.5, d = Math.hypot(z, y * 1.5) + .5 * fbm(u * 9 + 5, v + 5, 999, 999, 95, 3), r = um(d * 1.35, 1), f = rausch(u * 420, v * 30, 9999, 9999, 97);
+  return [...misch(misch([206, 170, 126], [150, 106, 70], stufe(.45, .95, r) * (1 - stufe(.96, 1, r))), [118, 82, 54], f * .22), 1 - .4 * r];
+});
+// Wellpappe
+const TX_PAPPE = textur(512, 512, (u, v) => {
+  const f = fbm(u * 70, v * 24, 70, 24, 81, 2), g = fbm(u * 5, v * 5, 5, 5, 83, 4), p = stufe(.86, .95, rausch(u * 130, v * 130, 130, 130, 85));
+  const c = misch(misch([190, 152, 110], [160, 122, 84], f * .6 + g * .4), [120, 84, 50], p * .45);
+  return [...c, f];
+});
+const TX_MOOS = textur(256, 256, (u, v) => { const f = fbm(u * 28, v * 28, 28, 28, 91, 3); return [...misch([120, 132, 62], [226, 232, 150], f), f]; });
+
+const stoff = (tx, tiefe, o = {}) => new T.MeshStandardMaterial({ map: tx.map, bumpMap: tx.bump, bumpScale: tiefe, roughness: .92, metalness: 0, vertexColors: true, ...o });
+const M = { ast: stoff(TX_AST, .05), hirn: stoff(TX_RING, .02), stirn: stoff(TX_STIRN, .02), holz: stoff(TX_HOLZ, .02), bohle: stoff(TX_BOHLE, .03), borke: stoff(TX_BORKE, .16),
+  moos: stoff(TX_MOOS, .1, { roughness: 1 }), stein: new T.MeshStandardMaterial({ vertexColors: true, roughness: .95, bumpMap: TX_MOOS.bump, bumpScale: .03 }) };
+// Dachstoffe sind eigene Kopien, damit nur das Dach ausgeblendet wird
+const D = { pappe: stoff(TX_PAPPE, .015, { side: T.DoubleSide, transparent: true }), borke: stoff(TX_BORKE, .16, { transparent: true }), ast: stoff(TX_AST, .05, { transparent: true }),
+  hirn: stoff(TX_RING, .02, { transparent: true }), moos: stoff(TX_MOOS, .1, { transparent: true, roughness: 1 }) };
+
+// ───────────────────────── Geometrie-Baukasten ─────────────────────────
+class Geo {
+  constructor() { this.p = []; this.n = []; this.u = []; this.c = []; this.i = []; }
+  get len() { return this.p.length / 3; }
+  v(x, y, z, nx, ny, nz, u, w, c) { this.p.push(x, y, z); this.n.push(nx, ny, nz); this.u.push(u, w); this.c.push(c[0], c[1], c[2]); return this.len - 1; }
+  tri(a, b, c) { this.i.push(a, b, c); }
+  quad(a, b, c, d) { this.i.push(a, b, c, a, c, d); }
+  glaetten(v0, i0) { // weiche Normalen für alles ab v0 / i0
+    const p = this.p, n = this.n; for (let k = v0 * 3; k < n.length; k++) n[k] = 0;
+    for (let k = i0; k < this.i.length; k += 3) { const a = this.i[k] * 3, b = this.i[k + 1] * 3, c = this.i[k + 2] * 3;
+      const ax = p[b] - p[a], ay = p[b + 1] - p[a + 1], az = p[b + 2] - p[a + 2], bx = p[c] - p[a], by = p[c + 1] - p[a + 1], bz = p[c + 2] - p[a + 2];
+      const x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx; for (const q of [a, b, c]) { n[q] += x; n[q + 1] += y; n[q + 2] += z; } }
+    for (let k = v0 * 3; k < n.length; k += 3) { const l = Math.hypot(n[k], n[k + 1], n[k + 2]) || 1; n[k] /= l; n[k + 1] /= l; n[k + 2] /= l; }
+  }
+  mesh(mat) {
+    const g = new T.BufferGeometry(), f = (a, k) => new T.Float32BufferAttribute(a, k);
+    g.setAttribute('position', f(this.p, 3)); g.setAttribute('normal', f(this.n, 3)); g.setAttribute('uv', f(this.u, 2)); g.setAttribute('color', f(this.c, 3)); g.setIndex(this.i);
+    const m = new T.Mesh(g, mat); m.castShadow = m.receiveShadow = true; return m;
+  }
+}
+const vek = (x, y, z) => new T.Vector3(x, y, z);
+const TOENE = [[1, .95, .9], [1.12, 1.02, .92], [.82, .76, .7], [.95, .84, .72], [1.05, 1.02, 1], [.72, .66, .62], [1.18, 1.0, .82]];
+const ton = () => { const t = TOENE[Math.floor(zuf() * TOENE.length)], k = zw(.92, 1.1); return t.map(x => x * k); };
+const HELL = [1.05, 1, .95];
+
+/* Ein Ast: runder, leicht unregelmäßiger Zylinder entlang von Punkten.
+   S = Rinde, E = Schnittflächen, schnitt(x,z) = Dachebene, an der der Ast oben abgesägt wird. */
+function ast(S, E, pts, r0, r1, o = {}) {
+  const { n = 10, schnitt, fuge, farbe = ton(), wack = .05, knoten = 1, sn } = o;
+  const kurve = pts.length > 2 ? new T.CatmullRomCurve3(pts) : new T.LineCurve3(pts[0], pts[1]);
+  const L = kurve.getLength(), seg = o.seg || Math.max(3, Math.round(L / 1.1)), v0 = zuf() * 10, u0 = zuf(), s = Math.floor(zuf() * 1e6), f1 = zuf() * 6.3, f2 = zuf() * 6.3;
+  const kn = Array.from({ length: Math.round(L / 6 * knoten) }, () => [zuf(), zuf() * 6.283, zw(.1, .24)]);
+  const c = vek(), t = vek(), a = vek(), b = vek(), ref = vek(), d = vek(), q = vek(); let v = S.len; const start = v;
+  const U = Math.max(1, Math.round(r0 * 1.4)), hebel = schnitt && sn ? sn : [0, 1, 0];
+  const enden = [];
+  for (let i = 0; i <= seg; i++) {
+    const k = i / seg; kurve.getPoint(k, c); kurve.getTangent(k, t).normalize();
+    ref.set(Math.abs(t.y) > .8 ? 1 : 0, Math.abs(t.y) > .8 ? 0 : 1, 0);
+    a.crossVectors(ref, t).normalize(); b.crossVectors(t, a);
+    c.addScaledVector(a, wack * Math.sin(k * L * .55 + f1)).addScaledVector(b, wack * Math.sin(k * L * .42 + f2));
+    const ring = [];
+    for (let j = 0; j <= n; j++) {
+      const w = j / n * 6.28318, cw = Math.cos(w), sw = Math.sin(w);
+      let r = mix(r0, r1, k) * (1 + .1 * (rausch(k * L * .9 + 7, (j % n) / n * 5, 9999, 5, s) - .5));
+      for (const [kk, kw, kh] of kn) { const e = Math.cos(w - kw); if (e > 0) r += r0 * kh * Math.exp(-Math.pow((k - kk) * L / (r0 * 1.1), 2)) * Math.pow(e, 6); }
+      d.set(0, 0, 0).addScaledVector(a, cw).addScaledVector(b, sw); q.copy(c).addScaledVector(d, r);
+      let hell = farbe, nx = d.x, ny = d.y, nz = d.z, f = 1;
+      if (fuge) f = 1 - .62 * Math.pow(Math.abs(d.dot(fuge)), 3);
+      if (schnitt) { const m = schnitt(q.x, q.z); if (q.y > m) { if (q.y > m + .03 && Math.abs(t.y) < .8) { hell = [2.3, 2.1, 1.85]; f = 1; [nx, ny, nz] = hebel; } q.y = m; } }
+      S.v(q.x, q.y, q.z, nx, ny, nz, j / n * U + u0, k * L / 7 + v0, [hell[0] * f, hell[1] * f, hell[2] * f]);
+      if (j < n) ring.push([q.x, q.y, q.z]);
+    }
+    if (i === 0 || i === seg) { const m = [c.x, schnitt ? Math.min(c.y, schnitt(c.x, c.z)) : c.y, c.z]; enden.push([ring, m, i ? 1 : -1, t.clone(), schnitt && i && t.y > .8]); }
+  }
+  for (let i = 0; i < seg; i++) for (let j = 0; j < n; j++) { const e = start + i * (n + 1) + j; S.quad(e, e + 1, e + n + 2, e + n + 1); }
+  if (!E) return;
+  const h = zw(.85, 1.08), cf = [h, h * .98, h * .95], dreh = zuf() * 6.3;
+  for (const [ring, m, vz, tt, schraeg] of enden) {
+    const nn = schraeg ? hebel : [tt.x * vz, tt.y * vz, tt.z * vz], z = E.v(...m, ...nn, .5, .5, cf);
+    ring.forEach((p, j) => { const w = j / n * 6.28318 + dreh; E.v(...p, ...nn, .5 + .48 * Math.cos(w), .5 + .48 * Math.sin(w), [cf[0] * .72, cf[1] * .66, cf[2] * .6]); });
+    for (let j = 0; j < n; j++) { const p = z + 1 + j, r = z + 1 + (j + 1) % n; vz > 0 ? E.tri(z, p, r) : E.tri(z, r, p); }
+  }
+}
+// Zugeschnittene Leiste oder Brett; faser = Achse der Maserung (0=x, 1=y, 2=z)
+const FLAECHEN = [[0, 1, 2, 1], [0, 1, 2, -1], [1, 2, 0, 1], [1, 2, 0, -1], [2, 0, 1, 1], [2, 0, 1, -1]];
+function brett(G, mitte, mass, { faser = 0, farbe, dreh, tu = 4, tv = 9 } = {}) {
+  const h = zw(.88, 1.1), f = farbe || [h, h * .98, h * .94], o = [zuf(), zuf()], m = new T.Matrix4(), p = vek(), n = vek();
+  m.makeRotationFromEuler(new T.Euler(...(dreh || [0, 0, 0]))).setPosition(...mitte); const nm = new T.Matrix3().setFromMatrix4(m);
+  for (const [ax, au, av, s] of FLAECHEN) {
+    const e = []; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      const k = [0, 0, 0]; k[ax] = s * mass[ax] / 2; k[au] = a * mass[au] / 2; k[av] = b * mass[av] / 2;
+      const laengs = au === faser ? k[au] : k[av], quer = au === faser ? k[av] : k[au], nn = [0, 0, 0]; nn[ax] = s;
+      p.set(...k).applyMatrix4(m); n.set(...nn).applyMatrix3(nm); e.push(G.v(p.x, p.y, p.z, n.x, n.y, n.z, quer / tu + o[0], laengs / tv + o[1], f)); }
+    s > 0 ? G.quad(e[0], e[1], e[2], e[3]) : G.quad(e[3], e[2], e[1], e[0]);
+  }
+}
+const KUGEL = new T.IcosahedronGeometry(1, 3).attributes.position;
+function klumpen(G, x, y, z, rx, ry, rz, rau, farbe) {
+  const s = Math.floor(zuf() * 1e5), i0 = G.i.length, a = zuf() * 6.3, ca = Math.cos(a), sa = Math.sin(a), wo = new Map(), id = [];
+  for (let i = 0; i < KUGEL.count; i++) {
+    const kx = KUGEL.getX(i), ky = KUGEL.getY(i), kz = KUGEL.getZ(i), key = `${kx.toFixed(3)},${ky.toFixed(3)},${kz.toFixed(3)}`;
+    if (!wo.has(key)) { const r = 1 + rau * (fbm(kx * 2 + ky + 20, kz * 2 - ky + 20, 999, 999, s, 3) - .5) * 2, X = kx * r * rx, Z = kz * r * rz;
+      wo.set(key, G.v(x + X * ca - Z * sa, y + ky * r * ry, z + X * sa + Z * ca, 0, 1, 0, kx + ky, kz - ky, farbe(ky, r))); }
+    id.push(wo.get(key));
+  }
+  const v0 = Math.min(...id); for (let i = 0; i < id.length; i += 3) G.tri(id[i], id[i + 1], id[i + 2]);
+  G.glaetten(v0, i0);
+}
+function moos(G, x, y, z, r, flach = .42) {
+  const gr = zw(.75, 1.1), teile = Math.max(2, Math.round(r * 3));
+  for (let i = 0; i < teile; i++) { const w = zuf() * 6.3, d = Math.sqrt(zuf()) * r * .7, q = r * zw(.4, .75), mx = x + Math.cos(w) * d, mz = z + Math.sin(w) * d, g = zw(.35, .62) * gr;
+    klumpen(G, mx, y, mz, q, q * flach * 1.5, q * zw(.7, 1), .28, (ky) => { const k = mix(.45, 1.15, stufe(-.2, 1, ky)); return [g * .36 * k, g * .5 * k, g * .13 * k]; });
+    for (let k = 0; k < 34 * q; k++) { // feine Moosspitzen
+      const a = zuf() * 6.3, e = Math.acos(zw(.1, 1)), se = Math.sin(e), ox = Math.cos(a) * se, oy = Math.cos(e), oz = Math.sin(a) * se, px = mx + ox * q * .93, py = y + oy * q * flach * 1.42, pz = mz + oz * q * .8;
+      const l = zw(.1, .24), b = .035, hf = zw(.9, 1.5) * g, c = [hf * .42, hf * .56, hf * .15], c0 = c.map(t => t * .6), sp = [px + ox * l * .8 + zw(-.05, .05), py + (oy + .5) * l, pz + oz * l * .8 + zw(-.05, .05)];
+      const e0 = G.v(px - b, py, pz - b, ox, oy, oz, 0, 0, c0), e1 = G.v(px + b, py, pz - b, ox, oy, oz, 0, 0, c0), e2 = G.v(px, py, pz + b, ox, oy, oz, 0, 0, c0), e3 = G.v(...sp, ox, oy, oz, 0, 0, c);
+      G.tri(e0, e3, e1); G.tri(e1, e3, e2); G.tri(e2, e3, e0); } }
+}
+const stein = (G, x, z, r, h, y = 0) => { const g = zw(.13, .26), w = zw(-.005, .03); klumpen(G, x, y + h * .3, z, r, h, r * zw(.7, 1), .3, (ky) => { const k = mix(.6, 1.1, stufe(-.6, .8, ky)); return [(g + w) * k, g * k, (g - w) * k]; }); };
+
+// ───────────────────────── Bauteile mit Bauphase ─────────────────────────
+const teile = [];
+function teil(phase, stapel, { dach = 0, warte = 0, fall = 5 } = {}) {
+  const g = new T.Group(); g.add(...stapel.filter(Boolean)); szene.add(g); teile.push({ g, phase, dach, warte, fall, k: 1, t: 0 }); return g;
+}
+const satz = (S, E, H) => [S && S.len && S.mesh(M.ast), E && E.len && E.mesh(M.hirn), H && H.len && H.mesh(M.holz)];
+
+// ── Phase 1: Bohle mit Baumkante ──
+{
+  const G = new Geo(), B = new Geo(), H = new Geo(), W = [1, 1, 1], nx = 120, nz = 12;
+  const kante = (x, s) => 14.02 + .7 * (fbm(x * .11 + 40, s * 7 + 3, 999, 999, 131, 3) - .5) * 1.7;
+  const xs = Array.from({ length: nx + 1 }, (_, i) => -21 + 42 * i / nx);
+  xs.forEach(x => { for (let j = 0; j <= nz; j++) { const z = mix(-kante(x, 0), kante(x, 1), j / nz), rand = 1 - .4 * Math.pow(Math.abs(j / nz * 2 - 1), 22); G.v(x, 0, z, 0, 1, 0, x / 42 + .5, z / 30 + .5, [rand, rand, rand]); } });
+  for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const a = i * (nz + 1) + j; G.quad(a, a + 1, a + nz + 2, a + nz + 1); }
+  for (const s of [1, -1]) { // Rinde an beiden Längskanten
+    const v0 = B.len, i0 = B.i.length, np = 11, m = 280;
+    for (let i = 0; i <= m; i++) { const x = -21 + 42 * i / m, k = kante(x, s > 0 ? 1 : 0);
+      for (let j = 0; j <= np; j++) { const q = j / np, h = TX_BORKE.hoehe(q * .32 + (s > 0 ? .1 : .6), x / 8), aus = j === 0 ? 0 : .12 + .42 * Math.sin(Math.PI * (.12 + .72 * q)) + .26 * h;
+        const z = Math.min(15, k + aus), y = j === 0 ? 0 : j === 1 ? .07 + .05 * h : -BOHLE.h * (q - .09) / .91; B.v(x, y, z * s, 0, 0, s, q * .32 + (s > 0 ? .1 : .6), x / 8, [1.05, 1, .95]); } }
+    for (let i = 0; i < m; i++) for (let j = 0; j < np; j++) { const a = v0 + i * (np + 1) + j; s > 0 ? B.quad(a, a + 1, a + np + 2, a + np + 1) : B.quad(a, a + np + 1, a + np + 2, a + 1); }
+    B.glaetten(v0, i0);
+    for (const i of [0, m]) { const e = i ? 1 : -1, w0 = B.len, k = kante(e * 21, s > 0 ? 1 : 0); // Rindenquerschnitt an der Sägekante
+      for (let j = 0; j <= np; j++) { const a = (v0 + i * (np + 1) + j) * 3, y = B.p[a + 1], z = B.p[a + 2]; B.v(e * 21, y, z, e, 0, 0, .2, j * .05, [.8, .72, .64]); B.v(e * 21, Math.min(0, y), k * s, e, 0, 0, .25, j * .05, [.8, .72, .64]); }
+      for (let j = 0; j < np; j++) { const a = w0 + j * 2; e * s > 0 ? B.quad(a, a + 2, a + 3, a + 1) : B.quad(a, a + 1, a + 3, a + 2); } }
+  }
+  for (const s of [1, -1]) { // gesägte Stirnseiten mit Jahresringen
+    const x = 21 * s, n = 24, v0 = H.len; for (let i = 0; i <= n; i++) { const z = mix(-kante(x, 0), kante(x, 1), i / n); for (const y of [0, -BOHLE.h]) H.v(x, y, z, s, 0, 0, .5 + z / 30, -y / BOHLE.h * .98 + .01, [1, .97, .93]); }
+    for (let i = 0; i < n; i++) { const a = v0 + i * 2; s > 0 ? H.quad(a, a + 2, a + 3, a + 1) : H.quad(a, a + 1, a + 3, a + 2); }
+  }
+  const K = new Geo(); for (const [x, z, r] of [[-19.2, 13.3, 1.15], [-16.6, 14.1, .75], [16.9, 13.4, 1.05], [19.4, 12.2, .7], [-19.6, -12.4, 1.3], [-14.8, -13.6, .8], [2.4, 14.2, .6]]) moos(K, x, -.05, z, r);
+  teil(1, [G.mesh(M.bohle), B.mesh(M.borke), H.mesh(M.stirn), K.mesh(M.moos)], { fall: 0 });
+}
+
+const sL = [0, Math.cos(12 * GRAD), -Math.sin(12 * GRAD)], HOCH = vek(0, 1, 0), LX = vek(1, 0, 0), LZ = vek(0, 0, 1);
+const EL = [[-17, 7.5], [0, 7.5], [-17, -5.5], [0, -5.5]], ER = [[3.5, -1.5], [17.5, -1.5], [3.5, -12.5], [17.5, -12.5]];
+
+// ── Phase 2: Eckpfosten ──
+[...EL.map(e => [e, dachLinks, .47]), ...ER.map(e => [e, dachRechts, .54])].forEach(([[x, z], ds, r], i) => {
+  const S = new Geo(), E = new Geo();
+  ast(S, E, [vek(x, -.05, z), vek(x, ds(x, z) + 1, z)], r, r * .96, { schnitt: (a, b) => ds(a, b) - .03, sn: [0, 1, 0], wack: .02, knoten: .6, farbe: [1.08, .98, .86] });
+  teil(2, satz(S, E), { warte: i * .05, fall: 7 });
+});
+
+// ── Phase 3 links: Blockwände, Lage für Lage überkämmt ──
+const ueber = () => zw(.95, 1.3);
+for (let k = 0; k <= 10; k++) {
+  const S = new Geo(), E = new Geo(), r = () => zw(.52, .545), o = f => ({ schnitt: (x, z) => dachLinks(x, z) - .02, sn: sL, fuge: HOCH, wack: .025, knoten: .5, seg: Math.max(4, Math.round(f / .45)), n: 12 });
+  // Süd- und Nordwand liegen auf halber Höhe versetzt zu Ost- und Westwand
+  if (k < 10) {
+    let st = [[LINKS.x0 - ueber(), LINKS.x1 + ueber()]];
+    for (const f of [FENS_L, TUER]) if (k + .5 > f.y0 && k + .5 < f.y1) st = st.flatMap(([a, b]) => f.x0 > a && f.x1 < b ? [[a, f.x0], [f.x1, b]] : [[a, b]]);
+    for (const [a, b] of st) ast(S, E, [vek(a, k + .5, 8.5), vek(b, k + .5, 8.5)], r(), r(), o(b - a));
+  }
+  if (k < 7) { const y = k < 6 ? k + .5 : 6.35, q = k < 6 ? .53 : .37, a = LINKS.x0 - ueber(), b = LINKS.x1 + ueber(); ast(S, E, [vek(a, y, -6.5), vek(b, y, -6.5)], q, q, o(b - a)); }
+  for (const x of [-18, 1]) { const a = Math.max(LINKS.z0 - ueber(), LINKS.z1 + (k - .5 - LINKS.h) / TL - .1), b = LINKS.z1 + (k < 10 ? ueber() : .2); ast(S, E, [vek(x, k, a), vek(x, k, b)], r(), r(), o(b - a)); }
+  teil(3, satz(S, E), { warte: k * .09 });
+}
+// ── Phase 3 rechts: senkrechte Äste ──
+{
+  const wand = [[], [], [], []], o = f => ({ schnitt: (x, z) => dachRechts(x, z) - .02, fuge: f, wack: .045, knoten: 1.3, n: 11 });
+  for (let i = 0; i < 13; i++) { wand[0].push([4.5 + i, -1.5]); wand[2].push([4.5 + i, -12.5]); }
+  for (let i = 0; i < 10; i++) { wand[1].push([17.5, -11.5 + i]); wand[3].push([3.5, -11.5 + i]); }
+  { const S = new Geo(), E = new Geo(), z = -9.3; ast(S, E, [vek(2.32, -.05, z), vek(2.32, dachRechts(0, z) + .8, z)], .62, .6, { ...o(LX), wack: .01, sn: [0, 1, 0] }); teil(3, satz(S, E), { warte: 1, fall: 8 }); } // dicker Ast schließt die Fuge zum Blockhaus
+  wand.forEach((w, nr) => { const S = new Geo(), E = new Geo(), f = nr % 2 ? LZ : LX;
+    for (const [x, z] of w) { const oben = dachRechts(x, z) + .8, r = zw(.49, .56), n = z < RECHTS.zf - .01 ? -1 : 1, op = { ...o(f), sn: [0, Math.cos(20 * GRAD), n * Math.sin(20 * GRAD)], farbe: ton() };
+      const st = nr === 0 && x > FENS_R.x0 && x < FENS_R.x1 ? [[-.05, FENS_R.y0], [FENS_R.y1, oben]] : [[-.05, oben]];
+      for (const [a, b] of st) ast(S, E, [vek(x, a, z), vek(x, b, z)], r, r * .95, op); }
+    teil(3, satz(S, E), { warte: .15 + nr * .2, fall: 8 }); });
+}
+// ── Phase 3: Rahmen für Tür und Fenster ──
+{
+  const H = new Geo(), rahmen = (f, z, t, tuer) => { const b = .34, m = (f.x0 + f.x1) / 2, h = f.y1 - f.y0, w = f.x1 - f.x0, y = (f.y0 + f.y1) / 2;
+    for (const x of [f.x0 + b / 2, f.x1 - b / 2]) brett(H, [x, y, z], [b, h, t], { faser: 1 });
+    brett(H, [m, f.y1 - b / 2, z + .03], [w, b, t], { faser: 0 });
+    if (tuer) return brett(H, [m, .1, z], [w - .7, .2, t], { faser: 0 });
+    brett(H, [m, f.y0 + b / 2 - .03, z + .16], [w + .5, b, t + .3], { faser: 0 });
+    brett(H, [m, y, z + .1], [.2, h - .5, .2], { faser: 1 }); brett(H, [m, y + .15, z + .12], [w - .6, .2, .2], { faser: 0 }); };
+  rahmen(FENS_L, 8.55, 1.15); rahmen(TUER, 8.55, 1.15, 1); rahmen(FENS_R, -1.45, 1.15);
+  teil(3, satz(null, null, H), { warte: 1.05, fall: 3 });
+}
+
+// ── Phase 4 links: Pultdach aus Wellpappe, 12° ──
+const c12 = Math.cos(12 * GRAD), c20 = Math.cos(20 * GRAD);
+{
+  const G = new Geo(), len = DACH_L.x1 - DACH_L.x0, wellen = 42, n = wellen * 10, z0 = (DACH_L.z0 - LINKS.z1) / c12, z1 = (DACH_L.z1 - LINKS.z1) / c12, nz = 8, amp = .15, dick = .06;
+  const beule = (x, z) => .1 * (fbm(x * .13 + 9, z * .13 + 9, 999, 999, 141, 2) - .35);
+  brett(G, [(DACH_L.x0 + DACH_L.x1) / 2, .05, (z0 + z1) / 2], [len, .1, z1 - z0], { faser: 2, tu: 9, tv: 9 });
+  for (const [vs, off] of [[1, 0], [-1, -dick]]) { const v0 = G.len;
+    for (let i = 0; i <= n; i++) { const x = DACH_L.x0 + len * i / n, w = i / n * wellen * 6.28318, y = .13 + dick + amp * (1 + Math.cos(w)), dy = -amp * Math.sin(w) * wellen * 6.28318 / len, l = Math.hypot(dy, 1), ak = .62 + .43 * (1 + Math.cos(w)) / 2;
+      for (let j = 0; j <= nz; j++) { const z = mix(z0, z1, j / nz); G.v(x, y + off + beule(x, z), z, -dy / l * vs, 1 / l * vs, 0, x / 9, z / 9, [ak, ak * .98, ak * .95]); } }
+    for (let i = 0; i < n; i++) for (let j = 0; j < nz; j++) { const a = v0 + i * (nz + 1) + j; vs > 0 ? G.quad(a, a + 1, a + nz + 2, a + nz + 1) : G.quad(a, a + nz + 1, a + nz + 2, a + 1); } }
+  for (const [z, s] of [[z1, 1], [z0, -1]]) { const v0 = G.len; // sichtbare Wellenkante
+    for (let i = 0; i <= n; i++) { const x = DACH_L.x0 + len * i / n, y = .13 + dick + amp * (1 + Math.cos(i / n * wellen * 6.28318)) + beule(x, z); G.v(x, y, z, 0, 0, s, x / 9, .1, [1.25, 1.2, 1.12]); G.v(x, y - dick, z, 0, 0, s, x / 9, .12, [1.1, 1.05, 1]); }
+    for (let i = 0; i < n; i++) { const a = v0 + i * 2; G.quad(a, a + 1, a + 3, a + 2); } }
+  const m = G.mesh(D.pappe); m.rotation.x = -12 * GRAD; m.position.set(0, LINKS.h, LINKS.z1);
+  teil(4, [m], { dach: 1, fall: 8 });
+}
+// ── Phase 4 rechts: asymmetrisches Schrägdach mit Rindenstücken, 20° ──
+function rindenstueck(G, x0, x1, z0, z1, unten0, unten1) {
+  const nx = Math.ceil((x1 - x0) / .22), nz = Math.ceil((z1 - z0) / .22), s = Math.floor(zuf() * 1e5), ou = zuf(), ov = zuf(), h = zw(.78, 1.12), f = [h, h * zw(.93, 1), h * zw(.86, .98)], roll = zw(.05, .25);
+  const zack = (t, k, a) => a * fbm(t * .9 + 30, k * 9 + 3, 999, 999, s, 4), P = [];
+  const v0 = G.len, i0 = G.i.length, W = nz + 1;
+  for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) { const u = i / nx, v = j / nz, xg = mix(x0, x1, u), zg = mix(z0, z1, v);
+    const x = mix(x0 + zack(zg, 0, .7), x1 - zack(zg, 1, .7), u), z = mix(z0 + zack(xg, 2, .5), z1 - zack(xg, 3, 1.1), v), hh = TX_BORKE.hoehe(x / 7 + ou, z / 10 + ov), fuss = mix(unten0, unten1, v) + roll * Math.pow(2 * u - 1, 4);
+    P.push([x, fuss, z]); G.v(x, fuss + .16 + .34 * hh, z, 0, 1, 0, x / 7 + ou, z / 10 + ov, f); }
+  for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const a = v0 + i * W + j; G.quad(a, a + 1, a + W + 1, a + W); }
+  G.glaetten(v0, i0);
+  const u0 = G.len, dk = f.map(t => t * .55); P.forEach(p => G.v(...p, 0, -1, 0, p[0] / 7, p[2] / 10, dk));
+  for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const a = u0 + i * W + j; G.quad(a, a + W, a + W + 1, a + 1); }
+  const rand = []; for (let i = 0; i <= nx; i++) rand.push(i * W + nz); for (let j = nz - 1; j >= 0; j--) rand.push(nx * W + j); for (let i = nx - 1; i >= 0; i--) rand.push(i * W); for (let j = 1; j <= nz; j++) rand.push(j);
+  const r0 = G.len, j0 = G.i.length, rf = f.map(t => t * .8);
+  for (const k of rand) { const a = (v0 + k) * 3; G.v(G.p[a], G.p[a + 1], G.p[a + 2], 0, 0, 1, k * .03, .2, rf); G.v(...P[k], 0, 0, 1, k * .03, .25, dk); }
+  for (let k = 0; k < rand.length - 1; k++) { const a = r0 + k * 2; G.quad(a, a + 1, a + 3, a + 2); }
+  G.glaetten(r0, j0);
+}
+const lv = (DACH_R.z1 - RECHTS.zf) / c20, lh = (RECHTS.zf - DACH_R.z0) / c20;
+const dachR = {};
+{
+  const vorn = new Geo(), hint = new Geo(), pv = new Geo(), ph = new Geo(), S = new Geo(), E = new Geo(), m = (DACH_R.x0 + DACH_R.x1) / 2, w = DACH_R.x1 - DACH_R.x0;
+  brett(pv, [m, .1, lv / 2 - .3], [w - 1.5, .2, lv - .9], { faser: 2, tu: 9, tv: 9 }); brett(ph, [m, .1, -lh / 2 + .2], [w - 1.5, .2, lh - .7], { faser: 2, tu: 9, tv: 9 });
+  const X = [[1.4, 7.9, 14.1, 20], [1.4, 6.2, 12.6, 20], [1.4, 8.4, 14.8, 20]];
+  X.forEach((xs, r) => { const a = [0, 5.9, 11.7][r], b = [7.3, 13.1, lv][r]; for (let i = 0; i < 3; i++) rindenstueck(vorn, xs[i] - (i ? .7 : 0), xs[i + 1] + (i < 2 ? .5 : 0), a, b, .2 + (i % 2) * .05, r < 2 ? .62 : .24); });
+  [1.4, 7.1, 13.6, 20].slice(0, 3).forEach((x, i, l) => rindenstueck(hint, x - (i ? .7 : 0), (l[i + 1] || 20) + (i < 2 ? .5 : 0), -lh, .55, .2, .22 + (i % 2) * .05));
+  ast(S, E, [vek(1.7, RECHTS.first + .72, RECHTS.zf), vek(8, RECHTS.first + .86, RECHTS.zf + .1), vek(14, RECHTS.first + .7, RECHTS.zf - .1), vek(19.7, RECHTS.first + .84, RECHTS.zf)], .46, .36, { n: 12, knoten: 2, seg: 30 });
+  const lege = (g, mat, a) => { const q = g.mesh(mat); q.rotation.x = a * GRAD; q.position.set(0, RECHTS.first, RECHTS.zf); return q; };
+  dachR.g = teil(4, [lege(pv, D.pappe, 20), lege(vorn, D.borke, 20), lege(ph, D.pappe, -20), lege(hint, D.borke, -20), S.mesh(D.ast), E.mesh(D.hirn)], { dach: 1, warte: .3, fall: 9 });
+}
+const HMAX = Math.round(new T.Box3().setFromObject(dachR.g).max.y * 2) / 2; // Gesamthöhe, auf 0,5 cm gerundet
+
+// ── Phase 5: Terrasse, Astgabeln, Stufen, Tür, Deko ──
+{
+  const S = new Geo(), E = new Geo(), H = new Geo(), unter = TERR.h - .34;
+  for (const z of [-.3, 3, 6.3]) { ast(S, E, [vek(3.1, unter - .42, z), vek(17.95, unter - .42, z)], .42, .4, { n: 10 }); for (const x of [4, 8.6, 13, 17.1]) ast(S, E, [vek(x, -.05, z), vek(x, unter - .7, z)], .5, .48, { wack: 0, knoten: 0 }); }
+  for (let i = 0; i < 15; i++) brett(H, [TERR.x0 + .5 + i, TERR.h - .17 + zw(-.03, .03), 3 + zw(-.05, .05)], [.91, .34, 8 - zw(0, .22)], { faser: 2 });
+  teil(5, satz(S, E, H), { fall: 0, warte: 0 });
+}
+{ // Astgabeln und Pfette: liegen direkt unter dem Vordach
+  const zp = 6.1, yp = dachRechts(0, zp) - .46;
+  const gabel = (x, o) => { const S = new Geo(), E = new Geo(), f = o.f, y0 = TERR.h, yg = o.yg, g = vek(x + o.gx, yg, zp + o.gz), ye = yp - .3;
+    ast(S, E, [vek(x, y0 - .05, zp), vek(x + o.k1, y0 + (yg - y0) * .33, zp + o.kz), vek(x + o.k2, y0 + (yg - y0) * .7, zp - o.kz * .6), g], .58, .46, { farbe: f, wack: .03, seg: 18, n: 12, knoten: 3 });
+    ast(S, E, [g.clone().add(vek(.05, -.7, 0)), g.clone().add(vek(-o.l * .38, .75, 0)), vek(x + o.gx - o.l * .85, mix(yg, ye, .68), zp + .1), vek(x + o.gx - o.l, ye, zp)], .42, .31, { farbe: f, wack: .02, seg: 14, n: 10 });
+    ast(S, E, [g.clone().add(vek(-.05, -.7, 0)), g.clone().add(vek(o.r * .45, .62, 0)), vek(x + o.gx + o.r * .9, mix(yg, ye, .6), zp - .1), vek(x + o.gx + o.r, ye, zp)], .4, .28, { farbe: f, wack: .02, seg: 14, n: 10 });
+    if (o.zweig) { const [zy, zx] = o.zweig; ast(S, E, [vek(x + o.k2 * .8, zy, zp), vek(x + o.k2 * .8 + zx * .6, zy + .5, zp + .3), vek(x + o.k2 * .8 + zx, zy + 1.3, zp + .5)], .2, .1, { farbe: f, wack: .02, seg: 6, n: 7, knoten: 0 }); }
+    return satz(S, E); };
+  teil(5, gabel(4.3, { gx: .35, gz: 0, yg: 7.6, k1: -.35, k2: .3, kz: .22, l: 1.5, r: 1.9, f: [1.05, .95, .84] }), { warte: .35 });
+  teil(5, gabel(8.9, { gx: -.3, gz: .1, yg: 8.5, k1: .4, k2: -.15, kz: -.25, l: 1.2, r: 1.25, f: [.78, .72, .68], zweig: [5.6, .9] }), { warte: .45 });
+  teil(5, gabel(16.7, { gx: -.25, gz: 0, yg: 7.1, k1: .42, k2: .1, kz: .2, l: 2.1, r: 1.2, f: [1.12, 1.0, .86], zweig: [4.6, .95] }), { warte: .55 });
+  const S = new Geo(), E = new Geo(); ast(S, E, [vek(2.2, yp, zp), vek(7, yp + .03, zp + .1), vek(13, yp - .02, zp - .08), vek(19.1, yp, zp)], .47, .39, { n: 12, wack: .01, seg: 30 });
+  teil(5, satz(S, E), { warte: .65, fall: 0 });
+}
+{ // drei Stufen zur Terrasse
+  const S = new Geo(), E = new Geo(), H = new Geo(), m = 12.6;
+  for (let i = 0; i < 3; i++) { const y = .6 * (3 - i); brett(H, [m + zw(-.08, .08), y - .15, TERR.z1 + .78 + i * 1.5], [5 + zw(-.2, .2), .3, 1.62], { faser: 0, dreh: [0, zw(-.012, .012), 0] }); }
+  for (const x of [m - 1.9, m + 1.9]) ast(S, E, [vek(x, .02, 11.35), vek(x, 1.5, 7.15)], .27, .27, { n: 8, wack: .02, knoten: 0 });
+  teil(5, satz(S, E, H), { warte: .75, fall: 3 });
+}
+{ // Tür aus schmalen Leisten, halb geöffnet
+  const H = new Geo(), K = new Geo(); for (let i = 0; i < 4; i++) brett(H, [.4 + i * .8, 3.35, 0], [.76, 6.3 - zw(0, .1), .22], { faser: 1 });
+  for (const y of [1.4, 5.3]) brett(H, [1.6, y, .17], [3, .45, .16], { faser: 0 }); klumpen(K, 2.85, 3.2, .3, .16, .16, .16, .05, () => [.18, .11, .07]);
+  const g = teil(5, [H.mesh(M.holz), K.mesh(M.stein)], { warte: .8, fall: 0 }); g.position.set(TUER.x0 + .38, .02, 9.2); g.rotation.y = -58 * GRAD;
+}
+{ // Moos, Steine, Zweige
+  const K = new Geo(), St = new Geo(), S = new Geo(), E = new Geo();
+  for (const [x, z, r] of [[2.35, 8.4, .5], [2.3, 5, .45], [2.3, 1.5, .5], [2.35, -3.5, .55], [2.3, -8.4, .7], [-19.6, 9.9, .6], [-13.4, 10.1, .75], [-10.6, 9.9, .5], [-8.4, 9.8, .65], [-20, -2, .5], [-19.9, 3.6, .45], [18.9, -3.4, .7], [18.7, -9, .6], [18.8, 2.2, .55], [9.4, 7.7, .6], [6.2, 7.8, .85], [16.2, 8.1, .6], [-9, -8.3, .7], [-3, -8.4, .5], [10, -13.9, .5], [7.4, 10.6, .7]]) moos(K, x, -.05, z, r);
+  for (const [x, z, r, h] of [[-3.4, 10.9, 1.25, .34], [-4, 12.8, 1.1, .3], [-2.4, 14, .75, .26], [6.9, 9.4, .85, .62], [7.9, 10.1, .5, .4], [17.4, 9.2, .8, .6], [18.3, 8.4, .5, .4], [-17.2, 12.1, .75, .55], [-16.2, 11.4, .45, .35], [-20.1, 6.8, .4, .35], [12.6, 12.7, 1.0, .26], [13.3, 14, .7, .22]]) stein(St, x, z, r, h);
+  for (const [a, b] of [[[-11.8, .14, 12.9], [-7.6, .16, 13.5]], [[-10.4, .3, 13.7], [-8.3, .2, 12.4]], [[14.6, .12, 11.9], [17.6, .14, 11.1]]]) ast(S, E, [vek(...a), vek((a[0] + b[0]) / 2, .22, (a[2] + b[2]) / 2 + .2), vek(...b)], .15, .09, { n: 7, seg: 8, knoten: 2 });
+  teil(5, [K.mesh(M.moos), St.mesh(M.stein), ...satz(S, E)], { warte: .95, fall: 2 });
+}
+{ // Moos auf dem Rindendach: hebt mit dem Dach ab
+  const K = new Geo(); for (const [x, z, r] of [[4.2, .7, .75], [5.4, 1.3, .5], [16.4, .8, .8], [10.9, 6.4, .75], [12.1, 6.9, .5], [17.8, 12.2, .7], [3.1, 12.9, .6], [7.4, 16.6, .7]]) moos(K, x, .72, z, r, .34);
+  const m = K.mesh(D.moos); m.rotation.x = 20 * GRAD; m.position.set(0, RECHTS.first, RECHTS.zf);
+  const L = new Geo(); moos(L, -18.6, .38, -.9, .7, .34); moos(L, -17.6, .36, -2, .45, .34); const l = L.mesh(D.moos); l.rotation.x = -12 * GRAD; l.position.set(0, LINKS.h, LINKS.z1);
+  teil(5, [m, l], { dach: 1, warte: 1.0, fall: 3 });
+}
+
+// ───────────────────────── Bemaßung ─────────────────────────
+/* v = in welchen Ansichten sichtbar (3 frei, t Grundriss, s Süd, w West), p = ab welcher Bauphase,
+   a/b = Messpunkte, o = Versatz der Maßlinie, k = Lage des Schilds auf der Linie (0 bis 1, ks auf schmalen Schirmen). Bei Platzmangel gewinnt, was weiter oben steht.
+   t = Text (sonst wird der Wert aus a und b berechnet) */
+const u = -BOHLE.h, yR = dachRechts(0, DACH_R.z1), yH = dachLinks(0, LINKS.z0), zahl = n => String(Math.round(n * 10) / 10).replace('.', ',') + ' cm';
+const MASSE = [
+  { v: '3t', p: 1, k: .27, ks: .5, a: [-21, u, 15], b: [21, u, 15], o: [0, 0, 7.6], t: '42 cm Bohle' },
+  { v: '3t', p: 1, a: [21, u, -15], b: [21, u, 15], o: [4.6, 0, 0] },
+  { v: '3', p: 4, d: 0, k: .56, a: [-20, u, 15.2], b: [20, u, 15.2], o: [0, 0, 4.1], t: '40 cm Dach' },
+  { v: '3t', p: 2, a: [-18.5, u, 15.2], b: [1.5, u, 15.2], o: [0, 0, 1.7] },
+  { v: '3t', p: 2, a: [3, u, 15.2], b: [18, u, 15.2], o: [0, 0, 1.7] },
+  { v: '3', p: 3, a: [-18.5, 0, 9], b: [-18.5, 10, 9], o: [-3.4, 0, 1.6] },
+  { v: '3t', p: 2, a: [-21, u, -7], b: [-21, u, 9], o: [-2, 0, 0] },
+  { v: '3t', p: 2, a: [21, u, -13], b: [21, u, -1], o: [2, 0, 0] },
+  { v: '3t', p: 5, a: [21, u, -1], b: [21, u, 7], o: [2, 0, 0] },
+  { v: 't', p: 4, d: 0, a: [-20, u, -15], b: [20, u, -15], o: [0, 0, -2.6], t: '40 cm Dach' },
+  { v: '3', p: 4, d: 0, a: [20, 0, -9], b: [20, HMAX, -9], o: [2.6, 0, 0] },
+  { v: '3', p: 5, a: [18, 0, 7], b: [18, TERR.h, 7], o: [1.6, 0, .6] },
+  { v: 's', p: 1, a: [-21, u, 15], b: [21, u, 15], o: [0, -5.5, 0], t: '42 cm Bohle' },
+  { v: 's', p: 2, a: [-18.5, u, 15.2], b: [1.5, u, 15.2], o: [0, -1.9, 0] },
+  { v: 's', p: 2, a: [3, u, 15.2], b: [18, u, 15.2], o: [0, -1.9, 0] },
+  { v: 's', p: 4, d: 1, a: [-20, 20.4, 12], b: [20, 20.4, 12], o: [0, 1.2, 0], t: '40 cm Dach' },
+  { v: 's', p: 3, a: [-18.5, 0, 12], b: [-18.5, 10, 12], o: [-4.4, 0, 0] },
+  { v: 's', p: 4, d: 0, a: [20, 0, 12], b: [20, HMAX, 12], o: [5, 0, 0] },
+  { v: 's', p: 5, a: [18, 0, 12], b: [18, TERR.h, 12], o: [4, 0, 0] },
+  { v: 's', p: 3, m: [-12.5, 8.6, 12], t: '5 × 3 cm' },
+  { v: 's', p: 3, m: [-3.5, 8.6, 12], t: '4 × 7 cm' },
+  { v: 's', p: 3, m: [12.5, 7.5, 12], t: '5 × 5 cm' },
+  // d: 1 = Maß wandert mit dem abgehobenen Dach, d: 0 = Maß verschwindet dann
+  { v: 'w', p: 1, a: [-21.2, u, -15], b: [-21.2, u, 15], o: [0, -4.4, 0], t: '30 cm Bohle' },
+  { v: 'w', p: 2, a: [-21.2, u, -7], b: [-21.2, u, 9], o: [0, -1.9, 0] },
+  { v: 'w', p: 3, a: [-21.2, 0, 9], b: [-21.2, 10, 9], o: [0, 0, 4.2] },
+  { v: 'w', p: 3, a: [-21.2, 0, -7], b: [-21.2, yH, -7], o: [0, 0, -3] },
+  { v: 'w', p: 4, d: 0, a: [-21.2, 0, -14.6], b: [-21.2, HMAX, -14.6], o: [0, 0, -3] },
+  { v: 'w', p: 4, d: 1, w: 12, m: [-20.6, dachLinks(0, DACH_L.z0), DACH_L.z0], r: 11, s: 1 },
+  { v: 'w', p: 4, d: 1, w: 20, m: [1, yR, DACH_R.z1], r: 11, s: -1 },
+  { v: '3', p: 4, d: 0, w: 20, m: [20.4, yR, DACH_R.z1], r: 11, s: -1 }
+];
+const schmal = () => buehne.clientWidth < 520;
+const massGruppe = new T.Group(); szene.add(massGruppe);
+let massListe = [];
+function stab(G, a, b, r) {
+  const t = vek().subVectors(b, a); if (t.lengthSq() < 1e-6) return; t.normalize(); const q = vek().crossVectors(Math.abs(t.y) > .9 ? LX : HOCH, t).normalize().multiplyScalar(r), w = vek().crossVectors(t, q), v0 = G.len;
+  for (const p of [a, b]) for (const [i, j] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) G.v(p.x + q.x * i + w.x * j, p.y + q.y * i + w.y * j, p.z + q.z * i + w.z * j, 0, 1, 0, 0, 0, [1, 1, 1]);
+  for (let k = 0; k < 4; k++) { const n = (k + 1) % 4; G.quad(v0 + k, v0 + n, v0 + 4 + n, v0 + 4 + k); }
+}
+function schild(text, blau) {
+  const c = document.createElement('canvas'), x = c.getContext('2d'), f = '600 44px "Barlow Semi Condensed","DIN Condensed","Arial Narrow",sans-serif'; x.font = f;
+  const b = Math.ceil(x.measureText(text).width) + 36; c.width = b; c.height = 64; x.font = f;
+  x.fillStyle = blau ? '#12385f' : '#fffdf9'; x.beginPath(); x.moveTo(8, 0); x.arcTo(b, 0, b, 64, 8); x.arcTo(b, 64, 0, 64, 8); x.arcTo(0, 64, 0, 0, 8); x.arcTo(0, 0, b, 0, 8); x.fill();
+  x.fillStyle = blau ? '#ffffff' : '#a8231a'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, b / 2, 34);
+  const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = aniso;
+  const s = new T.Sprite(new T.SpriteMaterial({ map: t, sizeAttenuation: false, toneMapped: false, transparent: true })); s.userData.v = b / 64; s.renderOrder = 5; return s;
+}
+function baueMasse() {
+  massListe.forEach(m => m.g.traverse(o => { o.geometry && !o.isSprite && o.geometry.dispose(); if (o.isSprite) { o.material.map.dispose(); o.material.dispose(); } })); massGruppe.clear(); massListe = [];
+  const blau = buehne.classList.contains('blau'), dicke = Math.min(.12, Math.max(.035, .8 * 52 / buehne.clientWidth)), mat = new T.MeshBasicMaterial({ color: new T.Color(blau ? 0xffffff : 0xa8231a).convertSRGBToLinear(), side: T.DoubleSide, toneMapped: false, transparent: true, depthWrite: false });
+  for (const d of MASSE) {
+    const g = new T.Group(), G = new Geo(), r = d.v === 'w' ? dicke * .65 : dicke; let ort, text = d.t;
+    if (d.w) { // Winkel: Waagerechte, Bogen, Gradzahl
+      const m = vek(...d.m), w = d.w * GRAD, p = a => vek(m.x, m.y + Math.sin(a) * d.r, m.z + Math.cos(a) * d.r * d.s);
+      stab(G, m, vek(m.x, m.y, m.z + (d.r + 1.2) * d.s), r); for (let i = 0; i < 10; i++) stab(G, p(w * i / 10), p(w * (i + 1) / 10), r);
+      ort = p(w * .5); ort.z -= 2.4 * d.s; ort.y -= Math.tan(w / 2) * 1.1; ort.x += d.m[0] > 5 ? .3 : -.3; text = d.w + '°';
+    } else if (d.a) {
+      const a = vek(...d.a), b = vek(...d.b), o = vek(...d.o), A = a.clone().add(o), B = b.clone().add(o), on = o.clone().normalize(), t = vek().subVectors(b, a).normalize(), q = t.clone().add(on).normalize().multiplyScalar(.55);
+      stab(G, a.clone().addScaledVector(on, .25), A.clone().addScaledVector(on, .55), r * .7); stab(G, b.clone().addScaledVector(on, .25), B.clone().addScaledVector(on, .55), r * .7);
+      stab(G, A, B, r); for (const e of [A, B]) stab(G, e.clone().sub(q), e.clone().add(q), r * 1.7);
+      ort = A.clone().lerp(B, (schmal() && d.ks) || d.k || .5); text = text || zahl(a.distanceTo(b));
+    } else ort = vek(...d.m);
+    if (G.len) { const l = new T.Mesh(G.mesh(mat).geometry, mat); l.renderOrder = 4; g.add(l); }
+    const s = schild(text, blau); s.userData.ort = ort; g.add(s); massGruppe.add(g); massListe.push({ g, s, d });
+  }
+}
+
+// ───────────────────────── Kamera ─────────────────────────
+const kamera = new T.PerspectiveCamera(30, 1, 1, 400);
+const KANT = [[-21, 0], [21, 0]].flatMap(([x]) => [[x, u, 15], [x, u, -15], [x, 0, 15], [x, 0, -15]]).concat([[1.4, 18.3, -9], [20, 18.3, -9], [20, 11.5, 8.8], [-20, 11, 10.8], [-20, 7, -8.5]]);
+const KANT_M = { frei: [[-21, u, 23], [21, u, 23], [26, u, 15], [26, u, -15]], oben: [[-23.8, 0, 23.4], [26.6, 0, -18.4]], sued: [[-25, -8.4, 0], [27, 22.6, 0]], west: [[0, -7.4, -19], [0, 19.6, 15]] };
+const BLICK = { frei: { th: .52, ph: 1.15, fov: 30 }, oben: { th: 0, ph: 1e-4, fov: 5 }, sued: { th: 0, ph: Math.PI / 2, fov: 5 }, west: { th: -Math.PI / 2, ph: Math.PI / 2, fov: 5 } };
+const strg = new T.OrbitControls(kamera, renderer.domElement);
+Object.assign(strg, { enableDamping: !ruhig, dampingFactor: .09, maxPolarAngle: Math.PI / 2, screenSpacePanning: true, rotateSpeed: .8 });
+
+const Z = { ansicht: 'frei', phase: 5, masse: false, dach: false, blau: false }; // Zustand der Seite
+let bewegt = false, flug = null, dirty = true, schatten = true, hub = 0, fovZiel = 30, spielt = 0;
+const tan = f => Math.tan(f * GRAD / 2), richtung = (th, ph) => vek(Math.sin(ph) * Math.sin(th), Math.cos(ph), Math.sin(ph) * Math.cos(th));
+
+// Bildausschnitt: Mitte und Größe so, dass alle Kantenpunkte ins Bild passen
+function ausschnitt(name, th, ph) {
+  const b = BLICK[name], vor = richtung(th, ph), rechts = vek(Math.cos(th), 0, -Math.sin(th)), hoch = vek().crossVectors(vor, rechts), asp = kamera.aspect, k = tan(b.fov);
+  const lift = Z.dach && Z.phase > 3 && name !== 'oben' && ph > .9 ? 13 : 0, pts = KANT.map(([x, y, z]) => vek(x, y > 1 ? y + lift : y, z)).concat(Z.masse ? KANT_M[name].map(([x, y, z]) => vek(x, y > 15 ? y + lift : y, z)) : []);
+  const ziel = vek(0, 7, 0); let d = 100;
+  for (let it = 0; it < 14; it++) { let l = 1e9, r = -1e9, o = -1e9, un = 1e9;
+    for (const p of pts) { const q = p.clone().sub(ziel), t = d - q.dot(vor), X = q.dot(rechts) / t, Y = q.dot(hoch) / t; l = Math.min(l, X); r = Math.max(r, X); o = Math.max(o, Y); un = Math.min(un, Y); }
+    ziel.addScaledVector(rechts, (l + r) / 2 * d).addScaledVector(hoch, (o + un) / 2 * d);
+    const px = 22 / buehne.clientWidth, py = 44 / buehne.clientHeight; d *= mix(1, Math.max((r - l) / 2 / (k * asp * (1 - 2 * px)), (o - un) / 2 / (k * (1 - 2 * py))), .85); }
+  return { ziel, g: d * k };
+}
+function schwenk(name, sofort, ph) {
+  const b = BLICK[name], neu = Z.ansicht !== name; Z.ansicht = name; bewegt = false; fovZiel = b.fov; ph = ph || (name === 'frei' && Z.dach && Z.phase > 3 ? .66 : b.ph);
+  const a = ausschnitt(name, b.th, ph), s = new T.Spherical().setFromVector3(kamera.position.clone().sub(strg.target));
+  let dth = b.th - s.theta; dth = um(dth + Math.PI, 2 * Math.PI) - Math.PI;
+  flug = { t: 0, d: sofort || ruhig ? 0 : 1, v: { th: s.theta, ph: s.phi, g: s.radius * tan(kamera.fov), fov: kamera.fov, z: strg.target.clone() }, n: { th: s.theta + dth, ph, g: a.g, fov: b.fov, z: a.ziel } };
+  zeige(); return neu;
+}
+function setzeKamera(th, ph, g, fov, ziel) { kamera.fov = fov; strg.target.copy(ziel); kamera.position.copy(ziel).addScaledVector(richtung(th, ph), g / tan(fov)); }
+strg.addEventListener('start', () => { if (flug) { flug = null; fovZiel = kamera.fov > 15 ? 30 : BLICK[Z.ansicht].fov; } });
+strg.addEventListener('change', () => { dirty = true; });
+
+function groesse() {
+  const b = buehne.clientWidth, h = buehne.clientHeight; if (!b || !h) return;
+  renderer.setSize(b, h, false); kamera.aspect = b / h; baueMasse(); if (!bewegt) schwenk(Z.ansicht, true); dirty = true; zeige();
+}
+
+// ───────────────────────── Bedienung ─────────────────────────
+$('stufen').innerHTML = PHASEN.map((p, i) => `<button type="button" data-p="${i + 1}">${p[0]}</button>`).join('');
+const KURZ = { 3: 'frei', t: 'oben', s: 'sued', w: 'west' };
+const zeigt = m => Z.masse && Z.phase >= m.p && !(m.d === 0 && Z.dach && Z.phase > 3) && [...m.v].some(k => KURZ[k] === Z.ansicht);
+function zeige() {
+  document.querySelectorAll('#ansichten button').forEach(b => b.setAttribute('aria-pressed', b.dataset.a === Z.ansicht));
+  const p = PHASEN[Z.phase - 1]; $('phase').value = Z.phase; $('phase').style.setProperty('--n', Z.phase); $('phase').setAttribute('aria-valuetext', `Phase ${Z.phase}: ${p[1]}`);
+  document.querySelectorAll('#stufen button').forEach((b, i) => i + 1 === Z.phase ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
+  const tx = $('text'), titel = `${Z.phase}. ${p[1]}`; if (tx.dataset.t !== titel) { tx.dataset.t = titel; const b = document.createElement('b'); b.textContent = titel; tx.replaceChildren(b, p[2]); }
+  $('masse').setAttribute('aria-pressed', Z.masse); $('masse').textContent = Z.masse ? 'Maße ausblenden' : 'Maße zeigen';
+  const d = $('dach'); d.disabled = Z.phase < 4; d.setAttribute('aria-pressed', Z.dach && Z.phase > 3); d.textContent = Z.phase < 4 ? 'Dach ab Phase 4' : Z.dach ? 'Dach aufsetzen' : 'Dach abnehmen';
+  $('grund').setAttribute('aria-pressed', Z.blau); $('abspielen').textContent = spielt ? 'Anhalten' : 'Aufbau abspielen';
+  dirty = true;
+}
+function setzePhase(n, sofort) { Z.phase = Math.min(5, Math.max(1, n)); schatten = true; for (const t of teile) { t.t = 0; if (sofort || ruhig) t.k = t.phase <= Z.phase ? 1 : 0; } zeige(); }
+const halt = () => { clearInterval(spielt); spielt = 0; zeige(); };
+$('ansichten').onclick = e => { const b = e.target.closest('button'); if (b) schwenk(b.dataset.a); };
+$('stufen').onclick = e => { const b = e.target.closest('button'); if (b) { halt(); setzePhase(+b.dataset.p); } };
+$('phase').oninput = e => { const n = +e.target.value; halt(); setzePhase(n); }; // Wert zuerst lesen: halt() setzt den Regler zurück
+$('abspielen').onclick = () => { if (spielt) return halt(); if (Z.dach) { Z.dach = false; if (!bewegt) schwenk(Z.ansicht); } setzePhase(1); spielt = setInterval(() => { setzePhase(Z.phase + 1); if (Z.phase === 5) halt(); }, 2600); zeige(); };
+$('masse').onclick = () => { Z.masse = !Z.masse; bewegt ? zeige() : schwenk(Z.ansicht); };
+$('dach').onclick = () => { Z.dach = !Z.dach; if (Z.ansicht === 'frei' || !bewegt) schwenk(Z.ansicht); else zeige(); };
+$('grund').onclick = () => { Z.blau = !Z.blau; buehne.classList.toggle('blau', Z.blau); baueMasse(); zeige(); };
+
+// ───────────────────────── Bildschleife: zeichnet nur, wenn sich etwas ändert ─────────────────────────
+const weich = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, aus = t => 1 - Math.pow(1 - t, 3), dv = vek();
+let zuletzt = 0;
+function bild(jetzt) {
+  requestAnimationFrame(bild);
+  const dt = Math.min(.1, (jetzt - zuletzt) / 1000); zuletzt = jetzt;
+  if (flug) { flug.t = flug.d ? Math.min(1, flug.t + dt / flug.d) : 1; const k = weich(flug.t), { v, n } = flug; // Fluchtpunkt-Zoom: Bildgröße bleibt beim Wechsel der Brennweite erhalten
+    const f = 2 * Math.atan(mix(tan(v.fov), tan(n.fov), k)) / GRAD; setzeKamera(mix(v.th, n.th, k), mix(v.ph, n.ph, k), mix(v.g, n.g, k), f, v.z.clone().lerp(n.z, k)); if (flug.t >= 1) flug = null; dirty = true; }
+  else {
+    if (Z.ansicht !== 'frei') { const b = BLICK[Z.ansicht]; dv.subVectors(kamera.position, strg.target).normalize(); if (dv.angleTo(richtung(b.th, b.ph)) > .03) { Z.ansicht = 'frei'; bewegt = true; fovZiel = 30; zeige(); } }
+    if (Math.abs(kamera.fov - fovZiel) > .05) { const g = kamera.position.distanceTo(strg.target) * tan(kamera.fov); kamera.fov += (fovZiel - kamera.fov) * Math.min(1, dt * 7); dv.subVectors(kamera.position, strg.target).setLength(g / tan(kamera.fov)); kamera.position.copy(strg.target).add(dv); dirty = true; }
+  }
+  const kt = tan(kamera.fov), dist = kamera.position.distanceTo(strg.target);
+  strg.minDistance = flug ? 0 : 4 / kt; strg.maxDistance = flug ? Infinity : 62 / kt; strg.update();
+  // Bauteile einsetzen oder wegnehmen
+  const hz = Z.dach && Z.phase > 3 ? 1 : 0; if (hub !== hz) { hub = ruhig ? hz : hub + Math.sign(hz - hub) * Math.min(Math.abs(hz - hub), dt / .9); dirty = schatten = true; }
+  for (const t of teile) { const z = t.phase <= Z.phase ? 1 : 0;
+    if (t.k !== z) { t.t += dt; if (z ? t.t > t.warte * (ruhig ? 0 : 1) : true) t.k = ruhig ? z : z ? Math.min(1, t.k + dt / .5) : Math.max(0, t.k - dt / .22); dirty = schatten = true; }
+    t.g.visible = t.k > 0; const y0 = t.y0 ??= t.g.position.y; t.g.position.y = y0 + (1 - aus(t.k)) * t.fall + (t.dach ? weich(hub) * 13 : 0); }
+  if (!dirty) return; dirty = false;
+  // Abgehobenes Dach verblasst, sobald man von oben in die Räume schaut
+  const steil = Math.asin(Math.min(1, (kamera.position.y - strg.target.y) / dist)), sicht = 1 - weich(hub) * stufe(.58, .82, steil);
+  for (const k in D) { D[k].opacity = sicht; D[k].visible = sicht > .01; }
+  for (const t of teile) if (t.dach) t.g.traverse(o => { if (o.isMesh) o.castShadow = hub < .25; });
+  const sh = schmal() ? 19 : 24, bw = buehne.clientWidth, bh = buehne.clientHeight, belegt = [];
+  kamera.near = Math.max(.5, dist - 95); kamera.far = dist + 260; kamera.updateProjectionMatrix(); kamera.updateMatrixWorld();
+  for (const { s, g, d: m } of massListe) { if (m.d) g.position.y = weich(hub) * 13; const h = sh / bh * 2 * kt; s.scale.set(h * s.userData.v, h, 1); g.visible = zeigt(m); if (!g.visible) continue;
+    s.position.copy(s.userData.ort); g.updateMatrixWorld(); dv.setFromMatrixPosition(s.matrixWorld); // Schild etwas zur Kamera ziehen, damit Nachbarteile es nicht anschneiden
+    s.position.add(vek().subVectors(kamera.position, dv).setLength(Z.ansicht === 'frei' ? 6 : 60)); dv.project(kamera); // Schilder, die sich im Bild überdecken würden, weglassen
+    const x = dv.x * bw / 2, y = dv.y * bh / 2, w = sh * s.userData.v / 2 + 2; if (belegt.some(b => Math.abs(b[0] - x) < b[2] + w && Math.abs(b[1] - y) < sh + 2)) g.visible = false; else belegt.push([x, y, w]); }
+  renderer.shadowMap.needsUpdate = schatten; schatten = false;
+  renderer.render(szene, kamera);
+}
+strg.addEventListener('end', () => { bewegt = true; $('hinweis').hidden = true; });
+renderer.domElement.addEventListener('wheel', () => { bewegt = true; if (flug) flug = null; }, { passive: true });
+renderer.domElement.setAttribute('role', 'img');
+renderer.domElement.setAttribute('aria-label', 'Drehbares 3D-Modell: links ein Blockhaus aus waagerechten Ästen mit Pultdach, rechts ein höherer Bau aus senkrechten Ästen mit Rindendach und Terrasse.');
+
+const los = d => { // nach einem Seiten-Update dort weitermachen, wo man war
+  if (d && d.phase) { Object.assign(Z, d); buehne.classList.toggle('blau', !!Z.blau); }
+  buehne.prepend(renderer.domElement); kamera.position.set(30, 30, 60); setzePhase(Z.phase, true); groesse(); $('laden').remove();
+  const ro = new ResizeObserver(groesse); ro.observe(buehne); requestAnimationFrame(bild);
+  if (document.fonts) document.fonts.load('600 44px "Barlow Semi Condensed"').then(() => { baueMasse(); zeige(); }, () => {});
+};
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({ ...Z }));
+hot && hot.ready ? hot.ready(los) : los(hot && hot.data);
+}
+}
+</script>
+</body>
+</html>
