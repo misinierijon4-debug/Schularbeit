@@ -108,8 +108,8 @@ def finish(img, f=0, exposure=0.0, grade=None, grain=.006, vig=.22, bl=.05, thr=
     if grade:                                            # (Schatten-, Lichter-Tint) in linear
         sh, hi = np.array(grade[0], np.float32), np.array(grade[1], np.float32); L = img.mean(-1, keepdims=True); k = L / (L + .18); img = img * (sh * (1 - k) + hi * k)
     y, x = np.mgrid[0:h, 0:w].astype(np.float32); r2 = ((x / w - .5) ** 2 + ((y / h - .5) * h / w) ** 2) * 4; img = img * (1 - vig * np.clip(r2, 0, 1.4) ** 1.2)[..., None]
-    o = agx(img, look, exposure); m = o.mean(-1, keepdims=True); o = np.clip(m + (o - m) * sat, 0, 1)
-    d = np.clip(o[..., 0] - o[..., 2], 0, 1); k = np.clip((o[..., 0] - o[..., 1]) * 9 + .15, 0, 1) * np.clip(d * 6, 0, 1); o = np.stack([o[..., 0], o[..., 1] - .12 * amber * d * k, np.clip(o[..., 2] - amber * d * k, 0, 1)], -1)      # Bernstein statt Pfirsich: AgX entsaettigt warme Lichter zu stark
+    o = agx(img, look, exposure); m = o.mean(-1, keepdims=True).astype(np.float32); c = (o - m).astype(np.float32); c = np.stack([_guided(c[..., q], c[..., q], 7, 4e-4) for q in range(3)], -1); o = np.clip(m + c * sat, 0, 1)      # nur Farbrauschen glaetten, Helligkeit unberuehrt
+    d = np.clip(o[..., 0] - o[..., 2], 0, 1); k = np.clip((o[..., 0] - o[..., 1]) * 9 + .15, 0, 1) * np.clip(d * 6, 0, 1); q = np.clip(_guided((d * k).astype(np.float32), m[..., 0].astype(np.float32), 7, 3e-4), 0, 1); o = np.stack([o[..., 0], o[..., 1] - .12 * amber * q, np.clip(o[..., 2] - amber * q, 0, 1)], -1)      # Bernstein statt Pfirsich: AgX entsaettigt warme Lichter zu stark
     o = o + con * (o - .36) * 4 * o * (1 - o); o = np.clip(o, 0, 1)                                              # sanfte S-Kurve
     if grain:
         g = np.random.RandomState(1000 + f).normal(0, 1, (h, w)).astype(np.float32); g = cv2.GaussianBlur(g, (0, 0), .7 * max(w / 1920, .5)) * 1.7; Lm = o.mean(-1); o = o + (g * grain * (.35 + 1.2 * Lm * (1 - Lm) * 2))[..., None]

@@ -5,6 +5,7 @@ import numpy as np
 import cv2
 from .kit import *
 from .layout import *
+from .post import _guided as guided
 
 NC, NS = 900, 560
 
@@ -100,5 +101,5 @@ def splat(img, d, puffs, M, lens, light, amb, NZ, dof=(1e9, 1e9)):
         n = NZ.shape[0]; nn = NZ[((u * 9 + q * 90) % n).astype(int), ((v * 9 + q * 55) % n).astype(int), int(q * n) % n, 0] * .6 + NZ[((u * 20 + q * 30) % n).astype(int), ((v * 20 + q * 70) % n).astype(int), int(q * 77) % n, 1] * .5; g = cv2.GaussianBlur((g * np.clip(nn * 1.9 - .30, 0, 1.4)).astype(np.float32), (0, 0), max(.6, 2.2)) * a
         if st > 1: g = cv2.resize(g, (x1 - x0, y1 - y0), interpolation=cv2.INTER_CUBIC)
         dd = d[y0:y1, x0:x1]; dist = np.linalg.norm(c); coc = f * lens * 5e-4 / dof[1] * abs(1 / dof[0] - 1 / dist); pad = int(min(coc * 2, 60)) + 1      # Verdeckung mit derselben Unschaerfe wie die Kante im Bild
-        Y0, X0_ = max(0, y0 - pad), max(0, x0 - pad); mk = np.clip((d[Y0:y1 + pad, X0_:x1 + pad] - dist + r * .5) / r, 0, 1).astype(np.float32); mk = cv2.GaussianBlur(mk, (0, 0), max(.8, coc * .55))[y0 - Y0:y0 - Y0 + dd.shape[0], x0 - X0_:x0 - X0_ + dd.shape[1]]; g = np.clip(g * mk, 0, .9)[..., None]; D2 = float(((lp - p) ** 2).sum()) + .30; col = np.asarray(lc) / (4 * math.pi * D2) * .065 + np.asarray(amb); img[y0:y1, x0:x1] = img[y0:y1, x0:x1] * (1 - g) + g * col
+        Y0, X0_ = max(0, y0 - pad), max(0, x0 - pad); mk = np.clip((d[Y0:y1 + pad, X0_:x1 + pad] - dist + r * .5) / r, 0, 1).astype(np.float32); G_ = np.log1p(np.clip(img[Y0:y1 + pad, X0_:x1 + pad].mean(-1), 0, None) * 4).astype(np.float32); mk = np.clip(guided(cv2.medianBlur(mk, 5), G_, 5, 1e-3), 0, 1); mk = cv2.GaussianBlur(mk, (0, 0), max(2.0, coc * .55))[y0 - Y0:y0 - Y0 + dd.shape[0], x0 - X0_:x0 - X0_ + dd.shape[1]]; g = np.clip(g * mk, 0, .9)[..., None]; D2 = float(((lp - p) ** 2).sum()) + .30; col = np.asarray(lc) / (4 * math.pi * D2) * .065 + np.asarray(amb); img[y0:y1, x0:x1] = img[y0:y1, x0:x1] * (1 - g) + g * col
     return img

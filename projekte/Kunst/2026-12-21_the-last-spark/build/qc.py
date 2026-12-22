@@ -27,6 +27,13 @@ for n in SH:
                 if q is None: continue
                 d = np.linalg.norm(W[n][i][part + sd][:3, 3] - q[:3, 3]); (m, wo) = (d, f"{sd} Bild {i - 1}") if d > m else (m, wo)
         rep(f"{n} IK-Restabstand {part}", m, .06 if part == "hand" else .02, "u", wo)
+# 2b Kolben: Zylinder (.067), Zwischenstufe (.066, nur Arm) und Stange (.071) muessen sich immer ueberdecken
+for n in SH:
+    for k, nm, mx in (("ap", "Armkolben", .067 + .066 + .071), ("lp", "Beinkolben", .0665 + .071)):
+        d = np.array([[np.linalg.norm(w[k + "B" + sd][:3, 3] - w[k + "R" + sd][:3, 3]) for sd in "LR"] for w in W[n]]); j = int(np.argmax(d.max(1))); e = d.max()
+        if k == "ap": z = max(0, e - .128); ueb = min(.067 - (.005 + z), .066 + z - (e - .071))
+        else: ueb = mx - e
+        rep(f"{n} {nm}: fehlende Ueberdeckung", max(0.0, .001 - ueb), 0.0, "u", f"Laenge {e:.3f}, Ueberdeckung {ueb:.3f}, Bild {j - 1}")
 # 3 Kugel gegen Roboter: Eindringtiefe
 P = robot.build(); V = {}
 for k, g in P.items(): v = g.verts(); V[k] = v[np.random.RandomState(0).permutation(len(v))[:900]]

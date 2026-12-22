@@ -31,6 +31,8 @@ def state(sh, j):
     d["flare"] = 9000 * k(8.0, 9.6) if sh.name == "s6" else 0.0
     d["orbv"] = 1 - .72 * k(-.05, .5); d["exp"] -= .35 * k(-.02, .4) * (sh.name == "s4"); d["orb"] = mixv(d["orb"], AWAKE["orb"], kr)
     if sh.name == "s5": d["orb"] *= 1 - .75 * k(1.5, 3.0)            # Kugel tritt hinter die Sonne zurueck
+    if sh.name == "s3": q = float(np.clip((j - 40) / 80, 0, 1)); d["exp"] += .40 * (1 - q * q * (3 - 2 * q))                 # Blende: Auftakt der langen Einstellung etwas offener
+    d["shaft"] = .65 * (1 - k(1.5, 2.3)) if sh.name == "s5" else 0.0  # Lichtkeil aus dem Riss gedaempft, bis die Iris aufgeht
     return d
 
 

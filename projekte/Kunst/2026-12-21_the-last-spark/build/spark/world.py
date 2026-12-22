@@ -198,9 +198,12 @@ def flora():
         s = r.uniform(.10, .24); mossbed(g, x, y, FLOOR, s * 1.5, s * .55, int(900 * s / .15), (.015, .045), seed=100 + i, bump=.03)
         if r.rand() < .33: fern(g, (x, -.74, FLOOR + .01), 6, r.uniform(.22, .38), 50 + i)
     for x in (-22.6, -20.2, -15.3, -13.2, -4.9, -2.6):        # haengende Ranken am Steg
+        q_ = rs.get_state(); mossbed(g, x, .80, FLOOR + .012, .36, .10, 1500, (.012, .035), seed=int(-x * 10), bump=.022); rs.set_state(q_)      # Zufallsfolge der uebrigen Welt bleibt gleich
         for k in range(5):
             X = x + r.normal(0, .18); L = r.uniform(.5, 1.7); t = np.linspace(0, 1, 12)
-            P = np.stack([X + .05 * np.sin(5 * t + k), .93 + .03 * np.cos(4 * t) + 0 * t, FLOOR - .02 - L * t], 1); tube(g, P, .005, "stem", None, 5)
+            P = np.stack([X + .05 * np.sin(5 * t + k), .958 + .012 * np.cos(4 * t) + 0 * t, FLOOR - .045 - L * t], 1); x0 = P[0, 0]
+            crest = catmull([(x0 - .10, .70, FLOOR + .008), (x0 - .06, .79, FLOOR + .034), (x0 - .02, .885, FLOOR + .036), (x0, .95, FLOOR + .008), P[0], P[1]], 4)[:-4]; tube(g, np.concatenate([crest[:-1], P]), .005, "stem", None, 5)       # waechst aus dem Polster ueber die Traegerkante
+            for c_ in crest[3:-2:4]: robot.leaf_mesh(g, .045 + .02 * (k % 2), .032, "fern", T(*c_) @ R("z", 1.7 * k + 9 * c_[1]) @ R("x", .9), .2, 5)
             for j in range(1, 12):
                 for q in range(2): robot.leaf_mesh(g, r.uniform(.035, .07), .032, "fern", T(*P[j]) @ R("z", r.rand() * TAU) @ R("x", r.uniform(1.2, 2.3)), .2, 5)
     return g

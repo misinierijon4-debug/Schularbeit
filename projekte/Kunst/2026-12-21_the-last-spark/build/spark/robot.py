@@ -221,6 +221,7 @@ def build(detail=1, mats=None, titan=False):
         # Kolben
         for q, w_ in (("up", "uarm"), ("lo", "farm")): pass
         g = P["apB" + sd] = Mesh(); cyl(g, .0085, .058, DK, T(0, 0, .034), 16, .002); cyl(g, .0100, .010, BR, T(0, 0, .062), 16, .002); sphere(g, .008, ST, None, 12, 8)
+        g = P["apM" + sd] = Mesh(); cyl(g, .0069, .058, ST, T(0, 0, .034), 16, .001); cyl(g, .0080, .007, BR, T(0, 0, .0625), 16, .001)      # Zwischenstufe des Teleskopzylinders
         g = P["apR" + sd] = Mesh(); cyl(g, .0050, .070, m_["CH"], T(0, 0, .036), 12, .001); sphere(g, .008, ST, None, 12, 8)
 
         g = P["hand" + sd] = Mesh()
@@ -403,6 +404,7 @@ def solve(p, stand=None):
         O["uarm" + sd], O["farm" + sd], O["hand" + sd] = U, Fm, W
         a = (U @ np.array([0, -.034, -.052, 1]))[:3]; b = (Fm @ np.array([0, -.040, -.060, 1]))[:3]; ref = U[:3, 0]
         O["apB" + sd] = aim(a, b, ref); O["apR" + sd] = aim(b, a, ref)
+        O["apM" + sd] = O["apB" + sd] @ T(0, 0, max(0.0, float(np.linalg.norm(b - a)) - .128))        # faehrt erst aus, wenn die Stange am Anschlag ist
         c = q["curl" + sd]
         for k_, x, sp in (("f1", -.017, -.10), ("f2", .017, .10)):
             a_ = W @ T(x, 0, -.056) @ R("y", sp * (1 - c) * 1.6) @ R("x", -(.05 + 1.15 * c)); O[k_ + "a" + sd] = a_

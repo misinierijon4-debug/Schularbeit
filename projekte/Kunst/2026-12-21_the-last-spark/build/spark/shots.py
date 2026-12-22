@@ -137,7 +137,7 @@ def s3(Ofix=None, it=0):
     v = np.gradient(pos, 1 / FPS, axis=0); a = smooth(np.gradient(smooth(v, 1.5), 1 / FPS, axis=0), 1.5); gr = ((t < tJ) | ((t > tL) & (t < tD))).astype(float)
     A.pitch = smooth(gr * (np.clip(np.arctan(a[:, 0] / G) * .75, -.42, .34) + .21 * np.clip(v[:, 0] / 2.7, 0, 1.2)), .8)
     _g = np.array([np.interp(tG, Ts, Pc[:, -1, k]) for k in range(3)]); _b = np.array([np.interp(tG + .02, Ts[~np.isnan(Bd[:, 0])], Bd[~np.isnan(Bd[:, 0]), k]) for k in range(3)]); _a = norm(_g - _b); PG = math.atan2(_a[0], _a[2]) * .9 - .10
-    A.pitch += K(t, (0, .05), (.62, -.12), (.85, -.10), (1.12, .22), (1.4, .10), (1.7, 0), (5.45, 0), (5.70, -.30), (5.86, -.36), (6.05, -.20), (6.35, .02), (6.5, .14), (6.8, 0), (7.22, 0), (7.36, .26), (7.46, -.16), (7.56, .12), (7.70, .30), (tJ, .22), (tJ + .10, .10), (tG, PG), (12.5, PG)) * (t < tG)
+    A.pitch += K(t, (0, .05), (.62, -.12), (.85, -.10), (1.12, .22), (1.4, .10), (1.7, 0), (5.45, 0), (5.70, -.30), (5.86, -.36), (6.05, -.20), (6.35, .02), (6.5, .14), (6.8, 0), (7.20, 0), (7.36, .24), (7.53, -.15), (7.71, .30), (tJ, .24), (tJ + .10, .10), (tG, PG), (12.5, PG)) * (t < tG)
     # Haengen an der Kette: Koerperachse folgt dem Doppelpendel
     for i, tt in enumerate(t):
         if tG <= tt < tR:
@@ -145,21 +145,23 @@ def s3(Ofix=None, it=0):
         elif tR <= tt < tL: u = (tt - tR) / (tL - tR); A.pitch[i] = -.45 * (1 - u) + .10 * u
     A.pitch += K(t, (tL - .001, 0), (tL + .08, .30), (tL + .26, .16), (tL + .4, 0), (tD - .18, .05), (tD, .42), (tD + .14, 1.02), (tS, 1.42), (tS + .2, 1.60), (tS + .48, 1.55), (11.12, 1.12), (11.3, 1.06), (12.5, 1.04)) * (t >= tL)
     A.sp[:, 0] = K(t, (0, .05), (.7, -.10), (1.12, .24), (1.5, .08), (5.4, .05), (5.72, -.16), (6.0, .10), (6.3, .0), (7.36, .20), (7.5, -.1), (7.72, .30), (tG, -.05), (8.6, .06), (tR, .22), (tL + .08, .25), (tL + .3, .06), (tD, .1), (tS, .02), (10.40, -.02), (10.48, .02), (10.64, .20), (10.8, .15), (11.2, -.12), (12.5, -.12))
-    A.sp[:, 2] = run * (swg[:, 0] - swg[:, 1]) * .17 + K(t, (tD, 0), (tC, .40), (12.5, .34)); A.roll = -sway * run * .035 + K(t, (7.3, 0), (7.38, .10), (7.48, -.13), (7.58, .09), (7.7, 0)); A.sp[:, 1] = K(t, (tG, 0), (8.35, .12), (8.7, -.08), (tR + .1, 0), (tS, 0), (tS + .3, -.10), (12.5, -.10))
+    A.sp[:, 2] = run * (swg[:, 0] - swg[:, 1]) * .17 + K(t, (tD, 0), (tC, .40), (12.5, .34)); A.roll = -sway * run * .035 + K(t, (7.24, 0), (7.38, .09), (7.54, -.10), (7.72, 0)); A.sp[:, 1] = K(t, (tG, 0), (8.35, .12), (8.7, -.08), (tR + .1, 0), (tS, 0), (tS + .3, -.10), (12.5, -.10))
     # --- Fuesse
+    last = {}
     for i, tt in enumerate(t):
         for s in (1, -1):
             y_ = A.yaw[i]; hp = pos[i] + left(y_) * s * robot.HIP[0]
             if tt < tJ: A.foot[s][i], A.toe[s][i], _ = w1.foot(tt, s)
-            elif tL <= tt < tD: A.foot[s][i], A.toe[s][i], _ = w2.foot(tt, s)
+            elif tL <= tt < tD: A.foot[s][i], A.toe[s][i], _ = w2.foot(tt, s); last[s] = A.foot[s][i][:3, 3] - hp
             else:
                 f_ = fwd(y_); up = np.array([0, 0, 1.0])
                 if tt < tG: u = (tt - tJ) / (tG - tJ); off = (-f_ * (.17 - .02 * u) - up * (.24 - .02 * u)) if s > 0 else (f_ * (.10 * u - .06) - up * (.20 - .04 * u)); pt = .75 - .3 * u
                 elif tt < tR:
                     w = (tt - tG) / (tR - tG); k = math.sin(w * math.pi * 1.0); kick = math.sin(tt * 7.5 + (0 if s > 0 else 2.2)) * .05 * (1 - w); ph = K(np.array([w]), (0, -.17), (.30, -.14), (.60, .10), (.82, .25), (1, .25))[0]
                     off = f_ * (ph + kick + (.05 if s > 0 else -.03)) - up * (.255 - .05 * k - (.04 * w if s > 0 else 0)); pt = .5 - .7 * w
+                    e = sstep(tt, tG - .02, tG + .20); off = off * e + ((-f_ * .15 - up * .22) if s > 0 else (f_ * .04 - up * .16)) * (1 - e); pt = pt * e + .45 * (1 - e)        # Beine schwingen aus der Flughaltung weiter, kein Sprung beim Zugreifen
                 elif tt < tL: u = (tt - tR) / (tL - tR); tg = np.array([pL[0] + (.10 if s > 0 else -.03), pL[1] + s * .085, FLOOR + robot.ANK]); off = (f_ * .20 - up * .20) * (1 - sstep(u, .1, .95)) + (tg - hp) * sstep(u, .1, .95); off = norm(off) * min(np.linalg.norm(off), .30); pt = -.2 * (1 - u)
-                elif tt < tS: u = (tt - tD) / (tS - tD); off = -f_ * (.12 + .16 * u) - up * (.22 * (1 - u) - .03 * u) + (0, 0, .03 * s * u); pt = .5 + .9 * u
+                elif tt < tS: u = (tt - tD) / (tS - tD); off = -f_ * (.12 + .16 * u) - up * (.22 * (1 - u) - .03 * u) + (0, 0, .03 * s * u); pt = .5 + .9 * u; e = sstep(tt, tD - .05, tD + .19); off = off * e + last[s] * (1 - e)        # Absprung: Fuesse loesen sich weich aus dem letzten Schritt
                 else: u = min(1, (tt - tS) / .35); w = math.exp(-(tt - tS) * 3.2); off = -f_ * .285 + left(y_) * s * .035 + up * (-.095 + (.13 + .04 * s) * w * abs(math.sin((tt - tS) * 9 + s))); pt = 1.45
                 fp = hp + off; fp[2] = max(fp[2], FLOOR + (robot.ANK if tt < tS else .045)); A.foot[s][i] = T(*fp) @ R("z", y_) @ R("x", pt); A.toe[s][i] = .2 if tt < tS else -.15
             if tt >= tD: A.knee[s][i] = (.12 * s, -.35, -1)
@@ -182,7 +184,7 @@ def s3(Ofix=None, it=0):
     brk = K(t, (5.35, 0), (5.62, 1), (6.0, .8), (6.4, 0))
     for arm, s in ((A.armL, 1), (A.armR, -1)):
         arm[:, 0] += wm * (.9 + 1.15 * np.sin(wa + (0 if s > 0 else 2.6))) - brk * .55 - K(t, (7.48, 0), (7.68, 1.0), (tJ, .9), (tJ + .20, 0)); arm[:, 1] += wm * (.75 + .35 * np.cos(wa)) + brk * .85 + K(t, (.55, 0), (.68, .55), (.95, .35), (1.2, 0)); arm[:, 2] += -wm * .2 - brk * .1
-        arm += (smooth(arm, 1.35) - arm) * K(t, (6.85, 0), (7.05, 1), (8.0, 1), (8.2, 0))[:, None]      # Traegheit der Arme an der Kante
+        arm += (smooth(arm, 1.35) - arm) * K(t, (6.85, 0), (7.05, 1), (8.0, 1), (8.2, 0), (9.45, 0), (9.65, 1), (10.2, 1), (10.4, 0))[:, None]      # Traegheit der Arme an der Kante
     H = {"L": A.tgt["L"], "R": A.tgt["R"]}
     wl = np.maximum(K(t, (.55, 0), (.62, .8), (.80, 1.0), (1.05, 1.0), (1.3, 0)), K(t, (3.95, 0), (4.2, .85), (4.62, .85), (4.85, 0))); wr = K(t, (.55, 0), (.62, .7), (.85, .75), (1.0, 0))
     for i, tt in enumerate(t):
@@ -193,8 +195,8 @@ def s3(Ofix=None, it=0):
         elif tt < tR + .06:                                 # beide Haende an der Kette
             g = np.array([np.interp(tt, Ts, Pc[:, -1, k]) for k in range(3)]); g2 = np.array([np.interp(tt, Ts, Pc[:, -2, k]) for k in range(3)]); ax = norm(g2 - g); w = sstep(tt, tJ + .02, tG - .03) * (1 - sstep(tt, tR - .02, tR + .06))
             H["L"][i] = hand(g + ax * .035 - l_ * -.022, norm(ax * .75 - l_ * .5 + f_ * .25), norm(f_ * .3 - l_)); H["R"][i] = hand(g - ax * .055 - l_ * .022, norm(ax * .75 + l_ * .5 + f_ * .25), norm(f_ * .3 + l_)); A.tw["L"][i] = A.tw["R"][i] = w
-        elif tt >= tD - .05:
-            w = sstep(tt, tD - .05, tD + .18)
+        elif tt >= tD - .16:
+            w = sstep(tt, tD - .16, tD + .20)
             Ow = O[i] if tt >= 10.26 else np.array([-2.2, 1.14, FLOOR + .1]); app = sstep(tt, 10.24, tC); aimp = (1 - app) * (pos[i] + f_ * .62 + l_ * .12 + np.array([0, 0, .02])) + app * Ow
             sR = pos[i] + f_ * .30 - l_ * .17; aimp = (1 - app) * (pos[i] + f_ * .60 - l_ * .20 + np.array([0, 0, .02])) + app * Ow; d = norm(aimp - sR)
             under = norm(np.array([-.36, -.52, -.78])); palmv = norm(np.array([.80, .45, -.05]))
@@ -217,7 +219,7 @@ def s3(Ofix=None, it=0):
     A.curl["L"] = K(t, (0, .2), (.7, .05), (1.1, .4), (3.9, .4), (4.2, .05), (4.7, .1), (5, .4), (7.3, .1), (7.7, .3), (tG - .05, .1), (tG + .02, .95), (tR - .04, .95), (tR + .05, .2), (9.6, .5), (tD, .1), (tS, .05), (tS + .22, .70), (10.72, .70), (10.82, .05), (11.05, .35), (12, .35)); A.curl["R"] = K(t, (0, .2), (.7, .05), (1.1, .4), (5.3, .4), (5.6, .05), (6.4, .4), (7.3, .1), (7.7, .3), (tG - .05, .1), (tG + .02, .95), (tR - .04, .95), (tR + .05, .2), (9.6, .5), (tD, .1), (tC - .04, .05), (tC + .05, .52), (12, .52))
     A.finish()
     if it < 3: return s3(push_out(A.poses, O, t > 10.62, tol=.008), it + 1)      # Kugel liegt an Gesicht und Bauch an, statt einzudringen
-    fit_fingers(A.poses, O); sh.robot = A.poses; sh.act = A
+    hang(A.poses, np.where((t >= tG - .02) & (t < tR))[0]); fit_fingers(A.poses, O); sh.robot = A.poses; sh.act = A
     # --- Kamera: eine Fahrt
     mid = smooth(pos * .56 + O * .44, 9); mid[:, 1] = K(t, (0, .75), (1.6, .45), (5, .4), (9.5, .5), (10.4, .85), (12, .95)); mid[:, 2] = K(t, (0, -.02), (1.6, -.12), (2.5, -.10), (3.1, .34), (3.8, .40), (4.6, .02), (5.6, .02), (6.4, -.30), (7.3, -.22), (8.1, -.02), (9.0, -.22), (9.8, -.36), (10.45, -.62), (10.85, -.58), (11.25, -.38), (12, -.34))
     off = K(t, (0, (2.15, 1.75, .16)), (.95, (2.1, 1.95, .20)), (1.8, (1.75, 2.6, .30)), (2.7, (1.2, 3.1, .10)), (3.3, (1.05, 3.5, -.15)), (3.9, (1.2, 3.4, -.10)), (4.7, (1.75, 2.95, .20)), (5.55, (2.35, 2.45, .16)), (6.2, (2.25, 2.7, .75)), (7.2, (1.5, 3.15, 1.0)), (8.1, (1.1, 3.35, .35)), (9.0, (1.35, 3.1, .20)), (9.75, (1.75, 2.30, .10)), (10.35, (1.25, 1.95, -.02)), (10.95, (1.02, 1.86, .10)), (12, (.95, 1.80, .10)))
@@ -258,6 +260,20 @@ def fit_fingers(poses, O, tol=.002):
         base = np.array([float(p["curl" + key[-1]]) for p in poses]); on = ~np.isnan(c)
         if on.any(): x = np.where(on, c, base); q = smooth(x, 1.0); x = np.where(on, np.minimum(x, q), q); [p.__setitem__(key, float(v)) for p, v in zip(poses, x)]
         elif key.startswith("thumb"): [p.__setitem__(key, float(v)) for p, v in zip(poses, base)]
+
+
+def hang(poses, idx, lead=5):
+    """Haengt die Figur an ihren Haenden auf: Koerper (samt Fuessen) so verschieben, dass beide Haende ihr Ziel erreichen; davor weich eingeblendet."""
+    D = np.zeros((len(poses), 3)); mv = lambda p, d: {**p, "pos": np.asarray(p["pos"]) + d, **{k: T(*d) @ p[k] for k in ("footL", "footR") if p.get(k) is not None}}
+    for i in idx:
+        for _ in range(12):
+            W = robot.solve(mv(poses[i], D[i])); r = [poses[i][k][:3, 3] - W[k][:3, 3] for k in ("handL", "handR")]; r = max(r, key=np.linalg.norm)
+            if np.linalg.norm(r) < .002: break
+            D[i] += r
+    a = idx[0]; Q = D.copy(); Q[a:] = smooth(D[a:], .8); Q[a:a + 2] = np.where(np.linalg.norm(Q[a:a + 2], axis=1, keepdims=True) < np.linalg.norm(D[a:a + 2], axis=1, keepdims=True), D[a:a + 2], Q[a:a + 2])
+    for j in range(1, lead + 1): u = 1 - j / (lead + 1); Q[a - j] = Q[a] * u * u * (3 - 2 * u)
+    for i in range(a - lead, len(poses)):
+        if np.linalg.norm(Q[i]) > 1e-5: poses[i] = mv(poses[i], Q[i])
 
 
 def push_out(poses, O, mask, keys=("torso", "head", "lidL", "lidU", "lens"), tol=.004):
