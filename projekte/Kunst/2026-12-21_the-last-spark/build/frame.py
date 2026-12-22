@@ -3,7 +3,7 @@ import sys, time; sys.path.insert(0, '.')
 import numpy as np, cv2, os
 from spark import final, shots
 name = sys.argv[1]; fr = [int(x) for x in sys.argv[2].split(',')]; W = int(sys.argv[3]) if len(sys.argv) > 3 else 960; spp = int(sys.argv[4]) if len(sys.argv) > 4 else 12
-out = os.environ.get('BENCH', '/tmp/claude-0/s/476693979476/scratchpad/bench/'); t0 = time.time()
+out = os.environ.get('BENCH', 'out/bench/'); t0 = time.time()
 R_ = final.Renderer(name, 'beauty', (W, W * 9 // 16), spp)
 for i in fr: t1 = time.time(); R_.render(i, out + f'b_{name}_{i:04d}.exr'); print(i, round(time.time() - t1, 1), 's', flush=True)
 sh = R_.sh; R_ = final.Renderer(name, 'vol', vres=(W // 3, W * 9 // 48), vspp=16)

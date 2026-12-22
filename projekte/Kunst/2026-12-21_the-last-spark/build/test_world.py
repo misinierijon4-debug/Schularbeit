@@ -4,7 +4,7 @@ from spark import bl, robot, world
 from spark.kit import *
 from spark.layout import *
 from spark.scene import Scene
-S = Scene(); s = S.s; out = '/tmp/claude-0/s/476693979476/scratchpad/bench/'
+S = Scene(); s = S.s; out = 'out/bench/'
 V = {'nest': ((-21.3, 2.7, .55), (-23.7, .3, -.1), 32, (-23.86, .62, FLOOR + .66), (-23.5, .1)),
      'mid': ((-13.5, 6.2, .9), (-14.6, -2, .4), 24, (-14.0, RAIL_Y, orb_z(-14.0)), (-15.2, 0.1)),
      'gap': ((-4.5, 5.2, 1.4), (-7.5, -1, .0), 24, (-7.3, RAIL_Y, orb_z(-7.3)), (-9.95, 0.1)),

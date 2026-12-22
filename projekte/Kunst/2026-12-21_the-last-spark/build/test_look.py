@@ -6,7 +6,7 @@ from spark.kit import *
 from spark.layout import *
 from spark.scene import Scene
 from test_views import V
-S = Scene(); s = S.s; out = '/tmp/claude-0/s/476693979476/scratchpad/bench/'; keys = sys.argv[1].split(','); W, Hh = 960, 540
+S = Scene(); s = S.s; out = 'out/bench/'; keys = sys.argv[1].split(','); W, Hh = 960, 540
 bl.render_setup(s, W, Hh, 16, mblur=False); bl.exr_output(s)
 def setup(k):
     e, t, l, op, rp = V[k]; S.orb_at(op); S.rob_pose(dict(pos=(rp[0], rp[1], FLOOR + .33), yaw=math.pi / 2 if k != 'nest' else math.pi * .8)); bl.set_m(S.cam, bl.look(e, t)); S.cam.data.lens = l

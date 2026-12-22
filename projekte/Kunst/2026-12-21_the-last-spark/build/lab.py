@@ -5,7 +5,7 @@ from spark import bl, robot, shots, mats, world, sim
 from spark.kit import *
 from spark.layout import *
 a_ = sys.argv; name, a, b, st = a_[1], int(a_[2]), int(a_[3]), int(a_[4]); mode = a_[5] if len(a_) > 5 else 'side'; cols = int(a_[6]) if len(a_) > 6 else 8; W = int(a_[7]) if len(a_) > 7 else 240
-out = '/tmp/claude-0/s/476693979476/scratchpad/bench/'; sh = getattr(shots, name)(); s = bl.reset(); L = mats.library()
+out = 'out/bench/'; sh = getattr(shots, name)(); s = bl.reset(); L = mats.library()
 P = robot.build(); me = {k: m.to_mesh(k, L) for k, m in P.items()}; W0 = robot.solve(sh.robot[0]); ob = {k: bl.obj(k, me[robot.mesh_of(k)]) for k in W0}
 G_ = {}; g = Mesh()
 for x0, x1 in ((X0, GAP[0]), (GAP[1], X1)): box(g, x1 - x0, 1.6, .05, 'mossbase', T((x0 + x1) / 2, 0, FLOOR - .025))

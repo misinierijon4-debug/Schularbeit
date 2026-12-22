@@ -23,7 +23,7 @@ OpenColorIO, OpenEXR, Pillow, FFmpeg 6.1.1. Rechner: 4 Kerne (Intel Xeon, 2,3 GH
 | Datei | Aufgabe |
 |---|---|
 | `spark/kit.py` | Modellierbibliothek: Drehkörper, Profile entlang von Kurven, Zahnräder, Ketten, Federn, Fasen |
-| `spark/robot.py` | OHM: 76 einzeln bewegte Teile, Zwei-Knochen-IK, Irisblenden, Lider, Finger |
+| `spark/robot.py` | OHM: 78 einzeln bewegte Teile, Zwei-Knochen-IK, Irisblenden, Lider, Finger |
 | `spark/world.py`, `titan.py` | Brustkorb, Steg, Schienen, Getriebe, Herz; Titanen, Bewuchs, Vögel |
 | `spark/sim.py` | gekoppelte Physik mit 1920 Schritten je Sekunde, Ereignisprotokoll |
 | `spark/anim.py`, `shots.py` | Schrittplanung, Schauspiel, Kamera, alle sechs Einstellungen |
@@ -33,13 +33,13 @@ OpenColorIO, OpenEXR, Pillow, FFmpeg 6.1.1. Rechner: 4 Kerne (Intel Xeon, 2,3 GH
 | `spark/final.py`, `post.py` | Rendern der Ebenen, Zusammensetzen, Farbe |
 | `audio.py` | Geräusche und Musik |
 | `qc.py`, `bildcheck.py` | Messung von Bewegung und Kontakt, Prüfung der fertigen Bilder |
-| `render.py`, `lauf.sh`, `film.sh`, `makingof.py` | Rendern (wiederaufnehmbar), Schnitt, Making-of |
+| `render.py`, `lauf.sh`, `teil.sh`, `film.sh`, `makingof.py` | Rendern (wiederaufnehmbar), Schnitt, Making-of |
 
 **Nachbauen:** Schritte in `build/README.md`.
 
 ## 4. Rendertechnik
 
-- **Path Tracing** (Cycles) mit 8 bis 14 Strahlen je Bildpunkt, danach Entrauschen mit Albedo- und
+- **Path Tracing** (Cycles) mit 8 bis 14 Strahlen je Bildpunkt innen und 20 bis 64 in den Außenbildern, danach Entrauschen mit Albedo- und
   Normaleninformation. Im Vergleich sahen 8 und 16 Strahlen nach dem Entrauschen gleich aus
   (Ausschnittvergleich in S3), deshalb 8 für die meisten Einstellungen.
 - **Echte Bewegungsunschärfe** aus gebackenen Bewegungskurven, **echte Tiefenschärfe** aus der Kameralinse.

@@ -6,7 +6,7 @@ import numpy as np
 ap = argparse.ArgumentParser(); ap.add_argument('shot'); ap.add_argument('mode'); ap.add_argument('--p', default='preview'); ap.add_argument('--a', type=int, default=0); ap.add_argument('--b', type=int, default=9999); ap.add_argument('--step', type=int, default=1); ap.add_argument('--rev', action='store_true'); ap.add_argument('--force', action='store_true'); ap.add_argument('--limit', type=float, default=1e9)
 A = ap.parse_args()
 PRE = dict(preview=dict(res=(480, 270), spp=6, vres=(240, 135), vspp=8), check=dict(res=(960, 540), spp=8, vres=(320, 180), vspp=12), final=dict(res=(1920, 1080), spp=dict(s1=14, s2=10, s4=10).get(A.shot, 8), vres=(480, 270), vspp=14))[A.p]
-OUT = os.path.join(os.environ.get('OUT', '/tmp/claude-0/s/476693979476/scratchpad/render'), A.p)
+OUT = os.path.join(os.environ.get('OUT', 'out'), A.p)
 for d in 'bvf': os.makedirs(os.path.join(OUT, d), exist_ok=True)
 from spark import shots
 n = dict(shots.SHOTS)[A.shot]; fr = list(range(A.a, min(A.b, n), A.step)); fr = fr[::-1] if A.rev else fr

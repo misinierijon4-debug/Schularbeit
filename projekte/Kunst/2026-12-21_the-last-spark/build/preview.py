@@ -4,7 +4,7 @@ import numpy as np, cv2, bpy
 from spark import bl, robot, shots, apply
 from spark.kit import *
 name, a, b, st = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]); mode = sys.argv[5] if len(sys.argv) > 5 else 'cam'; cols = int(sys.argv[6]) if len(sys.argv) > 6 else 5; W = int(sys.argv[7]) if len(sys.argv) > 7 else 384
-out = '/tmp/claude-0/s/476693979476/scratchpad/bench/'; t0 = time.time()
+out = 'out/bench/'; t0 = time.time()
 sh = getattr(shots, name)(); print('shot', round(time.time() - t0, 1), getattr(sh, 'info', ''))
 AP = apply.Applier(clay=True); s = AP.S.s; AP.load(sh); bl.render_setup(s, W, W * 9 // 16, 5, denoise=True, mblur=False); s.cycles.max_bounces = 2; s.cycles.denoising_prefilter = "FAST"
 ims = []; print('load', round(time.time() - t0, 1))

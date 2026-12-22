@@ -4,7 +4,7 @@ Voraussetzungen: Linux, Python 3.13, FFmpeg, Schrift „Inter“ (Paket `fonts-i
 
 ```bash
 pip install bpy==5.3.1 numpy scipy numba opencv-python-headless opencolorio OpenEXR pillow
-export OUT=$PWD/out; mkdir -p out         # Ausgabeordner, wird nicht committet
+export OUT=$PWD/out; mkdir -p out/bench   # Ausgabeordner, wird nicht committet
 
 python3 assets/fetch_textures.py         # nur nötig, wenn assets/tex fehlt (Prüfsummen inklusive)
 python3 title.py                         # Titelbild
@@ -20,7 +20,8 @@ python3 makingof.py 150 $OUT/final/f/000273.png ../standbilder/making_of.jpg
 ```
 
 Der Endlauf überspringt vorhandene Bilder. Bei Abbruch einfach noch einmal starten.
-Alle Zufallszahlen haben feste Startwerte.
+Alle Zufallszahlen haben feste Startwerte. Mehrere Rechner teilen sich die Arbeit mit `teil.sh`
+(z. B. `./teil.sh teile s3:0:34 s3:34:67`); so ist auch der fertige Film entstanden.
 
 Weitere Werkzeuge: `lab.py` (Bewegungsstudie ohne Umgebung), `frame.py` (einzelne Bilder im Endlook),
 `sheet.py` (Kontaktbogen), `view.py`, `skytest.py`, `preview.py`.

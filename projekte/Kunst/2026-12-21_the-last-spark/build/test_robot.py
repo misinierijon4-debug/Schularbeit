@@ -19,4 +19,4 @@ c = bl.camera(); s.camera = c; W = sys.argv[1] if len(sys.argv) > 1 else 'all'
 V = {'all': ((.0, -4.2, 1.0), (0, 0, .55), 50), 'face': ((.35, -1.1, .95), (0, 0, .82), 50), 'b': ((.9, -1.6, .8), (1.0, 0, .55), 45)}
 bl.render_setup(s, 1100, 620, 24)
 for k in W.split(','):
-    e, t, l = V[k]; bl.set_m(c, bl.look(e, t)); c.data.lens = l; bl.shot(s, f'/tmp/claude-0/s/476693979476/scratchpad/bench/rob_{k}.png'); print(k, time.time() - t0)
+    e, t, l = V[k]; bl.set_m(c, bl.look(e, t)); c.data.lens = l; bl.shot(s, f'out/bench/rob_{k}.png'); print(k, time.time() - t0)
