@@ -1,0 +1,276 @@
+{
+ "bilder": 714,
+ "fehlend": [],
+ "groessen": [
+  [
+   1080,
+   1920
+  ]
+ ],
+ "schnitte": [
+  0,
+  48,
+  123,
+  380,
+  456,
+  546
+ ],
+ "einstellungen": {
+  "s1": {
+   "flackern_ruhige_flaechen_mittel": 5.074,
+   "flackern_max": 16.747,
+   "rest_median": 3.505,
+   "ausreisser": [
+    [
+     7,
+     16.34
+    ],
+    [
+     8,
+     15.78
+    ],
+    [
+     9,
+     17.78
+    ],
+    [
+     10,
+     11.41
+    ],
+    [
+     19,
+     11.32
+    ],
+    [
+     20,
+     12.52
+    ]
+   ],
+   "lichtsprung_max": 16.666,
+   "lichtsprung_bild": 9,
+   "weiss_max": 0.0,
+   "schwarz_max": 0.0826,
+   "mittlere_helligkeit": [
+    16.1,
+    95.8
+   ]
+  },
+  "s2": {
+   "flackern_ruhige_flaechen_mittel": 2.283,
+   "flackern_max": 5.822,
+   "rest_median": 2.944,
+   "ausreisser": [
+    [
+     100,
+     10.13
+    ],
+    [
+     101,
+     9.99
+    ],
+    [
+     102,
+     9.84
+    ],
+    [
+     103,
+     9.02
+    ]
+   ],
+   "lichtsprung_max": 4.83,
+   "lichtsprung_bild": 99,
+   "weiss_max": 0.0004,
+   "schwarz_max": 0.0096,
+   "mittlere_helligkeit": [
+    49.5,
+    89.6
+   ]
+  },
+  "s3": {
+   "flackern_ruhige_flaechen_mittel": 3.35,
+   "flackern_max": 9.459,
+   "rest_median": 4.749,
+   "ausreisser": [
+    [
+     251,
+     14.26
+    ]
+   ],
+   "lichtsprung_max": 5.137,
+   "lichtsprung_bild": 251,
+   "weiss_max": 0.0008,
+   "schwarz_max": 0.0089,
+   "mittlere_helligkeit": [
+    38.5,
+    97.1
+   ]
+  },
+  "s4": {
+   "flackern_ruhige_flaechen_mittel": 1.979,
+   "flackern_max": 5.125,
+   "rest_median": 3.167,
+   "ausreisser": [],
+   "lichtsprung_max": 4.632,
+   "lichtsprung_bild": 438,
+   "weiss_max": 0.0003,
+   "schwarz_max": 0.0,
+   "mittlere_helligkeit": [
+    76.2,
+    112.0
+   ]
+  },
+  "s5": {
+   "flackern_ruhige_flaechen_mittel": 3.013,
+   "flackern_max": 4.551,
+   "rest_median": 3.714,
+   "ausreisser": [],
+   "lichtsprung_max": 3.494,
+   "lichtsprung_bild": 458,
+   "weiss_max": 0.0009,
+   "schwarz_max": 0.0044,
+   "mittlere_helligkeit": [
+    38.8,
+    67.5
+   ]
+  },
+  "s6": {
+   "flackern_ruhige_flaechen_mittel": 1.53,
+   "flackern_max": 4.691,
+   "rest_median": 2.805,
+   "ausreisser": [
+    [
+     592,
+     8.2
+    ],
+    [
+     593,
+     10.03
+    ],
+    [
+     594,
+     10.19
+    ],
+    [
+     595,
+     9.72
+    ],
+    [
+     596,
+     11.66
+    ],
+    [
+     597,
+     12.13
+    ],
+    [
+     598,
+     12.94
+    ],
+    [
+     599,
+     11.34
+    ],
+    [
+     600,
+     10.4
+    ],
+    [
+     601,
+     9.37
+    ],
+    [
+     602,
+     9.01
+    ],
+    [
+     603,
+     8.28
+    ],
+    [
+     606,
+     8.1
+    ],
+    [
+     607,
+     8.14
+    ],
+    [
+     608,
+     9.33
+    ],
+    [
+     609,
+     11.14
+    ],
+    [
+     610,
+     11.16
+    ],
+    [
+     611,
+     9.78
+    ],
+    [
+     612,
+     8.88
+    ],
+    [
+     613,
+     8.2
+    ],
+    [
+     614,
+     8.17
+    ],
+    [
+     624,
+     8.3
+    ],
+    [
+     625,
+     11.26
+    ],
+    [
+     626,
+     14.13
+    ],
+    [
+     627,
+     15.42
+    ],
+    [
+     628,
+     15.66
+    ],
+    [
+     629,
+     14.97
+    ],
+    [
+     630,
+     11.46
+    ],
+    [
+     631,
+     9.68
+    ],
+    [
+     632,
+     9.15
+    ],
+    [
+     633,
+     8.41
+    ]
+   ],
+   "lichtsprung_max": 4.032,
+   "lichtsprung_bild": 627,
+   "weiss_max": 0.0006,
+   "schwarz_max": 0.0001,
+   "mittlere_helligkeit": [
+    49.3,
+    160.4
+   ]
+  }
+ }
+}

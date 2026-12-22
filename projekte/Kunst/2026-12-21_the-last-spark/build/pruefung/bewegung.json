@@ -1,0 +1,478 @@
+{
+ "s1 Fussrutschen je Bild": {
+  "wert": 0.0,
+  "grenze": 0.004,
+  "einheit": "u",
+  "ok": true,
+  "info": ""
+ },
+ "s1 Fuss unter Boden": {
+  "wert": 0.0,
+  "grenze": 0.004,
+  "einheit": "u",
+  "ok": true,
+  "info": ""
+ },
+ "s2 Fussrutschen je Bild": {
+  "wert": 3e-05,
+  "grenze": 0.004,
+  "einheit": "u",
+  "ok": true,
+  "info": "L Bild 73"
+ },
+ "s2 Fuss unter Boden": {
+  "wert": 0.0,
+  "grenze": 0.004,
+  "einheit": "u",
+  "ok": true,
+  "info": ""
+ },
+ "s3 Fussrutschen je Bild": {
+  "wert": 0.00139,
+  "grenze": 0.004,
+  "einheit": "u",
+  "ok": true,
+  "info": "R Bild 157"
+ },
+ "s3 Fuss unter Boden": {
+  "wert": 0.0,
+  "grenze": 0.004,
+  "einheit": "u",
+  "ok": true,
+  "info": ""
+ },
+ "s4 Fussrutschen je Bild": {
+  "wert": 0.0012,
+  "grenze": 0.004,
+  "einheit": "u",
+  "ok": true,
+  "info": "L Bild 22"
+ },
+ "s4 Fuss unter Boden": {
+  "wert": 0.0,
+  "grenze": 0.004,
+  "einheit": "u",
+  "ok": true,
+  "info": ""
+ },
+ "s5 Fussrutschen je Bild": {
+  "wert": 0.00059,
+  "grenze": 0.004,
+  "einheit": "u",
+  "ok": true,
+  "info": "L Bild 26"
+ },
+ "s5 Fuss unter Boden": {
+  "wert": 0.0,
+  "grenze": 0.004,
+  "einheit": "u",
+  "ok": true,
+  "info": ""
+ },
+ "s6 Fussrutschen je Bild": {
+  "wert": 0.0,
+  "grenze": 0.004,
+  "einheit": "u",
+  "ok": true,
+  "info": ""
+ },
+ "s6 Fuss unter Boden": {
+  "wert": 0.0,
+  "grenze": 0.004,
+  "einheit": "u",
+  "ok": true,
+  "info": ""
+ },
+ "s1 IK-Restabstand hand": {
+  "wert": 0.0,
+  "grenze": 0.06,
+  "einheit": "u",
+  "ok": true,
+  "info": ""
+ },
+ "s1 IK-Restabstand foot": {
+  "wert": 0.0,
+  "grenze": 0.02,
+  "einheit": "u",
+  "ok": true,
+  "info": ""
+ },
+ "s2 IK-Restabstand hand": {
+  "wert": 0.12823,
+  "grenze": 0.06,
+  "einheit": "u",
+  "ok": false,
+  "info": "L Bild 53"
+ },
+ "s2 IK-Restabstand foot": {
+  "wert": 0.0,
+  "grenze": 0.02,
+  "einheit": "u",
+  "ok": true,
+  "info": ""
+ },
+ "s3 IK-Restabstand hand": {
+  "wert": 0.12686,
+  "grenze": 0.06,
+  "einheit": "u",
+  "ok": false,
+  "info": "R Bild 237"
+ },
+ "s3 IK-Restabstand foot": {
+  "wert": 0.06816,
+  "grenze": 0.02,
+  "einheit": "u",
+  "ok": false,
+  "info": "L Bild 151"
+ },
+ "s4 IK-Restabstand hand": {
+  "wert": 0.06937,
+  "grenze": 0.06,
+  "einheit": "u",
+  "ok": false,
+  "info": "L Bild 39"
+ },
+ "s4 IK-Restabstand foot": {
+  "wert": 0.00904,
+  "grenze": 0.02,
+  "einheit": "u",
+  "ok": true,
+  "info": "L Bild 48"
+ },
+ "s5 IK-Restabstand hand": {
+  "wert": 0.0,
+  "grenze": 0.06,
+  "einheit": "u",
+  "ok": true,
+  "info": ""
+ },
+ "s5 IK-Restabstand foot": {
+  "wert": 0.0,
+  "grenze": 0.02,
+  "einheit": "u",
+  "ok": true,
+  "info": "L Bild 89"
+ },
+ "s6 IK-Restabstand hand": {
+  "wert": 0.0,
+  "grenze": 0.06,
+  "einheit": "u",
+  "ok": true,
+  "info": ""
+ },
+ "s6 IK-Restabstand foot": {
+  "wert": 0.0,
+  "grenze": 0.02,
+  "einheit": "u",
+  "ok": true,
+  "info": ""
+ },
+ "s1 Armkolben: fehlende Ueberdeckung": {
+  "wert": 0.0,
+  "grenze": 0.0,
+  "einheit": "u",
+  "ok": true,
+  "info": "Laenge 0.160, Ueberdeckung 0.009, Bild 5"
+ },
+ "s1 Beinkolben: fehlende Ueberdeckung": {
+  "wert": 0.0,
+  "grenze": 0.0,
+  "einheit": "u",
+  "ok": true,
+  "info": "Laenge 0.072, Ueberdeckung 0.065, Bild 18"
+ },
+ "s2 Armkolben: fehlende Ueberdeckung": {
+  "wert": 0.0,
+  "grenze": 0.0,
+  "einheit": "u",
+  "ok": true,
+  "info": "Laenge 0.174, Ueberdeckung 0.009, Bild -1"
+ },
+ "s2 Beinkolben: fehlende Ueberdeckung": {
+  "wert": 0.0,
+  "grenze": 0.0,
+  "einheit": "u",
+  "ok": true,
+  "info": "Laenge 0.102, Ueberdeckung 0.035, Bild 68"
+ },
+ "s3 Armkolben: fehlende Ueberdeckung": {
+  "wert": 0.0,
+  "grenze": 0.0,
+  "einheit": "u",
+  "ok": true,
+  "info": "Laenge 0.174, Ueberdeckung 0.009, Bild 5"
+ },
+ "s3 Beinkolben: fehlende Ueberdeckung": {
+  "wert": 0.0,
+  "grenze": 0.0,
+  "einheit": "u",
+  "ok": true,
+  "info": "Laenge 0.136, Ueberdeckung 0.002, Bild 50"
+ },
+ "s4 Armkolben: fehlende Ueberdeckung": {
+  "wert": 0.0,
+  "grenze": 0.0,
+  "einheit": "u",
+  "ok": true,
+  "info": "Laenge 0.174, Ueberdeckung 0.009, Bild 33"
+ },
+ "s4 Beinkolben: fehlende Ueberdeckung": {
+  "wert": 0.0,
+  "grenze": 0.0,
+  "einheit": "u",
+  "ok": true,
+  "info": "Laenge 0.136, Ueberdeckung 0.002, Bild 44"
+ },
+ "s5 Armkolben: fehlende Ueberdeckung": {
+  "wert": 0.0,
+  "grenze": 0.0,
+  "einheit": "u",
+  "ok": true,
+  "info": "Laenge 0.152, Ueberdeckung 0.009, Bild 24"
+ },
+ "s5 Beinkolben: fehlende Ueberdeckung": {
+  "wert": 0.0,
+  "grenze": 0.0,
+  "einheit": "u",
+  "ok": true,
+  "info": "Laenge 0.094, Ueberdeckung 0.043, Bild -1"
+ },
+ "s6 Armkolben: fehlende Ueberdeckung": {
+  "wert": 0.0,
+  "grenze": 0.0,
+  "einheit": "u",
+  "ok": true,
+  "info": "Laenge 0.160, Ueberdeckung 0.009, Bild 66"
+ },
+ "s6 Beinkolben: fehlende Ueberdeckung": {
+  "wert": 0.0,
+  "grenze": 0.0,
+  "einheit": "u",
+  "ok": true,
+  "info": "Laenge 0.094, Ueberdeckung 0.043, Bild 16"
+ },
+ "s1 Kugel in Figur": {
+  "wert": 0.0,
+  "grenze": 0.012,
+  "einheit": "u",
+  "ok": true,
+  "info": ""
+ },
+ "s2 Kugel in Figur": {
+  "wert": 0.00946,
+  "grenze": 0.012,
+  "einheit": "u",
+  "ok": true,
+  "info": "lidL Bild 35"
+ },
+ "s3 Kugel in Figur": {
+  "wert": 0.00945,
+  "grenze": 0.012,
+  "einheit": "u",
+  "ok": true,
+  "info": "handR Bild 254"
+ },
+ "s4 Kugel in Figur": {
+  "wert": 0.01153,
+  "grenze": 0.012,
+  "einheit": "u",
+  "ok": true,
+  "info": "lidL Bild 48"
+ },
+ "s5 Kugel in Figur": {
+  "wert": 0.0,
+  "grenze": 0.012,
+  "einheit": "u",
+  "ok": true,
+  "info": ""
+ },
+ "s6 Kugel in Figur": {
+  "wert": 0.0,
+  "grenze": 0.012,
+  "einheit": "u",
+  "ok": true,
+  "info": ""
+ },
+ "s2 Haltespalt (Bild 24-50)": {
+  "wert": 0.0,
+  "grenze": 0.012,
+  "einheit": "u",
+  "ok": true,
+  "info": ""
+ },
+ "s3 Haltespalt nach Fang (238-256)": {
+  "wert": 0.0,
+  "grenze": 0.015,
+  "einheit": "u",
+  "ok": true,
+  "info": ""
+ },
+ "s4 Haltespalt (0-45)": {
+  "wert": 7e-05,
+  "grenze": 0.012,
+  "einheit": "u",
+  "ok": true,
+  "info": ""
+ },
+ "Schienenkontakt (Hoehenfehler)": {
+  "wert": 0.0,
+  "grenze": 1e-06,
+  "einheit": "u",
+  "ok": true,
+  "info": ""
+ },
+ "Rollen ohne Gleiten (Bogenlaenge gegen Rollwinkel)": {
+  "wert": 0.0002,
+  "grenze": 0.02,
+  "einheit": "u",
+  "ok": true,
+  "info": ""
+ },
+ "Energie der Kugel waechst nie": {
+  "wert": 0.0,
+  "grenze": 0.02,
+  "einheit": "u^2/s^2",
+  "ok": true,
+  "info": "Verlust gesamt 74 %"
+ },
+ "Zahneingriff A-B: Durchdringung": {
+  "wert": 0.0,
+  "grenze": 0.016,
+  "einheit": "u",
+  "ok": true,
+  "info": ""
+ },
+ "Zahneingriff C-D: Durchdringung": {
+  "wert": 0.0,
+  "grenze": 0.016,
+  "einheit": "u",
+  "ok": true,
+  "info": ""
+ },
+ "s1 groesster Geschwindigkeitssprung je Bild": {
+  "wert": 0.0002,
+  "grenze": 0.19,
+  "einheit": "u",
+  "ok": true,
+  "info": "head Bild 35"
+ },
+ "s1 Kameraruck relativ zum Tempo": {
+  "wert": 0.06619,
+  "grenze": 0.45,
+  "einheit": "",
+  "ok": true,
+  "info": ""
+ },
+ "s2 groesster Geschwindigkeitssprung je Bild": {
+  "wert": 0.07624,
+  "grenze": 0.19,
+  "einheit": "u",
+  "ok": true,
+  "info": "head Bild 51"
+ },
+ "s2 Kameraruck relativ zum Tempo": {
+  "wert": 0.13347,
+  "grenze": 0.45,
+  "einheit": "",
+  "ok": true,
+  "info": ""
+ },
+ "s3 groesster Geschwindigkeitssprung je Bild": {
+  "wert": 0.26302,
+  "grenze": 0.19,
+  "einheit": "u",
+  "ok": false,
+  "info": "handL Bild 172"
+ },
+ "s3 Kameraruck relativ zum Tempo": {
+  "wert": 0.29395,
+  "grenze": 0.45,
+  "einheit": "",
+  "ok": true,
+  "info": ""
+ },
+ "s4 groesster Geschwindigkeitssprung je Bild": {
+  "wert": 0.0544,
+  "grenze": 0.19,
+  "einheit": "u",
+  "ok": true,
+  "info": "footR Bild 53"
+ },
+ "s4 Kameraruck relativ zum Tempo": {
+  "wert": 0.10731,
+  "grenze": 0.45,
+  "einheit": "",
+  "ok": true,
+  "info": ""
+ },
+ "s5 groesster Geschwindigkeitssprung je Bild": {
+  "wert": 0.06,
+  "grenze": 0.19,
+  "einheit": "u",
+  "ok": true,
+  "info": "footR Bild 10"
+ },
+ "s5 Kameraruck relativ zum Tempo": {
+  "wert": 0.04479,
+  "grenze": 0.45,
+  "einheit": "",
+  "ok": true,
+  "info": ""
+ },
+ "s6 groesster Geschwindigkeitssprung je Bild": {
+  "wert": 0.0054,
+  "grenze": 0.19,
+  "einheit": "u",
+  "ok": true,
+  "info": "handR Bild 0"
+ },
+ "s6 Kameraruck relativ zum Tempo": {
+  "wert": 0.04949,
+  "grenze": 0.45,
+  "einheit": "",
+  "ok": true,
+  "info": ""
+ },
+ "Anschluss s1->s2: Figur": {
+  "wert": 0.03287,
+  "grenze": 0.06,
+  "einheit": "u",
+  "ok": true,
+  "info": ""
+ },
+ "Anschluss s1->s2: Kugel": {
+  "wert": 0.0,
+  "grenze": 0.05,
+  "einheit": "u",
+  "ok": true,
+  "info": ""
+ },
+ "Anschluss s2->s3: Figur": {
+  "wert": 0.00146,
+  "grenze": 0.06,
+  "einheit": "u",
+  "ok": true,
+  "info": ""
+ },
+ "Anschluss s2->s3: Kugel": {
+  "wert": 0.00011,
+  "grenze": 0.05,
+  "einheit": "u",
+  "ok": true,
+  "info": ""
+ },
+ "Anschluss s4->s5: Figur": {
+  "wert": 0.05855,
+  "grenze": 0.06,
+  "einheit": "u",
+  "ok": true,
+  "info": ""
+ },
+ "Anschluss s4->s5: Kugel": {
+  "wert": 0.0,
+  "grenze": 0.05,
+  "einheit": "u",
+  "ok": true,
+  "info": ""
+ }
+}

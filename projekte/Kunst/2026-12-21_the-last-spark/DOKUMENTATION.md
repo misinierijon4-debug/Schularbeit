@@ -73,7 +73,44 @@ von Hand gesetzte Schlüsselposen. Hände greifen per IK, die Finger schließen 
 das Glas berühren. Die Kugel wird aus dem Körper herausgeschoben, falls sie eindringen würde.
 Gefühle zeigen nur Blende, Lider, Ohren, Kopf- und Körperhaltung.
 
-@@PRUEFUNG@@
+## 7. Durchgeführte Prüfungen
+
+**Bewegung und Kontakt (`qc.py`, 68 Messungen, Rohwerte in `build/pruefung/bewegung.json`):** 63 im Rahmen, 5 darüber.
+Eine Einheit ist OHMs Körpergröße.
+
+| Messung | Ergebnis |
+|---|---|
+| Fußrutschen je Bild | höchstens 0,0014 Einheiten |
+| Fuß unter dem Boden | 0 |
+| Spalt zwischen Händen und Kugel nach dem Fang | 0 (gerundet auf 4 Stellen) |
+| Kugel dringt in die Figur ein | höchstens 0,012 Einheiten |
+| Kolben an Armen und Beinen greifen ineinander | in allen Einstellungen |
+
+Die fünf Überschreitungen habe ich im Bild angesehen und so gelassen:
+
+- S2, Bild 53, und S4, Bild 39: OHMs Hand ist noch auf dem Weg zum Ziel (0,13 und 0,07 Einheiten).
+- S3, Bild 237: Das Bild des Zupackens, die Hand fehlt 0,13 Einheiten und ist hinter Kopf und Kugel verdeckt.
+- S3, Bild 151: Der Fuß rollt über die Zehen ab (0,07 Einheiten).
+- S3, Bild 172: Geschwindigkeitssprung beim Absprung.
+
+**Fertige Bilder (`bildcheck.py`, `build/pruefung/bilder.json`):** Alle 714 Bilder vorhanden, alle 1920 × 1080,
+höchstens 0,1 % rein weiße Pixel. Die Prüfung meldet schnelle Helligkeitswechsel in S1, S2, S3 und S6. Ursachen:
+das Aufflackern der Kugel, ihr Puls vor dem Sprung, die Funken beim Aufprall und die schnelle Fahrt durch die Ringe.
+An den Nahtstellen zwischen den Rechnern gab es keine Auffälligkeit.
+
+**Sichtprüfung:** Kontaktbögen aller sechs Einstellungen und Ausschnitte in voller Auflösung. Nicht jedes der 714 Bilder
+wurde einzeln betrachtet.
+
+**Ton:** 29,75 s, −13,1 LUFS, Spitze −0,1 dBFS vor der Absenkung um 1,5 dB im Schnitt.
+
+**Gefundene und behobene Fehler (Auswahl):**
+
+- Die Kolbenstange am gestreckten Arm löste sich vom Zylinder: ausfahrende Zwischenstufe ergänzt.
+- Hände waren nach dem Griff an die Kette bis zu 0,14 Einheiten entfernt: Körper am Griff verankert.
+- Ein Fuß sprang im Flug nach hinten, Arm und Füße zuckten vor dem Hechtsprung: Übergänge geglättet.
+- Ranken begannen in der Luft: Sie wachsen jetzt aus dem Moos über die Kante.
+- Laub und Kanten des Titanen hatten dunkle Säume und Treppen: bis zu 64 Strahlen und keine Glättung der Deckkraft.
+- Die Nachweise im Abspann waren über dem Wolkenschatten schlecht lesbar: dunklere Schrift, heller Hintergrund.
 
 ## 8. Bekannte Einschränkungen
 
@@ -89,4 +126,9 @@ Gefühle zeigen nur Blende, Lider, Ohren, Kopf- und Körperhaltung.
 - **Kaustiken** der Glaskugel sind angenähert (bewegtes Lichtmuster), nicht gerechnet.
 - **Nebel im Innenraum** ist gleichmäßig dicht und streut nur einmal.
 - **Der Ton wurde nur gemessen** (Pegel, Lautheit, Zeitpunkte, Spektrum), aber von niemandem abgehört.
-@@MEHR@@
+- **Keine Zeitstabilisierung beim Entrauschen.** Jedes Bild wird einzeln entrauscht. In dunklen, bewegten Flächen kann
+  deshalb feine Unruhe bleiben.
+- **Schnelle Bewegungen sind weich.** Bewegungs- und Tiefenunschärfe nehmen Einzelbildern der Verfolgung Schärfe.
+- **Rechenzeit.** Ein Innenbild brauchte je nach Rechner etwa 35 bis 130 s, auf dem langsamsten Rechner bis etwa 150 s.
+  Der Endlauf lief deshalb auf sechs gleich eingerichteten Rechnern (`teil.sh`). Die übertragenen Stücke waren fast
+  verlustfrei gespeichert (im Test im Mittel 0,2 von 255 Stufen Abweichung).
