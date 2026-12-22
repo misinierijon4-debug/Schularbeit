@@ -23,6 +23,7 @@ else:
     if todo:
         R_ = final.Renderer(A.shot, A.mode, PRE['res'], PRE['spp'], PRE['vres'], PRE['vspp'])
         for i in todo:
+            if A.mode == 'beauty' and A.p == 'final': R_.S.s.cycles.samples = final.rays(A.shot, i, PRE['spp'])
             R_.render(i, P(k, i) + '.tmp.exr'); os.replace(P(k, i) + '.tmp.exr', P(k, i)); done += 1
             if time.time() - t0 > A.limit: break
 print(A.shot, A.mode, done, 'Bilder', round(time.time() - t0, 1), 's', flush=True)

@@ -9,6 +9,9 @@ from .anim import sstep
 
 EXT = ("s5", "s6")                       # Einstellungen mit Aussenwelt
 def mist(name): return 9000.0 if name in EXT else 90.0
+def rays(name, i, base=8):
+    """Strahlen je Pixel: In s6 rechnet jedes Aussenbild viel schneller als ein Innenbild, dort lohnen sich bis zu 64 fuer Blatt- und Kantensilhouetten."""
+    return base if name != "s6" or i < 82 else int(np.interp(i, (82, 100, 112, 126, 140), (20, 24, 36, 48, 64)))
 
 
 def chest():
@@ -53,7 +56,7 @@ def comp(sh, i, fb, fv, half=2):
     mz = mist(sh.name); b, d, al = post.read(fb, True); v, dv, alv = post.read(fv, True); d, dv = d * mz, dv * mz; d = post.clean_depth(d, b, mz) if sh.name not in EXT else d; st = look.state(sh, i + 1); s = st["fog"]; M = np.asarray(sh.cam[i + 1])
     if sh.name not in EXT: img = b * np.exp(-s * d)[..., None] + post.upsample(v, dv, d)
     else:
-        h, w = d.shape; lens = float(sh.lens[i + 1]); ds = post.edge_depth(d, al, mz); al = post.clean(al, b); ds = np.where(al > .02, ds, mz).astype(np.float32); ds = post.clean_depth(ds, b, mz)
+        h, w = d.shape; lens = float(sh.lens[i + 1]); ds = post.edge_depth(d, al, mz); al = post.clean(al, b) if rays(sh.name, i) < 20 else al; ds = np.where(al > .02, ds, mz).astype(np.float32); ds = post.clean_depth(ds, b, mz)
         import cv2; am = cv2.erode(al, np.ones((9, 9))); lo = lambda x: x[half // 2::half, half // 2::half]; fr = float(sh.g["front"][i + 1])      # Tiefe je Pixel in Flaechen- und Himmelsanteil zerlegen: saubere Silhouetten
         o = sky.render(lo(ds), lo(am), M, lens, (sh.f0 + i) / 24.0, fr, far_mats() if sh.name == "s6" else (), seed=0); To = post.up_depth(o[..., :4], lo(ds), ds); E8 = cv2.resize(o[..., 4:], (w, h), interpolation=cv2.INTER_LINEAR); a = al[..., None]; To, E = To[..., 3:], To[..., :3] * a + E8 * (1 - a)
         ch, chv = post.chord(ds, M, lens), post.chord(np.where(alv > .02, np.clip((dv - (1 - alv) * mz) / np.maximum(alv, 1e-3), 0, mz), mz), M, lens); Ti = np.exp(-s * ch)[..., None]; vi = post.upsample(v, chv, ch); L = vi @ np.array([.2126, .7152, .0722], np.float32); vi = vi * (1 - st["shaft"] * np.maximum(L - .04, 0) / np.maximum(L, 1e-6))[..., None]; ins = np.linalg.norm(M[:3, 3] / (33, 30, 30)) < 1
