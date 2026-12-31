@@ -242,6 +242,16 @@ return function(b)
 		pipe(-99 + i * 1.3, 3.2, -91.25, w.zufall(0.3, 0.7), 0.14, "x", rgb(196, 190, 176))
 	end
 
+	------------------------------------------------------------------ Drei kleine Plätze mehr am Sicherungskasten
+	-- Unsichtbar, solange weniger Spieler da sind. Die drei großen stehen in raeume/strom.luau
+	b.raum(map.Stromraum)
+	for i = 4, 6 do
+		local z = 5 + (i - 5) * 2.5
+		part("Reservefach", 77.4, 1.3, z, 0.16, 1.5, 1.9, ROST, "CorrodedMetal", true)
+		part("Reserveboden", 77.3, 1.3, z, 0.1, 1.2, 1.6, DUNKEL, nil, true)
+		part("Sockel" .. i, 77.05, 1.3, z, 0.6, 1, 1.2, rgb(30, 29, 28), nil, true)
+	end
+
 	------------------------------------------------------------------ Zwei Kurbeln am Haupttor
 	b.raum(map.Eingang)
 	for _, seite in { -1, 1 } do
