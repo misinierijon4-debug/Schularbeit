@@ -313,7 +313,11 @@ local function update()
 			if tag == "Schluessel" then
 				allowed = allowed and phase == "Schluessel"
 			elseif tag == "Kessel" then
-				allowed = allowed and phase == "Rezept" and v:GetAttribute("Bereit")
+				-- Erst einfüllen, danach einmal die Spieluhr aufziehen (server/Spieluhr.luau)
+				allowed = allowed
+					and (phase == "Rezept" and v:GetAttribute("Bereit") or v:GetAttribute("Spieluhr"))
+					and phase ~= "Flucht"
+					and phase ~= "Tor"
 			elseif tag == "Ausgang" then
 				allowed = allowed and phase == "Flucht" and torstand == nil
 			elseif tag == "Sicherungskasten" then

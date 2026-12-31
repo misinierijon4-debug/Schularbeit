@@ -1,7 +1,9 @@
 -- Legt die Zettel aus shared/Zettel.luau in die Fabrik und merkt sich, welche die Gruppe schon gelesen hat.
--- Sie bleiben liegen, damit jeder sie lesen kann. Der Stand gilt, bis alle den Server verlassen.
+-- Sie bleiben liegen, damit jeder sie lesen kann. Der Stand der Gruppe gilt, bis alle den Server verlassen.
+-- Was jemand selbst gelesen hat, behält außerdem Ottos Heft in der Lobby (Speicher.luau).
 local Zettel = require(game:GetService("ReplicatedStorage").Shared.Zettel)
 local Duo = require(script.Parent.Duo)
+local Speicher = require(script.Parent.Speicher)
 local M = {}
 local PAPIER = Color3.fromRGB(222, 208, 172)
 
@@ -33,6 +35,7 @@ function M.start(d)
 				anzahl += 1
 				d.map:SetAttribute("Zettel", anzahl)
 			end
+			Speicher.zettel(spieler, nr)
 			Duo.an(spieler, "Zettel", nr)
 		end)
 	end

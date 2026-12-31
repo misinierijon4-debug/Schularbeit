@@ -10,6 +10,7 @@ local zusatz = require(script.Parent.Zusatz)
 local tresor = require(script.Parent.Tresor)
 local kurbeln = require(script.Parent.Kurbeln)
 local besonderheit = require(script.Parent.Besonderheit)
+local spieluhr = require(script.Parent.Spieluhr)
 local schichtzettel = require(script.Parent.Schichtzettel)
 local map = workspace:WaitForChild(cfg.Karte)
 -- Die lokale Kopie bleibt auch beim letzten Fang verfügbar, wenn das echte Monster verschwindet.
@@ -42,6 +43,7 @@ local vorspann = require(script.Parent.Vorspann)
 local gruppe = require(shared.Shared.Gruppe)
 local Lauf = require(shared.Shared.Lauf)
 local nachrunde = require(script.Parent.Nachrunde)
+local speicher = require(script.Parent.Speicher)
 local state = flow.neu(cfg)
 flow.aktion(state, "Verloren") -- vor der ersten Runde (Vorspann) ist noch nichts benutzbar
 local round, beast = 0, nil
@@ -269,6 +271,9 @@ local function finish(outcome)
 	end
 	for _, p in players:GetPlayers() do
 		hide.exit(p)
+		if outcome == "Sieg" then
+			speicher.sieg(p)
+		end
 	end
 	publish()
 end
@@ -546,6 +551,7 @@ end
 local function begin()
 	table.clear(held)
 	round += 1
+	map:SetAttribute("Herausforderung", nachrunde.ergebnis())
 	weckenAb = os.clock() + cfg.Ruhe
 	map:SetAttribute("ErsterFund", nil)
 	map:SetAttribute("Schichtzettel", nil)
@@ -655,6 +661,10 @@ local function join(p)
 		solo = false
 		map:SetAttribute("Solo", false)
 	end
+	-- Wer mittendrin dazukommt, hat der Herausforderung nicht zugestimmt: Ab jetzt ist es eine normale Nacht
+	if map:GetAttribute("Herausforderung") == "an" and not nachrunde.dafuer(p) then
+		map:SetAttribute("Herausforderung", nil)
+	end
 	monster.anpassen(#players:GetPlayers())
 	reset(p)
 	local function spawned(c)
@@ -710,6 +720,7 @@ function M.start()
 		map = map,
 		prompt = prompt,
 		bereit = ready,
+		kessel = kettle,
 		nah = near,
 		-- Losgerissen: Der Schreck gibt volle Kraft
 		renne = function(p)
@@ -759,9 +770,13 @@ function M.start()
 		publish()
 	end)
 	prompt(kettle, "Kessel 13", "Zutaten einfüllen", function(p)
-		if p.Character.PrimaryPart.Position.Y < 14 or not flow.aktion(state, "Giessen") then
+		if p.Character.PrimaryPart.Position.Y < 14 then
+			return
+		elseif not flow.aktion(state, "Giessen") then
+			spieluhr.ziehe(p, state.phase)
 			return
 		end
+		spieluhr.gegossen()
 		local id = round
 		monster.laerm(kettle.Position)
 		local dauer = besonderheit.ist("Guss") and cfg.Besonderheit.Kuehlzeit or cfg.Kuehlzeit

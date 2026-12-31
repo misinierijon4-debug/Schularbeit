@@ -14,6 +14,7 @@ local TEILE = {
 	require(script.Parent.Ereignisse),
 	require(script.Parent.Luft),
 	require(script.Parent.Dosen),
+	require(script.Parent.Spieluhr),
 	require(script.Parent.Batterie),
 }
 local M = {}

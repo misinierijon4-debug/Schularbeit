@@ -84,6 +84,9 @@ return {
 	},
 	Schichtzettel = { Dosen = 3 }, -- ab so vielen Würfen erwähnt er die Dosen
 	Raumtipp = { Warten = 35, Dauer = 5 },
+	-- Freiwillig nach einem Sieg, nur einstimmig (server/Nachrunde.luau): keine Raumtipps und
+	-- am Tor nur so lange Ruhe vor Alan (1 bis 4 Spieler), sonst gilt Duo.Kurbel.Betaeubung
+	Herausforderung = { Kurbelpause = { 4.5, 3, 3, 3 }, Ansage = 6 },
 	Laermtipp = 4,
 	Ausdauer = 12, -- Sekunden Rennen am Stück, auf der Flucht doppelt so lange
 	Erholung = 1.2, -- so viele Sekunden Kraft kommen je Sekunde zurück
@@ -161,6 +164,12 @@ return {
 		Treffer = 3.4, -- so nah an ihm vorbei zählt als Treffer
 		Betaeubung = 4, -- so lange ist er dann benommen
 	},
+	-- Nach dem Guss einmal pro Runde am Kessel aufziehen (server/Spieluhr.luau)
+	Spieluhr = {
+		Nach = 1.5, -- so lange nach dem Guss bleibt der Griff weg
+		Zeit = 5, -- Sekunden, bis sie klappert
+		Hoerweite = 150, -- so weit weg hört Alan sie, etwas weiter als eine Dose
+	},
 	-- Alan entkommen (server/Flucht.luau), alle Zeiten in Sekunden, alle Weiten in Studs
 	Flucht = {
 		Gitter = {
@@ -215,6 +224,16 @@ return {
 		ErstesMal = 1.6, -- beim ersten Mal in der Runde ist die Vorwarnung so viel länger
 		Stille = 5, -- so lange lauscht er
 		ZuSchnell = 7.5, -- ab diesem Tempo hört er euch in der Stille (Gehen ist 13)
+		-- Alan antwortet falsch: Ein schon gezeigter Satz kommt abgebrochen aus einem Rohr zurück
+		Rohrruf = {
+			Ruf = 1, -- nur dieser Ruf aus Duo.Rufe, nie Hilfe oder eine Warnung
+			Solo = "Eine Nacht. Gutes Geld.", -- allein, sobald man die Stellenanzeige im Vorspann gelesen hat
+			Pause = 8, -- so lange nach dem echten Ruf kommt frühestens der falsche
+			Dauer = 6,
+			Sichtbar = 4, -- so lange steht der Untertitel da
+			Anteil = 0.7, -- so viel vom Satz ist zu lesen, dann bricht er ab
+			Weite = 14, -- so weit neben euch steckt das Rohr in der Decke
+		},
 	},
 	-- Zusammenspielen, alle Zeiten in Sekunden, alle Weiten in Studs
 	Duo = {

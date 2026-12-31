@@ -101,6 +101,8 @@ function M.zeigen(me, warten)
 	grenze.Parent = zeile
 	require(script.Parent:WaitForChild("Sprachwahl")).neu(gui, me, modell)
 
+	local heft = require(script.Parent:WaitForChild("Heft")).neu(gui, me, modell)
+
 	local rollen = {}
 	local function sammeln()
 		table.clear(rollen)
@@ -134,6 +136,7 @@ function M.zeigen(me, warten)
 			return
 		end
 		naechstes = uhr + 0.1
+		heft.schritt()
 		local jetzt = workspace:GetServerTimeNow()
 		local meins, meinRest, meineZahl = me:GetAttribute("Portal"), nil, 0
 		for i = 1, 4 do
@@ -204,6 +207,7 @@ function M.zeigen(me, warten)
 
 	warten()
 	schritt:Disconnect()
+	heft.schluss()
 	gui:Destroy()
 	zurueck()
 end

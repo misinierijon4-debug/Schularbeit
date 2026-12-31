@@ -518,7 +518,8 @@ do
 	leeren()
 	local gewaehlt
 	local abgereist = {}
-	local lager = {}
+	local gesichert = {}
+	local lager = { SetAttribute = function() end }
 	local dienste = { Players = players, ReplicatedStorage = lager }
 	local Nachrunde = lade("src/server/Nachrunde.luau", {
 		game = {
@@ -540,8 +541,15 @@ do
 		script = { Parent = { Reise = 1 } },
 		require = function()
 			return {
+				hatSieg = function()
+					return false
+				end,
+				sichere = function(p)
+					table.insert(gesichert, p)
+				end,
 				schicke = function(liste, ziel)
 					assert(ziel == "Lobby" and #liste == 1)
+					assert(gesichert[#gesichert] == liste[1], "Vor der Fahrt muss gespeichert werden")
 					table.insert(abgereist, liste[1])
 				end,
 			}

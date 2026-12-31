@@ -51,6 +51,7 @@ local function spiele(touch, sprache)
 	local gruppe = neu("SoundGroup", { Name = "ChocoAlan", Volume = 0.5 })
 	gruppe.Parent = welt.dienste.SoundService
 	local ich = welt.spieler("A", 0, 0)
+	local freund = neu("Player", { Name = "Freund" })
 	local gui = neu("PlayerGui")
 	gui.Parent = ich
 	ich.PlayerGui = gui
@@ -104,6 +105,7 @@ local function spiele(touch, sprache)
 		Klopfen = { ort = ort, von = r.Vector3.new(42, 3, 0), gesamt = 6 },
 		Schritte = { ort = ort, von = r.Vector3.new(0, 3, 42), gesamt = 5 },
 		Spinde = { ort = ort, gesamt = 5 },
+		Rohrruf = { ort = ort, gesamt = 6, wer = { ich } },
 		Lampen = { ort = ort, gesamt = 9 },
 		Stille = { vorlauf = 2.5, dauer = 5, gesamt = 7.5 },
 		Kontrolle = { ort = ort, vorlauf = 5, gesamt = 17 },
@@ -238,6 +240,47 @@ local function spiele(touch, sprache)
 	ich:SetAttribute("Dose", false)
 	ereignis.OnClientEvent.feuere("Dosenwurf", { ort = ort, zeit = 0.5 })
 	laufe(6)
+	nichtsImBild()
+
+	-- Kessel: erst einfüllen, dann ist der Griff weg, dann die Spieluhr. Danach und auf der Flucht nichts mehr
+	local kessel = teil("Kessel", 3, 3, 0, { "Kessel" }, karte)
+	local griff = neu("ProximityPrompt", { Enabled = false })
+	griff.Parent = kessel
+	for _, fall in
+		{
+			{ "Rezept", false, false, false },
+			{ "Rezept", true, false, true },
+			{ "Kuehlen", true, false, false },
+			{ "Kuehlen", true, true, true },
+			{ "Schluessel", true, true, true },
+			{ "Schluessel", true, false, false },
+			{ "Flucht", true, true, false },
+		}
+	do
+		karte:SetAttribute("Phase", fall[1])
+		kessel:SetAttribute("Bereit", fall[2])
+		kessel:SetAttribute("Spieluhr", fall[3])
+		laufe(1)
+		assert(griff.Enabled == fall[4], `Der Griff am Kessel stimmt in {fall[1]} nicht`)
+	end
+	karte:SetAttribute("Phase", "Strom")
+	laufe(8)
+	local ansage = sprache == "fr-fr" and "Ça va claquer ici dans 5 secondes. File en douce !"
+		or "In 5 Sekunden klappert es hier. Schleich weg!"
+	for _, wer in { freund, ich } do
+		local vorher = #welt.toene
+		ereignis.OnClientEvent.feuere("Spieluhr", { ort = ort, zeit = cfg.Spieluhr.Zeit, wer = wer })
+		laufe(1)
+		-- Nur wer sie aufzieht, bekommt die Ansage. Hören können es alle
+		assert((warnung.Text == ansage and warnung.TextTransparency == 0) == (wer == ich))
+		laufe(4)
+		assert(#welt.toene - vorher >= 9, "Die Spieluhr tickt nicht")
+		vorher = #welt.toene
+		ereignis.OnClientEvent.feuere("Spieluhrwerk", { ort = ort })
+		laufe(4)
+		assert(#welt.toene - vorher >= 28, "Die Spieluhr klappert nicht")
+	end
+	laufe(4)
 	nichtsImBild()
 	return #welt.toene
 end

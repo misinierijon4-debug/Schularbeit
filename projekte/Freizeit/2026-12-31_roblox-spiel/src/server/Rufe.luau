@@ -3,11 +3,14 @@
 -- Die Nummern sind die Rufe aus Level/Fabrik.luau. Die Bilder für den Tresor schickt Tresor.luau.
 local players = game:GetService("Players")
 local shared = game:GetService("ReplicatedStorage")
-local cfg = require(shared.Shared.Config).Duo
+local alles = require(shared.Shared.Config)
+local cfg = alles.Duo
 local Monster = require(script.Parent.Monster)
 local Duo = require(script.Parent.Duo)
 local M = {}
 local vorrat, zuletzt, gehoert = {}, {}, {}
+local kennt = {} -- wer in dieser Runde ein echtes „Komm her!“ gesehen oder gerufen hat, und seit wann
+local NACHGEAHMT = alles.Regie.Rohrruf.Ruf
 local alan
 
 -- Jeder hat ein paar Rufe auf Vorrat, die langsam nachwachsen. Dauerrufen geht nicht
@@ -22,6 +25,11 @@ local function darf(p, jetzt)
 	return true
 end
 local function sende(p, nr, wurzel, andere)
+	if nr == NACHGEAHMT then
+		for _, q in andere do
+			kennt[q] = os.clock()
+		end
+	end
 	for _, q in andere do
 		if q ~= p then
 			Duo.an(q, "Ruf", { nr = nr, von = p, ort = wurzel.Position })
@@ -61,10 +69,26 @@ function M.befehl(p, name, nr)
 	end
 	return true
 end
+-- Wer kennt den Ruf, den Alan nachahmt? Leer, solange der letzte echte noch keine `pause` Sekunden her ist
+function M.kennen(pause)
+	local liste = {}
+	for _, p in players:GetPlayers() do
+		if kennt[p] then
+			if os.clock() - kennt[p] < pause then
+				return {}
+			end
+			table.insert(liste, p)
+		end
+	end
+	return liste
+end
+function M.runde()
+	table.clear(kennt)
+end
 function M.schritt(_, beast)
 	alan = beast
 end
 function M.weg(p)
-	vorrat[p], zuletzt[p], gehoert[p] = nil, nil, nil
+	vorrat[p], zuletzt[p], gehoert[p], kennt[p] = nil, nil, nil, nil
 end
 return M

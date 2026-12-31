@@ -97,6 +97,8 @@ function M.neu(k)
 			end
 		end
 	end
+	-- Das Bild dazu macht client/Rohrruf.luau. Hier steht es nur, damit die kleinen Schreckmomente so lange warten
+	function ABLAUF.Rohrruf() end
 	-- Schwere Schritte rennen hinter euch vorbei, aber da ist niemand
 	function ABLAUF.Schritte(d, aktuell)
 		local quer = Vector3.new(d.ort.Z - d.von.Z, 0, d.von.X - d.ort.X).Unit
