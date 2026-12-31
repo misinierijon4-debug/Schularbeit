@@ -12,6 +12,9 @@ lune run tests/monsterposen
 lune run tests/spieldatei
 lune run tests/ablauf
 lune run tests/stimmung
+lune run tests/ausstattung
+lune run tests/riese
+lune run tests/anbau
 lune run tests/sprache
 lune run tests/gefahren
 lune run tests/film

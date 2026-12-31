@@ -39,7 +39,7 @@ Ohne Import muss das Spiel mit den einfachen Teilen weiter laufen. Fremde Textur
   `src/shared/Toene.luau` und `src/shared/ToeneZeiten.luau` nicht ändern. Fällt dort ein Fehler auf, melden.
   Kichern, Jagdmusik, Alarm, Tropfen, Presse und Befreiung sind fertig, dafür nichts Eigenes bauen.
 - Grundriss, Türen, Tags, Wege und Spielregeln bleiben wie in `map-plan.md`. Einrichtung versperrt keinen Weg.
-- Höchstens etwa 5000 Teile, es muss auf dem Handy laufen. Nur wenige Lichter mit Schatten gleichzeitig.
+- Höchstens etwa 9000 Teile, es muss auf dem Handy laufen. Nur wenige Lichter mit Schatten gleichzeitig.
 - Blut nur sparsam als Spuren mit dem Tag `Blut`. Keine Körperteile, keine Verletzungen an Spielern.
 - Keine Fotos und keine echten Namen ins Repo.
 - Keine Asset-IDs erfinden.

@@ -1,5 +1,7 @@
 local fs = require("@lune/fs")
 local r = require("@lune/roblox")
+local werkzeug = require("./werkzeug")
+local raumwerk = require("./raumwerk")
 local V, C, E = r.Vector3.new, r.CFrame, r.Enum
 local rgb = r.Color3.fromRGB
 local function new(kind, name, parent)
@@ -85,23 +87,6 @@ local function hall(name, x, z, w, h, depth)
 			else "Normal"
 	)
 	part("Decke", x, h + 0.5, z, w, 1, depth, iron, "Concrete")
-	for i = -1, 1 do
-		local a = x + i * 15
-		part("Träger", a, h - 0.4, z, 0.6, 0.8, depth - 1, iron)
-		for _, b in { -16, 0, 16 } do
-			part("Flansch", a, h - 0.8, z + b, 1.2, 0.2, 2, rust)
-		end
-		for _, b in { -12, 12 } do
-			part("Schirm", a, h - 1, z + b, 3, 0.35, 1, black)
-			light(part("Röhre", a, h - 1.25, z + b, 2.7, 0.2, 0.6, cream, nil, true), false)
-		end
-	end
-	for _, a in { -1, 1 } do
-		pipe(x + a * (w / 2 - 3), h - 1.4, z, depth - 1, 0.72, "z")
-		for b = -20, 20, 8 do
-			pipe(x + a * (w / 2 - 3), h - 1.4, z + b, 0.35, 1, "z", iron)
-		end
-	end
 end
 -- Wände werden an den Durchgängen geteilt. Die Zargen sitzen außerhalb der lichten Breite.
 local function wall(x, z, w, h, side, door, label, closed, wide)
@@ -129,7 +114,8 @@ local function wall(x, z, w, h, side, door, label, closed, wide)
 		return
 	end
 	local width = wide and 14 or 8
-	local len = (w - width) / 2
+	-- Die Mauer endet kurz hinter der Zarge, sonst flimmern die beiden Flächen
+	local len = (w - width) / 2 - 0.1
 	for _, i in { -1, 1 } do
 		run(i * (w - len) / 2, len)
 		block("Zarge", i * (width / 2 + 0.25), 5, 0.5, 10, 1.4, rust)
@@ -197,67 +183,60 @@ local function wall(x, z, w, h, side, door, label, closed, wide)
 	end
 end
 local function locker(x, z)
-	local p = part("Spind", x, 3.9, z, 4, 7.8, 3.6, green)
+	local p = part("Spind", x, 3.9, z, 4, 7.8, 3.6, rgb(38, 50, 44), "Metal")
 	p:AddTag("Versteck")
 	local oldRoom = room
 	room = new("Model", "Türblatt", p)
-	local door = part("Tür", x, 3.9, z + 1.84, 3.75, 7.45, 0.1, iron, nil, true)
+	local door = part("Tür", x, 3.9, z + 1.98, 3.75, 7.45, 0.4, rgb(48, 66, 58), "CorrodedMetal", true)
+	door:SetAttribute("Bauteil", "Spindblatt")
 	room.PrimaryPart = door
 	room:AddTag("Spindtuer")
-	for j = 0, 3 do
-		part("Lüftung", x, 6 + j * 0.25, z + 1.93, 2.4, 0.11, 0.1, black, nil, true)
+	-- Einfache Schlitze und Griff, falls das 3D-Teil fehlt
+	for j = 0, 1 do
+		part("Lüftung", x, 6 + j * 0.6, z + 2.19, 2.4, 0.11, 0.04, black, nil, true).Parent = door
 	end
-	part("Griff", x + 1.35, 3.8, z + 2, 0.22, 1, 0.26, cream, nil, true)
-	sign(part("Nummer", x, 5, z + 1.94, 1.5, 0.7, 0.1, black, nil, true), tostring(math.abs(x + z * 3)))
+	part("Griff", x + 1.3, 3.8, z + 2.24, 0.16, 0.9, 0.16, cream, nil, true).Parent = door
+	local nummer = part("Nummer", x, 5.35, z + 2.22, 1.1, 0.5, 0.05, rgb(118, 96, 58), nil, true)
+	sign(nummer, tostring(math.abs(x + z * 3)))
+	nummer.Aufschrift.Text.TextColor3 = black
 	room = oldRoom
-end
-local function leak(x, z)
-	pipe(x, 5, z, 2, 1, "y")
-	pipe(x, 2, z, 4, 0.35, "y", brown).Material = E.Material.SmoothPlastic
-	for i = 0, 3 do
-		pipe(x + i * 0.63, 0.035, z + math.sin(i), 0.06, 2.4 - i * 0.32, "y", brown).Material = E.Material.SmoothPlastic
-	end
 end
 local function points(tag, pairs)
 	for _, v in pairs do
 		mark(tag, v[1], v[2], v[3])
 	end
 end
+local bau = {
+	part = part,
+	pipe = pipe,
+	neu = new,
+	sign = sign,
+	light = light,
+	raum = function(ziel)
+		room = ziel or room
+		return room
+	end,
+}
+local raeume = {
+	eingang = require("./raeume/eingang"),
+	strom = require("./raeume/strom"),
+	umkleide = require("./raeume/umkleide"),
+	band = require("./raeume/band"),
+	formen = require("./raeume/formen"),
+	kuehl = require("./raeume/kuehl"),
+	lager = require("./raeume/lager"),
+}
+local function einrichten(name, samen)
+	local w = werkzeug(bau, samen, true)
+	raeume[name](bau, w, raumwerk(bau, w))
+end
 hall("Eingang", 0, 5, 60, 16)
 wall(0, 30, 60, 16, false, true, "HAUPTTOR  •  ZU", true, true)
-wall(-30, 5, 50, 16, true)
+-- Westwand mit Tür zum Museum: karte/anbau.luau
 wall(0, -20, 60, 16, false, true, "01  /  PRODUKTION")
 wall(30, 5, 50, 16, true, true, "02  /  STROM")
-part("Vorplatz", 0, -0.5, 39, 20, 1, 18, iron, "Cobblestone")
-for _, x in { -10, 10 } do
-	part("Zaun", x, 6, 39, 1, 12, 18, iron, "Brick")
-end
-part("Zaun", 0, 6, 48, 20, 12, 1, iron, "Brick")
 mark("Flucht", 0, 36)
-part("Empfang", -9, 1.65, 5, 18, 3.3, 3, wood, "WoodPlanks")
-part("Tresen", -9, 3.5, 5, 19, 0.4, 3.5, cream, "Marble")
-sign(part("Messing", -9, 2, 6.55, 12, 1.5, 0.1, black, nil, true), "KAKAO   /   WERK 13")
--- Alte Stechuhr und Kartenfächer
-part("Brett", -28.95, 5, 0, 1, 7, 13, wood, "WoodPlanks")
-for a = -2, 2 do
-	for j = 1, 4 do
-		if (a + j) % 4 ~= 0 then
-			part("Stempelkarte", -28.35, 1.7 + j * 1.26, a * 2.25, 0.1, 1.15, 1.62, cream, "Fabric", true)
-		end
-		part("Fach", -28.25, 1.4 + j * 1.26, a * 2.25, 0.25, 0.57, 1.85, iron, nil, true)
-	end
-end
-local dial = pipe(-28.84, 9.95, 0, 0.52, 3, "x", cream)
-dial.Material = E.Material.Marble
-for _, angle in { 0, 2.65 } do
-	local hand = part("Zeiger", -28.54, 9.95, 0, 0.1, 1.2, 0.09, black, nil, true)
-	hand.CFrame *= C.Angles(angle, 0, 0) * C.new(0, 0.6, 0)
-end
-sign(part("Wegweiser", -9, 9, 4.9, 13, 1.6, 0.35, green, "Neon", true), "NOTAUSGANG   ↘", "Back", true)
-light(part("Notlicht", -9, 8, 5.2, 0.35, 0.35, 0.35, green, "Neon", true), true)
-for _, x in { -15, -3 } do
-	part("Kette", x, 12.9, 4.9, 0.11, 6.2, 0.11, iron, nil, true)
-end
+einrichten("eingang", 101)
 for i = 1, 4 do
 	mark("SpielerStart", i * 5 - 12.5, 21)
 	-- Ohne echten Startpunkt setzt Roblox die Spieler hoch über der Fabrik ab
@@ -273,45 +252,13 @@ for i = 1, 4 do
 	local p = pipe(x, 4.1, 5, 2, 0.72, "z", black)
 	p:AddTag("Taschenlampe")
 end
-for _, x in { 10, 19 } do
-	local p = part("Plakat", x, 7, -19.4, 7, 9, 0.14, cream, "Fabric", true)
-	sign(part("Druck", x, 8, -19.3, 6, 4, 0.1, wood, nil, true), "FEINSTE\nKAKAO 13")
-	for i = 1, 5 do
-		part("Riss", x + i - 3, 2.9, -19.28, 0.28, i * 0.23, 0.1, rust, nil, true)
-	end
-	p.CFrame *= C.Angles(0, 0, 0.055)
-end
-for _, x in { -20, 15 } do
-	part("Stuhllehne", x, 0.18, 15, 3, 0.35, 3, wood, "Wood")
-	part("Sitz", x, 1.5, 16.4, 3, 3, 0.3, wood, "Wood")
-	for _, a in { -1, 1 } do
-		for _, b in { 0.25, 2.7 } do
-			part("Bein", x + a, b, 17.8, 0.25, 0.25, 2.6, iron)
-		end
-	end
-end
 points("SicherungPlatz", { { -21, -9, 1 }, { 21, 22, 1 } })
 points("MonsterWeg", { { 0, -10 }, { 12, 5 }, { 0, 21 }, { -21, 5 } })
 hall("Stromraum", 55, 5, 50, 12)
 wall(55, 30, 50, 12, false)
 wall(80, 5, 50, 12, true)
 wall(55, -20, 50, 12, false, true, "03  /  UMKLEIDE")
-for _, z in { -7, 17 } do
-	part("Generator", 53, 2.7, z, 20, 5.4, 8, green)
-	for i = 0, 8 do
-		part("Kühlrippe", 45 + 2 * i, 3, z, 1, 5.5, 8.25, iron, nil, true)
-	end
-	pipe(53, 6.6, z, 19, 1.7, "x")
-	for _, x in { 46, 60 } do
-		pipe(x, 8.8, z, 4.8, 0.9, "y")
-	end
-end
-local box = part("Schaltfeld", 78.5, 4.5, 5, 2, 8, 10, iron)
-box:AddTag("Sicherungskasten")
-sign(part("Warnung", 77.44, 7, 5, 0.1, 1.5, 9, black, nil, true), "⚡  HAUPTSTROM", "Left")
-for i = 1, 3 do
-	part("Sockel" .. i, 76.98, 4, 5 + (i - 2) * 2.5, 1, 3, 1.4, black, nil, true)
-end
+einrichten("strom", 202)
 for _, x in { 35, 39 } do
 	locker(x, 17)
 end
@@ -320,95 +267,27 @@ points("SicherungPlatz", { { 70, -12, 1 }, { 38, 12, 1 } })
 points("MonsterWeg", { { 37, 5 }, { 69, 5 }, { 55, 5 }, { 55, -15 } })
 hall("Umkleide", 55, -45, 50, 12)
 wall(80, -45, 50, 12, true)
-wall(55, -70, 50, 12, false, true, "07  /  LAGER")
+wall(55, -70, 50, 20, false, true, "07  /  LAGER")
 wall(30, -45, 50, 16, true, true, "01  /  BAND")
 for _, z in { -65, -52, -36 } do
 	for _, x in { 42, 46 } do
 		locker(x, z)
 	end
-	part("Bank", 62, 1.65, z, 10, 0.45, 2, wood, "WoodPlanks")
-	for _, x in { 58, 66 } do
-		part("Fuß", x, 0.72, z, 0.6, 1.44, 1.5, iron)
-	end
 end
-for i = 0, 4 do
-	for j = 0, 5 do
-		part("Fliese", 79.4, 1 + 2 * i, -67 + 2 * j, 0.15, 1.94, 1.94, cream, "Marble", true)
-	end
-end
-pipe(77, 8, -61, 5, 0.4, "x")
-pipe(74.7, 7.65, -61, 0.4, 1.4, "y", iron)
-local drop = pipe(74.7, 7, -61, 0.35, 0.19, "y", rgb(162, 206, 201))
-drop:AddTag("Tropfen")
-for i = 0, 4 do
-	local p = part("Sprung", 79.29, 2 + i * 0.62, -65 + i * 0.22, 0.05, 0.8, 0.08, black, nil, true)
-	p.CFrame *= C.Angles(i % 2 == 0 and 0.75 or -0.22, 0, 0)
-end
+einrichten("umkleide", 303)
 points("SicherungPlatz", { { 36, -60, 1 }, { 71, -56, 1 }, { 66, -26, 1 } })
 points("MonsterWeg", { { 36, -45 }, { 54, -45 }, { 55, -26 }, { 71, -45 } })
 hall("Fließband", 0, -45, 60, 16)
 wall(0, -70, 60, 40, false, true, "06  /  KESSEL 13")
 wall(-30, -45, 50, 16, true, true, "04  /  FORMEN")
-
-for _, z in { -56, -34 } do
-	for _, x in { -16, -6, 6, 16 } do
-		part("Bock", x, 1.55, z, 1.4, 3.1, 5, iron)
-		part("Hydraulik", x, 12, z, 1, 7, 1, rust)
-		pipe(x, 8.4, z, 3, 0.8, "z", iron)
-		for _, i in { -1, 1 } do
-			local claw = part("Greifer", x, 7.2, z + i * 1.12, 0.48, 2.6, 0.45, cream)
-			claw.CFrame *= C.Angles(-i * 0.27, 0, 0)
-		end
-	end
-	local belt = part("Transport", 0, 3.5, z, 38, 0.8, 6, black, "DiamondPlate")
-	belt:AddTag("Band")
-	for i = -18, 18, 3 do
-		pipe(i, 3.35, z, 6.45, 0.85, "z", iron)
-	end
-	for _, i in { -1, 1 } do
-		part("Schiene", 0, 3.7, z + i * 3.3, 38, 0.4, 0.18, rust)
-	end
-	for x = -16, 16, 8 do
-		local bar = part("Tafel", x, 4.14, z, 3.8, 0.45, 2.5, brown, "SmoothPlastic", true)
-		bar:AddTag("Tafel")
-	end
-end
+einrichten("band", 404)
 for _, z in { -65, -37 } do
 	for _, x in { -26, 25 } do
 		locker(x, z)
 	end
 end
--- Rohrleitungen speisen die beiden Lecks von oben.
-for _, pos in { { -24, -29 }, { 15, -67 } } do
-	pipe(pos[1], 10.9, pos[2], 9.8, 0.98, "y")
-	for _, y in { 6, 11, 15 } do
-		pipe(pos[1], y, pos[2], 0.2, 1.4, "y", iron)
-	end
-end
-leak(-24, -29)
-leak(15, -67)
-for i = 0, 4 do
-	part(
-		"Finger",
-		-29.44,
-		4.5 + math.sin(i * 0.8) * 0.32,
-		-49 + i * 0.25,
-		0.04,
-		0.75,
-		0.17,
-		brown,
-		"SmoothPlastic",
-		true
-	)
-end
-part("Hand", -29.44, 3.85, -48.5, 0.04, 0.95, 1.15, brown, "SmoothPlastic", true)
 points("SicherungPlatz", { { -24, -49, 1 }, { 20, -25, 1 } })
 points("MonsterWeg", { { 0, -46 }, { 24, -46 }, { -23, -46 }, { 0, -26 }, { 0, -64 } })
-for _, z in { -56, -34 } do
-	for _, x in { -16, -6, 6, 16 } do
-		part("Aufhängung", x, 13.75, z, 1.45, 4.5, 1.45, iron)
-	end
-end
 local function supplies(name, locations)
 	for _, v in locations do
 		mark("ZutatPlatz", v[1], v[2], 1.2):SetAttribute("Zutat", name)
@@ -419,7 +298,7 @@ local function stain(x, z)
 		local trace = part(
 			"Schleifspur",
 			x + j * 0.2,
-			0.025,
+			0.15 + j * 0.004,
 			z + j * 0.38,
 			0.08,
 			0.045,
@@ -432,30 +311,9 @@ local function stain(x, z)
 	end
 end
 hall("Formenraum", -55, -45, 50, 12)
-wall(-55, -20, 50, 12, false)
-wall(-80, -45, 50, 12, true)
+-- Südwand und Westwand mit Lüftung: karte/anbau.luau
 wall(-55, -70, 50, 12, false, true, "05  /  KÜHLRAUM")
-for _, z in { -57, -33 } do
-	for _, x in { -65, -45 } do
-		part("Gusstisch", x, 3, z, 12, 0.55, 5, iron, "DiamondPlate")
-		for _, i in { -5, 5 } do
-			part("Stütze", x + i, 1.4, z, 0.6, 2.8, 4, rust)
-		end
-		for a = -4, 4, 4 do
-			part("Form", x + a, 3.42, z, 3.6, 0.3, 4.3, cream, nil, true)
-			for b = -1, 1 do
-				part("Mulde", x + a, 3.59, z + b * 1.3, 3, 0.09, 1, brown, "SmoothPlastic", true)
-			end
-		end
-	end
-end
-part("Presse", -75, 1.65, -45, 7, 3.3, 10, green)
-part("Presskopf", -75, 9, -45, 7, 3, 10, green)
-for _, z in { -49, -41 } do
-	pipe(-76, 5.4, z, 4.4, 1, "y", iron)
-end
-pipe(-75, 6.6, -45, 2, 2.8, "y", iron)
-sign(part("Schild", -71.42, 9, -45, 0.14, 1.8, 9, black, nil, true), "04  /  PRESSE", "Right")
+einrichten("formen", 505)
 local key = part("Schlüssel", -72.7, 4.1, -45, 0.45, 0.42, 4, cream, "Metal", true)
 key:AddTag("Schluessel")
 key.Color = rgb(255, 178, 19)
@@ -468,164 +326,39 @@ points("MonsterWeg", { { -39, -45 }, { -55, -45 }, { -65, -45 }, { -55, -62 } })
 stain(-67, -42)
 hall("Kühlraum", -55, -105, 50, 12, 70)
 wall(-55, -140, 50, 12, false)
-wall(-80, -105, 70, 12, true)
+-- Westwand mit Tür zum Labor: karte/anbau.luau
 wall(-30, -105, 70, 40, true, true, "06  /  KESSEL 13")
-
-for _, x in { -70, -43 } do
-	for _, z in { -129, -114, -96, -81 } do
-		part("Podest", x, 0.5, z, 5, 1, 5, iron, "Marble")
-		part("Mantel", x, 4, z, 2.4, 2.6, 1.4, brown, "SmoothPlastic")
-		for _, i in { -1, 1 } do
-			part("Bein", x + i * 0.67, 1.9, z, 0.94, 1.8, 1.1, brown, "SmoothPlastic")
-			local arm = part("Arm", x + i * 1.6, 4, z + 0.35, 0.8, 2.6, 0.9, brown, "SmoothPlastic", true)
-			arm.CFrame *= C.Angles(-0.32, 0, 0)
-		end
-		local head = part("Kopf", x, 6.25, z, 1.9, 1.9, 1.9, brown, "SmoothPlastic")
-		head:AddTag("Statue")
-		for _, i in { -1, 1 } do
-			part("Lid", x + i * 0.4, 6.49, z + 1, 0.46, 0.12, 0.12, black, nil, true).Parent = head
-		end
-	end
-end
-for _, x in { -68, -43 } do
-	local mist = new("Smoke", "Kaltluft", part("Bodendüse", x, 0.25, -135, 6, 0.5, 1, iron))
-	mist:AddTag("Kaltluft")
-	mist.Color = rgb(164, 199, 228)
-	mist.Opacity = 0.32
-	mist.RiseVelocity = 1
-	mist.Size = 12
-	part("Verdampfer", x, 8, -138, 13, 5, 3, iron, "DiamondPlate")
-	for i = -5, 5 do
-		part("Lamelle", x + i, 8, -136.42, 0.28, 4, 0.22, black, nil, true)
-	end
-end
+einrichten("kuehl", 606)
 supplies("Milch", { { -75, -105 }, { -53, -133 }, { -36, -87 } })
 points("MonsterWeg", { { -56, -79 }, { -55, -105 }, { -55, -130 }, { -36, -105 } })
 hall("Lager", 55, -105, 50, 20, 70)
 wall(55, -140, 50, 20, false)
 wall(80, -105, 70, 20, true)
 wall(30, -105, 70, 40, true, true, "07  /  LAGER")
-for i, v in { { 42, -123, 22 }, { 42, -88, 18 }, { 55, -109, 36 }, { 69, -126, 16 }, { 69, -92, 30 } } do
-	local x, z, d = table.unpack(v)
-	part("Regal", x, 7.5, z, 5, 15, d, black, "WoodPlanks")
-	for _, a in { -1, 1 } do
-		for _, k in { -1, 1 } do
-			part("Holm", x + a * 2.54, 8, z + k * (d / 2 - 0.2), 0.36, 16, 0.4, rust, nil, true)
-		end
-	end
-	for h = 1, 14, 4 do
-		part("Traverse", x, h, z, 5.6, 0.35, d, iron, nil, true)
-		for k = 1, math.floor(d / 5) do
-			part(
-				"Kiste",
-				x,
-				h + 1.85,
-				z - d / 2 + k * 5 - 2.5,
-				5.16,
-				3.28,
-				4.6,
-				(k + h + i) % 3 == 0 and cream or wood,
-				"WoodPlanks",
-				true
-			)
-		end
-	end
-	sign(part("Fach", x, 8, z + d / 2 + 0.1, 4, 2, 0.16, green, nil, true), "K  /  0" .. i)
-end
+einrichten("lager", 707)
 locker(34, -134)
 supplies("Kakao", { { 48, -132 }, { 75, -113 }, { 62, -83 } })
 points("MonsterWeg", { { 35, -105 }, { 48, -92 }, { 62, -121 }, { 55, -82 }, { 74, -112 } })
 stain(48, -106)
 hall("Kesselhalle", 0, -105, 60, 40, 70)
 wall(0, -140, 60, 40, false)
-local tank = pipe(0, 5.6, -105, 11.2, 23, "y", rust)
-tank.CanCollide = true
-tank.CanQuery = true
-for _, y in { 0.6, 5, 10.7 } do
-	pipe(0, y, -105, 0.7, 23.7, "y", iron)
-end
-local cocoa = pipe(0, 11.24, -105, 0.14, 22.6, "y", brown)
-cocoa.Material = E.Material.SmoothPlastic
-cocoa:AddTag("Schokolade")
-sign(part("Typenschild", 0, 7.1, -93.04, 8, 5, 0.3, black, nil, true), "Nº 13")
-for _, i in { -1, 1 } do
-	local x = i * 19
-	for j = 1, 28 do
-		local step = part("Stufe", x, j * 0.5 - 0.25, -78.5 - j, 8, 0.5, 1, iron, "DiamondPlate")
-		step:SetAttribute("Stufe", j)
-		part("Kante", x, j * 0.5 - 0.08, -78.05 - j, 8, 0.14, 0.09, cream, nil, true)
-	end
-	for _, k in { -1, 1 } do
-		for j = 0, 28, 4 do
-			part("Pfosten", x + k * 3.9, j * 0.5 + 1.5, -79 - j, 0.18, 3, 0.18, rust)
-		end
-		local rail = part("Handlauf", x + k * 3.9, 10, -93, 0.24, 0.25, math.sqrt(980), rust)
-		rail.CFrame *= C.Angles(math.atan(0.5), 0, 0)
-	end
-	pipe(i * 7, 26, -102, 28, 2, "y")
-	for j = 14, 38, 6 do
-		pipe(i * 7, j, -102, 0.44, 2.5, "y", iron)
-	end
-	for _, z in { -85, -124 } do
-		pipe(x, 29, z, 22, 0.2, "y", iron)
-		local shade = part("Hallenlicht", x, 18, z, 4, 0.45, 3, cream, nil, true)
-		light(shade, false)
-	end
-end
-part("Steg", 0, 13.65, -111, 46, 0.7, 8, iron, "DiamondPlate")
-for _, z in { -115, -107 } do
-	local w = z == -115 and 46 or 30
-	for x = -w / 2, w / 2, 5 do
-		part("Pfosten", x, 15.5, z, 0.2, 3, 0.2, rust)
-	end
-	part("Geländer", 0, 17, z, w, 0.25, 0.25, rust)
-end
-for _, x in { -23, 23 } do
-	part("Geländer", x, 15.5, -111, 0.25, 3, 8, iron)
-	part("Säule", x, 6.8, -114, 1, 13.6, 1, iron)
-end
-local hopper = part("Einfüllung", 0, 15.45, -108.1, 5, 2.9, 2, green, "DiamondPlate")
-hopper:AddTag("Kessel")
-sign(part("Schild", 0, 15.6, -109.15, 4.6, 1.4, 0.1, black, nil, true), "KESSEL 13", "Front")
--- Vernietete Ringe, Druckanzeige und Zulauf am Kessel.
-for index = 0, 31 do
-	local a = index * math.pi / 16
-	for _, h in { 0.6, 5, 10.7 } do
-		local stud =
-			part("Niete", math.sin(a) * 11.88, h, -105 + math.cos(a) * 11.88, 0.32, 0.32, 0.18, cream, "Metal", true)
-		stud.CFrame *= C.Angles(0, a, 0)
-	end
-end
-for _, i in { -1, 1 } do
-	local x = i * 5.8
-	pipe(x, 7, -94.85, 1, 2.2, "z", iron)
-	local dial = pipe(x, 7, -94.28, 0.15, 1.85, "z", cream)
-	dial.Material = E.Material.SmoothPlastic
-	local pointer = part("Zeiger", x, 7, -94.16, 0.1, 0.8, 0.06, black, nil, true)
-	pointer.CFrame *= C.Angles(0, 0, i * 0.65) * C.new(0, 0.35, 0)
-	pipe(i * 7, 11.63, -102, 0.82, 1.25, "y", brown).Material = E.Material.SmoothPlastic
-	for j = 0, 3 do
-		pipe(i * 7, 11.37 - j * 0.018, -102, 0.13, 1.6 + j * 0.72, "y", rgb(90 - j * 5, 43 - j * 3, 24)).Material =
-			E.Material.SmoothPlastic
-	end
-end
-for _, z in { -82, -105, -128 } do
-	part("Dachbinder", 0, 31, z, 59, 0.6, 0.8, iron)
-	for x = -24, 24, 8 do
-		local brace = part("Strebe", x, 35, z, 0.45, 10, 0.45, rust, nil, true)
-		brace.CFrame *= C.Angles(0, 0, math.rad(x % 16 == 0 and 38 or -38))
-	end
-end
-for _, x in { -19, 19 } do
-	local board = part("Aufstieg", x, 11, -85, 8, 1.5, 0.25, green, nil, true)
-	sign(board, "↑  KESSEL 13")
-	for _, a in { -3, 3 } do
-		pipe(x + a, 14.5, -85, 6, 0.12, "y", iron)
-	end
-end
-
+require("./kesselhalle")(bau)
 mark("MonsterStart", 0, -127)
 points("MonsterWeg", { { 0, -83 }, { 0, -130 }, { -26, -105 }, { 26, -105 } })
+
+-- Alter Flügel und Keller, samt den Wänden zur alten Fabrik
+require("./anbau")({
+	part = part,
+	pipe = pipe,
+	neu = new,
+	sign = sign,
+	mark = mark,
+	map = map,
+	raum = function(ziel)
+		room = ziel or room
+		return room
+	end,
+})
 
 -- Freie Sichtachsen für kurze Erscheinungen, keine echten Gegner.
 for _, spot in
