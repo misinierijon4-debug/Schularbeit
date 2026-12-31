@@ -199,4 +199,46 @@ function M.leck(teile, start, von, bis)
 	end
 	return nil, luft
 end
+
+-- Wie drinnen() in Runde.luau: Über jeder erreichten Stelle muss eine Decke sein (90 Studs), darunter ein Boden (60).
+-- Ohne beides setzt das Spiel den Spieler an den Start zurück. Gibt Fehlertexte und die Zahl der Proben zurück.
+function M.huelle(teile, gesehen, gilt)
+	local fach = {}
+	for _, t in teile do
+		for x = math.floor(t.x - t.wx), math.floor(t.x + t.wx) do
+			for z = math.floor(t.z - t.wz), math.floor(t.z + t.wz) do
+				local k = key(x, z)
+				fach[k] = fach[k] or {}
+				table.insert(fach[k], t)
+			end
+		end
+	end
+	local fehler, proben = {}, 0
+	for k, stellen in gesehen do
+		local x = math.round(k / 1000)
+		local z = k - x * 1000
+		for _, y in stellen do
+			if not gilt(x, z) then
+				continue
+			end
+			-- Mehrere Punkte je Feld, damit auch schmale Schlitze auffallen
+			for _, d in { { 0.02, 0.03 }, { 0.51, 0.02 }, { 0.03, 0.52 }, { 0.53, 0.51 } } do
+				local px, pz, mitte = x + d[1], z + d[2], y + 3
+				local oben, unten = false, false
+				for _, t in fach[key(x, z)] or {} do
+					local lo, hi = schnitt(t, px, pz, 0)
+					if lo then
+						oben = oben or lo > mitte and lo < mitte + 90
+						unten = unten or hi < mitte and hi > mitte - 60
+					end
+				end
+				proben += 1
+				if not (oben and unten) then
+					table.insert(fehler, `{px}/{y}/{pz}: {oben and "kein Boden" or "keine Decke"}`)
+				end
+			end
+		end
+	end
+	return fehler, proben
+end
 return M

@@ -110,6 +110,16 @@ for _, v in marken.Lueftung do
 	pruefe(not duenn.bei(p.X, p.Z, p.Y - 3, 4), `Alans Körper passt in die Lüftung bei {p.X}/{p.Z}`)
 end
 
+-- Überall drinnen Decke und Boden, sonst holt das Sicherheitsnetz in Runde.luau die Spieler zurück.
+-- Der Vorplatz hinter dem Haupttor (z > 29) ist draußen und davon ausgenommen
+local nackt, proben = g.huelle(alle, spieler.gesehen, function(_, z)
+	return z <= 29
+end)
+pruefe(proben > 100000, `Nur {proben} Stellen auf Decke und Boden geprüft`)
+for i = 1, math.min(#nackt, 10) do
+	pruefe(false, `Sicherheitsnetz würde auslösen bei {nackt[i]} ({#nackt} Stellen)`)
+end
+
 -- Rundwege: Wird eine Tür zugesperrt, bleibt jeder neue Raum für Alan trotzdem erreichbar
 local TUEREN = {
 	{ -30, 0, 18, "z" },
@@ -162,5 +172,5 @@ for i = 1, math.min(#fehler, 40) do
 end
 assert(#fehler == 0, `{#fehler} Fehler im Anbau`)
 print(
-	`Anbau: {anzahl} Teile, {luft} Studs³ Innenraum dicht, {#TUEREN} Türen ohne Sackgasse, 3 Lüftungen nur für Spieler.`
+	`Anbau: {anzahl} Teile, {luft} Studs³ Innenraum dicht, {#TUEREN} Türen ohne Sackgasse, 3 Lüftungen nur für Spieler, {proben} Mal Decke und Boden.`
 )
