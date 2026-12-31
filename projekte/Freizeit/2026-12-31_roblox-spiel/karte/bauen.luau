@@ -347,7 +347,7 @@ mark("MonsterStart", 0, -127)
 points("MonsterWeg", { { 0, -83 }, { 0, -130 }, { -26, -105 }, { 26, -105 } })
 
 -- Alter Flügel und Keller, samt den Wänden zur alten Fabrik
-require("./anbau")({
+local anbau = {
 	part = part,
 	pipe = pipe,
 	neu = new,
@@ -358,7 +358,10 @@ require("./anbau")({
 		room = ziel or room
 		return room
 	end,
-})
+}
+require("./anbau")(anbau)
+-- Rolltor, Tresor und Kurbeln für mehrere Spieler
+require("./duo")(anbau)
 
 -- Freie Sichtachsen für kurze Erscheinungen, keine echten Gegner.
 for _, spot in

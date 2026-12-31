@@ -4,6 +4,8 @@
 local TEILE = {
 	require(script.Parent.Duo),
 	require(script.Parent.Rufe),
+	require(script.Parent.Halten),
+	require(script.Parent.Hebetor),
 	require(script.Parent.Ereignisse),
 	require(script.Parent.Luft),
 	require(script.Parent.Dosen),

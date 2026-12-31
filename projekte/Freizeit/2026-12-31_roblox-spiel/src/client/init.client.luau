@@ -187,6 +187,9 @@ local function update()
 			elseif p:GetAttribute("Versteckt") then
 				zustand = t("versteckt")
 				farbe = "a89a88"
+			elseif p:GetAttribute("Haelt") then
+				zustand = t("hält fest")
+				farbe = "f0b95a"
 			end
 			table.insert(info, `{p.Name}  <font color="#{farbe}">{zustand}</font>`)
 		end

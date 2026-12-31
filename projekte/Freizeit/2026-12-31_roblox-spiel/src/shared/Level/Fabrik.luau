@@ -135,11 +135,21 @@ return {
 		RufHoerweite = 60, -- so weit weg hört Alan laute Rufe
 		LaermPause = 10, -- so lange lockt derselbe Spieler ihn nicht noch einmal an
 		Zeichen = { "Hase", "Ei", "Mond", "Schluessel", "Auge", "Herz" }, -- Bilder für den Tresor
+		-- Das schwere Rolltor im Treppenhaus
+		Tor = {
+			Hoehe = 7, -- so hoch hält man es: Spieler passen durch, Alan nicht
+			Einrasten = 9, -- so lange muss man allein halten, dann bleibt es kurz oben
+			Offenzeit = 12, -- so lange bleibt es dann oben
+			Quietschen = 2.5, -- danach hört Alan die Kette
+			Hoerweite = 90,
+			Zuflucht = 20, -- so lange ist man hinter dem geschlossenen Tor sicher, dann springt es auf
+		},
 		TafelWeite = 24, -- so nah muss man an der Tafel stehen, um die Bilder zu sehen
 	},
 	Rettung = 6,
 	Start = "Nimm eine Taschenlampe am Empfang",
 	Suche = "Sicherungen finden",
+	Kammer = "Die letzte liegt hinter dem Rolltor im Treppenhaus",
 	Auftrag = "Zum Kasten an der Ostwand im Stromraum",
 	Ende = "Geschafft! Ihr seid aus der Fabrik entkommen.",
 	Zutaten = { "Kakao", "Milch", "Zucker" },

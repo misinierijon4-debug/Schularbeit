@@ -64,6 +64,7 @@ local function showKey(visible)
 	key.Transparency = visible and 0 or 1
 end
 local solo = false
+local kammerfund -- die Sicherung hinter dem Rolltor
 local energy, statues, rescue, spawnAt = {}, {}, {}, {}
 local function running()
 	return flow.aktiv(state)
@@ -75,6 +76,9 @@ local function publish()
 		taskText = (state.anzahl == cfg.Ziel and cfg.Auftrag or cfg.Suche .. "  " .. state.anzahl .. "/" .. cfg.Ziel)
 			.. " • Eingesetzt "
 			.. state.eingesetzt
+		if not solo and kammerfund and kammerfund.Parent and state.anzahl == cfg.Ziel - 1 then
+			taskText = cfg.Suche .. "  " .. state.anzahl .. "/" .. cfg.Ziel .. " • " .. cfg.Kammer
+		end
 	elseif p == "Rezept" then
 		local missing = {}
 		for _, name in cfg.Zutaten do
@@ -395,9 +399,16 @@ local function begin()
 	for _, v in tagged("Fund") do
 		v:Destroy()
 	end
-	local spots = tagged("SicherungPlatz")
+	local spots, points = tagged("SicherungPlatz"), {}
 	for _ = 1, cfg.Ziel do
-		local point = table.remove(spots, math.random(#spots))
+		table.insert(points, table.remove(spots, math.random(#spots)))
+	end
+	-- Eine liegt hinter dem schweren Rolltor. Allein ist sie nur eine zusätzliche Wahl
+	local kammer = tagged("Kammerplatz")[1]
+	if kammer then
+		points[solo and cfg.Ziel + 1 or cfg.Ziel] = kammer
+	end
+	for _, point in points do
 		local fuse = Instance.new("Part")
 		fuse.Name = "Sicherung"
 		fuse.Shape = Enum.PartType.Cylinder
@@ -408,11 +419,19 @@ local function begin()
 		fuse.CanCollide = false
 		fuse:AddTag("Fund")
 		fuse.Parent = map
+		kammerfund = point == kammer and fuse or kammerfund
 		prompt(fuse, "Sicherung", "Mitnehmen", function(_, use)
 			use.Enabled = false
 			fuse:Destroy()
 			wake()
 			flow.aktion(state, "Finden")
+			if state.anzahl == cfg.Ziel then
+				for _, rest in tagged("Fund") do
+					if rest.Name == "Sicherung" then
+						rest:Destroy()
+					end
+				end
+			end
 			monster.laerm(fuse.Position)
 			publish()
 		end)
