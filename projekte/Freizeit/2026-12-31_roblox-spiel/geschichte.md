@@ -17,6 +17,10 @@ nie hinauskommen.
 **Heute Nacht.** Du bist die neue Nachtwache. In der Anzeige stand: „Eine Nacht. Gutes Geld. Keine Fragen zu Kessel 13.“
 Kaum bist du drin, fällt das Tor zu.
 
+**Die Wahrheit.** Der Direktor ist seit Jahren weg. Die Stellenanzeige kam von Alan, darunter steht „Gez. A.“ Er kann Rezept 13
+nicht selbst kochen, weil alles an seinen Händen festklebt. Also holt er sich jede Nacht einen Menschen. Wer zu langsam ist,
+bleibt als Statue bei ihm. Wer es schafft, macht ihm das Tor auf. Eine frühere Nachtwache, Otto, hat das herausgefunden.
+
 **Das Ende.** Du kommst hinaus. Der Sockel hinter dir ist leer, und von ihm führen Fußspuren aus Schokolade nach
 draußen. Du hast das Tor geöffnet, aber nicht nur für dich.
 
@@ -27,9 +31,16 @@ draußen. Du hast das Tor geöffnet, aber nicht nur für dich.
 | Strom an | Ohne Strom laufen Kessel und Presse nicht | „Ohne Strom bleibt das Tor zu.“ |
 | Rezept 13 | Nur damit löst sich die Form mit dem Schlüssel | „Der Schlüssel steckt in einer Form. Nur Rezept 13 löst sie.“ |
 | Schlüssel | Der Direktor hat ihn vor Alan versteckt | „Der Direktor hat den Schlüssel vor Alan versteckt.“ |
-| Flucht | Alan merkt, dass du gehen willst | „Er weiß, dass du gehen willst.“ |
+| Flucht | Alan merkt, dass du gehen willst | „Genau darauf hat er gewartet.“ |
 
 Die Sätze erscheinen beim Wechsel der Aufgabe etwa sechs Sekunden unter der Aufgabe, in der gewählten Sprache.
+
+## Die acht Zettel
+
+Otto und der Direktor haben Zettel hinterlassen. Sie liegen am Boden, leuchten schwach und bleiben für alle liegen. Man muss sie
+nicht finden, um zu gewinnen. Wer mit seiner Gruppe alle acht liest, erfährt im Schlussbild die Wahrheit: „Die Anzeige war von
+ihm. Er brauchte dich für das Tor.“ Räume: Eingang, Umkleide, Museum, Packhalle, Büro, Labor, Keller, Kesselhalle.
+Texte und Plätze stehen in `src/shared/Zettel.luau`. Gelesen gilt, bis alle den Server verlassen, gespeichert wird nichts.
 
 ## Der Vorspann (57 Sekunden)
 

@@ -203,6 +203,30 @@ local function spiele(touch, sprache)
 	laufe(50)
 	assert(not feld.Zuruf1.Visible)
 
+	-- Zettel: lesen, antippen, noch einmal lesen, weglaufen
+	local zettelort = require("../src/shared/Zettel")[8].ort
+	ding("Zettel", zettelort[1], zettelort[2], zettelort[3])
+	ich.Character.PrimaryPart.CFrame = r.CFrame.new(zettelort[1], 3, zettelort[3] + 3)
+	karte:SetAttribute("Zettel", 7)
+	local blatt = schirm.Zettelblatt
+	assert(not blatt.Visible)
+	duo.feuere("Zettel", 8)
+	laufe(0.3)
+	assert(blatt.Visible and blatt.Inhalt.Text == t(require("../src/shared/Zettel")[8].text))
+	assert(blatt.Stand.Text == t("Zettel 7/8"))
+	blatt.InputBegan.feuere(finger)
+	assert(not blatt.Visible, "Antippen legt den Zettel weg")
+	duo.feuere("Zettel", 8)
+	duo.feuere("Zettel", 8)
+	assert(not blatt.Visible, "Noch einmal lesen legt ihn auch weg")
+	duo.feuere("Zettel", 8)
+	karte:SetAttribute("Zettel", 8)
+	laufe(0.3)
+	assert(schirm.Warnung.Text == t("Alle Zettel gefunden. Jetzt kennst du die Wahrheit."))
+	ich.Character.PrimaryPart.CFrame = r.CFrame.new(zettelort[1] + 30, 3, zettelort[3])
+	laufe(0.3)
+	assert(not blatt.Visible, "Wer wegläuft, sieht den Zettel nicht mehr")
+
 	-- Kurbeln am Haupttor
 	local gate = ding("Ausgang", 0, 5, 30)
 	local kurbel, zweite = ding("Kurbel", 8, 4, 28), ding("Kurbel", -8, 4, 28)

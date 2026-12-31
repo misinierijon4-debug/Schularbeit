@@ -20,6 +20,7 @@ local Sprache = require(shared:WaitForChild("Sprache"))
 local Zeiten = require(shared:WaitForChild("ToeneZeiten")) :: { [string]: any }
 local FilmZeiten = require(shared:WaitForChild("FilmZeiten"))
 local MusikZeiten = require(shared:WaitForChild("MusikZeiten"))
+local Zettel = require(shared:WaitForChild("Zettel"))
 local Buehne = require(script:WaitForChild("Buehne"))
 
 local CREME, SAND, DUNKEL = Color3.fromRGB(243, 227, 200), Color3.fromRGB(196, 176, 146), Color3.fromRGB(20, 12, 8)
@@ -543,7 +544,11 @@ function M.neu(map, me, remote, guis)
 				end
 			end
 			l.bild.schwarz.BackgroundTransparency = 1 - math.clamp(z.schwarz, 0, 1)
-			l.bild.text(z.text, z.textSicht or 0)
+			local worte = z.text
+			if worte and worte.wahrheit and map:GetAttribute("Zettel") == #Zettel then
+				worte = { text = worte.wahrheit }
+			end
+			l.bild.text(worte, z.textSicht or 0)
 			spur.schritt(t)
 			if not letztes then
 				letztes = true

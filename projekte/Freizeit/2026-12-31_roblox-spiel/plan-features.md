@@ -38,7 +38,7 @@ zwei Sekunden Vorsprung, Alan langsamer, sieht und hört weniger weit, sieben Se
 
 9. **Zufall:** andere versperrte Türen, andere Fundorte, pro Runde eine Besonderheit (zum Beispiel „Alan ist blind,
    hört aber doppelt so gut“). Der Server prüft vorher, dass alles erreichbar bleibt.
-10. **Notizen des Nachtwächters:** 8 kurze Zettel (Deutsch und Französisch) erzählen, was in der Fabrik geschah.
+10. **Notizen des Nachtwächters (gebaut):** 8 kurze Zettel (Deutsch und Französisch) erzählen, was in der Fabrik geschah.
 11. **Noten am Ende:** Zeit, Fänge, gefundene Zettel, dazu Bestzeit. Schwierigkeiten Normal, Albtraum und Hölle.
 12. **Speichern** von Zetteln, Bestzeiten und freigespielten Schwierigkeiten.
 

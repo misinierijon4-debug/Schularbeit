@@ -8,6 +8,7 @@ local TEILE = {
 	require(script.Parent.Hebetor),
 	require(script.Parent.Tresor),
 	require(script.Parent.Kurbeln),
+	require(script.Parent.Zettel),
 	require(script.Parent.Ereignisse),
 	require(script.Parent.Luft),
 	require(script.Parent.Dosen),

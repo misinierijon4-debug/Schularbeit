@@ -484,7 +484,7 @@ local zettel = dreh(teil("Zettel", 12.6, 5.5, 31.7, 3.8, 5, 0.06, rgb(206, 194, 
 schrift(
 	zettel,
 	"Back",
-	"NACHTWACHE\nGESUCHT\n\nEine Nacht.\nGutes Geld.\nKeine Fragen\nzu Kessel 13.",
+	"NACHTWACHE\nGESUCHT\n\nEine Nacht.\nGutes Geld.\nKeine Fragen\nzu Kessel 13.\n\nGez. A.",
 	rgb(34, 24, 18),
 	"SpecialElite"
 )

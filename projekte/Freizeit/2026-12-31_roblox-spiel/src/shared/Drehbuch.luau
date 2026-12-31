@@ -395,6 +395,7 @@ M.Filme.schluss = {
 			von = 6.3,
 			bis = 9,
 			text = "Das Tor war für ihn zu. Du hast es geöffnet.",
+			wahrheit = "Die Anzeige war von ihm. Er brauchte dich für das Tor.", -- wer alle Zettel gelesen hat
 		},
 	},
 	toene = {
@@ -409,7 +410,7 @@ M.Saetze = {
 	Strom = "Ohne Strom bleibt das Tor zu.",
 	Rezept = "Der Schlüssel steckt in einer Form. Nur Rezept 13 löst sie.",
 	Schluessel = "Der Direktor hat den Schlüssel vor Alan versteckt.",
-	Flucht = "Er weiß, dass du gehen willst.",
+	Flucht = "Genau darauf hat er gewartet.",
 }
 
 ------------------------------------------------------------------ Rechnen

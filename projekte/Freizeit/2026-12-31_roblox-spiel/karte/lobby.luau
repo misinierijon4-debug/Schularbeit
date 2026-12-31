@@ -382,7 +382,7 @@ end
 local zettel = dreh(zier("Zettel", -5.6, 5.6, FZ + 0.06, 2.9, 3.8, 0.05, rgb(206, 194, 164), "Fabric"), 0, 0, 0.05)
 schrift(
 	zettel,
-	"NACHTWACHE\nGESUCHT\n\nEine Nacht.\nGutes Geld.\nKeine Fragen\nzu Kessel 13.",
+	"NACHTWACHE\nGESUCHT\n\nEine Nacht.\nGutes Geld.\nKeine Fragen\nzu Kessel 13.\n\nGez. A.",
 	"Back",
 	rgb(34, 24, 18),
 	false,

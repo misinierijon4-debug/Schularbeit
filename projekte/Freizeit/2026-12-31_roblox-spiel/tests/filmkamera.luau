@@ -18,7 +18,7 @@ local function erlaubt(klasse, name)
 	return false
 end
 local module = {}
-for _, name in { "Drehbuch", "MonsterPosen", "Toene", "ToeneZeiten", "FilmZeiten", "MusikZeiten", "Sprache" } do
+for _, name in { "Drehbuch", "MonsterPosen", "Toene", "ToeneZeiten", "FilmZeiten", "MusikZeiten", "Zettel", "Sprache" } do
 	module[name] = require("../src/shared/" .. name)
 end
 

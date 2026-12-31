@@ -55,10 +55,17 @@ local Drehbuch = require("../src/shared/Drehbuch")
 for _, film in Drehbuch.Filme do
 	for _, s in film.texte do
 		pruefe(s.text, "Film")
+		if (s :: any).wahrheit then
+			pruefe((s :: any).wahrheit, "Film")
+		end
 		if s.unter then
 			pruefe(s.unter, "Film")
 		end
 	end
+end
+for _, z in require("../src/shared/Zettel") do
+	pruefe(z.von, "Zettel")
+	pruefe(z.text, "Zettel")
 end
 for _, s in Drehbuch.Saetze do
 	pruefe(s, "Geschichte")
