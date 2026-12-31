@@ -18,7 +18,7 @@ local function erlaubt(klasse, name)
 	return false
 end
 local module = {}
-for _, name in { "Drehbuch", "MonsterPosen", "Toene", "ToeneZeiten", "FilmZeiten", "Sprache" } do
+for _, name in { "Drehbuch", "MonsterPosen", "Toene", "ToeneZeiten", "FilmZeiten", "MusikZeiten", "Sprache" } do
 	module[name] = require("../src/shared/" .. name)
 end
 
@@ -247,7 +247,7 @@ local function handy(o)
 	end
 	if o.film then
 		local toene = table.clone(module.Toene) :: any
-		toene.Film = 1
+		toene.Film, toene.Musik = 1, 2
 		echt[shared.Toene] = toene
 	end
 	local kulisse = neu("Model", "Kulisse", dienste.ReplicatedStorage)
@@ -454,7 +454,7 @@ for _, mitTon in { false, true } do
 	)
 	w.vor(12)
 	assert(#w.gesendet == 1 and w.gesendet[1][1] == "FilmFertig" and #w.warnungen == 0, w.warnungen[1])
-	assert((w.toene or 0) >= 1)
+	assert((w.toene or 0) >= (mitTon and 2 or 1), "Ton oder Filmmusik fehlt")
 	w.frei("ganzer Film")
 end
 -- Überspringen, und danach kommt ein Film nach dem anderen

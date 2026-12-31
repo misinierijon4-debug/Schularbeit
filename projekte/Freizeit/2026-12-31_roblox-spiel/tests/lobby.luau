@@ -692,6 +692,7 @@ local Anzeige = lade("src/client/Lobby.luau", {
 			}
 		end,
 	},
+	script = { Parent = stumm },
 	Color3 = farbe,
 	require = function(name)
 		return name == "Sprache" and Sprache or name == "Portalregeln" and regeln or {}

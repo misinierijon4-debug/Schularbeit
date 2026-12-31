@@ -5,6 +5,11 @@ return {
 	-- Nummer von toene/FilmToene.ogg (Vorspann und Schlussbild). Bei 0 nimmt der Film Geräusche aus der Datei oben.
 	Film = 79109348608228,
 
+	-- Nummer von toene/MusikToene.ogg (Musik und neuere Geräusche). Bei 0 oder solange Roblox sie noch prüft,
+	-- laufen die alten Geräusche weiter.
+	Musik = 82803455927834,
+	Musiklaut = { Lobby = 0.55, Suche = 0.6, Spannung = 0.6, Jagd = 0.5, Flucht = 0.45, Film = 0.85, Zeichen = 0.6 },
+
 	-- Lautstärke je Geräusch
 	Laut = {
 		Fabriknacht = 0.5,

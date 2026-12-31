@@ -41,7 +41,11 @@ function M.neu(k)
 			return
 		end
 		task.wait(d.zeit)
-		-- Scheppern: ein harter Schlag und immer schnellere, leisere Hüpfer
+		if Geraeusch.hat("Dose") then
+			Geraeusch.spiele("Dose", d.ort, 1.1, 0.96 + 0.08 * math.random(), 130)
+			return
+		end
+		-- Ersatz: ein harter Schlag und immer schnellere, leisere Hüpfer
 		local pause, laut = 0.24, 1
 		for i = 1, 5 do
 			Geraeusch.spiele("Aufprall", d.ort, laut, 1.7 + 0.14 * i, 120, 2)

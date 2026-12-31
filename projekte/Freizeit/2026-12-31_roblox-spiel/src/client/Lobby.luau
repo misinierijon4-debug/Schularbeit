@@ -6,8 +6,7 @@ local RunService = game:GetService("RunService")
 local shared = ReplicatedStorage:WaitForChild("Shared")
 local t = require(shared:WaitForChild("Sprache")).t
 local GROESSE = require(shared:WaitForChild("Portalregeln")).GROESSE
-local Toene = require(shared:WaitForChild("Toene"))
-local Zeiten = require(shared:WaitForChild("ToeneZeiten"))
+local Geraeusch = require(script.Parent:WaitForChild("Geraeusch"))
 
 local BERNSTEIN, GRUEN = Color3.fromRGB(255, 176, 74), Color3.fromRGB(96, 214, 128)
 local ROT, AUS = Color3.fromRGB(236, 74, 40), Color3.fromRGB(52, 36, 20)
@@ -67,21 +66,11 @@ local function einrichten(me)
 end
 
 local function aufzugton()
-	if Toene.Nummer == 0 then
-		return
+	if Geraeusch.hat("Aufzug") then
+		Geraeusch.spiele("Aufzug", nil, 0.8)
+	else
+		Geraeusch.spiele("Presse", nil, 0.6, 0.8)
 	end
-	local s = Instance.new("Sound")
-	s.Name = "Aufzug"
-	s.SoundId = "rbxassetid://" .. Toene.Nummer
-	s.PlaybackRegionsEnabled = true
-	s.PlaybackRegion = NumberRange.new(Zeiten.Presse.von, Zeiten.Presse.bis)
-	s.PlaybackSpeed = 0.8
-	s.Volume = 0.6
-	s.Parent = game:GetService("SoundService")
-	s:Play()
-	task.delay(8, function()
-		s:Destroy()
-	end)
 end
 
 -- Zeigt die Lobby, bis warten() zurückkehrt (nur in Studio, sonst wechselt der Server)

@@ -10,6 +10,7 @@ local shared = ReplicatedStorage:WaitForChild("Shared")
 local Toene = require(shared:WaitForChild("Toene"))
 local Zeiten = require(shared:WaitForChild("ToeneZeiten")) :: { [string]: any }
 local Posen = require(shared:WaitForChild("MonsterPosen"))
+local Geraeusch = require(script.Parent:WaitForChild("Geraeusch"))
 
 if Toene.Nummer == 0 then
 	return
@@ -278,7 +279,8 @@ RunService.Heartbeat:Connect(function(dt)
 
 	local jagd = spielt and not gefangen and jagdAbstand < 75
 	blende(nacht, if spielt then Toene.Laut.Fabriknacht else 0, dt)
-	blende(musik, if jagd then Toene.Laut.Jagdmusik else 0, dt)
+	-- Musik.client.luau spielt die neue Jagdmusik, sobald sie geladen ist
+	blende(musik, if jagd and not Geraeusch.hat("Jagd") then Toene.Laut.Jagdmusik else 0, dt)
 	blende(alarm, if phase == "Tor" or phase == "Flucht" then Toene.Laut.Alarm else 0, dt)
 
 	-- Je näher das Monster, desto schneller und lauter das Herz

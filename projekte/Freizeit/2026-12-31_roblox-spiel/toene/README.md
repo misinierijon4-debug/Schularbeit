@@ -59,3 +59,22 @@ Aufnahmen: Joseph Sardin, BigSoundBank.com, CC0 1.0, abgerufen am 31.12.2026. Se
 Dazu Kichern, Schritte, Alarm, Herzschlag, Tropfen, Fabriknacht und Schreck aus `ChocoAlanToene.ogg` (Quellen oben).
 Die Melodie der Spieluhr ist selbst ausgedacht und aus einzelnen Tönen zusammengesetzt. Brummen und tiefe Schläge
 sind berechnet.
+
+## Musik und neuere Geräusche
+
+`MusikToene.ogg` (5:19 min, 4,3 MB, Stereo) enthält die Musik für Lobby, Suche, Nähe, Verfolgung, Flucht, Sieg,
+Niederlage und Film sowie die Geräusche für Dose, Batterie, Atem, Rohre, Aufzug, Welle, Geist, Tor und Strom.
+Hochgeladen als Audio 82803455927834, eingetragen bei `Musik` in `src/shared/Toene.luau`. Die Lautstärken stehen dort
+in `Musiklaut`. Welches Stück wann läuft, steht in `src/shared/Musikwahl.luau`, abgespielt wird es von
+`src/client/Musik.client.luau`. Lädt die Datei nicht, laufen die alten Geräusche.
+Neu mischen: `python musik_mischen.py <Ordner>`.
+
+Die Musik ist selbst ausgedacht. Streicher und Trommeln sind berechnet, die Spieluhr besteht aus echten Einzeltönen
+(1865 bis 1871, 1874, 1878). Aufnahmen wie oben: Joseph Sardin, BigSoundBank.com, CC0 1.0, abgerufen am 31.12.2026.
+
+- Tin can #1 bis #4 (246 bis 249), Sigh by the Mouth (1405), Whisper #1 (3255, rückwärts), Elevator, 3 floors (1711)
+- Hiss of steam train #1 (227), Air leak (1486), Explosion #2 (1808), Explosion far Away #1 (1023)
+- Small Cascade (507), Mini waterfall (996), Small waterfall #2 (219), Steps in the Mud (495)
+- Manual roller shutter (2472, 2475), Door Slamming #1 (103), Grinding Metal Gate #1 (303), Door Knock (95),
+  Manual chain hoist (1134), Small metal grinding #1 (322), Industrial switch #1 (3061), Neon or transformer #1 (2118),
+  Creaking metallic door (616)

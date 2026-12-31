@@ -19,6 +19,7 @@ local Toene = require(shared:WaitForChild("Toene"))
 local Sprache = require(shared:WaitForChild("Sprache"))
 local Zeiten = require(shared:WaitForChild("ToeneZeiten")) :: { [string]: any }
 local FilmZeiten = require(shared:WaitForChild("FilmZeiten"))
+local MusikZeiten = require(shared:WaitForChild("MusikZeiten"))
 local Buehne = require(script:WaitForChild("Buehne"))
 
 local CREME, SAND, DUNKEL = Color3.fromRGB(243, 227, 200), Color3.fromRGB(196, 176, 146), Color3.fromRGB(20, 12, 8)
@@ -211,11 +212,50 @@ end
 
 ------------------------------------------------------------------ Ton
 -- Am besten die fertige Tonspur. Fehlt sie noch oder lädt sie nicht, einzelne Geräusche aus Alans Datei.
+local MUSIK = { lang = "Filmlang", kurz = "Filmkurz", schluss = "Filmschluss" }
+-- Hält einen Ton im Takt mit dem Bild, auch wenn das Handy einmal hakt
+local function mitlauf(s, start, dauer)
+	local naechster = 0
+	return function(t)
+		if t >= dauer then
+			s:Stop()
+		elseif not s.IsPlaying then
+			if t < dauer - 0.2 then
+				s.TimePosition = start + t
+				s:Play()
+				naechster = t + 0.6
+			end
+		elseif t > naechster then
+			naechster = t + 0.6
+			if math.abs(s.TimePosition - start - t) > 0.12 then
+				s.TimePosition = start + t
+			end
+		end
+	end
+end
 local function tonspur(art, ordner)
 	local film = Drehbuch.Filme[art]
 	local gruppe = neu("SoundGroup", "Film", ordner, {})
 	local api = {}
 	local stuecke = {}
+	-- Die Filmmusik liegt in einer eigenen Datei. Solange sie fehlt, läuft der Film ohne sie.
+	local musik, musikschritt
+	if Toene.Musik ~= 0 then
+		musik = neu("Sound", "Filmmusik", ordner, {
+			SoundId = "rbxassetid://" .. Toene.Musik,
+			Volume = Toene.Musiklaut.Film,
+			SoundGroup = gruppe,
+		})
+		task.spawn(function()
+			pcall(ContentProvider.PreloadAsync, ContentProvider, { musik })
+		end)
+		musikschritt = mitlauf(musik, MusikZeiten[MUSIK[art]].von, film.dauer)
+	end
+	local function begleite(t)
+		if musik and musik.IsLoaded then
+			musikschritt(t)
+		end
+	end
 	if Toene.Film ~= 0 then
 		local s = neu("Sound", "Tonspur", ordner, {
 			SoundId = "rbxassetid://" .. Toene.Film,
@@ -231,22 +271,10 @@ local function tonspur(art, ordner)
 			task.wait(0.05)
 		end
 		if s.IsLoaded then
-			local naechster = 0
+			local schritt = mitlauf(s, start, film.dauer)
 			function api.schritt(t)
-				if not s.IsPlaying and t < film.dauer - 0.2 then
-					s.TimePosition = start + t
-					s:Play()
-					naechster = t + 0.6
-				elseif t > naechster then
-					naechster = t + 0.6
-					-- Bild und Ton zusammenhalten, falls das Handy einmal hakt
-					if math.abs(s.TimePosition - start - t) > 0.12 then
-						s.TimePosition = start + t
-					end
-				end
-				if t >= film.dauer then
-					s:Stop()
-				end
+				schritt(t)
+				begleite(t)
 			end
 			function api.leiser(sekunden)
 				TweenService:Create(gruppe, TweenInfo.new(sekunden), { Volume = 0 }):Play()
@@ -275,6 +303,7 @@ local function tonspur(art, ordner)
 		end
 	end
 	function api.schritt(t)
+		begleite(t)
 		for _, s in stuecke do
 			if not s.lief and t >= s.von then
 				s.lief = true
@@ -320,7 +349,7 @@ local function merken(guis)
 		setze(farbton, { TintColor = Color3.new(1, 1, 1), Contrast = 0.1, Brightness = 0 })
 	end
 	-- Spielgeräusche schweigen, nur der Film hat Ton
-	for _, name in { "ChocoAlan", "Nachtschicht" } do
+	for _, name in { "ChocoAlan", "Nachtschicht", "Musik" } do
 		local g = SoundService:FindFirstChild(name)
 		if g and g:IsA("SoundGroup") then
 			lautstaerke[g] = lautstaerke[g] or g.Volume -- einmal merken, sonst bliebe es nach zwei Filmen stumm

@@ -12,7 +12,11 @@ function M.neu(k)
 		local stand = me:GetAttribute("Batterie") or 100
 		if me:GetAttribute("Lampe") and not me:GetAttribute("Statue") then
 			if stand > letzter then
-				Geraeusch.spiele("Schalter", nil, 0.7, 1.5)
+				if Geraeusch.hat("Batterie") then
+					Geraeusch.spiele("Batterie", nil, 0.8)
+				else
+					Geraeusch.spiele("Schalter", nil, 0.7, 1.5)
+				end
 				sichtbarBis = os.clock() + 3
 			elseif stand == 0 and letzter > 0 then
 				Geraeusch.spiele("Schalter", nil, 0.6, 0.7)

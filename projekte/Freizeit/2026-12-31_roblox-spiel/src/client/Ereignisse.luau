@@ -82,7 +82,11 @@ function M.neu(k)
 	function ABLAUF.Klopfen(d, aktuell)
 		for i = 1, 6 do
 			local ort = deckeUeber(d.von:Lerp(d.ort, i / 6), map)
-			Geraeusch.spiele("Aufprall", ort, 0.5 + 0.09 * i, 0.42 + 0.02 * (i % 3), 110)
+			if Geraeusch.hat("Rohrschlag") then
+				Geraeusch.spiele("Rohrschlag", ort, 0.6 + 0.1 * i, 0.9 + 0.05 * (i % 3), 110)
+			else
+				Geraeusch.spiele("Aufprall", ort, 0.5 + 0.09 * i, 0.42 + 0.02 * (i % 3), 110)
+			end
 			erschuettere(ort, 0.05 + 0.02 * i, 0.25)
 			if i > 3 then
 				staub(ort, 5, Color3.fromRGB(110, 98, 84), 4, 1.6)
@@ -209,7 +213,7 @@ function M.neu(k)
 		warne("Er lauscht. Beweg dich nicht!", d.gesamt, true)
 		anzeige.rand("Stille", 0.75)
 		local laut = {}
-		for _, name in { "Nachtschicht", "ChocoAlan" } do
+		for _, name in { "Nachtschicht", "ChocoAlan", "Musik" } do
 			local gruppe = service:FindFirstChild(name)
 			if gruppe then
 				laut[gruppe] = gruppe.Volume
@@ -252,7 +256,8 @@ function M.neu(k)
 	-- Ein Rohr zischt immer lauter und platzt. Der Knall lockt ihn an.
 	function ABLAUF.Rohrbruch(d, aktuell)
 		warne("Das Rohr platzt gleich. Weg hier!", d.vorlauf, true)
-		local zischen = Geraeusch.spiele("Luft", d.ort, 0.3, 1.6, 90, d.vorlauf + 1)
+		local zischen =
+			Geraeusch.spiele(Geraeusch.hat("Dampf") and "Dampf" or "Luft", d.ort, 0.3, 1.6, 90, d.vorlauf + 1)
 		zischen.Looped = true
 		local dampf = Color3.fromRGB(190, 180, 170)
 		table.insert(aufraeumen, function()
@@ -268,7 +273,11 @@ function M.neu(k)
 			end
 		end
 		zischen:Stop()
-		Geraeusch.spiele("Hall", d.ort, 0.9, 0.8, 140)
+		if Geraeusch.hat("Rohrbruch") then
+			Geraeusch.spiele("Rohrbruch", d.ort, 1.2, 1, 140)
+		else
+			Geraeusch.spiele("Hall", d.ort, 0.9, 0.8, 140)
+		end
 		Geraeusch.spiele("Wasser", d.ort, 0.9, 0.6, 100)
 		erschuettere(d.ort, 0.5, 0.7)
 		staub(d.ort, 40, dampf, 22, 6)
@@ -289,7 +298,7 @@ function M.neu(k)
 	me:GetAttributeChangedSignal("Entdeckt"):Connect(function()
 		entdecktBis = os.clock() + 3
 		entdeckt()
-		Geraeusch.spiele("Schreck", nil, 0.6)
+		Geraeusch.spiele(Geraeusch.hat("Entdeckt") and "Entdeckt" or "Schreck", nil, 0.6)
 	end)
 
 	k.ereignis.OnClientEvent:Connect(function(name, d)

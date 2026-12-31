@@ -1,10 +1,11 @@
 -- Einzelne Geräusche für Ereignisse und Gegenstände, im Raum oder direkt am Ohr.
--- Vorläufig: Bis die Geräusche aus wunschliste-teile.md aufgenommen sind, dienen vorhandene als Ersatz.
+-- Neue Geräusche liegen in toene/MusikToene.ogg. Lädt die Datei nicht, dienen vorhandene als Ersatz (M.hat).
 local debris = game:GetService("Debris")
 local service = game:GetService("SoundService")
 local shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Toene = require(shared:WaitForChild("Toene"))
-local Zeiten = require(shared:WaitForChild("ToeneZeiten"))
+local Zeiten = require(shared:WaitForChild("ToeneZeiten")) :: { [string]: any }
+local Neue = require(shared:WaitForChild("MusikZeiten")) :: { [string]: any }
 local M = {}
 -- Mitgelieferte Dateien von Roblox, dieselben wie in Ton.luau
 local DATEI = {
@@ -14,6 +15,28 @@ local DATEI = {
 	Wasser = "impact_water.mp3",
 	Hall = "impact_explosion_03.mp3",
 }
+-- Dieser stumme Ton lädt die neue Datei und verrät, ob sie bei diesem Spieler angekommen ist
+local probe = Instance.new("Sound")
+probe.Name = "Musikprobe"
+probe.Volume = 0
+if Toene.Musik ~= 0 then
+	probe.SoundId = "rbxassetid://" .. Toene.Musik
+end
+probe.Parent = service
+-- Gibt es das neue Geräusch schon? Dann braucht es keinen Ersatz.
+function M.hat(name)
+	return Toene.Musik ~= 0 and probe.IsLoaded == true and Neue[name] ~= nil
+end
+-- Einen Abschnitt aus einer der Tondateien einstellen
+function M.abschnitt(s, name)
+	local neu = Neue[name]
+	local zeit = neu or Zeiten[name]
+	s.SoundId = "rbxassetid://" .. (neu and Toene.Musik or Toene.Nummer)
+	s.PlaybackRegionsEnabled = true
+	s.PlaybackRegion = NumberRange.new(zeit.von, zeit.bis)
+	s.LoopRegion = s.PlaybackRegion
+	return zeit
+end
 local function platz(ort)
 	if typeof(ort) ~= "Vector3" then
 		return ort or service, nil
@@ -36,12 +59,8 @@ function M.spiele(name, ort, laut, tempo, weite, dauer)
 	s.RollOffMaxDistance = weite or 80
 	if DATEI[name] then
 		s.SoundId = "rbxasset://sounds/" .. DATEI[name]
-	elseif Toene.Nummer ~= 0 and Zeiten[name] then
-		local zeit = Zeiten[name]
-		s.SoundId = "rbxassetid://" .. Toene.Nummer
-		s.PlaybackRegionsEnabled = true
-		s.PlaybackRegion = NumberRange.new(zeit.von, zeit.bis)
-		s.LoopRegion = s.PlaybackRegion
+	elseif M.hat(name) or (Toene.Nummer ~= 0 and Zeiten[name]) then
+		local zeit = M.abschnitt(s, name)
 		dauer = dauer or (zeit.bis - zeit.von) / s.PlaybackSpeed + 1
 	end
 	s.Parent = eltern

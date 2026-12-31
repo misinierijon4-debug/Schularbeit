@@ -18,14 +18,18 @@ function M.neu(k)
 		end
 		haelt = an
 		k.remote:FireServer("Luft", an)
-		Geraeusch.spiele("Luft", nil, an and 0.35 or 0.5, an and 2.4 or 1.5, nil, an and 0.35 or 0.8)
+		if Geraeusch.hat("LuftEin") then
+			Geraeusch.spiele(an and "LuftEin" or "LuftAus", nil, 0.9)
+		else
+			Geraeusch.spiele("Luft", nil, an and 0.35 or 0.5, an and 2.4 or 1.5, nil, an and 0.35 or 0.8)
+		end
 		-- Die Welt klingt dumpf, solange man die Luft anhält
 		for _, f in filter do
 			f:Destroy()
 		end
 		table.clear(filter)
 		if an then
-			for _, name in { "Nachtschicht", "ChocoAlan" } do
+			for _, name in { "Nachtschicht", "ChocoAlan", "Musik" } do
 				local gruppe = service:FindFirstChild(name)
 				if gruppe then
 					local f = Instance.new("EqualizerSoundEffect")

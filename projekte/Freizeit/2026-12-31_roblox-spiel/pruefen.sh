@@ -29,3 +29,4 @@ lune run tests/ganzerunde
 lune run tests/gefahren
 lune run tests/film
 lune run tests/filmkamera
+lune run tests/musik
