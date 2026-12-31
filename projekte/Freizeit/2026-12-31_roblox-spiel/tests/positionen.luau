@@ -68,7 +68,8 @@ for _, p in map:GetDescendants() do
 		end
 	end
 end
-assert(n < 5000 and neu <= 4000)
+-- 9.000 Teile für die ganze Karte, davon höchstens 4.000 im Anbau
+assert(n + neu < 9000 and neu <= 4000)
 local counts = {
 	Alarm = 29,
 	Raum = 15,

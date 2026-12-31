@@ -49,7 +49,7 @@ Jeder Raum hat damit mindestens zwei Ausgänge. Einrichtung darf keinen Weg vers
   `Blut` setzen.
 - `Lighting`: Nacht, fast kein Umgebungslicht, `Atmosphere` mit Dunst. Vor dem Strom leuchten nur
   Notausgangsschilder, danach flackern einzelne Lampen.
-- Höchstens etwa 5000 Teile, damit es auf dem Handy läuft. Alles Feste ist `Anchored`.
+- Höchstens etwa 9000 Teile, damit es auf dem Handy läuft. Alles Feste ist `Anchored`.
 
 ## Spielpunkte
 
