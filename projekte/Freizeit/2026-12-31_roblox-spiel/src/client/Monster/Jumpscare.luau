@@ -162,7 +162,9 @@ function Jumpscare.zeigen(vorlage: Model?)
 	gui.ResetOnSpawn = false
 	gui.Parent = spieler:WaitForChild("PlayerGui")
 
-	sprung(gui, vorlage)
+	if spieler:GetAttribute("Grund") ~= "Welle" then
+		sprung(gui, vorlage)
+	end
 	schokolade(gui)
 	local seit = os.clock()
 	while spieler:GetAttribute("Statue") and os.clock() - seit < 2.2 do

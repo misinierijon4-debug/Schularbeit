@@ -2,7 +2,7 @@
 
 Die Reihenfolge steht jetzt in `plan-features.md`. Hier stehen die genauen Regeln der Gefahren.
 
-Stand: Entwurf, noch nichts gebaut. Zahlen sind Startwerte und werden nach dem Testen angepasst.
+Die sechs Gefahren und Spielregeln sind in der Testversion eingebaut. Der Spieltest in Roblox Studio steht aus. Die Schritte dafür stehen in der README.
 
 ## Regeln für alle neuen Gefahren
 
@@ -38,7 +38,7 @@ Kommt zuerst, noch vor allem Neuen.
 
 Choco-Alan verschwindet währenddessen in den Rohren und kommt woanders wieder heraus.
 Spinde reichen für alle: 14 Stück bei höchstens 4 Spielern.
-Technik: neu `server/Welle.luau` (Ablauf, Treffer) und `client/Welle.luau` (Bild, Licht, Ton).
+Der Server steuert den Ablauf in `server/Regie.luau`. Bild und Ton liegen in `client/Gefahrenbild.luau`, `client/Stimmung.luau` und `client/Klang.client.luau`.
 
 ## Schritt 2: Schokogeist, der hinter dir kichert
 
@@ -46,7 +46,7 @@ Technik: neu `server/Welle.luau` (Ablauf, Treffer) und `client/Welle.luau` (Bild
 |---|---|
 | Zeichen | Leises Kichern direkt hinter dem Spieler, nur er hört es |
 | Richtige Antwort | Umdrehen und 1 Sekunde anleuchten, dann zerläuft der Geist |
-| Zu langsam (6 Sekunden) | Taschenlampe geht 8 Sekunden aus und Choco-Alan hört das Geräusch |
+| Zu langsam (zuerst 8, dann 6 Sekunden) | Taschenlampe geht 8 Sekunden aus und Choco-Alan hört das Geräusch |
 | Wann | Nur in dunklen Räumen mit Lampe in der Hand, höchstens alle 75 Sekunden pro Spieler |
 
 Der Geist fängt niemanden selbst. Er bekommt ein **eigenes Aussehen** (kleiner tropfender Klumpen mit
@@ -75,7 +75,7 @@ der Wegsuche, dass jeder Raum und jeder Fund erreichbar bleibt. Sonst bleiben al
 ## Schritt 6: Große Flucht
 
 Choco-Alan verfolgt alle durch die Produktion. Kisten kippen um, Rohre platzen, rotes Licht zeigt den Weg. Jedes
-Hindernis kündigt sich an und lässt immer einen Weg frei. Dieser Schritt kommt erst, wenn die Räume neu gestaltet sind.
+Hindernis kündigt sich an und lässt immer einen Weg frei.
 
 ## Wer macht was
 

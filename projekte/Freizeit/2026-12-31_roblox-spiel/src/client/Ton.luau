@@ -36,6 +36,21 @@ function M.neu(map, me)
 	local splash = sound("Schokolade", "Wasser", 0.14, 0.69)
 	local rumble = sound("Relais", "Hall", 0.065, 0.55)
 	local relay = sound("Kontakt", "Aufprall", 0.45, 1.62)
+	map:GetAttributeChangedSignal("Warnung"):Connect(function()
+		local warn = map:GetAttribute("Warnung")
+		if warn == "Wand" then
+			rumble:Play()
+		elseif warn == "Rohr" then
+			splash:Play()
+		elseif warn == "Kisten" then
+			snap:Play()
+		end
+	end)
+	me:GetAttributeChangedSignal("Schmilzt"):Connect(function()
+		if me:GetAttribute("Schmilzt") == 5 then
+			splash:Play()
+		end
+	end)
 	local steps
 	local nextBeat, secondBeat = 0, math.huge
 	local oldPhase = map:GetAttribute("Phase")
