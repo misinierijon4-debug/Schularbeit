@@ -10,7 +10,15 @@ local function key(x, z)
 	return x * 1000 + z
 end
 local steps = { [-19] = {}, [19] = {} }
-local n = 0
+local n, neu = 0, 0 -- alte Fabrik und Anbau werden getrennt gezählt
+-- Der Anbau hat mehrere Stockwerke, seine Wege prüft tests/anbau.luau
+local function imAnbau(p)
+	local raum = p
+	while raum.Parent ~= map do
+		raum = raum.Parent
+	end
+	return raum:GetAttribute("Anbau") == true
+end
 for _, p in map:GetDescendants() do
 	for _, tag in p:GetTags() do
 		groups[tag] = groups[tag] or {}
@@ -19,7 +27,11 @@ for _, p in map:GetDescendants() do
 	if not p:IsA("BasePart") then
 		continue
 	end
-	n += 1
+	if imAnbau(p) then
+		neu += 1
+	else
+		n += 1
+	end
 	assert(p.Anchored, p.Name)
 	local pos, s = p.CFrame.Position, p.Size / 2
 	local c = p.CFrame
@@ -32,7 +44,7 @@ for _, p in map:GetDescendants() do
 		assert(math.abs(pos.Y + s.Y - j * 0.5) < 0.01 and math.abs(pos.Z + 78.5 + j) < 0.01 and s.X >= 4 and s.Z >= 0.5)
 		steps[pos.X][j] = true
 	end
-	if p.Name ~= "Boden" and p.Name ~= "Vorplatz" then
+	if p.Name ~= "Boden" and p.Name ~= "Vorplatz" and not imAnbau(p) then
 		assert(pos.Y - h >= -0.015, p.Name .. " unter Boden")
 	end
 	if not p.CanCollide or pos.Y + h < 0.01 then
@@ -56,20 +68,21 @@ for _, p in map:GetDescendants() do
 		end
 	end
 end
-assert(n < 9000)
+-- 9.000 Teile für die ganze Karte, davon höchstens 4.000 im Anbau
+assert(n + neu < 9000 and neu <= 4000)
 local counts = {
-	Alarm = 20,
-	Raum = 8,
-	Spindtuer = 14,
+	Alarm = 29,
+	Raum = 15,
+	Spindtuer = 30,
 	Kaltluft = 2,
-	Schatten = 8,
+	Schatten = 12,
 	SpielerStart = 4,
 	Taschenlampe = 4,
-	SicherungPlatz = 9,
+	SicherungPlatz = 13,
 	Sicherungskasten = 1,
 	Ausgang = 1,
-	Versteck = 14,
-	ZutatPlatz = 9,
+	Versteck = 30,
+	ZutatPlatz = 15,
 	Kessel = 1,
 	Schluessel = 1,
 	Statue = 8,
@@ -79,14 +92,14 @@ local counts = {
 	Gold = 3,
 	Schokolade = 1,
 	MonsterStart = 1,
-	MonsterWeg = 34,
-	Lampe = 52,
+	MonsterWeg = 68,
+	Lampe = 81,
 	Band = 2,
 	Tafel = 10,
 	Tropfen = 1,
 }
 for tag, num in counts do
-	assert(groups[tag] and #groups[tag] == num, tag)
+	assert(groups[tag] and #groups[tag] == num, `{tag}: {groups[tag] and #groups[tag]} statt {num}`)
 end
 local queue = { groups.SpielerStart[1].CFrame.Position }
 local seen = {}
@@ -122,7 +135,7 @@ end
 local lockers = 0
 for tag, items in groups do
 	for _, p in items do
-		if not p:IsA("BasePart") then
+		if not p:IsA("BasePart") or imAnbau(p) then
 			continue
 		end
 		local x, z = p.CFrame.Position.X, p.CFrame.Position.Z
@@ -211,6 +224,6 @@ for _, v in groups.ZutatPlatz do
 	ingredients[v:GetAttribute("Zutat")] += 1
 end
 for _, count in ingredients do
-	assert(count == 3)
+	assert(count == 5)
 end
-print(n, "Teile, 10 Innentüren, zwei Treppen und alle Fundorte geprüft.")
+print(n, "alte Teile, 10 Innentüren, zwei Treppen und alle Fundorte geprüft.")

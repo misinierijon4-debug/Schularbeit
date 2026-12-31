@@ -22,6 +22,29 @@ local function clear(model, origin, pos, char)
 	local hit = workspace:Raycast(origin, pos - origin, filter)
 	return not hit or hit.Instance:IsDescendantOf(char)
 end
+-- Darf er geradeaus laufen? Nur wenn auch in Kniehöhe nichts im Weg steht und überall Boden ist.
+-- Sonst nimmt er die Wegsuche, damit er nicht an niedrigen Möbeln hängen bleibt.
+local function geradeaus(model, origin, ziel, char)
+	if ((ziel - origin) * Vector3.new(1, 0, 1)).Magnitude < 4 then
+		return true
+	end
+	local filter = RaycastParams.new()
+	filter.FilterType = Enum.RaycastFilterType.Exclude
+	filter.FilterDescendantsInstances = { model, char }
+	filter.RespectCanCollide = true
+	local knie = Vector3.new(0, -0.9, 0)
+	if workspace:Spherecast(origin + knie, 1.1, ziel - origin, filter) then
+		return false
+	end
+	local schritte = math.ceil((ziel - origin).Magnitude / 3)
+	for i = 1, schritte do
+		if not workspace:Raycast(origin:Lerp(ziel, i / schritte), Vector3.new(0, -6, 0), filter) then
+			return false
+		end
+	end
+	return true
+end
+M.geradeaus = geradeaus
 local function flach(a, b)
 	return ((a - b) * FLACH).Magnitude
 end
@@ -286,7 +309,11 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 				schaue(root, goal)
 			elseif warten then
 				hum:MoveTo(origin)
-			elseif nearest and math.abs(goal.Y - origin.Y) < 2.5 then
+			elseif
+				nearest
+				and math.abs(goal.Y - origin.Y) < 2.5
+				and geradeaus(model, origin, goal, nearest.Character)
+			then
 				hum:MoveTo(goal)
 				repath = 0
 			else

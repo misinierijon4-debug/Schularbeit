@@ -232,7 +232,7 @@ local function einrichten(name, samen)
 end
 hall("Eingang", 0, 5, 60, 16)
 wall(0, 30, 60, 16, false, true, "HAUPTTOR  •  ZU", true, true)
-wall(-30, 5, 50, 16, true)
+-- Westwand mit Tür zum Museum: karte/anbau.luau
 wall(0, -20, 60, 16, false, true, "01  /  PRODUKTION")
 wall(30, 5, 50, 16, true, true, "02  /  STROM")
 mark("Flucht", 0, 36)
@@ -311,8 +311,7 @@ local function stain(x, z)
 	end
 end
 hall("Formenraum", -55, -45, 50, 12)
-wall(-55, -20, 50, 12, false)
-wall(-80, -45, 50, 12, true)
+-- Südwand und Westwand mit Lüftung: karte/anbau.luau
 wall(-55, -70, 50, 12, false, true, "05  /  KÜHLRAUM")
 einrichten("formen", 505)
 local key = part("Schlüssel", -72.7, 4.1, -45, 0.45, 0.42, 4, cream, "Metal", true)
@@ -327,7 +326,7 @@ points("MonsterWeg", { { -39, -45 }, { -55, -45 }, { -65, -45 }, { -55, -62 } })
 stain(-67, -42)
 hall("Kühlraum", -55, -105, 50, 12, 70)
 wall(-55, -140, 50, 12, false)
-wall(-80, -105, 70, 12, true)
+-- Westwand mit Tür zum Labor: karte/anbau.luau
 wall(-30, -105, 70, 40, true, true, "06  /  KESSEL 13")
 einrichten("kuehl", 606)
 supplies("Milch", { { -75, -105 }, { -53, -133 }, { -36, -87 } })
@@ -346,6 +345,20 @@ wall(0, -140, 60, 40, false)
 require("./kesselhalle")(bau)
 mark("MonsterStart", 0, -127)
 points("MonsterWeg", { { 0, -83 }, { 0, -130 }, { -26, -105 }, { 26, -105 } })
+
+-- Alter Flügel und Keller, samt den Wänden zur alten Fabrik
+require("./anbau")({
+	part = part,
+	pipe = pipe,
+	neu = new,
+	sign = sign,
+	mark = mark,
+	map = map,
+	raum = function(ziel)
+		room = ziel or room
+		return room
+	end,
+})
 
 -- Freie Sichtachsen für kurze Erscheinungen, keine echten Gegner.
 for _, spot in
