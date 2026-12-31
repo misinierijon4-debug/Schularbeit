@@ -59,6 +59,10 @@ end
 assert(n < 5000)
 local counts = {
 	Alarm = 20,
+	Raum = 8,
+	Spindtuer = 14,
+	Kaltluft = 2,
+	Schatten = 8,
 	SpielerStart = 4,
 	Taschenlampe = 4,
 	SicherungPlatz = 9,
@@ -122,7 +126,9 @@ for tag, items in groups do
 			continue
 		end
 		local x, z = p.CFrame.Position.X, p.CFrame.Position.Z
-		if tag == "Kessel" then
+		if tag == "Raum" then
+			continue
+		elseif tag == "Kessel" then
 			assert(p.CFrame.Position.Y > 14 and map["Kesselhalle"].Steg.CFrame.Position.Y > 13)
 			for a, row in steps do
 				check(a, -76, "Treppenanfang")

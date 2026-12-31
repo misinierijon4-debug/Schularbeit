@@ -74,7 +74,16 @@ end
 local function hall(name, x, z, w, h, depth)
 	depth = depth or 50
 	room = new("Model", name, map)
-	part("Boden", x, -0.5, z, w, 1, depth, rgb(93, 86, 74), "Concrete")
+	local floor = part("Boden", x, -0.5, z, w, 1, depth, rgb(93, 86, 74), "Concrete")
+	floor:AddTag("Raum")
+	floor:SetAttribute(
+		"Klima",
+		if name == "Kühlraum"
+			then "Kalt"
+			elseif name == "Kesselhalle" then "Warm"
+			elseif name == "Fließband" then "Band"
+			else "Normal"
+	)
 	part("Decke", x, h + 0.5, z, w, 1, depth, iron, "Concrete")
 	for i = -1, 1 do
 		local a = x + i * 15
@@ -190,12 +199,17 @@ end
 local function locker(x, z)
 	local p = part("Spind", x, 3.9, z, 4, 7.8, 3.6, green)
 	p:AddTag("Versteck")
-	part("Tür", x, 3.9, z + 1.84, 3.75, 7.45, 0.1, iron, nil, true)
+	local oldRoom = room
+	room = new("Model", "Türblatt", p)
+	local door = part("Tür", x, 3.9, z + 1.84, 3.75, 7.45, 0.1, iron, nil, true)
+	room.PrimaryPart = door
+	room:AddTag("Spindtuer")
 	for j = 0, 3 do
 		part("Lüftung", x, 6 + j * 0.25, z + 1.93, 2.4, 0.11, 0.1, black, nil, true)
 	end
 	part("Griff", x + 1.35, 3.8, z + 2, 0.22, 1, 0.26, cream, nil, true)
 	sign(part("Nummer", x, 5, z + 1.94, 1.5, 0.7, 0.1, black, nil, true), tostring(math.abs(x + z * 3)))
+	room = oldRoom
 end
 local function leak(x, z)
 	pipe(x, 5, z, 2, 1, "y")
@@ -460,12 +474,13 @@ for _, x in { -70, -43 } do
 		local head = part("Kopf", x, 6.25, z, 1.9, 1.9, 1.9, brown, "SmoothPlastic")
 		head:AddTag("Statue")
 		for _, i in { -1, 1 } do
-			part("Lid", x + i * 0.4, 6.49, z + 1, 0.46, 0.12, 0.12, black, nil, true)
+			part("Lid", x + i * 0.4, 6.49, z + 1, 0.46, 0.12, 0.12, black, nil, true).Parent = head
 		end
 	end
 end
 for _, x in { -68, -43 } do
 	local mist = new("Smoke", "Kaltluft", part("Bodendüse", x, 0.25, -135, 6, 0.5, 1, iron))
+	mist:AddTag("Kaltluft")
 	mist.Color = rgb(164, 199, 228)
 	mist.Opacity = 0.32
 	mist.RiseVelocity = 1
@@ -603,6 +618,12 @@ end
 mark("MonsterStart", 0, -127)
 points("MonsterWeg", { { 0, -83 }, { 0, -130 }, { -26, -105 }, { 26, -105 } })
 
+-- Freie Sichtachsen für kurze Erscheinungen, keine echten Gegner.
+for _, spot in
+	{ { 0, -25 }, { -23, -45 }, { 36, 5 }, { 54, -43 }, { 0, -84 }, { -55, -118 }, { 36, -105 }, { -55, -54 } }
+do
+	mark("Schatten", spot[1], spot[2], 2.75)
+end
 fs.writeFile("karte/Fabrik.rbxm", r.serializeModel({ map }))
 
 -- Provisorisches Rig, austauschbar über den Pfad in default.project.json.

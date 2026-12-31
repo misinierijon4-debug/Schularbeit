@@ -56,6 +56,8 @@ beam.Color = Color3.fromRGB(255, 230, 194)
 beam.Shadows = true
 beam.Enabled = false
 beam.Parent = target
+require(script:WaitForChild("Bewegung")).start(cfg.Monster)
+local mood = require(script:WaitForChild("Stimmung")).neu(screen, map, me, cfg.Stimmung)
 local on = true
 local function action(key, state)
 	if state ~= Enum.UserInputState.Begin then
@@ -65,7 +67,10 @@ local function action(key, state)
 		if me:GetAttribute("Versteckt") then
 			remote:FireServer("Raus")
 		else
-			on = not on
+			if me:GetAttribute("Lampe") then
+				mood.klick()
+				on = not on
+			end
 		end
 	else
 		remote:FireServer(me:GetAttribute("Tempo") == key and "Schritt" or key)
@@ -161,7 +166,7 @@ local function update()
 		end
 	end
 end
-local alarmLights = tags:GetTagged("Alarm")
+
 local elapsed = 0
 game:GetService("RunService").RenderStepped:Connect(function(dt)
 	local camera = workspace.CurrentCamera
@@ -170,11 +175,6 @@ game:GetService("RunService").RenderStepped:Connect(function(dt)
 		return
 	end
 	local t = os.clock()
-	if map:GetAttribute("Phase") == "Flucht" or map:GetAttribute("Phase") == "Tor" then
-		for _, l in alarmLights do
-			l.Brightness = 2.5 + 1.7 * math.sin(4 * t)
-		end
-	end
 	elapsed += dt
 	if elapsed > 0.15 then
 		update()
@@ -187,8 +187,7 @@ game:GetService("RunService").RenderStepped:Connect(function(dt)
 		and not me:GetAttribute("Versteckt")
 		and not me:GetAttribute("Statue")
 	local monster = workspace:FindFirstChild(cfg.Monster)
-	local close = monster and monster.PrimaryPart and (monster.PrimaryPart.Position - pos).Magnitude < 19
-	beam.Brightness = close and math.sin(t * 6) > 0.85 and 1.6 or 4
+	beam.Brightness = mood.step(t, dt, camera, c, monster, powered)
 	for v, cf in drops do
 		v.CFrame = cf - Vector3.new(0, 6.7 * (t % 1) ^ 2, 0)
 	end

@@ -1,6 +1,16 @@
 # Nachtschicht in der Schokoladenfabrik
 
-Schritt 2 • Private Testversion für 1 bis 4 Personen. Öffne `spiel.rbxlx` auf einem PC oder Mac in Roblox Studio. Mit F5 startest du allein. Für zwei Fenster wähle im Testmenü „Server & Clients“, stelle zwei Spieler ein und starte den Test.
+Schritt 3 • Private Testversion für 1 bis 4 Personen. Öffne `spiel.rbxlx` auf einem PC oder Mac in Roblox Studio. Mit F5 startest du allein. Für zwei Fenster wähle im Testmenü „Server & Clients“, stelle zwei Spieler ein und starte den Test.
+
+## Licht, Ton und Schreckmomente testen
+
+Drücke **G** oder tippe oben rechts auf **Weniger Grusel**. Das gilt für dich bis zum Verlassen des Spiels. Dein Mitspieler kann unabhängig wählen. Auch bei einem neuen Versuch bleibt die Wahl bestehen.
+
+1. Beginnt mit zwei Clients. Schaltet den ruhigen Modus in einem Fenster ein. Dort sollen Blutspuren im Lager und Formenraum verschwinden, das Licht heller werden und die Spielgeräusche leiser sein. Prüft, ob der andere weiter die normale Ansicht hat.
+2. Vergleicht den blauen Dunst im Kühlraum mit dem warmen Licht am Kessel. Bei Strom soll eine nahe Leuchte gelegentlich abdunkeln. Im ruhigen Modus bleiben Leuchte und Taschenlampe stabil.
+3. Schaut aus ein paar Schritten Abstand auf die Vorderseite eines freien Spinds oder eine Statue im Kühlraum. Für den Schatten schaut weit in einen freien Gang. Schreckmomente brauchen freie Sicht, mindestens 60 Sekunden Abstand und einen gewissen Abstand zum echten Gegner. Pro Runde kann jede der drei Szenen einmal auftreten. Der Schatten kann niemanden fangen.
+4. Achtet bei der Jagd auf schnellere Schritte, die Arme und den Puls. Für die Nahaufnahme beim Fangen wartet mindestens 60 Sekunden nach dem letzten Schreckmoment. Schaltet zum Vergleich „Weniger Grusel“ ein. In beiden Modi bleiben die Regeln für Rettung und Leben gleich.
+5. Achtet auf die Ausgabe in Studio. Prüft die Lautstärke zuerst leise und vergleicht Handy und PC. Echte Bewegung, Tonwiedergabe und Kamerawirkung sind in der Cloud nicht überprüfbar.
 
 ## Probiert diese Runde aus
 
@@ -21,7 +31,12 @@ Schritt 2 • Private Testversion für 1 bis 4 Personen. Öffne `spiel.rbxlx` au
 
 - Karte und provisorische Figur entstehen in `karte/bauen.luau`. Für das fertige Modell später nur den Pfad unter ServerStorage → Monster → ChocoAlan in `default.project.json` austauschen.
 - In `src/shared/Level/Fabrik.luau` stehen Tempo, Zeiten und Aufgaben. Der Server verwaltet Funde, Spinde, Monster und Rettungen. Die Anzeige und das Licht liegen in `src/client/`.
-- 14 Spinde, davon sechs in der Umkleide. Das Monster startet in der Kesselhalle. Im Lager und im Formenraum ist je eine Spur mit dem Tag `Blut` markiert. Die Einstellung „Weniger Grusel“ folgt später.
-- Noch stumm. Es fehlen Kichern, Schritte, Herzschlag, Jagdmusik, Lampenschalter, Spindgeräusch, Tropfen, Sicherungsklick, Stromstart, Bandgeräusch, Kühlung, Kessel, Presse, Schlüssel, Alarm, Haupttor und die Geräusche beim Fangen und Befreien.
+- 14 Spinde, davon sechs in der Umkleide. Das Monster startet in der Kesselhalle. Im Lager und im Formenraum ist je eine Spur mit dem Tag `Blut` markiert.
+
+## Tonquellen
+
+Für Schritte, Puls, Spind, Luftzug, Band, Schalter, Sicherungen, Guss, Schlüssel, Tor und Fang verwendet das Spiel sechs mit Roblox ausgelieferte Effekte in verschiedenen Geschwindigkeiten. Die Dateinamen stehen in `src/client/Ton.luau`. Das Paket `content-sounds.zip` des Windows-Clients `version-dad5a61e875c45b3` wurde mit dem Paketverzeichnis abgeglichen. Alle sechs Dateien ließen sich mit FFmpeg dekodieren. Die Spieldatei verweist ausschließlich auf lokale Roblox-Sounds. Es wurden keine Audiodateien hochgeladen.
+
+Noch offen sind Kichern, Jagdmusik, Alarmsirene, Duschentropfen, Pressengeräusch und ein eigener Befreiungston. Die verwendeten Effekte sind Annäherungen. Das detaillierte Modell liegt als GLB im Modellordner. Bis zum Studio-Import gemäß `modelle/README.md` zeigt das Spiel den beweglichen Platzhalter.
 
 Änderungen nur in Studio werden beim nächsten Bau aus dem Quellcode überschrieben. Bewahre deine Studio-Fassung separat auf.

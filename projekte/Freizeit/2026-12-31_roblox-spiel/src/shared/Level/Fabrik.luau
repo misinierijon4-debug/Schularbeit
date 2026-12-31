@@ -3,6 +3,15 @@ return {
 	Monster = "ChocoAlan",
 	Ziel = 3,
 	Ruhe = 120,
+	Stimmung = {
+		Abstand = 60,
+		Licht = {
+			Normal = { Farbe = { 237, 233, 224 }, Dunst = 0.37, Kontrast = 0.12 },
+			Band = { Farbe = { 241, 222, 198 }, Dunst = 0.43, Kontrast = 0.14 },
+			Warm = { Farbe = { 255, 216, 179 }, Dunst = 0.46, Kontrast = 0.13 },
+			Kalt = { Farbe = { 182, 221, 255 }, Dunst = 0.59, Kontrast = 0.08 },
+		},
+	},
 	Pause = 16,
 	Schritt = 12,
 	Rennen = 21,

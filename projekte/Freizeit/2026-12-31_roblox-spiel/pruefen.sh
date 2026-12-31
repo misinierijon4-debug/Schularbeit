@@ -9,3 +9,4 @@ rojo build --output spiel.rbxlx
 lune run tests/positionen
 lune run tests/spieldatei
 lune run tests/ablauf
+lune run tests/stimmung

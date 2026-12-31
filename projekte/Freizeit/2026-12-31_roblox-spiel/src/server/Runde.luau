@@ -5,6 +5,28 @@ local cfg = require(shared.Shared.Config)
 local hide = require(script.Parent.Versteck)
 local monster = require(script.Parent.Monster)
 local map = workspace:WaitForChild(cfg.Karte)
+-- Nur die sichtbaren Teile für den lokalen Schatten und die Fangansicht.
+local monsterRig = game:GetService("ServerStorage").Monster[cfg.Monster]
+local portrait = Instance.new("Model")
+portrait.Name = "Erscheinung"
+for _, v in monsterRig:GetDescendants() do
+	if v:IsA("BasePart") and (v.Transparency < 1 or v == monsterRig.PrimaryPart) then
+		local part = v:Clone()
+		for _, child in part:GetChildren() do
+			if not (child:IsA("DataModelMesh") or child:IsA("SurfaceAppearance") or child:IsA("Decal")) then
+				child:Destroy()
+			end
+		end
+		part.Anchored = true
+		part.CanCollide = false
+		part.CanTouch = false
+		part.CanQuery = false
+		part.CastShadow = false
+		part.Parent = portrait
+	end
+end
+portrait.PrimaryPart = portrait:FindFirstChild("HumanoidRootPart")
+portrait.Parent = shared
 local input = Instance.new("RemoteEvent")
 input.Name = "Steuerung"
 input.Parent = shared
@@ -72,6 +94,7 @@ local function publish()
 	elseif p == "Verloren" then
 		taskText = cfg.Verloren
 	end
+	map:SetAttribute("Sicherungen", state.eingesetzt)
 	map:SetAttribute("Einsetzbar", state.anzahl > state.eingesetzt)
 	for _, l in tagged("Alarm") do
 		l.Enabled = p == "Flucht" or p == "Tor"
@@ -159,24 +182,6 @@ local function power()
 		l.Enabled = true
 		l.Parent.Material = Enum.Material.Neon
 	end
-	local lamp = tagged("Lampe")[1]
-	local id = round
-	task.spawn(function()
-		while round == id and running() do
-			task.wait(3.7)
-			if round ~= id or not running() then
-				break
-			end
-			lamp.Enabled = false
-			lamp.Parent.Material = Enum.Material.Metal
-			task.wait(0.23)
-			if round ~= id then
-				break
-			end
-			lamp.Enabled = true
-			lamp.Parent.Material = Enum.Material.Neon
-		end
-	end)
 	for _, b in tagged("Band") do
 		b.AssemblyLinearVelocity = Vector3.new(6, 0, 0)
 	end
@@ -316,6 +321,7 @@ end
 local function begin()
 	table.clear(held)
 	round += 1
+	map:SetAttribute("Runde", round)
 	map:SetAttribute("Strom", false)
 	state = flow.neu(cfg)
 	openGate(false)
