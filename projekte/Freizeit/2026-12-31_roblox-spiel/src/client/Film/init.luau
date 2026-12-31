@@ -77,26 +77,27 @@ local function leinwand(gui, breit, ueberspringen)
 		zeile("Untertitel", 0.56, 0.06, 20, Enum.Font.GothamMedium, SAND)
 	local satz = zeile("Text", 0.82, 0.085, 28, Enum.Font.GothamBold, CREME)
 
-	-- Groß genug für den Daumen, unten rechts. Modal gibt am PC die Maus frei.
+	-- Klein und unauffällig, aber noch gut mit dem Daumen zu treffen. Modal gibt am PC die Maus frei.
 	local knopf = neu("TextButton", "Ueberspringen", gui, {
 		AnchorPoint = Vector2.new(1, 1),
-		Position = UDim2.new(1, -18, 1, -16),
-		Size = UDim2.fromOffset(164, 50),
+		Position = UDim2.new(1, -12, 1, -10),
+		Size = UDim2.fromOffset(124, 40),
 		BackgroundColor3 = DUNKEL,
-		BackgroundTransparency = 0.35,
+		BackgroundTransparency = 0.6,
 		AutoButtonColor = false,
 		Modal = true,
 		Text = Sprache.t("Überspringen  »"),
-		TextSize = 16,
-		Font = Enum.Font.GothamBold,
+		TextSize = 13,
+		TextTransparency = 0.25,
+		Font = Enum.Font.GothamMedium,
 		TextColor3 = CREME,
 		ZIndex = 5,
 	})
 	neu("UICorner", "Rund", knopf, { CornerRadius = UDim.new(1, 0) })
 	neu("UIStroke", "Rand", knopf, {
 		Color = CREME,
-		Transparency = 0.6,
-		Thickness = 1.5,
+		Transparency = 0.8,
+		Thickness = 1,
 		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 	})
 	knopf.Activated:Connect(ueberspringen)

@@ -68,7 +68,7 @@ Text „Noch eine Nacht.“
 ## Regeln beim Abspielen
 
 - Zuerst wählt jeder seine Sprache, dann beginnt der Film. Der Server wartet höchstens 60 Sekunden auf die erste Wahl.
-- **Überspringen:** großer Knopf unten rechts, am PC auch Leertaste.
+- **Überspringen:** kleiner Knopf unten rechts, nur während des Films, am PC auch Leertaste.
 - Die lange Fassung läuft, wenn noch niemand in der Gruppe den Film gesehen hat. Danach kommt die kurze.
 - Der Server hält alle fest, bis jeder fertig ist oder übersprungen hat, höchstens 75 Sekunden. Vorher gibt es kein
   Monster und keine Schonzeit.
