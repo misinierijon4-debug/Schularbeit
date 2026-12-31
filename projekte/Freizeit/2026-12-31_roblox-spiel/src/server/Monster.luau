@@ -6,6 +6,7 @@ local cfg = require(game.ReplicatedStorage.Shared.Config)
 local M = {}
 local FLACH = Vector3.new(1, 0, 1)
 local laut -- Ort des letzten lauten Geräuschs aus der Runde
+local lauscht, sprungfrei = 0, 0 -- Zeiten, gesetzt vom Regisseur
 -- Als Funktion, damit Tests eigene Spieler einsetzen können
 function M.spieler()
 	return players:GetPlayers()
@@ -13,6 +14,14 @@ end
 -- Lautes Ereignis (Sicherung, Kessel): Alan kommt nachsehen
 function M.laerm(ort)
 	laut = ort
+end
+-- Auf der Streife bleibt er bis dahin stehen und lauscht
+function M.lausche(bis)
+	lauscht = bis
+end
+-- Bis dahin springt er nicht durch die Rohre
+function M.keinSprung(bis)
+	sprungfrei = bis
 end
 local function clear(model, origin, pos, char)
 	local filter = RaycastParams.new()
@@ -81,6 +90,7 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 		local pruefen, warten = nil, nil -- Spinde, die er beim Suchen öffnet
 		local fern, naechsterSprung = nil, os.clock() + cfg.Rohrpause
 		laut = nil
+		lauscht, sprungfrei = 0, 0
 		local seen, found = {}, {} -- wen es zuletzt gesehen hat und wessen Spind es kennt
 		while model.Parent and active() do
 			local now = os.clock()
@@ -149,7 +159,7 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 				end
 			end
 			local state
-			local angesehen = false
+			local angesehen, steht = false, false
 			local tempo
 			if nearest or spind or target or noise or laut then
 				pruefen, warten = nil, nil
@@ -248,13 +258,18 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 						end
 					end
 				end
+			elseif now < lauscht then
+				state = "Horchen"
+				jagt = false
+				steht = true
+				goal, last = origin, nil
 			else
 				state = "Streife"
 				jagt = false
 				pruefen, warten = nil, nil
 				-- Zu weit weg? Dann verschwindet er in den Rohren und kommt in eurer Nähe wieder heraus
 				fern = abstand > 60 and abstand < math.huge and (fern or now) or nil
-				if fern and now - fern > 6 and now > naechsterSprung and not guarding then
+				if fern and now - fern > 6 and now > math.max(naechsterSprung, sprungfrei) and not guarding then
 					local punkte = nahePunkte(nodes, orte, 32, 62, true, model)
 					if #punkte > 0 then
 						model:PivotTo(CFrame.new(punkte[math.random(#punkte)].Position))
@@ -284,7 +299,7 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 			if angesehen then
 				hum:MoveTo(origin)
 				schaue(root, goal)
-			elseif warten then
+			elseif warten or steht then
 				hum:MoveTo(origin)
 			elseif nearest and math.abs(goal.Y - origin.Y) < 2.5 then
 				hum:MoveTo(goal)

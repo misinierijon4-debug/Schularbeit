@@ -38,6 +38,11 @@ local FR = {
 	["versteckt"] = "caché",
 	["braucht Hilfe"] = "a besoin d'aide",
 	["wird befreit #%"] = "libération #%",
+	-- Ereignisse
+	["Er lauscht. Beweg dich nicht!"] = "Il écoute. Ne bouge plus !",
+	["Er hat dich gehört!"] = "Il t'a entendu !",
+	["Er kommt. Versteck dich!"] = "Il arrive. Cache-toi !",
+	["Das Rohr platzt gleich. Weg hier!"] = "Le tuyau va éclater. Va-t'en !",
 	-- Benutzen
 	["Taschenlampe"] = "Lampe de poche",
 	["Nehmen"] = "Prendre",

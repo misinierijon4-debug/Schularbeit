@@ -4,6 +4,7 @@ local shared = game:GetService("ReplicatedStorage")
 local cfg = require(shared.Shared.Config)
 local hide = require(script.Parent.Versteck)
 local monster = require(script.Parent.Monster)
+local zusatz = require(script.Parent.Zusatz)
 local map = workspace:WaitForChild(cfg.Karte)
 -- Die lokale Kopie bleibt auch beim letzten Fang verfügbar, wenn das echte Monster verschwindet.
 local portrait = game:GetService("ServerStorage").Monster[cfg.Monster]:Clone()
@@ -269,6 +270,7 @@ local function catch(p)
 	if not ready(p) or not running() then
 		return
 	end
+	zusatz.gefangen(p)
 	local c = p.Character
 	c.PrimaryPart.Anchored = true
 	statues[p] = {}
@@ -343,6 +345,7 @@ local function reset(p)
 	p:SetAttribute("Leben", cfg.Leben)
 	p:SetAttribute("Lampe", false)
 	p:SetAttribute("Tempo", "Schritt")
+	zusatz.zurueck(p)
 end
 local function begin()
 	table.clear(held)
@@ -400,6 +403,7 @@ local function begin()
 			publish()
 		end)
 	end
+	zusatz.runde()
 	publish()
 	local id = round
 	task.delay(cfg.Ruhe, function()
@@ -489,6 +493,7 @@ local function tickPlayer(p, dt)
 end
 local M = {}
 function M.start()
+	zusatz.start({ map = map, prompt = prompt, bereit = ready })
 	for _, v in lamps do
 		-- Ein schwacher Schein, damit man sie im Dunkeln findet
 		local schimmer = Instance.new("PointLight")
@@ -564,8 +569,10 @@ function M.start()
 			publish()
 		end
 	end)
-	input.OnServerEvent:Connect(function(p, command)
-		if command == "Raus" then
+	input.OnServerEvent:Connect(function(p, command, wert)
+		if zusatz.befehl(p, command, wert) then
+			return
+		elseif command == "Raus" then
 			hide.exit(p)
 		elseif command == "Schritt" or command == "Schleichen" or (command == "Rennen" and (energy[p] or 0) > 1) then
 			p:SetAttribute("Tempo", command)
@@ -579,6 +586,7 @@ function M.start()
 			held[p].ProximityPrompt.Enabled = true
 			held[p] = nil
 		end
+		zusatz.weg(p)
 		hide.exit(p)
 		statues[p], rescue[p], spawnAt[p], energy[p] = nil, nil, nil, nil
 		draussen[p] = nil
@@ -594,6 +602,7 @@ function M.start()
 		begin()
 		while running() do
 			local dt = task.wait(0.15)
+			zusatz.schritt(dt, beast, state.phase)
 			for _, p in players:GetPlayers() do
 				tickPlayer(p, dt)
 				zurueckholen(p, dt)

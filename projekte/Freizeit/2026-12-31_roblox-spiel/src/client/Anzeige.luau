@@ -62,6 +62,9 @@ local function sanft(o, zeit, ziel)
 	TweenService:Create(o, TweenInfo.new(zeit), ziel):Play()
 end
 
+-- Auch für Zusatzanzeige.luau
+M.bau = { neu = neu, rund = rund, text = text, sanft = sanft }
+
 function M.neu(gui, touch, druecke, maxLeben)
 	local M_ = {}
 

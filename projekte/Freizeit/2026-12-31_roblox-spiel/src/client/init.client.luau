@@ -133,6 +133,18 @@ local touch = input.TouchEnabled and not input.MouseEnabled
 local anzeige = require(script:WaitForChild("Anzeige")).neu(screen, touch, function(name)
 	action(name, Enum.UserInputState.Begin)
 end, cfg.Leben)
+local zusatz = require(script:WaitForChild("Zusatz")).neu({
+	map = map,
+	me = me,
+	cfg = cfg,
+	t = t,
+	remote = remote,
+	touch = touch,
+	gui = screen,
+	flaeche = flaeche,
+	strahl = beam,
+	bau = require(script.Anzeige).bau,
+})
 me:GetAttributeChangedSignal("Lampe"):Connect(function()
 	on = true
 end)
@@ -264,9 +276,10 @@ game:GetService("RunService").RenderStepped:Connect(function(dt)
 		if alan and alan.AssemblyLinearVelocity.Magnitude > 2 and not me:GetAttribute("Statue") then
 			beben = 0.16 * math.clamp(1 - (alan.Position - pos).Magnitude / 32, 0, 1) ^ 2
 		end
+		beben = math.max(beben, zusatz.beben())
 		mensch.CameraOffset = Vector3.new(math.noise(zeit * 14, 1) * beben, math.noise(zeit * 14, 9) * beben, 0) * 2
 	end
-	beam.Brightness = mood.step(zeit, dt, camera, c, monster, powered)
+	beam.Brightness = mood.step(zeit, dt, camera, c, monster, powered) * zusatz.schritt(dt, camera, on)
 	for v, cf in drops do
 		v.CFrame = cf - Vector3.new(0, 6.7 * (zeit % 1) ^ 2, 0)
 	end
