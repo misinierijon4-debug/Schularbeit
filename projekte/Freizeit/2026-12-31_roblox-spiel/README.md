@@ -56,7 +56,7 @@ Die Kesselhalle ist der erste Raum im neuen, realistischen Stil. Die anderen Rä
 - Kontrollbilder: `lune run karte/ausgeben teile.json`, danach `karte/ansicht.py` (Python mit `bpy`). Sie sind eine Näherung an das Aussehen im Spiel.
 - Karte und provisorische Figur entstehen in `karte/bauen.luau`. Für das fertige Modell später nur den Pfad unter ServerStorage → Monster → ChocoAlan in `default.project.json` austauschen.
 - In `src/shared/Level/Fabrik.luau` stehen Tempo, Zeiten und Aufgaben. Der Server verwaltet Funde, Spinde, Monster und Rettungen. Die Anzeige und das Licht liegen in `src/client/`. Die Monsterbewegungen und der Fang kommen aus `src/client/Monster/` und `src/shared/MonsterPosen.luau`. Der Platzhalter nutzt dieselben sechs Gelenknamen wie das vorgesehene Modell.
-- Der alte Flügel und der Keller stehen in `karte/anbau.luau`, das fertige Museum in `karte/museum.luau`, die Bauhelfer in `karte/werkzeug.luau`. Grundriss und Marken für spätere Features: `anbau-plan.md`. `tests/anbau.luau` prüft Wege über alle Stockwerke, Löcher in der Hülle, Sackgassen und dass Alan nicht in die Lüftungen passt.
+- Der alte Flügel und der Keller stehen in `karte/anbau.luau`, das fertige Museum in `karte/museum.luau`, die Bauhelfer in `karte/anbauwerkzeug.luau`. Grundriss und Marken für spätere Features: `anbau-plan.md`. `tests/anbau.luau` prüft Wege über alle Stockwerke, Löcher in der Hülle, Sackgassen und dass Alan nicht in die Lüftungen passt.
 - 30 Spinde, davon sechs in der Umkleide und 16 im Anbau. Das Monster startet in der Kesselhalle. Im Lager und im Formenraum ist je eine Spur mit dem Tag `Blut` markiert.
 
 ## Tonquellen
