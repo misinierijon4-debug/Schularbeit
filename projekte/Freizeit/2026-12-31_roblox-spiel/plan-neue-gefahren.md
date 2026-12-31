@@ -1,5 +1,7 @@
 # Plan: neue Gefahren (Ideen aus inspiration-doors.md)
 
+Die Reihenfolge steht jetzt in `plan-features.md`. Hier stehen die genauen Regeln der Gefahren.
+
 Stand: Entwurf, noch nichts gebaut. Zahlen sind Startwerte und werden nach dem Testen angepasst.
 
 ## Regeln für alle neuen Gefahren
