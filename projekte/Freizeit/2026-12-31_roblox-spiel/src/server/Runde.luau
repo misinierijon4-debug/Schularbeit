@@ -116,6 +116,7 @@ local function ready(p)
 		and not p:GetAttribute("Statue")
 		and not p:GetAttribute("Versteckt")
 end
+local regie = require(script.Parent.Regie).neu(map, cfg.Gefahren, ready)
 local function prompt(part, name, action, fn)
 	local use = Instance.new("ProximityPrompt")
 	use.ObjectText = name
@@ -185,6 +186,7 @@ local function finish(outcome)
 	if not flow.aktion(state, outcome == "Sieg" and "Draussen" or "Verloren") then
 		return
 	end
+	regie.stop()
 	if beast then
 		beast:Destroy()
 		beast = nil
@@ -265,7 +267,7 @@ local function checkLoss()
 	end
 	finish("Verloren")
 end
-local function catch(p)
+local function catch(p, cause)
 	if not ready(p) or not running() then
 		return
 	end
@@ -296,6 +298,8 @@ local function catch(p)
 			v.TextureId = ""
 		end
 	end
+	p:SetAttribute("Grund", cause or "Sicht")
+	p:SetAttribute("TippBis", workspace:GetServerTimeNow() + cfg.Gefahren.Tippdauer)
 	p:SetAttribute("Statue", true)
 	if solo then
 		local lives = p:GetAttribute("Leben") - 1
@@ -312,15 +316,10 @@ local function catch(p)
 	end
 	checkLoss()
 end
-local function wake()
-	if beast or state.phase ~= "Ankommen" then
-		return
-	end
-	flow.aktion(state, "Wecken")
-	publish()
+local function spawnMonster(start)
 	local id = round
 	beast = monster.start(
-		tagged("MonsterStart")[1],
+		start or tagged("MonsterStart")[1],
 		tagged("MonsterWeg"),
 		function()
 			return round == id and running()
@@ -328,7 +327,7 @@ local function wake()
 		catch,
 		function(p) -- aus dem Spind ziehen
 			hide.exit(p)
-			catch(p)
+			catch(p, "Spind")
 		end,
 		function()
 			return state.phase
@@ -336,7 +335,18 @@ local function wake()
 		key.Position
 	)
 end
+local function wake()
+	if beast or state.phase ~= "Ankommen" then
+		return
+	end
+	flow.aktion(state, "Wecken")
+	publish()
+	spawnMonster()
+end
 local function reset(p)
+	for _, a in { "GeistPause", "DunkelBis", "TippBis", "Grund" } do
+		p:SetAttribute(a, nil)
+	end
 	restore(p)
 	place(p)
 	energy[p] = cfg.Ausdauer
@@ -347,6 +357,7 @@ end
 local function begin()
 	table.clear(held)
 	round += 1
+	regie.begin()
 	map:SetAttribute("Runde", round)
 	map:SetAttribute("Strom", false)
 	state = flow.neu(cfg)
@@ -554,6 +565,10 @@ function M.start()
 	end)
 	prompt(key, "Goldener Schlüssel", "Nehmen", function()
 		if flow.aktion(state, "Nehmen") then
+			regie.flucht()
+			if not beast or not beast.Parent then
+				spawnMonster()
+			end
 			showKey(false)
 			publish()
 		end
@@ -564,7 +579,11 @@ function M.start()
 			publish()
 		end
 	end)
-	input.OnServerEvent:Connect(function(p, command)
+	input.OnServerEvent:Connect(function(p, command, value)
+		if command == "Licht" then
+			regie.ziel(p, value)
+			return
+		end
 		if command == "Raus" then
 			hide.exit(p)
 		elseif command == "Schritt" or command == "Schleichen" or (command == "Rennen" and (energy[p] or 0) > 1) then
@@ -594,7 +613,15 @@ function M.start()
 		begin()
 		while running() do
 			local dt = task.wait(0.15)
+			if not running() then
+				break
+			end
+			regie.tick(dt, state.phase, beast, catch, spawnMonster)
+			if not running() then
+				break
+			end
 			for _, p in players:GetPlayers() do
+				hide.tick(p, dt, map:GetAttribute("Welle") ~= nil)
 				tickPlayer(p, dt)
 				zurueckholen(p, dt)
 				if

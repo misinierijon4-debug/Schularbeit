@@ -130,7 +130,14 @@ function M.neu(map, me, status, audio)
 			nextCheck = now + 12
 			stop()
 		end
-		if not playing or me:GetAttribute("Statue") or me:GetAttribute("Versteckt") or near > 0.64 then
+		if
+			map:GetAttribute("Welle")
+			or me:GetAttribute("GeistOrt")
+			or not playing
+			or me:GetAttribute("Statue")
+			or me:GetAttribute("Versteckt")
+			or near > 0.64
+		then
 			stop()
 			return 0
 		end

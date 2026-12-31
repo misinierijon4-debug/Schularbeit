@@ -2,6 +2,15 @@
 
 Schritt 3 • Private Testversion für 1 bis 4 Personen. Öffne `spiel.rbxlx` auf einem PC oder Mac in Roblox Studio. Mit F5 startest du allein. Für zwei Fenster wähle im Testmenü „Server & Clients“, stelle zwei Spieler ein und starte den Test.
 
+## Neue Gefahren in Studio testen
+
+1. Startet zwei Runden. Bis zu zwei Rolltore versperren andere Wege. Prüft, ob beide Spieler an die Sicherungen und alle Zutaten kommen.
+2. Bleib im Spind, wenn Alan weit weg ist. Nach 15 Sekunden tropft Schokolade ins Bild. Nach 20 Sekunden kommst du raus. Der Spind bleibt dann zehn Sekunden gesperrt.
+3. Warte mit Lampe in einem dunklen Gang, während Alan streift. Beim hohen Kichern umdrehen und den Geist eine Sekunde anleuchten. Beim nächsten Mal abwarten. Die Lampe soll acht Sekunden ausfallen und Alan hört dich. Beim ersten Mal hast du acht Sekunden, danach sechs. Zwischen zwei Geistern liegen für dich mindestens 75 Sekunden.
+4. Nach dem Einschalten des Stroms warnt das Licht vor der ersten Welle zwölf Sekunden lang, danach acht. Bleib im Spind oder oben auf dem Steg. Der Empfang ist sicher. Während Warnung und Welle pausiert die Spindzeit.
+5. Lasst einen Spieler im Gang von der Welle treffen. Prüft den Tipp in der gewählten Sprache und befreit die Statue. Beim nächsten Fang durch Alan sollte ein anderer Tipp erscheinen.
+6. Nehmt den goldenen Schlüssel. Die Rolltore öffnen sich, Alan jagt und die roten Pfeile führen zum Haupttor. Prüft, ob ihr an der brechenden Wand, dem undichten Rohr und den Kisten vorbeikommt. In der nächsten Runde müssen die Pfeile und die Hindernisse weg sein.
+
 ## Am Handy spielen
 
 Das Spiel ist privat veröffentlicht: <https://www.roblox.com/games/83765488165545>. Eine neue Version lädt
@@ -45,7 +54,7 @@ Man spielt immer aus der Ich-Perspektive. Im Spind sieht man nur durch die Lüft
 
 ## Tonquellen
 
-Für Schritte, Puls, Spind, Luftzug, Band, Schalter, Sicherungen, Guss, Schlüssel, Tor und Fang verwendet das Spiel sechs mit Roblox ausgelieferte Effekte in verschiedenen Geschwindigkeiten. Die Dateinamen stehen in `src/client/Ton.luau`. Das Paket `content-sounds.zip` des Windows-Clients `version-dad5a61e875c45b3` wurde mit dem Paketverzeichnis abgeglichen. Alle sechs Dateien ließen sich mit FFmpeg dekodieren. Die Spieldatei verweist ausschließlich auf lokale Roblox-Sounds. 
+Für Schritte, Puls, Spind, Luftzug, Band, Schalter, Sicherungen, Guss, Schlüssel, Tor und Fang verwendet das Spiel sechs mit Roblox ausgelieferte Effekte in verschiedenen Geschwindigkeiten. Die Dateinamen stehen in `src/client/Ton.luau`. Das Paket `content-sounds.zip` des Windows-Clients `version-dad5a61e875c45b3` wurde mit dem Paketverzeichnis abgeglichen. Alle sechs Dateien ließen sich mit FFmpeg dekodieren. Für die Welle wird der vorhandene Tropfenton lauter. Der Geist nutzt eine höhere Variante des vorhandenen Kicherns. Beide kommen aus dem Tonpaket in `toene/`.
 
 Die übrigen Geräusche stehen in `toene/README.md`, die Figur in `modelle/README.md`.
 

@@ -104,6 +104,7 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 		local pruefen, warten = nil, nil -- Spinde, die er beim Suchen öffnet
 		local fern, naechsterSprung = nil, os.clock() + cfg.Rohrpause
 		laut = nil
+		local heard = {}
 		local seen, found = {}, {} -- wen es zuletzt gesehen hat und wessen Spind es kennt
 		while model.Parent and active() do
 			local now = os.clock()
@@ -161,6 +162,9 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 						and char.PrimaryPart.AssemblyLinearVelocity.Magnitude > 5
 					then
 						noise = char.PrimaryPart.Position
+						if tempo == "Rennen" and now - (seen[p] or -math.huge) > 2 then
+							heard[p] = now
+						end
 					end
 					if
 						d < dist
@@ -202,7 +206,7 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 				seen[nearest] = now
 				goal = last
 				if dist < cfg.Greifen then
-					catch(nearest)
+					catch(nearest, now - (heard[nearest] or -math.huge) < 9 and "Laut" or "Sicht")
 					if not active() then
 						return
 					end

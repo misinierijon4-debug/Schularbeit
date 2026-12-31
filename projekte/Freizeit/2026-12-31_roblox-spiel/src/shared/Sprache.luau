@@ -4,6 +4,20 @@
 local M = { aktuell = "de", SPRACHEN = { "de", "fr" } }
 
 local FR = {
+	["Die Rohre gluckern? Ab in den Spind!"] = "Les tuyaux font du bruit ? Cache-toi !",
+	["Er hört dich, wenn du rennst."] = "Il t'entend quand tu cours.",
+	["Versteck dich erst, wenn Alan dich nicht mehr sieht."] = "Attends qu'Alan te perde de vue avant de te cacher.",
+	["Lauf um eine Ecke und versteck dich."] = "Tourne au coin et cache-toi.",
+	["Welle! Bleib im Spind."] = "Vague ! Reste dans le casier.",
+	["Welle! Spind oder Steg!"] = "Vague ! Casier ou passerelle !",
+	["Spind schmilzt!"] = "Le casier fond !",
+	["Dreh dich um! Leuchte den Geist an!"] = "Retourne-toi et éclaire le fantôme !",
+	["Alan hat dich gehört! Licht aus für"] = "Alan t'a entendu ! Lampe éteinte pendant",
+	["Die Wand bricht! Folge den roten Pfeilen!"] = "Le mur casse ! Suis les flèches rouges !",
+	["Rohr platzt! Bleib bei den Pfeilen!"] = "Le tuyau éclate ! Suis les flèches !",
+	["Kisten kippen! Am Band entlang!"] = "Les caisses tombent ! Longe le tapis !",
+	["Spind gesperrt"] = "Casier bloqué",
+
 	-- Aufgaben
 	["Nimm eine Taschenlampe am Empfang"] = "Prends une lampe à l'accueil",
 	["Sucht # Sicherungen"] = "Trouvez # fusibles",
