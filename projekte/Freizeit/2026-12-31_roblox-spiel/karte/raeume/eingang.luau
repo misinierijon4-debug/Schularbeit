@@ -88,8 +88,8 @@ return function(b, w, a)
 	end
 	a.handabdruck(a.wand(raum, "N", 14.9, 6.1, 0.82) * C.Angles(0, 0, 0.3), 1.3)
 
-	-- Wartestühle, alle zur Wand gedreht
-	for i, x in { 11, 14.2, 17.4, 23.5 } do
+	-- Wartestühle, alle zur Wand gedreht. Neben dem Tor bleibt Platz für die Kurbel (karte/duo.luau)
+	for i, x in { 20.45, 14.2, 17.4, 23.5 } do
 		a.stuhl(C.new(x, 0.12, 26.6) * C.Angles(0, i == 3 and 0.5 or w.zufall(-0.1, 0.1), 0))
 	end
 	a.stuhl(C.new(-20, 1.3, 17) * C.Angles(0, 0.8, 0) * C.Angles(0, 0, pi / 2))

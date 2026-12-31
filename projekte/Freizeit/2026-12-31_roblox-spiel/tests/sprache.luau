@@ -20,7 +20,7 @@ for _, o in r.deserializePlace(fs.readFile("spiel.rbxlx")):GetDescendants() do
 	end
 end
 -- Texte aus dem Level
-for _, name in { "Start", "Ende", "Verloren", "Kammer" } do
+for _, name in { "Start", "Ende", "Verloren", "Kammer", "Kurbeltext" } do
 	pruefe((cfg :: any)[name], "Level")
 end
 for _, text in cfg.Ziele do

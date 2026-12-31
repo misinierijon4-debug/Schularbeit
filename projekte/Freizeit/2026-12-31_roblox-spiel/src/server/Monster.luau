@@ -8,6 +8,7 @@ local M = {}
 local FLACH = Vector3.new(1, 0, 1)
 local laut -- Ort des letzten lauten Geräuschs aus der Runde
 local lauscht, sprungfrei = 0, 0 -- Zeiten, gesetzt vom Regisseur
+local betaeubt = 0 -- bis dahin hält er sich die Ohren zu
 -- Als Funktion, damit Tests eigene Spieler einsetzen können
 function M.spieler()
 	return players:GetPlayers()
@@ -23,6 +24,10 @@ end
 -- Bis dahin springt er nicht durch die Rohre
 function M.keinSprung(bis)
 	sprungfrei = bis
+end
+-- Ein Kreischen wie am Haupttor: Bis dahin steht er still und fängt niemanden
+function M.betaeube(bis)
+	betaeubt = bis
 end
 local function clear(model, origin, pos, char)
 	local filter = RaycastParams.new()
@@ -130,11 +135,17 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 		local horcht = nil -- wer gerade im Spind vor ihm die Luft anhalten muss
 		local fern, naechsterSprung = nil, os.clock() + cfg.Rohrpause
 		laut = nil
-		lauscht, sprungfrei = 0, 0
+		lauscht, sprungfrei, betaeubt = 0, 0, 0
 		local heard = {}
 		local seen, found = {}, {} -- wen es zuletzt gesehen hat und wessen Spind es kennt
 		while model.Parent and active() do
 			local now = os.clock()
+			if now < betaeubt then
+				model:SetAttribute("Zustand", "Horchen")
+				hum:MoveTo(root.Position)
+				task.wait(0.12)
+				continue
+			end
 			local stage = phase()
 			local speed = cfg.Tempo[stage]
 			local alarm = stage == "Flucht" or stage == "Tor"

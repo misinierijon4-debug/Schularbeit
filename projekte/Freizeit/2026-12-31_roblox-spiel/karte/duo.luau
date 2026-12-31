@@ -242,5 +242,28 @@ return function(b)
 		pipe(-99 + i * 1.3, 3.2, -91.25, w.zufall(0.3, 0.7), 0.14, "x", rgb(196, 190, 176))
 	end
 
+	------------------------------------------------------------------ Zwei Kurbeln am Haupttor
+	b.raum(map.Eingang)
+	for _, seite in { -1, 1 } do
+		local x, y = seite * 8.85, 4.1
+		part("Kurbelplatte", x, y, 29.42, 1.9, 3.4, 0.18, STAHL, "DiamondPlate", true)
+		part("Getriebe", x, y, 29.12, 1.15, 1.7, 0.5, DUNKEL, "Metal", true)
+		pipe(x, y, 28.75, 0.5, 0.36, "z", w.MESSING)
+		tag(part("Kurbelnabe", x, y, 28.5, 0.5, 0.5, 0.2, w.MESSING, "Metal", true), "Kurbel")
+		-- Rad aus acht Bogenstücken mit vier Speichen und einem Griff
+		for i = 0, 7 do
+			local a, e = i * math.pi / 4, (i + 1) * math.pi / 4
+			local x1, y1 = x + 1.05 * math.cos(a), y + 1.05 * math.sin(a)
+			local x2, y2 = x + 1.05 * math.cos(e), y + 1.05 * math.sin(e)
+			tag(w.strecke("Radkranz", x1, y1, 28.45, x2, y2, 28.45, 0.2, ROST, "Metal"), "Kurbelrad")
+		end
+		for i = 0, 1 do
+			local p = tag(part("Radspeiche", x, y, 28.45, 0.14, 2.1, 0.14, ROST, "Metal", true), "Kurbelrad")
+			p.CFrame *= C.Angles(0, 0, i * math.pi / 2)
+		end
+		tag(pipe(x + 0.74, y + 0.74, 28.1, 0.7, 0.26, "z", rgb(140, 28, 18)), "Kurbelrad")
+		w.schmutz(x, 0.03, 27, 2.8, 2.6, "Top", rgb(16, 10, 7), 0.1)
+	end
+
 	b.raum(vorher)
 end

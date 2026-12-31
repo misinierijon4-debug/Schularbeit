@@ -6,6 +6,7 @@ local hide = require(script.Parent.Versteck)
 local monster = require(script.Parent.Monster)
 local zusatz = require(script.Parent.Zusatz)
 local tresor = require(script.Parent.Tresor)
+local kurbeln = require(script.Parent.Kurbeln)
 local map = workspace:WaitForChild(cfg.Karte)
 -- Die lokale Kopie bleibt auch beim letzten Fang verfügbar, wenn das echte Monster verschwindet.
 local portrait = game:GetService("ServerStorage").Monster[cfg.Monster]:Clone()
@@ -91,6 +92,8 @@ local function publish()
 		taskText = #missing > 0 and table.concat(missing, " • ")
 			or "Zum Kessel 13 • Treppe hoch und Zutaten einfüllen"
 		kettle:SetAttribute("Bereit", #missing == 0)
+	elseif p == "Flucht" and map:GetAttribute("TorStand") then
+		taskText = cfg.Kurbeltext
 	elseif p == "Sieg" then
 		taskText = cfg.Ende
 	elseif p == "Verloren" then
@@ -618,10 +621,23 @@ function M.start()
 			publish()
 		end
 	end)
-	prompt(gate, "Haupttor", "Aufschließen", function()
+	local function toroffen()
 		if flow.aktion(state, "Oeffnen") then
 			openGate(true)
 			publish()
+		end
+	end
+	-- Beim Kurbeln hebt sich das Tor ein Stück. Hindurch kommt man erst ganz am Ende
+	local function torheben(anteil)
+		for _, v in gateParts do
+			v.CFrame = homes[v] + Vector3.new(0, anteil * cfg.Duo.Kurbel.Hub, 0)
+		end
+	end
+	prompt(gate, "Haupttor", "Aufschließen", function()
+		if state.phase == "Flucht" and kurbeln.beginne(torheben, toroffen) then
+			publish()
+		else
+			toroffen()
 		end
 	end)
 	input.OnServerEvent:Connect(function(p, command, value)

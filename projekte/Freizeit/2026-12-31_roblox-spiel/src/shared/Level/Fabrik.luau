@@ -151,6 +151,12 @@ return {
 			Breite = 5, -- Maße aus karte/duo.luau: Tür und Tiefe des Fachs
 			Fach = 2,
 		},
+		-- Kurbeln am Haupttor, die Zahlen gelten für 1, 2, 3 und 4 Spieler
+		Kurbel = {
+			Zeit = { 3.2, 7, 9, 10 }, -- so lange braucht einer allein, zwei zugleich halb so lange
+			Betaeubung = { 4.5, 3, 3, 3 }, -- so lange hält Alan sich nach dem Aufschließen die Ohren zu
+			Hub = 4, -- so weit hebt sich das Tor beim Kurbeln, durch kommt man erst am Ende
+		},
 		TafelWeite = 24, -- so nah muss man an der Tafel stehen, um die Bilder zu sehen
 	},
 	Rettung = 6,
@@ -164,6 +170,7 @@ return {
 	Tresorort = "Tresor im Büro",
 	Farben = { Kakao = { 150, 80, 40 }, Milch = { 174, 222, 255 }, Zucker = { 255, 238, 170 } },
 	Kuehlzeit = 25,
+	Kurbeltext = "ALARM • An die Kurbeln neben dem Tor!",
 	Ziele = {
 		Kuehlen = "Guss kühlt ab • Zur Presse im Formenraum",
 		Schluessel = "Goldenen Schlüssel an der Presse nehmen",

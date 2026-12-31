@@ -26,6 +26,7 @@ lune run tests/ganzerunde
 lune run tests/rufe
 lune run tests/hebetor
 lune run tests/tresor
+lune run tests/kurbeln
 lune run tests/gefahren
 lune run tests/film
 lune run tests/filmkamera

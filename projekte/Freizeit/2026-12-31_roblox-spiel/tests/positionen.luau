@@ -177,6 +177,10 @@ for tag, items in groups do
 			x -= 5
 		elseif tag == "Ausgang" then
 			z -= 4
+		elseif tag == "Kurbel" then
+			z -= 2.4 -- dort steht, wer sie dreht (server/Kurbeln.luau)
+		elseif tag == "Kurbelrad" then
+			continue
 		elseif tag == "Lampe" or tag == "Band" or tag == "Tafel" or tag == "Tropfen" then
 			continue
 		end

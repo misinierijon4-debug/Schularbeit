@@ -173,6 +173,10 @@ local function update()
 	if phase == "Kuehlen" then
 		objective ..= "  " .. math.max(0, math.ceil((map:GetAttribute("GussBis") or 0) - workspace:GetServerTimeNow())) .. " s"
 	end
+	local torstand = map:GetAttribute("TorStand")
+	if phase == "Flucht" and torstand then
+		objective ..= "  " .. math.floor(torstand * 100 + 0.5) .. "%"
+	end
 	local alarm = phase == "Tor" or phase == "Flucht"
 	shade.Visible = caught == true
 	local info, gefangene = {}, false
@@ -246,7 +250,7 @@ local function update()
 			elseif tag == "Kessel" then
 				allowed = allowed and phase == "Rezept" and v:GetAttribute("Bereit")
 			elseif tag == "Ausgang" then
-				allowed = allowed and phase == "Flucht"
+				allowed = allowed and phase == "Flucht" and torstand == nil
 			elseif tag == "Sicherungskasten" then
 				allowed = allowed and phase == "Strom" and map:GetAttribute("Einsetzbar")
 			elseif tag == "Versteck" then
