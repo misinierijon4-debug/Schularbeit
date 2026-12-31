@@ -1,7 +1,7 @@
 -- Der Regisseur: Reihenfolge, Pausen, keine Überschneidung mit der Jagd, Warnung vor jeder Gefahr.
 local fs = require("@lune/fs")
 local r = require("@lune/roblox")
-local Regie = require("../src/server/Regie")
+local Regie = require("../src/server/Regisseur")
 local Sprache = require("../src/shared/Sprache")
 local Grusel = require("../src/client/Grusel")
 local cfg = require("../src/shared/Level/Fabrik")

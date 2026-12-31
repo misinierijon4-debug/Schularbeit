@@ -1,11 +1,11 @@
--- Führt aus, was der Regisseur (Regie.luau) bestimmt. Bilder und Töne macht client/Ereignisse.luau.
+-- Führt aus, was der Regisseur (Regisseur.luau) bestimmt. Bilder und Töne macht client/Ereignisse.luau.
 -- Jede Gefahr meldet sich vorher und hat eine richtige Antwort:
 --   Stille: stehen bleiben oder schleichen. Kontrolle: verstecken. Rohrbruch: weggehen.
 local players = game:GetService("Players")
 local tags = game:GetService("CollectionService")
 local shared = game:GetService("ReplicatedStorage")
 local cfg = require(shared.Shared.Config)
-local Regie = require(script.Parent.Regie)
+local Regie = require(script.Parent.Regisseur)
 local Monster = require(script.Parent.Monster)
 local M = {}
 local FLACH = Vector3.new(1, 0, 1)

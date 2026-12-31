@@ -14,7 +14,7 @@ Rückmeldung des Nutzers: Alan läuft nur herum, das Spiel ist etwas langweilig 
 
 ## Paket 1: Spannung in jeder Minute (gebaut, wartet auf den Test am Handy)
 
-1. **Regisseur** (`server/Regie.luau`): wechselt zwischen Ruhe, Aufbau und Höhepunkt. Er entscheidet, welches Ereignis
+1. **Regisseur** (`server/Regisseur.luau`): wechselt zwischen Ruhe, Aufbau und Höhepunkt. Er entscheidet, welches Ereignis
    wann kommt. Nie zwei gleichzeitig, nie dasselbe zweimal hintereinander, keins mitten in einer Jagd.
 2. **Luft anhalten:** Steht Alan vor dem Spind, erscheint ein Knopf zum Halten. Die Luft reicht 4 Sekunden. Wer zu früh
    loslässt, wird gehört. Das ersetzt den Zufall `Spindgriff`.
