@@ -1,0 +1,21 @@
+-- Erzeugt von toene/mischen.py, nicht von Hand ändern.
+return {
+	Kichern1 = { von = 0.000, bis = 9.084, schleife = false },
+	Kichern2 = { von = 9.384, bis = 15.839, schleife = false },
+	Kichern3 = { von = 16.139, bis = 23.866, schleife = false },
+	Schrei = { von = 24.166, bis = 28.349, schleife = false },
+	Atem = { von = 28.799, bis = 40.799, schleife = true },
+	Schritt1 = { von = 41.249, bis = 42.204, schleife = false },
+	Schritt2 = { von = 42.504, bis = 43.424, schleife = false },
+	Schritt3 = { von = 43.724, bis = 44.643, schleife = false },
+	Schritt4 = { von = 44.943, bis = 45.862, schleife = false },
+	Herzschlag = { von = 46.162, bis = 47.219, schleife = false },
+	Jagdmusik = { von = 47.669, bis = 60.469, schleife = true },
+	Fabriknacht = { von = 61.069, bis = 101.069, schleife = true },
+	Alarm = { von = 101.669, bis = 109.669, schleife = true },
+	Tropfen = { von = 110.269, bis = 124.269, schleife = true },
+	Presse = { von = 124.719, bis = 129.436, schleife = false },
+	Statue = { von = 129.736, bis = 133.263, schleife = false },
+	Befreit = { von = 133.563, bis = 136.602, schleife = false },
+	Schreck = { von = 136.902, bis = 140.583, schleife = false },
+}
