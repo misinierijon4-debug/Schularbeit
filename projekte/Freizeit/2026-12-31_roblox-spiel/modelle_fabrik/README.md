@@ -4,7 +4,7 @@
 Kesselguss, Guss, Pfuetze, Ventilrad, Flansch, Kette, Fass und Schutt. Kein Teil hat mehr als 9.000 Dreiecke.
 
 `Museumsteile.glb` enthält sieben Teile für den Anbau: Riesenei, Eischale, Schokohase, Schulkind, Riesenspur,
-Kordelpfosten und Kordel. Das größte Teil hat 18.500 Dreiecke. **Diese Datei ist noch nicht hochgeladen.**
+Kordelpfosten und Kordel. Das größte Teil hat 18.500 Dreiecke.
 
 `Raumteile.glb` enthält siebzehn Teile für die anderen Räume: Statuenkopf, Statueangst, Statuegreift, Gesicht,
 Tafel, Haende, Sack, Haengesack, Kiste, Stuhl, Spindblatt, Generator, Greifer, Kinderform, Formblech,
@@ -14,13 +14,13 @@ Fliesenwand und Eiszapfen. Kein Teil hat mehr als 18.300 Dreiecke, die meisten u
 
 ## Im Spiel
 
-`Fabrikteile.glb` liegt als Modell 92884062319673 im Roblox-Konto. `Raumteile.glb` als 72393836301042.
+`Fabrikteile.glb` liegt als Modell 92884062319673 im Roblox-Konto. `Raumteile.glb` als 72393836301042, `Museumsteile.glb` als 76757535549671.
 `src/server/Ausstattung.luau` holt die Modelle aus der Liste `MODELLE` beim Start und tauscht die Teile aus.
 Größe und Lage kommen aus der Karte. Ob Vorder- und Rückseite stimmen, sieht man erst im Spiel.
 
 Neue Fassung: Datei hochladen, die neue Nummer in ihre Zeile bei `MODELLE` eintragen, `./pruefen.sh` ausführen.
 Eine weitere GLB-Datei bekommt eine eigene Zeile. Die Namen der Teile müssen in allen Dateien verschieden sein.
-Eine Zeile mit 0 heißt: noch nicht hochgeladen (zurzeit `Museumsteile.glb`).
+Eine Zeile mit 0 heißt: noch nicht hochgeladen.
 
 ## Technik
 
