@@ -13,10 +13,20 @@ local function erwarte(klasse: string, ...: string)
 	assert(objekt.ClassName == klasse, `{objekt.Name} ist {objekt.ClassName} statt {klasse}`)
 end
 
-erwarte("Part", "Workspace", "Boden")
-erwarte("SpawnLocation", "Workspace", "Start")
+erwarte("Model", "Workspace", "Fabrik")
 erwarte("Script", "ServerScriptService", "Server")
 erwarte("LocalScript", "StarterPlayer", "StarterPlayerScripts", "Client")
-erwarte("ModuleScript", "ReplicatedStorage", "Shared", "Config")
-erwarte("ModuleScript", "ReplicatedStorage", "Shared", "Positionen")
-print("Spieldatei: ok")
+erwarte("ModuleScript", "ReplicatedStorage", "Shared", "Level", "Fabrik")
+erwarte("Atmosphere", "Lighting", "Dunst")
+for _, name in { "Monster", "Runde", "Versteck", "Ablauf" } do
+	erwarte("ModuleScript", "ServerScriptService", "Server", name)
+end
+local rig = spiel.ServerStorage.Monster.ChocoAlan
+assert(rig.PrimaryPart == rig.HumanoidRootPart and rig.Humanoid:IsA("Humanoid"))
+assert(rig:FindFirstChildWhichIsA("Motor6D", true))
+for _, obj in spiel:GetDescendants() do
+	if obj:IsA("LuaSourceContainer") then
+		assert(loadstring(obj.Source, obj.Name))
+	end
+end
+print("Spiel und Rig geprüft.")

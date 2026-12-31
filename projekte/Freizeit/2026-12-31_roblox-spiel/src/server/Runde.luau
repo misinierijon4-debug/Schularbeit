@@ -1,0 +1,575 @@
+local players = game:GetService("Players")
+local tags = game:GetService("CollectionService")
+local shared = game:GetService("ReplicatedStorage")
+local cfg = require(shared.Shared.Config)
+local hide = require(script.Parent.Versteck)
+local monster = require(script.Parent.Monster)
+local map = workspace:WaitForChild(cfg.Karte)
+-- Die lokale Kopie bleibt auch beim letzten Fang verfügbar, wenn das echte Monster verschwindet.
+local portrait = game:GetService("ServerStorage").Monster[cfg.Monster]:Clone()
+portrait.Name = "Erscheinung"
+for _, v in portrait:GetDescendants() do
+	if v:IsA("Humanoid") or v:IsA("BaseScript") or v:IsA("Sound") then
+		v:Destroy()
+	elseif v:IsA("BasePart") then
+		v.Anchored = v == portrait.PrimaryPart
+		v.CanCollide = false
+		v.CanTouch = false
+		v.CanQuery = false
+		v.CastShadow = false
+	end
+end
+portrait.Parent = shared
+local input = Instance.new("RemoteEvent")
+input.Name = "Steuerung"
+input.Parent = shared
+local function tagged(tag)
+	return tags:GetTagged(tag)
+end
+local starts = tagged("SpielerStart")
+local box = tagged("Sicherungskasten")[1]
+local lamps = tagged("Taschenlampe")
+local held = {}
+local flow = require(script.Parent.Ablauf)
+local state = flow.neu(cfg)
+local round, beast = 0, nil
+local kettle = tagged("Kessel")[1]
+local key = tagged("Schluessel")[1]
+local gate = tagged("Ausgang")[1]
+local outside = tagged("Flucht")[1]
+local gateParts = tagged("TorTeil")
+table.insert(gateParts, gate)
+local homes = {}
+for _, v in gateParts do
+	homes[v] = v.CFrame
+end
+local function openGate(open)
+	for _, v in gateParts do
+		v.CFrame = homes[v] + Vector3.new(0, open and 10.1 or 0, 0)
+		v.CanCollide = not open and (v == gate or v.Name == "Riegel")
+		v.Transparency = open and 1 or 0
+		local label = v:FindFirstChildOfClass("SurfaceGui")
+		if label then
+			label.Enabled = not open
+		end
+	end
+end
+local function showKey(visible)
+	for _, p in tagged("Gold") do
+		p.Transparency = visible and 0 or 1
+	end
+	key.Transparency = visible and 0 or 1
+end
+local solo = false
+local energy, statues, rescue, spawnAt = {}, {}, {}, {}
+local function running()
+	return flow.aktiv(state)
+end
+local function publish()
+	local p = state.phase
+	local taskText = cfg.Ziele[p] or cfg.Start
+	if p == "Strom" then
+		taskText = (state.anzahl == cfg.Ziel and cfg.Auftrag or cfg.Suche .. "  " .. state.anzahl .. "/" .. cfg.Ziel)
+			.. " • Eingesetzt "
+			.. state.eingesetzt
+	elseif p == "Rezept" then
+		local missing = {}
+		for _, name in cfg.Zutaten do
+			if not state.vorrat[name] then
+				table.insert(missing, name .. " (" .. cfg.Orte[name] .. ")")
+			end
+		end
+		taskText = #missing > 0 and table.concat(missing, " • ")
+			or "Zum Kessel 13 • Treppe hoch und Zutaten einfüllen"
+		kettle:SetAttribute("Bereit", #missing == 0)
+	elseif p == "Sieg" then
+		taskText = cfg.Ende
+	elseif p == "Verloren" then
+		taskText = cfg.Verloren
+	end
+	map:SetAttribute("Sicherungen", state.eingesetzt)
+	map:SetAttribute("Einsetzbar", state.anzahl > state.eingesetzt)
+	for _, l in tagged("Alarm") do
+		l.Enabled = p == "Flucht" or p == "Tor"
+	end
+	map:SetAttribute("Phase", p)
+	map:SetAttribute("Aufgabe", taskText)
+end
+local function near(a, b, radius)
+	if (a.Position - b.Position).Magnitude > radius then
+		return false
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { map }
+	params.RespectCanCollide = true
+	local origin = a.Position + Vector3.new(0, 1.4, 0)
+	local hit = workspace:Raycast(origin, b.Position - origin, params)
+	return not hit or hit.Instance == b
+end
+local function ready(p)
+	local c = p.Character
+	return c
+		and c.PrimaryPart
+		and c:FindFirstChildOfClass("Humanoid")
+		and c.Humanoid.Health > 0
+		and not p:GetAttribute("Statue")
+		and not p:GetAttribute("Versteckt")
+end
+local function prompt(part, name, action, fn)
+	local use = Instance.new("ProximityPrompt")
+	use.ObjectText = name
+	use.ActionText = action
+	use.MaxActivationDistance = 8
+	use.RequiresLineOfSight = false
+	use.HoldDuration = 0.18
+	use.Parent = part
+	use.Triggered:Connect(function(p)
+		if running() and use.Enabled and ready(p) and near(p.Character.PrimaryPart, part, 8.5) then
+			fn(p, use)
+		end
+	end)
+end
+local function restore(p)
+	hide.exit(p)
+	local c = p.Character
+	if statues[p] and c then
+		for obj, props in statues[p] do
+			if obj.Parent then
+				for k, v in props do
+					obj[k] = v
+				end
+			end
+		end
+		if c.PrimaryPart then
+			c.PrimaryPart.Anchored = false
+		end
+	end
+	statues[p], rescue[p] = nil, nil
+	p:SetAttribute("Statue", false)
+	p:SetAttribute("Rettung", 0)
+	p:SetAttribute("Schutz", workspace:GetServerTimeNow() + 6)
+end
+local function place(p)
+	local c = p.Character
+	if c and c.PrimaryPart then
+		c:PivotTo(spawnAt[p].CFrame)
+	end
+end
+local function finish(outcome)
+	if not flow.aktion(state, outcome == "Sieg" and "Draussen" or "Verloren") then
+		return
+	end
+	if beast then
+		beast:Destroy()
+		beast = nil
+	end
+	for _, p in players:GetPlayers() do
+		hide.exit(p)
+	end
+	publish()
+end
+local function power()
+	map:SetAttribute("Strom", true)
+	for _, l in tagged("Lampe") do
+		l.Enabled = true
+		l.Parent.Material = Enum.Material.Neon
+	end
+	for _, b in tagged("Band") do
+		b.AssemblyLinearVelocity = Vector3.new(6, 0, 0)
+	end
+	for _, name in cfg.Zutaten do
+		local locations = {}
+		for _, v in tagged("ZutatPlatz") do
+			if v:GetAttribute("Zutat") == name then
+				table.insert(locations, v)
+			end
+		end
+		local item = Instance.new("Part")
+		item.Name = name
+		item.Size = Vector3.new(2, 2.4, 1.6)
+		item.CFrame = locations[math.random(#locations)].CFrame
+		item.Anchored = true
+		item.CanCollide = false
+		item.Color = Color3.fromRGB(table.unpack(cfg.Farben[name]))
+		item:AddTag("Fund")
+		local label = Instance.new("SurfaceGui")
+		label.Face = Enum.NormalId.Back
+		label.CanvasSize = Vector2.new(300, 360)
+		local text = Instance.new("TextLabel")
+		text.Size = UDim2.fromScale(1, 0.38)
+		text.Position = UDim2.fromScale(0, 0.31)
+		text.Font = Enum.Font.GothamBold
+		text.TextScaled = true
+		text.BackgroundColor3 = Color3.fromRGB(45, 29, 20)
+		text.TextColor3 = Color3.fromRGB(255, 238, 190)
+		text.Text = string.upper(name)
+		text.Parent = label
+		label.Parent = item
+		local back = label:Clone()
+		back.Face = Enum.NormalId.Front
+		back.Parent = item
+		local border = Instance.new("Highlight")
+		border.FillTransparency = 0.87
+		border.OutlineColor = item.Color
+		border.DepthMode = Enum.HighlightDepthMode.Occluded
+		border.Parent = item
+		item.Parent = map
+		prompt(item, name, "Einpacken", function(_, use)
+			if not flow.aktion(state, "Zutat", name) then
+				return
+			end
+			use.Enabled = false
+			item:Destroy()
+			publish()
+		end)
+	end
+end
+local function checkLoss()
+	if not running() then
+		return
+	end
+	for _, p in players:GetPlayers() do
+		if not p:GetAttribute("Statue") or (solo and p:GetAttribute("Leben") > 0) then
+			return
+		end
+	end
+	finish("Verloren")
+end
+local function catch(p)
+	if not ready(p) or not running() then
+		return
+	end
+	local c = p.Character
+	c.PrimaryPart.Anchored = true
+	statues[p] = {}
+	for _, v in c:GetDescendants() do
+		if v:IsA("BasePart") and v.Transparency < 1 then
+			local props = { Color = v.Color, Material = v.Material }
+			if v:IsA("MeshPart") then
+				props.TextureID = v.TextureID
+				v.TextureID = ""
+			end
+			statues[p][v] = props
+			v.Color = Color3.fromRGB(88, 42, 22)
+			v.Material = Enum.Material.SmoothPlastic
+		elseif v:IsA("Decal") then
+			statues[p][v] = { Transparency = v.Transparency }
+			v.Transparency = 1
+		elseif v:IsA("Shirt") then
+			statues[p][v] = { ShirtTemplate = v.ShirtTemplate }
+			v.ShirtTemplate = ""
+		elseif v:IsA("Pants") then
+			statues[p][v] = { PantsTemplate = v.PantsTemplate }
+			v.PantsTemplate = ""
+		elseif v:IsA("SpecialMesh") then
+			statues[p][v] = { TextureId = v.TextureId }
+			v.TextureId = ""
+		end
+	end
+	p:SetAttribute("Statue", true)
+	if solo then
+		local lives = p:GetAttribute("Leben") - 1
+		p:SetAttribute("Leben", lives)
+		local id = round
+		if lives > 0 then
+			task.delay(3, function()
+				if round == id and p.Parent and running() and statues[p] then
+					restore(p)
+					place(p)
+				end
+			end)
+		end
+	end
+	checkLoss()
+end
+local function wake()
+	if beast or state.phase ~= "Ankommen" then
+		return
+	end
+	flow.aktion(state, "Wecken")
+	publish()
+	local id = round
+	beast = monster.start(
+		tagged("MonsterStart")[1],
+		tagged("MonsterWeg"),
+		function()
+			return round == id and running()
+		end,
+		catch,
+		function()
+			return state.phase
+		end,
+		key.Position
+	)
+end
+local function reset(p)
+	restore(p)
+	place(p)
+	energy[p] = 5
+	p:SetAttribute("Leben", cfg.Leben)
+	p:SetAttribute("Lampe", false)
+	p:SetAttribute("Tempo", "Schritt")
+end
+local function begin()
+	table.clear(held)
+	round += 1
+	map:SetAttribute("Runde", round)
+	map:SetAttribute("Strom", false)
+	state = flow.neu(cfg)
+	openGate(false)
+	showKey(false)
+	kettle:SetAttribute("Bereit", false)
+	map:SetAttribute("GussBis", 0)
+	solo = #players:GetPlayers() == 1
+	map:SetAttribute("Solo", solo)
+	for _, p in players:GetPlayers() do
+		reset(p)
+	end
+	for _, l in tagged("Lampe") do
+		l.Enabled = false
+		l.Parent.Material = Enum.Material.Metal
+	end
+	for _, b in tagged("Band") do
+		b.AssemblyLinearVelocity = Vector3.zero
+	end
+	for _, v in lamps do
+		v.Transparency = 0
+		v.ProximityPrompt.Enabled = true
+	end
+	for i = 1, cfg.Ziel do
+		box.Parent["Sockel" .. i].Color = Color3.fromRGB(30, 29, 28)
+		box.Parent["Sockel" .. i].Material = Enum.Material.Metal
+	end
+	for _, v in tagged("Fund") do
+		v:Destroy()
+	end
+	local spots = tagged("SicherungPlatz")
+	for _ = 1, cfg.Ziel do
+		local point = table.remove(spots, math.random(#spots))
+		local fuse = Instance.new("Part")
+		fuse.Name = "Sicherung"
+		fuse.Shape = Enum.PartType.Cylinder
+		fuse.Size = Vector3.new(2, 0.95, 0.95)
+		fuse.CFrame = point.CFrame * CFrame.Angles(0, 0, math.pi / 2)
+		fuse.Color = Color3.fromRGB(255, 187, 62)
+		fuse.Anchored = true
+		fuse.CanCollide = false
+		fuse:AddTag("Fund")
+		fuse.Parent = map
+		prompt(fuse, "Sicherung", "Mitnehmen", function(_, use)
+			use.Enabled = false
+			fuse:Destroy()
+			wake()
+			flow.aktion(state, "Finden")
+			publish()
+		end)
+	end
+	publish()
+	local id = round
+	task.delay(cfg.Ruhe, function()
+		if id == round then
+			wake()
+		end
+	end)
+end
+local function join(p)
+	if p:GetAttribute("WenigerGrusel") == nil then
+		p:SetAttribute("WenigerGrusel", false)
+	end
+	local occupied = {}
+	for _, point in spawnAt do
+		occupied[point] = true
+	end
+	spawnAt[p] = starts[1]
+	for _, point in starts do
+		if not occupied[point] then
+			spawnAt[p] = point
+			break
+		end
+	end
+	if #players:GetPlayers() > 1 then
+		solo = false
+		map:SetAttribute("Solo", false)
+	end
+	reset(p)
+	local function spawned(c)
+		c:WaitForChild("HumanoidRootPart")
+		if not p.Parent or p.Character ~= c then
+			return
+		end
+		hide.exit(p)
+		place(p)
+		if p:GetAttribute("Statue") then
+			statues[p] = nil
+			p:SetAttribute("Statue", false)
+			local lives = p:GetAttribute("Leben")
+			if solo then
+				p:SetAttribute("Leben", lives + 1)
+			end
+			catch(p)
+		end
+	end
+	p.CharacterAdded:Connect(spawned)
+	if p.Character then
+		task.spawn(spawned, p.Character)
+	end
+end
+local function tickPlayer(p, dt)
+	local c = p.Character
+	if not c or not c.PrimaryPart or not c:FindFirstChild("Humanoid") or not energy[p] then
+		return
+	end
+	if statues[p] and running() and not solo then
+		local helper
+		for _, q in players:GetPlayers() do
+			if ready(q) and near(q.Character.PrimaryPart, c.PrimaryPart, 6) then
+				helper = q
+				break
+			end
+		end
+		if rescue[p] ~= helper then
+			rescue[p] = helper
+			p:SetAttribute("Rettung", 0)
+		end
+		if helper then
+			local t = p:GetAttribute("Rettung") + dt
+			p:SetAttribute("Rettung", t)
+			if t >= cfg.Rettung then
+				restore(p)
+			end
+		end
+	end
+	local mode = p:GetAttribute("Tempo")
+	if mode == "Rennen" and ready(p) and c.PrimaryPart.AssemblyLinearVelocity.Magnitude > 3 then
+		energy[p] = math.max(0, energy[p] - dt)
+		if energy[p] == 0 then
+			mode = "Schritt"
+			p:SetAttribute("Tempo", mode)
+		end
+	else
+		energy[p] = math.min(5, energy[p] + dt * 0.7)
+	end
+	c.Humanoid.WalkSpeed = cfg[mode]
+	p:SetAttribute("Kraft", math.floor(energy[p] * 20))
+end
+local M = {}
+function M.start()
+	for _, v in lamps do
+		prompt(v, "Taschenlampe", "Nehmen", function(p, use)
+			if p:GetAttribute("Lampe") then
+				return
+			end
+			held[p] = v
+			p:SetAttribute("Lampe", true)
+			use.Enabled = false
+			v.Transparency = 1
+			if state.phase == "Ankommen" then
+				local id = round
+				task.delay(12, function()
+					if id == round then
+						wake()
+					end
+				end)
+				map:SetAttribute("Aufgabe", "Sucht 3 Sicherungen • Bleibt zusammen")
+			end
+		end)
+	end
+	for _, v in tagged("Versteck") do
+		prompt(v, "Spind", "Verstecken", function(p)
+			if p.Character.PrimaryPart.Position.Z > v.Position.Z + 1.8 then
+				hide.enter(p, v)
+			end
+		end)
+	end
+	prompt(box, "Sicherungskasten", "Einsetzen", function()
+		if not flow.aktion(state, "Einsetzen") then
+			return
+		end
+		local socket = box.Parent["Sockel" .. state.eingesetzt]
+		socket.Color = Color3.fromRGB(227, 171, 80)
+		socket.Material = Enum.Material.Neon
+		if state.phase == "Rezept" then
+			power()
+		end
+		publish()
+	end)
+	prompt(kettle, "Kessel 13", "Zutaten einfüllen", function(p)
+		if p.Character.PrimaryPart.Position.Y < 14 or not flow.aktion(state, "Giessen") then
+			return
+		end
+		local id = round
+		map:SetAttribute("GussBis", workspace:GetServerTimeNow() + cfg.Kuehlzeit)
+		publish()
+		task.delay(cfg.Kuehlzeit, function()
+			if id == round and flow.aktion(state, "Gekuehlt") then
+				showKey(true)
+				publish()
+			end
+		end)
+	end)
+	prompt(key, "Goldener Schlüssel", "Nehmen", function()
+		if flow.aktion(state, "Nehmen") then
+			showKey(false)
+			publish()
+		end
+	end)
+	prompt(gate, "Haupttor", "Aufschließen", function()
+		if flow.aktion(state, "Oeffnen") then
+			openGate(true)
+			publish()
+		end
+	end)
+	input.OnServerEvent:Connect(function(p, command, value)
+		if command == "WenigerGrusel" then
+			if typeof(value) == "boolean" then
+				p:SetAttribute("WenigerGrusel", value)
+			end
+		elseif command == "Raus" then
+			hide.exit(p)
+		elseif command == "Schritt" or command == "Schleichen" or (command == "Rennen" and (energy[p] or 0) > 1) then
+			p:SetAttribute("Tempo", command)
+		end
+	end)
+	players.PlayerAdded:Connect(join)
+	players.PlayerRemoving:Connect(function(p)
+		if held[p] then
+			held[p].Transparency = 0
+			held[p].ProximityPrompt.Enabled = true
+			held[p] = nil
+		end
+		hide.exit(p)
+		statues[p], rescue[p], spawnAt[p], energy[p] = nil, nil, nil, nil
+		task.defer(checkLoss)
+	end)
+	for _, p in players:GetPlayers() do
+		join(p)
+	end
+	while true do
+		repeat
+			task.wait(0.2)
+		until #players:GetPlayers() > 0
+		begin()
+		while running() do
+			local dt = task.wait(0.15)
+			for _, p in players:GetPlayers() do
+				tickPlayer(p, dt)
+				if
+					state.phase == "Tor"
+					and ready(p)
+					and math.abs(p.Character.PrimaryPart.Position.X - outside.Position.X) < 9
+					and p.Character.PrimaryPart.Position.Z > gate.Position.Z + 1.5
+					and p.Character.PrimaryPart.Position.Z < outside.Position.Z + 12
+				then
+					finish("Sieg")
+					break
+				end
+			end
+			if #players:GetPlayers() == 0 then
+				finish("Verloren")
+			end
+		end
+		task.wait(cfg.Pause)
+	end
+end
+return M

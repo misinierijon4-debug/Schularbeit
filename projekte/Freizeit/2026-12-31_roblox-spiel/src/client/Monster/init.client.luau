@@ -5,8 +5,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Posen = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MonsterPosen"))
-local Figur = require(script.Figur)
-local Jumpscare = require(script.Jumpscare)
+local Grusel = require(script.Parent:WaitForChild("Grusel"))
+local config = require(ReplicatedStorage.Shared:WaitForChild("Config"))
+local status = Grusel.lokal(config.Stimmung.Abstand)
+local ersatz = ReplicatedStorage:WaitForChild("Erscheinung")
+local Figur = require(script:WaitForChild("Figur"))
+local Jumpscare = require(script:WaitForChild("Jumpscare"))
 
 local spieler = Players.LocalPlayer
 local figuren = {}
@@ -43,7 +47,9 @@ end)
 
 local function gefangen()
 	if spieler:GetAttribute("Statue") then
-		Jumpscare.zeigen(next(figuren), spieler:GetAttribute("WenigerGrusel") == true)
+		local ruhig = spieler:GetAttribute("WenigerGrusel") == true
+		local vorlage = workspace:FindFirstChild(config.Monster) or ersatz
+		Jumpscare.zeigen(vorlage, ruhig or not Grusel.beginnen(status, os.clock()))
 	end
 end
 spieler:GetAttributeChangedSignal("Statue"):Connect(gefangen)

@@ -27,6 +27,9 @@ local function schokolade(gui: ScreenGui)
 		ecke.Parent = streifen
 		streifen.Parent = gui
 		task.delay(zufall:NextNumber(0, 0.45), function()
+			if not streifen.Parent then
+				return
+			end
 			TweenService:Create(streifen, info, { Size = UDim2.fromScale(0.085, 1.3) }):Play()
 		end)
 	end
@@ -41,7 +44,11 @@ local function sprung(gui: ScreenGui, vorlage: Model?)
 	local kopie = vorlage:Clone()
 	kopie:SetAttribute("Zustand", nil) -- sonst würde die Kopie doppelt bewegt
 	for _, objekt in kopie:GetDescendants() do
-		if objekt:IsA("Humanoid") or objekt:IsA("BaseScript") or objekt:IsA("Sound") then
+		if objekt:IsA("BasePart") then
+			objekt.CanCollide = false
+			objekt.CanTouch = false
+			objekt.CanQuery = false
+		elseif objekt:IsA("Humanoid") or objekt:IsA("BaseScript") or objekt:IsA("Sound") then
 			objekt:Destroy()
 		end
 	end
@@ -74,6 +81,28 @@ local function sprung(gui: ScreenGui, vorlage: Model?)
 	kamera.CameraType = Enum.CameraType.Scriptable
 	local figur = Figur.neu(kopie)
 	local dauer, t = 1.15, 0
+	local beendet = false
+	local wechsel
+	local function aufraeumen()
+		if beendet then
+			return
+		end
+		beendet = true
+		wechsel:Disconnect()
+		kopie:Destroy()
+		lampe:Destroy()
+		rot:Destroy()
+		if kamera.CameraType == Enum.CameraType.Scriptable then
+			kamera.CFrame = start
+			kamera.CameraType = alterTyp
+		end
+	end
+	task.delay(3, aufraeumen) -- Kamera auch bei vorzeitigem Abbruch freigeben
+	wechsel = spieler:GetAttributeChangedSignal("WenigerGrusel"):Connect(function()
+		if spieler:GetAttribute("WenigerGrusel") then
+			aufraeumen()
+		end
+	end)
 	local zufall = Random.new()
 
 	-- Kamera schaut waagerecht, damit das Gesicht immer genau im Bild landet
@@ -83,7 +112,14 @@ local function sprung(gui: ScreenGui, vorlage: Model?)
 
 	while t < dauer do
 		local dt = RunService.PreRender:Wait()
-		t += dt
+		if beendet then
+			return
+		end
+		if not spieler:GetAttribute("Statue") or workspace.CurrentCamera ~= kamera then
+			aufraeumen()
+			return
+		end
+		t = math.min(dauer, t + dt)
 		local nah = 1 - (1 - math.min(t / 0.16, 1)) ^ 3 -- schießt in 0,16 Sekunden heran
 		local abstand = 7 - 4.6 * nah
 		local ort = blick * CFrame.new(0, WURZELHOEHE - KOPFHOEHE, -abstand) * CFrame.Angles(0, math.pi, 0)
@@ -98,12 +134,8 @@ local function sprung(gui: ScreenGui, vorlage: Model?)
 		rot.BackgroundTransparency = 1 - 0.35 * math.abs(math.sin(t * 22)) * (1 - t / dauer)
 	end
 
-	rot:Destroy()
-	task.delay(0.9, function() -- erst wegräumen, wenn die Schokolade alles verdeckt
-		kopie:Destroy()
-		lampe:Destroy()
-		kamera.CameraType = alterTyp
-	end)
+	rot.Visible = false
+	task.delay(0.9, aufraeumen)
 end
 
 function Jumpscare.zeigen(vorlage: Model?, wenigerGrusel: boolean)
@@ -119,17 +151,20 @@ function Jumpscare.zeigen(vorlage: Model?, wenigerGrusel: boolean)
 	gui.ResetOnSpawn = false
 	gui.Parent = spieler:WaitForChild("PlayerGui")
 
-	if not wenigerGrusel then
+	if not wenigerGrusel and not spieler:GetAttribute("WenigerGrusel") then
 		sprung(gui, vorlage)
 	end
 	schokolade(gui)
-	task.wait(2.2)
+	local seit = os.clock()
+	while spieler:GetAttribute("Statue") and os.clock() - seit < 2.2 do
+		task.wait(0.05)
+	end
 	for _, streifen in gui:GetChildren() do
 		if streifen:IsA("Frame") then
-			TweenService:Create(streifen, TweenInfo.new(0.8), { BackgroundTransparency = 1 }):Play()
+			TweenService:Create(streifen, TweenInfo.new(0.4), { BackgroundTransparency = 1 }):Play()
 		end
 	end
-	task.wait(0.9)
+	task.wait(0.45)
 	gui:Destroy()
 	laeuft = false
 end
