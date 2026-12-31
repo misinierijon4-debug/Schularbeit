@@ -1,5 +1,8 @@
 -- Anzeigen und Knöpfe, die nur in besonderen Momenten erscheinen. Gleiches Aussehen wie Anzeige.luau.
 local M = {}
+local t = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Sprache")).t
+local BERNSTEIN = Color3.fromRGB(240, 185, 90)
+local DUNKEL = Color3.fromRGB(20, 12, 8)
 local CREME = Color3.fromRGB(243, 227, 200)
 local ROT = Color3.fromRGB(232, 84, 56)
 -- bau: Werkzeuge aus Anzeige.luau. gui: über dem Bild, flaeche: bildfüllend dahinter
@@ -29,6 +32,98 @@ function M.neu(bau, gui, flaeche)
 			bis = nil
 			sanft(warnung, 0.4, { TextTransparency = 1, TextStrokeTransparency = 1 })
 		end
+	end
+
+	-- Symbol aus symbole/symbole2.png oder, solange es fehlt, ein kurzes Wort
+	local function zeichen(eltern, feld, wort)
+		if bau.symbole ~= "" then
+			return neu("ImageLabel", "Symbol", eltern, {
+				AnchorPoint = Vector2.one / 2,
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.fromScale(0.56, 0.56),
+				BackgroundTransparency = 1,
+				Image = bau.symbole,
+				ImageRectOffset = Vector2.new(256 * feld, 0),
+				ImageRectSize = Vector2.one * 256,
+				ImageColor3 = CREME,
+				ZIndex = 3,
+			})
+		end
+		local l = text(eltern, "Wort", 15, Enum.Font.GothamBold, CREME)
+		l.Size = UDim2.fromScale(1, 1)
+		l.ZIndex = 3
+		l:SetAttribute("Wort", wort)
+		return l
+	end
+	-- Runder Knopf, gerechnet von der rechten unteren Ecke
+	local function knopf(name, feld, wort, groesse, rechts, unten)
+		local b = neu("TextButton", name, gui, {
+			AnchorPoint = Vector2.one / 2,
+			Position = UDim2.new(1, -rechts - groesse / 2, 1, -unten - groesse / 2),
+			Size = UDim2.fromOffset(groesse, groesse),
+			BackgroundColor3 = DUNKEL,
+			BackgroundTransparency = 0.35,
+			AutoButtonColor = false,
+			Text = "",
+			Visible = false,
+		})
+		bau.rund(b)
+		local kante = neu("UIStroke", "Rand", b, {
+			Color = BERNSTEIN,
+			Thickness = 2,
+			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+		})
+		local bild = zeichen(b, feld, wort)
+		local masse = neu("UIScale", "Druck", b, {})
+		local function sichtbar(an)
+			if an and not b.Visible and bild:IsA("TextLabel") then
+				bild.Text = t(wort)
+			end
+			b.Visible = an
+		end
+		return b, kante, masse, sichtbar
+	end
+
+	-- Luft anhalten: Der Knopf ist die Lunge, die Füllung schrumpft mit der Luft
+	local lunge, lungenrand, lungendruck, lungeZeigen = knopf("Luft", 1, "Luft", 104, 18, 108)
+	local fuellung = neu("Frame", "Fuellung", lunge, {
+		AnchorPoint = Vector2.one / 2,
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = BERNSTEIN,
+		BackgroundTransparency = 0.45,
+		ZIndex = 2,
+	})
+	bau.rund(fuellung)
+	-- druecke(eingabe): Der Daumen liegt auf dem Knopf. Das Loslassen merkt sich client/Luft.luau
+	function api.luftknopf(druecke)
+		lunge.InputBegan:Connect(function(eingabe)
+			if
+				eingabe.UserInputType == Enum.UserInputType.Touch
+				or eingabe.UserInputType == Enum.UserInputType.MouseButton1
+			then
+				druecke(eingabe)
+			end
+		end)
+	end
+	-- anteil: Luft von 0 bis 1
+	function api.luft(sichtbar, anteil, haelt)
+		if not sichtbar then
+			if lunge.Visible then
+				lungeZeigen(false)
+			end
+			return
+		end
+		lungeZeigen(true)
+		local knapp = anteil < 0.35
+		fuellung.Size = UDim2.fromScale(anteil, anteil)
+		fuellung.BackgroundColor3 = knapp and ROT or BERNSTEIN
+		lungenrand.Color = haelt and CREME or ROT
+		-- Noch nicht gedrückt: Der Knopf pulsiert. Wird die Luft knapp, zittert er
+		local zeit = os.clock()
+		lungendruck.Scale = not haelt and 1 + 0.08 * math.sin(zeit * 14)
+			or knapp and 0.94 + 0.03 * math.sin(zeit * 45)
+			or 0.94
 	end
 
 	-- Dunkler Rand: zieht sich zu, wenn es ernst wird

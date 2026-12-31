@@ -215,6 +215,7 @@ local function update()
 		tempo = me:GetAttribute("Tempo"),
 		hatLampe = me:GetAttribute("Lampe") == true,
 		lampeAn = on,
+		lauscht = me:GetAttribute("Lauscht") == true,
 	})
 	for _, tag in { "Versteck", "Taschenlampe", "Fund", "Sicherungskasten", "Schluessel", "Kessel", "Ausgang" } do
 		for _, v in tags:GetTagged(tag) do

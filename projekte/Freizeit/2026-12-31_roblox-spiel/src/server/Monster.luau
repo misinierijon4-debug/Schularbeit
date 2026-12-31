@@ -3,6 +3,7 @@ local players = game:GetService("Players")
 local storage = game:GetService("ServerStorage")
 local tags = game:GetService("CollectionService")
 local cfg = require(game.ReplicatedStorage.Shared.Config)
+local luft = require(script.Parent.Luft)
 local M = {}
 local FLACH = Vector3.new(1, 0, 1)
 local laut -- Ort des letzten lauten Geräuschs aus der Runde
@@ -53,6 +54,21 @@ local function naheSpinde(ort)
 	end)
 	return { liste[1], liste[2] }
 end
+-- Wer sitzt in diesem Spind?
+local function insasse(slot)
+	for _, p in M.spieler() do
+		local char = p.Character
+		if
+			p:GetAttribute("Versteckt")
+			and char
+			and char.PrimaryPart
+			and flach(char.PrimaryPart.Position, slot.Position) < 2
+		then
+			return p
+		end
+	end
+	return nil
+end
 -- Ein Wegpunkt in der Nähe der Spieler. `heimlich`: keiner kann ihn von dort aus sehen
 local function nahePunkte(nodes, orte, von, bis, heimlich, model)
 	local liste = {}
@@ -87,7 +103,8 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 		local prior = nil
 		local starrt, naechstesStarren = nil, 0 -- steht reglos da und starrt, bis wann
 		local jagt = false
-		local pruefen, warten = nil, nil -- Spinde, die er beim Suchen öffnet
+		local pruefen, warten = nil, nil -- Spinde, an denen er beim Suchen lauscht
+		local horcht = nil -- wer gerade im Spind vor ihm die Luft anhalten muss
 		local fern, naechsterSprung = nil, os.clock() + cfg.Rohrpause
 		laut = nil
 		lauscht, sprungfrei = 0, 0
@@ -234,26 +251,27 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 				if slot then
 					goal = Vector3.new(slot.Position.X, origin.Y, slot.Position.Z + 4.5)
 					if flach(goal, origin) < 3 then
-						-- Steht vor der Tür und lauscht, dann reißt er sie vielleicht auf
+						-- Steht vor der Tür und lauscht. Hört er jemanden atmen, reißt er sie auf
 						warten = warten or now + 1.8
 						schaue(root, slot.Position)
-						if now > warten then
-							table.remove(pruefen, 1)
-							warten = nil
-							for _, p in M.spieler() do
-								local char = p.Character
-								if
-									p:GetAttribute("Versteckt")
-									and char
-									and char.PrimaryPart
-									and flach(char.PrimaryPart.Position, slot.Position) < 2
-									and math.random() < cfg.Spindgriff
-								then
-									pull(p)
-								end
+						if not horcht then
+							horcht = insasse(slot)
+							if horcht then
+								luft.beginnen(horcht, now)
 							end
-							if not active() then
-								return
+						end
+						local ergebnis = horcht and luft.schritt(horcht, now) or now > warten and "sicher"
+						if horcht and ergebnis == "lauscht" then
+							untilTime = math.max(untilTime, now + 2)
+						elseif ergebnis then
+							local wer = horcht
+							table.remove(pruefen, 1)
+							warten, horcht = nil, nil
+							if ergebnis == "gehoert" then
+								pull(wer)
+								if not active() then
+									return
+								end
 							end
 						end
 					end
@@ -290,6 +308,11 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 					patrolUntil = now + 14
 				end
 				last = nil
+			end
+			-- Etwas anderes hat ihn abgelenkt: Wer im Spind sitzt, darf wieder atmen
+			if horcht and not warten then
+				luft.ende(horcht)
+				horcht = nil
 			end
 			model:SetAttribute("Zustand", state)
 			hum.WalkSpeed = tempo or (state == "Jagd" and speed[2] or speed[1])

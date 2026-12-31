@@ -28,9 +28,14 @@ return {
 	Greifen = 5,
 	Starren = 0.7, -- wie oft er erst starrt, statt gleich zu jagen
 	Anschleichen = 26, -- Tempo beim Starren, sobald man wegsieht
-	Spindgriff = 0.4, -- wie oft er beim Suchen in den richtigen Spind greift
 	Rohrpause = 30, -- Sekunden zwischen zwei Sprüngen durch die Rohre
 	Leben = 2,
+	-- Luft anhalten im Spind, alle Zeiten in Sekunden
+	Luft = {
+		Vorrat = 4, -- so lange reicht die Luft
+		Reaktion = 1.3, -- so viel Zeit bleibt, den Knopf zu drücken
+		Lauschen = { 2.4, 3.8 }, -- so lange steht er vor dem Spind, immer kürzer als der Vorrat
+	},
 	-- Der Regisseur, alle Zeiten in Sekunden
 	Regie = {
 		Ruhe = { 24, 38 }, -- Pause nach einem Höhepunkt

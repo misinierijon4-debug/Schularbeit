@@ -3,6 +3,7 @@
 -- start(d), runde(), schritt(dt, beast, phase), zurueck(p), gefangen(p), weg(p), befehl(p, name, wert)
 local TEILE = {
 	require(script.Parent.Ereignisse),
+	require(script.Parent.Luft),
 }
 local M = {}
 for _, name in { "start", "runde", "schritt", "zurueck", "gefangen", "weg" } do

@@ -38,6 +38,11 @@ local FR = {
 	["versteckt"] = "caché",
 	["braucht Hilfe"] = "a besoin d'aide",
 	["wird befreit #%"] = "libération #%",
+	-- Luft anhalten
+	["Halt die Luft an!"] = "Retiens ton souffle !",
+	["Leertaste halten: Luft anhalten!"] = "Maintiens Espace : retiens ton souffle !",
+	["Er geht weiter ..."] = "Il s'éloigne ...",
+	["Luft"] = "Souffle",
 	-- Ereignisse
 	["Er lauscht. Beweg dich nicht!"] = "Il écoute. Ne bouge plus !",
 	["Er hat dich gehört!"] = "Il t'a entendu !",

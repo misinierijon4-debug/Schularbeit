@@ -5,6 +5,7 @@ local ProximityPromptService = game:GetService("ProximityPromptService")
 local t = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Sprache")).t
 
 local SYMBOLE = "rbxassetid://72876607774501" -- symbole/symbole.png, 3 x 2 Felder mit je 256 Pixeln
+local SYMBOLE2 = "" -- symbole/symbole2.png, 2 x 1 Felder. Solange leer, steht auf den Knöpfen ein Wort
 local FELD = {
 	Lampe = Vector2.new(0, 0),
 	Rennen = Vector2.new(256, 0),
@@ -63,7 +64,7 @@ local function sanft(o, zeit, ziel)
 end
 
 -- Auch für Zusatzanzeige.luau
-M.bau = { neu = neu, rund = rund, text = text, sanft = sanft }
+M.bau = { symbole = SYMBOLE2, neu = neu, rund = rund, text = text, sanft = sanft }
 
 function M.neu(gui, touch, druecke, maxLeben)
 	local M_ = {}
@@ -295,7 +296,7 @@ function M.neu(gui, touch, druecke, maxLeben)
 	}
 
 	local letzteAufgabe, sichtbarBis, kraftSichtbar = nil, 0, false
-	-- d: aufgabe, alarm, solo, leben, team, kraft, hinweis, versteckt, gefangen, tempo, hatLampe, lampeAn
+	-- d: aufgabe, alarm, solo, leben, team, kraft, hinweis, versteckt, gefangen, tempo, hatLampe, lampeAn, lauscht
 	function M_.zeige(d)
 		local jetzt = os.clock()
 		if d.aufgabe ~= letzteAufgabe then
@@ -339,7 +340,7 @@ function M.neu(gui, touch, druecke, maxLeben)
 		schalte("Rennen", frei, d.tempo == "Rennen")
 		schalte("Schleichen", frei, d.tempo == "Schleichen")
 		schalte("Lampe", frei and d.hatLampe, d.lampeAn)
-		schalte("Raus", d.versteckt and not d.gefangen, false)
+		schalte("Raus", d.versteckt and not d.gefangen and not d.lauscht, false)
 	end
 	return M_
 end

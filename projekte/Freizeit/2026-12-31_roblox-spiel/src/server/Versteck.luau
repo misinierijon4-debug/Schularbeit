@@ -1,3 +1,4 @@
+local luft = require(script.Parent.Luft)
 local M = {}
 local slots = {}
 function M.exit(p)
@@ -6,6 +7,7 @@ function M.exit(p)
 		return
 	end
 	slots[p] = nil
+	luft.ende(p)
 	slot:SetAttribute("Besetzt", false)
 	p:SetAttribute("Versteckt", false)
 	local char = p.Character
