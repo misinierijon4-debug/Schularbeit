@@ -146,6 +146,51 @@ function M.neu(bau, gui, flaeche)
 		end
 	end
 
+	-- Batterie: kleines Bild über dem Lampenknopf, nur wenn sie schwach ist oder gerade gewechselt wurde
+	local batterie = neu("CanvasGroup", "Batterie", gui, {
+		AnchorPoint = Vector2.one,
+		Position = UDim2.new(1, -33, 1, -178),
+		Size = UDim2.fromOffset(48, 22),
+		BackgroundTransparency = 1,
+		GroupTransparency = 1,
+	})
+	local gehaeuse = neu("Frame", "Gehaeuse", batterie, {
+		Position = UDim2.fromOffset(2, 2),
+		Size = UDim2.fromOffset(38, 18),
+		BackgroundColor3 = DUNKEL,
+		BackgroundTransparency = 0.4,
+	})
+	neu("UICorner", "Rund", gehaeuse, { CornerRadius = UDim.new(0, 4) })
+	local gehaeuserand = neu("UIStroke", "Rand", gehaeuse, { Color = CREME, Thickness = 2 })
+	local pol = neu("Frame", "Pol", batterie, {
+		Position = UDim2.fromOffset(43, 7),
+		Size = UDim2.fromOffset(4, 8),
+		BackgroundColor3 = CREME,
+		BorderSizePixel = 0,
+	})
+	local ladung = neu("Frame", "Ladung", gehaeuse, {
+		Position = UDim2.fromOffset(3, 3),
+		Size = UDim2.fromOffset(32, 12),
+		BackgroundColor3 = BERNSTEIN,
+		BorderSizePixel = 0,
+	})
+	neu("UICorner", "Rund", ladung, { CornerRadius = UDim.new(0, 2) })
+	local batterieDa = false
+	function api.batterie(sichtbar, stand, schwach)
+		if sichtbar ~= batterieDa then
+			batterieDa = sichtbar
+			sanft(batterie, 0.3, { GroupTransparency = sichtbar and 0 or 1 })
+		end
+		if not sichtbar then
+			return
+		end
+		ladung.Size = UDim2.fromOffset(math.max(2, 32 * stand / 100), 12)
+		ladung.BackgroundColor3 = schwach and ROT or BERNSTEIN
+		local farbe = stand == 0 and math.floor(os.clock() * 2) % 2 == 0 and ROT or CREME
+		gehaeuserand.Color = farbe
+		pol.BackgroundColor3 = farbe
+	end
+
 	-- Dunkler Rand: zieht sich zu, wenn es ernst wird
 	local rand = neu("Frame", "Rand", flaeche, {
 		Size = UDim2.fromScale(1, 1),

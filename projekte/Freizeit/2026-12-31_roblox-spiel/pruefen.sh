@@ -17,3 +17,4 @@ lune run tests/sprache
 lune run tests/regie
 lune run tests/luft
 lune run tests/dosen
+lune run tests/batterie

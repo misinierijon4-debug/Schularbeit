@@ -30,6 +30,15 @@ return {
 	Anschleichen = 26, -- Tempo beim Starren, sobald man wegsieht
 	Rohrpause = 30, -- Sekunden zwischen zwei Sprüngen durch die Rohre
 	Leben = 2,
+	-- Batterie der Taschenlampe
+	Batterie = {
+		Haltbar = 180, -- Sekunden Licht mit einer Batterie
+		Schwach = 25, -- ab so viel Prozent wird sie schwächer und die Anzeige erscheint
+		Rest = 0.3, -- so hell bleibt sie, wenn sie leer ist (1 = voll)
+		Voll = 90, -- darüber kann man keine neue einlegen
+		Anzahl = 5, -- so viele liegen gleichzeitig herum
+		Nachschub = 50, -- Sekunden, bis eine neue auftaucht
+	},
 	-- Blechdosen zum Ablenken
 	Dosen = {
 		Anzahl = 6, -- so viele liegen gleichzeitig herum

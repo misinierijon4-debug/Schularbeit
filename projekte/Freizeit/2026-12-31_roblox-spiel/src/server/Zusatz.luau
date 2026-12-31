@@ -5,6 +5,7 @@ local TEILE = {
 	require(script.Parent.Ereignisse),
 	require(script.Parent.Luft),
 	require(script.Parent.Dosen),
+	require(script.Parent.Batterie),
 }
 local M = {}
 for _, name in { "start", "runde", "schritt", "zurueck", "gefangen", "weg" } do

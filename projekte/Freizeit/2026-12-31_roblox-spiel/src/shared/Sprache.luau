@@ -38,6 +38,11 @@ local FR = {
 	["versteckt"] = "caché",
 	["braucht Hilfe"] = "a besoin d'aide",
 	["wird befreit #%"] = "libération #%",
+	-- Batterie
+	["Batterie"] = "Pile",
+	["Einlegen"] = "Mettre",
+	["Batterie leer. Such eine neue!"] = "Pile vide. Trouves-en une autre !",
+	["Die Batterie wird schwach."] = "La pile faiblit.",
 	-- Dosen
 	["Blechdose"] = "Boîte de conserve",
 	["Werfen"] = "Lancer",

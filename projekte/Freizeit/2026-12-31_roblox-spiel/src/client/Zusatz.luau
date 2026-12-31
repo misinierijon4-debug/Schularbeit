@@ -1,7 +1,7 @@
 -- Verbindet die Zusatzregeln mit dem Bildschirm. init.client.luau ruft nur diese Datei auf.
 -- Neue Regel: Datei anlegen und in TEILE eintragen. Jede Datei hat neu(k) und liefert, was sie braucht:
 -- schritt(dt, kamera, an), beben() in Studs, licht() als Faktor, erlaubt(tag) für Knöpfe an Gegenständen
-local TEILE = { "Ereignisse", "Luft", "Dosen" }
+local TEILE = { "Ereignisse", "Luft", "Dosen", "Batterie" }
 local M = {}
 function M.neu(k)
 	k.anzeige = require(script.Parent:WaitForChild("Zusatzanzeige")).neu(k.bau, k.gui, k.flaeche)
