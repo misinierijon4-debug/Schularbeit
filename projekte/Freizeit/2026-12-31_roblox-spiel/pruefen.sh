@@ -25,7 +25,13 @@ lune run tests/verfolgung
 lune run tests/dosen
 lune run tests/batterie
 lune run tests/bildschirm
+lune run tests/duobildschirm
 lune run tests/ganzerunde
+lune run tests/rufe
+lune run tests/hebetor
+lune run tests/tresor
+lune run tests/kurbeln
+lune run tests/gruppe
 lune run tests/gefahren
 lune run tests/film
 lune run tests/filmkamera

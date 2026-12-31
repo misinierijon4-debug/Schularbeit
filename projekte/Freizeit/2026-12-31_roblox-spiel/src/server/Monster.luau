@@ -4,10 +4,12 @@ local storage = game:GetService("ServerStorage")
 local tags = game:GetService("CollectionService")
 local cfg = require(game.ReplicatedStorage.Shared.Config)
 local luft = require(script.Parent.Luft)
+local Gruppe = require(game.ReplicatedStorage.Shared.Gruppe)
 local M = {}
 local FLACH = Vector3.new(1, 0, 1)
 local laut -- Ort des letzten lauten Geräuschs aus der Runde
 local lauscht, sprungfrei = 0, 0 -- Zeiten, gesetzt vom Regisseur
+local betaeubt = 0 -- bis dahin hält er sich die Ohren zu
 -- Als Funktion, damit Tests eigene Spieler einsetzen können
 function M.spieler()
 	return players:GetPlayers()
@@ -23,6 +25,15 @@ end
 -- Bis dahin springt er nicht durch die Rohre
 function M.keinSprung(bis)
 	sprungfrei = bis
+end
+-- Mehr Spieler: Er wird etwas schneller und sucht länger. Gilt sofort, auch wenn jemand geht
+local werte = Gruppe.fuer(cfg, 1)
+function M.anpassen(anzahl)
+	werte = Gruppe.fuer(cfg, anzahl)
+end
+-- Ein Kreischen wie am Haupttor: Bis dahin steht er still und fängt niemanden
+function M.betaeube(bis)
+	betaeubt = bis
 end
 local function clear(model, origin, pos, char)
 	local filter = RaycastParams.new()
@@ -75,7 +86,7 @@ local function naheSpinde(ort)
 	table.sort(liste, function(a, b)
 		return flach(a.Position, ort) < flach(b.Position, ort)
 	end)
-	return { liste[1], liste[2] }
+	return table.move(liste, 1, werte.Spinde, 1, {})
 end
 -- Wer sitzt in diesem Spind?
 local function insasse(slot)
@@ -128,17 +139,23 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 		local jagt = false
 		local pruefen, warten = nil, nil -- Spinde, an denen er beim Suchen lauscht
 		local horcht = nil -- wer gerade im Spind vor ihm die Luft anhalten muss
-		local fern, naechsterSprung = nil, os.clock() + cfg.Rohrpause
+		local fern, naechsterSprung = nil, os.clock() + werte.Rohrpause
 		laut = nil
-		lauscht, sprungfrei = 0, 0
+		lauscht, sprungfrei, betaeubt = 0, 0, 0
 		local heard = {}
 		local erstarrt = 0 -- bis dahin steht er nach dem Entdecken still
 		local entdeckt, darf = {}, {} -- wen er wann gesehen hat und ab wann er ihn fangen darf
 		local seen, found = {}, {} -- wen es zuletzt gesehen hat und wessen Spind es kennt
 		while model.Parent and active() do
 			local now = os.clock()
+			if now < betaeubt then
+				model:SetAttribute("Zustand", "Horchen")
+				hum:MoveTo(root.Position)
+				task.wait(0.12)
+				continue
+			end
 			local stage = phase()
-			local speed = cfg.Tempo[stage]
+			local speed = werte.Tempo[stage]
 			local alarm = stage == "Flucht" or stage == "Tor"
 			local guarding = stage == "Schluessel" or stage == "Kuehlen"
 			if prior ~= stage then
@@ -248,7 +265,7 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 					angesehen = true
 				end
 				last = nearest.Character.PrimaryPart.Position
-				untilTime = now + cfg.Gedaechtnis
+				untilTime = now + werte.Gedaechtnis
 				seen[nearest] = now
 				goal = last
 				if dist < cfg.Greifen and now >= darf[nearest] then
@@ -340,7 +357,7 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 						model:PivotTo(CFrame.new(punkte[math.random(#punkte)].Position))
 						model:SetAttribute("Sprung", now)
 						origin = root.Position
-						naechsterSprung = now + cfg.Rohrpause
+						naechsterSprung = now + werte.Rohrpause
 						fern, goal, previous = nil, nil, nil
 					end
 				end

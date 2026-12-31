@@ -5,6 +5,8 @@ local cfg = require(shared.Shared.Config)
 local hide = require(script.Parent.Versteck)
 local monster = require(script.Parent.Monster)
 local zusatz = require(script.Parent.Zusatz)
+local tresor = require(script.Parent.Tresor)
+local kurbeln = require(script.Parent.Kurbeln)
 local map = workspace:WaitForChild(cfg.Karte)
 -- Die lokale Kopie bleibt auch beim letzten Fang verfügbar, wenn das echte Monster verschwindet.
 local portrait = game:GetService("ServerStorage").Monster[cfg.Monster]:Clone()
@@ -33,6 +35,7 @@ local lamps = tagged("Taschenlampe")
 local held = {}
 local flow = require(script.Parent.Ablauf)
 local vorspann = require(script.Parent.Vorspann)
+local gruppe = require(shared.Shared.Gruppe)
 local nachrunde = require(script.Parent.Nachrunde)
 local state = flow.neu(cfg)
 flow.aktion(state, "Verloren") -- vor der ersten Runde (Vorspann) ist noch nichts benutzbar
@@ -65,7 +68,22 @@ local function showKey(visible)
 	key.Transparency = visible and 0 or 1
 end
 local solo = false
+local imTresor -- diese Zutat gibt es nur im Tresor
+local kammerfund -- die Sicherung hinter dem Rolltor
 local energy, statues, rescue, spawnAt = {}, {}, {}, {}
+-- So viele Sicherungen braucht diese Runde. Hängt von der Zahl der Spieler ab
+local function ziel()
+	return state.config.Ziel
+end
+-- Liegt nur noch die Sicherung hinter dem Rolltor?
+local function nurKammer()
+	for _, rest in tagged("Fund") do
+		if rest.Name == "Sicherung" and rest ~= kammerfund then
+			return false
+		end
+	end
+	return kammerfund ~= nil and kammerfund.Parent ~= nil
+end
 local function running()
 	return flow.aktiv(state)
 end
@@ -73,19 +91,24 @@ local function publish()
 	local p = state.phase
 	local taskText = cfg.Ziele[p] or cfg.Start
 	if p == "Strom" then
-		taskText = (state.anzahl == cfg.Ziel and cfg.Auftrag or cfg.Suche .. "  " .. state.anzahl .. "/" .. cfg.Ziel)
+		taskText = (state.anzahl == ziel() and cfg.Auftrag or cfg.Suche .. "  " .. state.anzahl .. "/" .. ziel())
 			.. " • Eingesetzt "
 			.. state.eingesetzt
+		if state.anzahl < ziel() and nurKammer() then
+			taskText = cfg.Suche .. "  " .. state.anzahl .. "/" .. ziel() .. " • " .. cfg.Kammer
+		end
 	elseif p == "Rezept" then
 		local missing = {}
 		for _, name in cfg.Zutaten do
 			if not state.vorrat[name] then
-				table.insert(missing, name .. " (" .. cfg.Orte[name] .. ")")
+				table.insert(missing, name .. " (" .. (name == imTresor and cfg.Tresorort or cfg.Orte[name]) .. ")")
 			end
 		end
 		taskText = #missing > 0 and table.concat(missing, " • ")
 			or "Zum Kessel 13 • Treppe hoch und Zutaten einfüllen"
 		kettle:SetAttribute("Bereit", #missing == 0)
+	elseif p == "Flucht" and map:GetAttribute("TorStand") then
+		taskText = cfg.Kurbeltext
 	elseif p == "Sieg" then
 		taskText = cfg.Ende
 	elseif p == "Verloren" then
@@ -201,6 +224,54 @@ local function finish(outcome)
 	end
 	publish()
 end
+local function legeZutat(name, lage)
+	if state.vorrat[name] then
+		return
+	end
+	local item = Instance.new("Part")
+	item.Name = name
+	item.Size = Vector3.new(2, 2.4, 1.6)
+	item.CFrame = lage
+	item.Anchored = true
+	item.CanCollide = false
+	item.Color = Color3.fromRGB(table.unpack(cfg.Farben[name]))
+	item:AddTag("Fund")
+	local label = Instance.new("SurfaceGui")
+	label.Face = Enum.NormalId.Back
+	label.CanvasSize = Vector2.new(300, 360)
+	local text = Instance.new("TextLabel")
+	text.Size = UDim2.fromScale(1, 0.38)
+	text.Position = UDim2.fromScale(0, 0.31)
+	text.Font = Enum.Font.GothamBold
+	text.TextScaled = true
+	text.BackgroundColor3 = Color3.fromRGB(45, 29, 20)
+	text.TextColor3 = Color3.fromRGB(255, 238, 190)
+	text.Text = string.upper(name)
+	text.Parent = label
+	label.Parent = item
+	local back = label:Clone()
+	back.Face = Enum.NormalId.Front
+	back.Parent = item
+	local border = Instance.new("Highlight")
+	border.FillTransparency = 0.87
+	border.OutlineColor = item.Color
+	border.DepthMode = Enum.HighlightDepthMode.Occluded
+	border.Parent = item
+	item.Parent = map
+	prompt(item, name, "Einpacken", function(_, use)
+		if not flow.aktion(state, "Zutat", name) then
+			return
+		end
+		use.Enabled = false
+		-- Allein liegt eine Zutat doppelt: am normalen Platz und im Tresor
+		for _, rest in tagged("Fund") do
+			if rest.Name == name then
+				rest:Destroy()
+			end
+		end
+		publish()
+	end)
+end
 local function power()
 	map:SetAttribute("Strom", true)
 	for _, l in tagged("Lampe") do
@@ -214,51 +285,19 @@ local function power()
 	for _, b in tagged("Band") do
 		b.AssemblyLinearVelocity = Vector3.new(6, 0, 0)
 	end
+	local fach = tresor.fuelle(cfg.Zutaten, legeZutat)
+	imTresor = not solo and fach or nil
 	for _, name in cfg.Zutaten do
+		if name == imTresor then
+			continue
+		end
 		local locations = {}
 		for _, v in tagged("ZutatPlatz") do
 			if v:GetAttribute("Zutat") == name then
 				table.insert(locations, v)
 			end
 		end
-		local item = Instance.new("Part")
-		item.Name = name
-		item.Size = Vector3.new(2, 2.4, 1.6)
-		item.CFrame = locations[math.random(#locations)].CFrame
-		item.Anchored = true
-		item.CanCollide = false
-		item.Color = Color3.fromRGB(table.unpack(cfg.Farben[name]))
-		item:AddTag("Fund")
-		local label = Instance.new("SurfaceGui")
-		label.Face = Enum.NormalId.Back
-		label.CanvasSize = Vector2.new(300, 360)
-		local text = Instance.new("TextLabel")
-		text.Size = UDim2.fromScale(1, 0.38)
-		text.Position = UDim2.fromScale(0, 0.31)
-		text.Font = Enum.Font.GothamBold
-		text.TextScaled = true
-		text.BackgroundColor3 = Color3.fromRGB(45, 29, 20)
-		text.TextColor3 = Color3.fromRGB(255, 238, 190)
-		text.Text = string.upper(name)
-		text.Parent = label
-		label.Parent = item
-		local back = label:Clone()
-		back.Face = Enum.NormalId.Front
-		back.Parent = item
-		local border = Instance.new("Highlight")
-		border.FillTransparency = 0.87
-		border.OutlineColor = item.Color
-		border.DepthMode = Enum.HighlightDepthMode.Occluded
-		border.Parent = item
-		item.Parent = map
-		prompt(item, name, "Einpacken", function(_, use)
-			if not flow.aktion(state, "Zutat", name) then
-				return
-			end
-			use.Enabled = false
-			item:Destroy()
-			publish()
-		end)
+		legeZutat(name, locations[math.random(#locations)].CFrame)
 	end
 end
 local function checkLoss()
@@ -271,6 +310,58 @@ local function checkLoss()
 		end
 	end
 	finish("Verloren")
+end
+-- Allein gibt es niemanden, der hilft: Es kostet ein Leben, dann geht es am Eingang weiter
+local function alleinWeiter(p, lives)
+	p:SetAttribute("Leben", lives)
+	local id = round
+	if lives > 0 then
+		task.delay(3, function()
+			if round == id and p.Parent and running() and statues[p] then
+				restore(p)
+				place(p)
+			end
+		end)
+	end
+end
+local function sockel()
+	for i = 1, cfg.Gruppe.Sicherungen[#cfg.Gruppe.Sicherungen] do
+		local s = box.Parent:FindFirstChild("Sockel" .. i)
+		if s then
+			s.Transparency = i > ziel() and 1 or 0
+		end
+	end
+end
+local function raeumeSicherungen()
+	for _, rest in tagged("Fund") do
+		if rest.Name == "Sicherung" then
+			rest:Destroy()
+		end
+	end
+end
+-- Jemand ist gegangen: weniger Aufgaben, und wer allein übrig bleibt, spielt allein weiter
+local function weniger()
+	local liste = players:GetPlayers()
+	if not running() or #liste == 0 then
+		return
+	end
+	monster.anpassen(#liste)
+	if state.phase == "Ankommen" or state.phase == "Strom" then
+		state.config.Ziel = gruppe.weniger(cfg, #liste, ziel(), state.anzahl, state.eingesetzt)
+		sockel()
+		if state.anzahl == ziel() then
+			raeumeSicherungen()
+		end
+	end
+	if #liste == 1 and not solo then
+		solo = true
+		map:SetAttribute("Solo", true)
+		local p = liste[1]
+		if statues[p] then
+			alleinWeiter(p, math.max(1, p:GetAttribute("Leben") - 1))
+		end
+	end
+	publish()
 end
 local function catch(p, cause)
 	if not ready(p) or not running() then
@@ -308,17 +399,7 @@ local function catch(p, cause)
 	p:SetAttribute("TippBis", workspace:GetServerTimeNow() + cfg.Gefahren.Tippdauer)
 	p:SetAttribute("Statue", true)
 	if solo then
-		local lives = p:GetAttribute("Leben") - 1
-		p:SetAttribute("Leben", lives)
-		local id = round
-		if lives > 0 then
-			task.delay(3, function()
-				if round == id and p.Parent and running() and statues[p] then
-					restore(p)
-					place(p)
-				end
-			end)
-		end
+		alleinWeiter(p, p:GetAttribute("Leben") - 1)
 	end
 	checkLoss()
 end
@@ -367,12 +448,18 @@ local function begin()
 	regie.begin()
 	map:SetAttribute("Runde", round)
 	map:SetAttribute("Strom", false)
-	state = flow.neu(cfg)
+	local spots, kammer = tagged("SicherungPlatz"), tagged("Kammerplatz")[1]
+	local anzahl = #players:GetPlayers()
+	-- Eigene Kopie der Regeln: Das Ziel kann sich in der Runde ändern
+	local regeln = table.clone(cfg)
+	regeln.Ziel = math.min(gruppe.fuer(cfg, anzahl).Ziel, #spots)
+	state = flow.neu(regeln)
+	monster.anpassen(anzahl)
 	openGate(false)
 	showKey(false)
 	kettle:SetAttribute("Bereit", false)
 	map:SetAttribute("GussBis", 0)
-	solo = #players:GetPlayers() == 1
+	solo = anzahl == 1
 	map:SetAttribute("Solo", solo)
 	for _, p in players:GetPlayers() do
 		reset(p)
@@ -389,16 +476,24 @@ local function begin()
 		v.Schimmer.Enabled = true
 		v.ProximityPrompt.Enabled = true
 	end
-	for i = 1, cfg.Ziel do
+	sockel()
+	for i = 1, ziel() do
 		box.Parent["Sockel" .. i].Color = Color3.fromRGB(30, 29, 28)
 		box.Parent["Sockel" .. i].Material = Enum.Material.Metal
 	end
 	for _, v in tagged("Fund") do
 		v:Destroy()
 	end
-	local spots = tagged("SicherungPlatz")
-	for _ = 1, cfg.Ziel do
-		local point = table.remove(spots, math.random(#spots))
+	local points = {}
+	for _ = 1, ziel() do
+		table.insert(points, table.remove(spots, math.random(#spots)))
+	end
+	-- Eine liegt hinter dem schweren Rolltor. Allein ist sie nur eine zusätzliche Wahl
+	kammerfund = nil
+	if kammer then
+		points[solo and ziel() + 1 or ziel()] = kammer
+	end
+	for _, point in points do
 		local fuse = Instance.new("Part")
 		fuse.Name = "Sicherung"
 		fuse.Shape = Enum.PartType.Cylinder
@@ -409,11 +504,15 @@ local function begin()
 		fuse.CanCollide = false
 		fuse:AddTag("Fund")
 		fuse.Parent = map
+		kammerfund = point == kammer and fuse or kammerfund
 		prompt(fuse, "Sicherung", "Mitnehmen", function(_, use)
 			use.Enabled = false
 			fuse:Destroy()
 			wake()
 			flow.aktion(state, "Finden")
+			if state.anzahl == ziel() then
+				raeumeSicherungen()
+			end
 			monster.laerm(fuse.Position)
 			publish()
 		end)
@@ -443,6 +542,7 @@ local function join(p)
 		solo = false
 		map:SetAttribute("Solo", false)
 	end
+	monster.anpassen(#players:GetPlayers())
 	reset(p)
 	local function spawned(c)
 		c:WaitForChild("HumanoidRootPart")
@@ -508,7 +608,7 @@ local function tickPlayer(p, dt)
 end
 local M = {}
 function M.start()
-	zusatz.start({ map = map, prompt = prompt, bereit = ready })
+	zusatz.start({ map = map, prompt = prompt, bereit = ready, nah = near })
 	for _, v in lamps do
 		-- Ein schwacher Schein, damit man sie im Dunkeln findet
 		local schimmer = Instance.new("PointLight")
@@ -533,7 +633,7 @@ function M.start()
 						wake()
 					end
 				end)
-				map:SetAttribute("Aufgabe", "Sucht 3 Sicherungen • Bleibt zusammen")
+				map:SetAttribute("Aufgabe", `Sucht {ziel()} Sicherungen • Bleibt zusammen`)
 			end
 		end)
 	end
@@ -582,10 +682,23 @@ function M.start()
 			publish()
 		end
 	end)
-	prompt(gate, "Haupttor", "Aufschließen", function()
+	local function toroffen()
 		if flow.aktion(state, "Oeffnen") then
 			openGate(true)
 			publish()
+		end
+	end
+	-- Beim Kurbeln hebt sich das Tor ein Stück. Hindurch kommt man erst ganz am Ende
+	local function torheben(anteil)
+		for _, v in gateParts do
+			v.CFrame = homes[v] + Vector3.new(0, anteil * cfg.Duo.Kurbel.Hub, 0)
+		end
+	end
+	prompt(gate, "Haupttor", "Aufschließen", function()
+		if state.phase == "Flucht" and kurbeln.beginne(torheben, toroffen) then
+			publish()
+		else
+			toroffen()
 		end
 	end)
 	input.OnServerEvent:Connect(function(p, command, value)
@@ -611,7 +724,10 @@ function M.start()
 		hide.exit(p)
 		statues[p], rescue[p], spawnAt[p], energy[p] = nil, nil, nil, nil
 		draussen[p] = nil
-		task.defer(checkLoss)
+		task.defer(function()
+			weniger()
+			checkLoss()
+		end)
 	end)
 	for _, p in players:GetPlayers() do
 		join(p)

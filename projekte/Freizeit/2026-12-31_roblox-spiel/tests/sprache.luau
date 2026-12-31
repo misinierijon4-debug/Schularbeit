@@ -20,7 +20,7 @@ for _, o in r.deserializePlace(fs.readFile("spiel.rbxlx")):GetDescendants() do
 	end
 end
 -- Texte aus dem Level
-for _, name in { "Start", "Ende", "Verloren" } do
+for _, name in { "Start", "Ende", "Verloren", "Kammer", "Kurbeltext" } do
 	pruefe((cfg :: any)[name], "Level")
 end
 for _, text in cfg.Ziele do
@@ -32,6 +32,7 @@ for _, name in cfg.Zutaten do
 	pruefe(name, "Zutat")
 	pruefe(string.upper(name), "Zutat")
 	pruefe(`{name} ({(cfg.Orte :: any)[name]})`, "Zutat")
+	pruefe(`{name} ({cfg.Tresorort})`, "Zutat")
 end
 -- Texte im Code: prompt(..., "Ding", "Tat"), Sprache.t("...") und feste Aufgaben
 local runde = fs.readFile("src/server/Runde.luau")

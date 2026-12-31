@@ -29,5 +29,15 @@ dritt oder zu viert Spaß machen.
 4. **Zwei Kurbeln am Haupttor:** Beim Finale drehen zwei gleichzeitig, das Tor geht doppelt so schnell auf.
 5. **Mehr Spieler, mehr Aufgaben:** Zahl der Sicherungen, Alans Tempo und seine Suche passen sich an 1 bis 4 Spieler an.
 
+Stand: Alle fünf Punkte sind gebaut, in Roblox aber noch nicht gespielt. So sieht es im Spiel aus:
+
+| Punkt | Wo | Allein |
+|---|---|---|
+| Rufe | auf die Namen oben rechts tippen | nicht zu sehen |
+| Rolltor | Treppenhaus, Kammer unter dem Büro, darin eine Sicherung | Kette rastet nach 9 Sekunden ein, die Sicherung ist nur eine Zugabe |
+| Geteilter Code | Tresor im Büro, Tafel im Labor, darin eine Zutat | Zutat liegt zusätzlich am normalen Platz |
+| Kurbeln | links und rechts vom Haupttor | eine Kurbel, gut 3 Sekunden, Alan hält sich so lange die Ohren zu |
+| Mehr Spieler | überall, Alan wird erst ab 3 Spielern etwas schneller | wie bisher; wer allein übrig bleibt, spielt mit seinen Leben weiter |
+
 Allein bleibt alles schaffbar: Es gibt immer einen langsameren Weg für einen Spieler. Verlässt jemand das Spiel, bleibt
 keine Aufgabe unlösbar.

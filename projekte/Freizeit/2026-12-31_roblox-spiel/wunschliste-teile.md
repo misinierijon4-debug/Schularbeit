@@ -8,6 +8,7 @@ Alles andere an Paket 1 ist unabhängig davon fertig.
 | Datei | Als | Nummer eintragen in |
 |---|---|---|
 | `symbole/symbole2.png` (Dose, Lunge, je 256 Pixel) | Bild | `src/client/Anzeige.luau`, `SYMBOLE2` (Form: `rbxassetid://…`) |
+| `symbole/symbole3.png` (sechs Kreidebilder für Tafel und Tresor) | Bild | `src/client/Zeichen.luau`, `BILDER` (Form: `rbxassetid://…`), noch offen |
 
 `symbole2.png` ist hochgeladen und in `SYMBOLE2` eingetragen. Fehlt es einmal (leerer Eintrag), steht auf den Knöpfen „Werfen“ und „Luft“ (französisch „Lancer“ und „Souffle“).
 
@@ -34,4 +35,10 @@ Ersatz steht in `src/client/Geraeusch.luau`. Neue Abschnitte in `toene/ChocoAlan
 | Zischen | 4 s Schleife | Dampf entweicht unter Druck | `client/Ereignisse.luau`, Rohrbruch |
 | Rohrknall | 2 s | Rohr platzt, danach Dampf und zähe Tropfen | `client/Ereignisse.luau`, Rohrbruch |
 | Torschlag | 1,5 s | drei weit entfernte, sehr schwere Schläge gegen ein Tor (einzeln) | `client/Ereignisse.luau`, Kontrolle |
+| Kettenzug | 2 s Schleife | schwere rostige Kette läuft über eine Rolle | `client/Halten.luau` |
+| Rolltorfall | 1,5 s | Metalltor rauscht herunter und kracht auf Beton | `client/Halten.luau` |
+| Torkreischen | 2,5 s | rostiges Metall kreischt sehr laut und langsam | `client/Kurbeln.luau` |
+| Kurbel | 2 s Schleife | Zahnräder und Sperrklinke, schwergängig | `client/Kurbeln.luau` |
+| Tresorschloss | 1 s | Bolzen fahren zurück, schwere Tür schwingt auf | `client/Tresor.luau` |
+| Tresoralarm | 1,5 s | alte Klingel schrillt | `client/Tresor.luau` |
 | Batterieklick | 0,6 s | Batterie wird eingelegt, Deckel klickt | `client/Batterie.luau` |

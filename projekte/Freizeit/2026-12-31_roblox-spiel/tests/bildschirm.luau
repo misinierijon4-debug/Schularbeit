@@ -35,8 +35,15 @@ local function spiele(touch, sprache)
 	end
 	local steuerung = neu("RemoteEvent", { Name = "Steuerung" })
 	local ereignis = neu("RemoteEvent", { Name = "Ereignis" })
+	local duo = neu("RemoteEvent", { Name = "Duo" })
 	for _, o in
-		{ steuerung, ereignis, neu("RemoteEvent", { Name = "Sprachwahl" }), neu("Model", { Name = "Erscheinung" }) }
+		{
+			steuerung,
+			ereignis,
+			duo,
+			neu("RemoteEvent", { Name = "Sprachwahl" }),
+			neu("Model", { Name = "Erscheinung" }),
+		}
 	do
 		o.Parent = welt.shared
 	end

@@ -56,7 +56,16 @@ return {
 	},
 	Karte = "Fabrik",
 	Monster = "ChocoAlan",
-	Ziel = 3,
+	Ziel = 3, -- Sicherungen für einen Spieler, für mehr siehe Gruppe
+	-- Mehr Spieler, mehr Aufgaben: die Zahlen gelten für 1, 2, 3 und 4 Spieler
+	Gruppe = {
+		Sicherungen = { 3, 4, 5, 6 }, -- höchstens 6, so viele Plätze hat der Kasten
+		Tempo = { 1, 1, 1.02, 1.04 }, -- so viel schneller ist Alan, zu zweit genau wie allein
+		Vorsprung = 0.3, -- so viel schneller rennt man mindestens als er
+		Suche = { 1, 1, 1.15, 1.3 }, -- so viel länger sucht er weiter
+		Spinde = { 2, 2, 2, 3 }, -- an so vielen Spinden lauscht er dabei
+		Rohrpause = { 1, 1, 0.9, 0.8 }, -- so viel kürzer ist die Pause zwischen zwei Sprüngen
+	},
 	Ruhe = 45, -- spätestens dann wacht das Monster auf
 	Weckzeit = 6, -- Sekunden nach der ersten Taschenlampe
 	Ausdauer = 7, -- Sekunden Rennen am Stück
@@ -125,15 +134,55 @@ return {
 		Stille = 5, -- so lange lauscht er
 		ZuSchnell = 7.5, -- ab diesem Tempo hört er euch in der Stille (Gehen ist 12)
 	},
+	-- Zusammenspielen, alle Zeiten in Sekunden, alle Weiten in Studs
+	Duo = {
+		Rufe = {
+			{ text = "Komm her!", laut = true }, -- laut: Alan hört es auch
+			{ text = "Alan ist hier!", laut = false },
+			{ text = "Hilfe!", laut = true },
+			{ text = "Hab was gefunden!", laut = false },
+		},
+		RufVorrat = 4, -- so viele Rufe gehen schnell hintereinander
+		RufPause = 2.5, -- so lange dauert es, bis ein Ruf nachwächst
+		RufHoerweite = 60, -- so weit weg hört Alan laute Rufe
+		LaermPause = 10, -- so lange lockt derselbe Spieler ihn nicht noch einmal an
+		Zeichen = { "Hase", "Ei", "Mond", "Schluessel", "Auge", "Herz" }, -- Bilder für den Tresor
+		-- Das schwere Rolltor im Treppenhaus
+		Tor = {
+			Hoehe = 7, -- so hoch hält man es: Spieler passen durch, Alan nicht
+			Einrasten = 9, -- so lange muss man allein halten, dann bleibt es kurz oben
+			Offenzeit = 12, -- so lange bleibt es dann oben
+			Quietschen = 2.5, -- danach hört Alan die Kette
+			Hoerweite = 90,
+			Zuflucht = 20, -- so lange ist man hinter dem geschlossenen Tor sicher, dann springt es auf
+		},
+		-- Tresor im Büro, die Bilder dazu stehen auf der Tafel im Labor
+		Tresor = {
+			Sperre = 5, -- so lange geht nach einem falschen Code nichts
+			Hoerweite = 120, -- so weit weg hört Alan das Schrillen
+			Breite = 5, -- Maße aus karte/duo.luau: Tür und Tiefe des Fachs
+			Fach = 2,
+		},
+		-- Kurbeln am Haupttor, die Zahlen gelten für 1, 2, 3 und 4 Spieler
+		Kurbel = {
+			Zeit = { 3.2, 7, 9, 10 }, -- so lange braucht einer allein, zwei zugleich halb so lange
+			Betaeubung = { 4.5, 3, 3, 3 }, -- so lange hält Alan sich nach dem Aufschließen die Ohren zu
+			Hub = 4, -- so weit hebt sich das Tor beim Kurbeln, durch kommt man erst am Ende
+		},
+		TafelWeite = 24, -- so nah muss man an der Tafel stehen, um die Bilder zu sehen
+	},
 	Rettung = 6,
 	Start = "Nimm eine Taschenlampe am Empfang",
 	Suche = "Sicherungen finden",
+	Kammer = "Die letzte liegt hinter dem Rolltor im Treppenhaus",
 	Auftrag = "Zum Kasten an der Ostwand im Stromraum",
 	Ende = "Geschafft! Ihr seid aus der Fabrik entkommen.",
 	Zutaten = { "Kakao", "Milch", "Zucker" },
 	Orte = { Kakao = "Lager / Packhalle", Milch = "Kühlraum / Keller", Zucker = "Formenraum / Labor" },
+	Tresorort = "Tresor im Büro",
 	Farben = { Kakao = { 150, 80, 40 }, Milch = { 174, 222, 255 }, Zucker = { 255, 238, 170 } },
 	Kuehlzeit = 25,
+	Kurbeltext = "ALARM • An die Kurbeln neben dem Tor!",
 	Ziele = {
 		Kuehlen = "Guss kühlt ab • Zur Presse im Formenraum",
 		Schluessel = "Goldenen Schlüssel an der Presse nehmen",

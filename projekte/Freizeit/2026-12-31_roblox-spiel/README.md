@@ -66,6 +66,18 @@ Ist es zu schwer, zu leicht, zu oft oder zu selten? Alle Zahlen stehen in `src/s
 
 Zwischen zwei Gefahren liegen immer mindestens 25 Sekunden, auch bei Welle und Geist (`Gefahren.AbstandEreignisse`).
 
+## Zusammenspielen testen
+
+Am besten zu zweit, einer auf Deutsch, einer auf Französisch. Danach jeden Punkt einmal allein.
+
+1. **Rufe:** Tippt oben rechts auf die Namen eurer Freunde (am PC T, dann 1 bis 4). Der andere liest den Ruf in seiner Sprache und sieht 5 Sekunden lang einen Pfeil zu euch. „Komm her!“ und „Hilfe!“ hört auch Alan.
+2. **Rolltor im Treppenhaus** (Schild „ERSATZTEILE“, unter dem Büro): Einer hält die Kette, der andere läuft darunter durch, holt die Sicherung und legt innen den Hebel um. Lasst einmal los, während jemand darunter steht: Das Tor darf niemanden einklemmen. Allein rastet die Kette nach 9 Sekunden ein, dann bleiben 12 Sekunden.
+3. **Tresor im Büro:** Sobald der Strom läuft, liegt eine Zutat im Tresor. Die vier Bilder stehen auf der Tafel im Labor. Wer davorsteht, kann Bilder statt Worte rufen. Allein liegt die Zutat zusätzlich an ihrem normalen Platz. Prüft, ob die Bilder auf dem Handy gut zu erkennen sind.
+4. **Kurbeln am Haupttor:** Nach dem Aufschließen kreischt das Tor und Alan hält sich kurz die Ohren zu. Dreht links und rechts gleichzeitig. Lasst einmal los und macht weiter, der Stand muss bleiben.
+5. **Mehr Spieler:** Zu zweit braucht ihr 4 Sicherungen, zu dritt 5, zu viert 6. Einer verlässt mitten in der Runde das Spiel, auch einmal, während der andere eine Statue ist. Es muss immer weitergehen.
+
+Die Zahlen dazu stehen in `src/shared/Level/Fabrik.luau` unter `Duo` und `Gruppe`. Gebaut ist alles in `karte/duo.luau`.
+
 ## Den alten Flügel testen
 
 1. Geh vom Empfang nach links durch die Tür „Museum“. Lauf einmal um das Riesenei herum und schau, wohin die Fußspuren führen.
@@ -81,11 +93,11 @@ Zwischen zwei Gefahren liegen immer mindestens 25 Sekunden, auch bei Welle und G
 3. Nach der ersten Lampe bleiben 6 Sekunden bis zur Streife. Eine Sicherung weckt das Monster sofort, sonst spätestens nach 45 Sekunden. Shift schaltet Rennen ein und aus, C schaltet Schleichen um. Renn hinter einem Generator entlang und wechsle dann die Richtung. Prüfe, ob das Monster dich durch die Wand sieht oder am letzten Ort sucht. Es hört auch normales Gehen in der Nähe, nur Schleichen ist lautlos.
 4. Geh von vorn an einen Spind. E versteckt dich, F bringt dich heraus. Testet zu zweit, ob derselbe Spind für den anderen besetzt bleibt. Wer sich vor Alans Augen versteckt, wird herausgezogen.
 5. Lass dich fangen. Allein hast du zwei Leben. Zu zweit muss der andere sechs Sekunden direkt neben der Schokoladenstatue bleiben. Geh nach zwei Sekunden weg und prüfe, ob der Fortschritt wieder bei null beginnt. Wenn alle gefangen sind, startet die Runde nach höchstens 22 Sekunden neu.
-6. Sucht drei gelbe Sicherungen. Sie gehören dem ganzen Team. Setzt sie mit je einmal E am Kasten an der Ostwand im Stromraum ein. Prüft, ob Licht und beide Bänder anspringen. Mit der dritten Sicherung erscheinen die Zutaten.
+6. Sucht die gelben Sicherungen (allein 3, zu zweit 4, zu dritt 5, zu viert 6). Sie gehören dem ganzen Team. Setzt sie mit je einmal E am Kasten an der Ostwand im Stromraum ein. Prüft, ob Licht und beide Bänder anspringen. Mit der letzten Sicherung erscheinen die Zutaten.
 7. Teilt euch die Suche auf. Kakao liegt im Lager oder in der Packhalle, Milch im Kühlraum oder im Keller, Zucker im Formenraum oder im Labor. Jede Zutat hat fünf mögliche Plätze. Die Anzeige nennt noch fehlende Zutaten. Ein Fang löscht keine Funde.
 8. Geht durch die Produktion in die Kesselhalle. Nehmt eine der beiden Treppen und füllt auf dem Steg die Zutaten mit E ein. Testet auch den Rückweg über die andere Treppe. Prüft, ob das Monster auf die Treppe kommt.
 9. Nach 25 Sekunden ist der Schlüssel an der Presse im Formenraum bereit. Das Monster bewacht jetzt die Gegend um die Presse. Beim Aufnehmen beginnt die Jagd unter rotem Alarmlicht.
-10. Lauft durch die Produktion zum Empfang. Öffnet mit E das Haupttor. Sobald die erste freie Person auf den Vorplatz läuft, gewinnt das Team. Nach höchstens 22 Sekunden müssen Tor, Licht und Fortschritt zurückgesetzt sein. Stoppt einmal die Zeit bis zur Flucht, damit wir die Schwierigkeit auf 10 bis 15 Minuten abstimmen können.
+10. Lauft durch die Produktion zum Empfang. Schließt mit E das Haupttor auf und dreht es mit den Kurbeln daneben hoch. Sobald die erste freie Person auf den Vorplatz läuft, gewinnt das Team. Nach höchstens 22 Sekunden müssen Tor, Licht und Fortschritt zurückgesetzt sein. Stoppt einmal die Zeit bis zur Flucht, damit wir die Schwierigkeit auf 10 bis 15 Minuten abstimmen können.
 
 ## Anzeige
 

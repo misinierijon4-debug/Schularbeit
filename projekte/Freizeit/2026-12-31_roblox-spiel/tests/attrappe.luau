@@ -488,6 +488,12 @@ function M.neu()
 		table.insert(spieler, p)
 		return p
 	end
+	-- Verlässt das Spiel
+	function welt.geht(p)
+		table.remove(spieler, table.find(spieler, p))
+		p.Character:Destroy()
+		p.Parent = nil
+	end
 	function welt.alanVorlage()
 		local ordner = welt.neu("Folder", { Name = "Monster" })
 		local alan = welt.neu("Model", { Name = "ChocoAlan" })
