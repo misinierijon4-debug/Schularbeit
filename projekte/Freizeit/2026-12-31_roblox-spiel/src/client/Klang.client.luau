@@ -79,6 +79,7 @@ local function neuesMonster(wurzel: BasePart)
 		tempo = 0,
 		fuss = 0,
 		zustand = "",
+		sprung = nil :: number?,
 		naechstesKichern = os.clock() + 8,
 	}
 	for i = 1, 4 do
@@ -108,9 +109,16 @@ local function bewege(m, modell: Model, wurzel: BasePart, dt: number)
 		m.zustand = zustand
 	end
 	-- Beim Horchen ist es still. Genau das macht nervös.
-	if zustand ~= "Horchen" and zustand ~= "Jagd" and os.clock() > m.naechstesKichern then
+	if zustand ~= "Horchen" and zustand ~= "Jagd" and zustand ~= "Starren" and os.clock() > m.naechstesKichern then
 		kichere(m)
 	end
+	-- Er kam gerade irgendwo in der Nähe aus den Rohren
+	local sprung = modell:GetAttribute("Sprung")
+	if sprung ~= m.sprung then
+		m.sprung = sprung
+		kichere(m)
+	end
+	m.atem.Volume = if zustand == "Starren" then 0 else (Toene.Laut :: any).Atem
 	m.atem.PlaybackSpeed = if zustand == "Jagd" then 1.2 else 0.8
 
 	local v = wurzel.AssemblyLinearVelocity

@@ -88,6 +88,10 @@
 	HoerenGehen = 16, -- normales Gehen, Schleichen ist lautlos
 	Gedaechtnis = 8, -- so lange sucht es weiter
 	Greifen = 5,
+	Starren = 0.7, -- wie oft er erst starrt, statt gleich zu jagen
+	Anschleichen = 26, -- Tempo beim Starren, sobald man wegsieht
+	Spindgriff = 0.4, -- wie oft er beim Suchen in den richtigen Spind greift
+	Rohrpause = 30, -- Sekunden zwischen zwei Sprüngen durch die Rohre
 	Leben = 2,
 	Rettung = 6,
 	Start = "Nimm eine Taschenlampe am Empfang",
@@ -133,10 +137,10 @@ export type Gelenk = { x: number, y: number, z: number, hoch: number }
 export type Pose = { [string]: Gelenk }
 
 Posen.GELENKE = { "RootJoint", "Neck", "Left Shoulder", "Right Shoulder", "Left Hip", "Right Hip" }
-Posen.ZUSTAENDE = { "Ruhe", "Streife", "Horchen", "Suche", "Jagd", "Fang" }
+Posen.ZUSTAENDE = { "Ruhe", "Streife", "Horchen", "Suche", "Jagd", "Fang", "Starren" }
 
 local BEINLAENGE = 3.6
-local SCHRITT = { Ruhe = 18, Streife = 24, Horchen = 18, Suche = 22, Jagd = 38, Fang = 30 } -- Grad
+local SCHRITT = { Ruhe = 18, Streife = 24, Horchen = 18, Suche = 22, Jagd = 38, Fang = 30, Starren = 38 } -- Grad
 
 Posen.FANG_RUMPF = -20
 Posen.FANG_KOPF = 20
@@ -207,6 +211,13 @@ function Posen.berechne(zustand: string, t: number, phase: number, tempo: number
 		kopf.y = 48 * blick(t, 1.1, 5)
 		kopf.z = 34 * blick(t, 1.1, 9)
 		kopf.x = 14
+	elseif zustand == "Starren" then
+		-- steht unnatürlich still, Kopf weit zur Seite gekippt, nur ein seltener harter Ruck
+		rumpf.x = -6
+		links.x = 4
+		rechts.x = -40
+		kopf.x = 10
+		kopf.z = 42 + 26 * zucken(t, 1.7, 0.12, 6)
 	elseif zustand == "Suche" then
 		-- gebückt, Kopf schwenkt ruckartig, Arme tasten
 		rumpf.x = -30
@@ -600,8 +611,19 @@ return Figur
           <string name="Source"><![CDATA[local paths = game:GetService("PathfindingService")
 local players = game:GetService("Players")
 local storage = game:GetService("ServerStorage")
+local tags = game:GetService("CollectionService")
 local cfg = require(game.ReplicatedStorage.Shared.Config)
 local M = {}
+local FLACH = Vector3.new(1, 0, 1)
+local laut -- Ort des letzten lauten Geräuschs aus der Runde
+-- Als Funktion, damit Tests eigene Spieler einsetzen können
+function M.spieler()
+	return players:GetPlayers()
+end
+-- Lautes Ereignis (Sicherung, Kessel): Alan kommt nachsehen
+function M.laerm(ort)
+	laut = ort
+end
 local function clear(model, origin, pos, char)
 	local filter = RaycastParams.new()
 	filter.FilterType = Enum.RaycastFilterType.Exclude
@@ -609,6 +631,43 @@ local function clear(model, origin, pos, char)
 	filter.RespectCanCollide = true
 	local hit = workspace:Raycast(origin, pos - origin, filter)
 	return not hit or hit.Instance:IsDescendantOf(char)
+end
+local function flach(a, b)
+	return ((a - b) * FLACH).Magnitude
+end
+local function schaue(root, ort)
+	local p = root.Position
+	if flach(ort, p) > 0.5 then
+		root.CFrame = CFrame.lookAt(p, Vector3.new(ort.X, p.Y, ort.Z))
+	end
+end
+-- Spinde in der Nähe, der nächste zuerst
+local function naheSpinde(ort)
+	local liste = {}
+	for _, spind in tags:GetTagged("Versteck") do
+		if flach(spind.Position, ort) < 32 then
+			table.insert(liste, spind)
+		end
+	end
+	table.sort(liste, function(a, b)
+		return flach(a.Position, ort) < flach(b.Position, ort)
+	end)
+	return { liste[1], liste[2] }
+end
+-- Ein Wegpunkt in der Nähe der Spieler. `heimlich`: keiner kann ihn von dort aus sehen
+local function nahePunkte(nodes, orte, von, bis, heimlich, model)
+	local liste = {}
+	for _, node in nodes do
+		local naechster, sichtbar = math.huge, false
+		for _, ort in orte do
+			naechster = math.min(naechster, (node.Position - ort).Magnitude)
+			sichtbar = sichtbar or heimlich and clear(model, ort, node.Position + Vector3.new(0, 3, 0), model)
+		end
+		if naechster >= von and naechster <= bis and not sichtbar then
+			table.insert(liste, node)
+		end
+	end
+	return liste
 end
 function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 	local model = storage.Monster[cfg.Monster]:Clone()
@@ -627,6 +686,11 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 			end
 		end
 		local prior = nil
+		local starrt, naechstesStarren = nil, 0 -- steht reglos da und starrt, bis wann
+		local jagt = false
+		local pruefen, warten = nil, nil -- Spinde, die er beim Suchen öffnet
+		local fern, naechsterSprung = nil, os.clock() + cfg.Rohrpause
+		laut = nil
 		local seen, found = {}, {} -- wen es zuletzt gesehen hat und wessen Spind es kennt
 		while model.Parent and active() do
 			local now = os.clock()
@@ -644,8 +708,13 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 			local origin = root.Position
 			local eyes = origin + Vector3.new(0, 3.5, 0) -- schaut über Möbel hinweg
 			local spind, spindOrt
-			for _, p in players:GetPlayers() do
+			local orte, abstand = {}, math.huge
+			for _, p in M.spieler() do
 				local char = p.Character
+				if char and char.PrimaryPart and not p:GetAttribute("Statue") then
+					table.insert(orte, char.PrimaryPart.Position)
+					abstand = math.min(abstand, (char.PrimaryPart.Position - origin).Magnitude)
+				end
 				if not p:GetAttribute("Versteckt") or not char or not char.PrimaryPart then
 					found[p] = nil
 				else
@@ -658,7 +727,7 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 					end
 				end
 			end
-			for _, p in players:GetPlayers() do
+			for _, p in M.spieler() do
 				local char = p.Character
 				if
 					char
@@ -690,8 +759,31 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 				end
 			end
 			local state
+			local angesehen = false
+			local tempo
+			if nearest or spind or target or noise or laut then
+				pruefen, warten = nil, nil
+			end
 			if nearest then
-				state = "Jagd"
+				-- Manchmal rennt er nicht sofort los. Er bleibt stehen und starrt.
+				-- Wer ihn ansieht, hält ihn fest. Wer wegsieht, hat ihn plötzlich vor sich.
+				if not jagt and not alarm and dist > 14 and now > naechstesStarren then
+					naechstesStarren = now + 25
+					if math.random() < cfg.Starren then
+						starrt = now + 7
+					end
+				end
+				if starrt and (alarm or now > starrt or dist < 9) then
+					starrt = nil
+				end
+				jagt = not starrt
+				state = starrt and "Starren" or "Jagd"
+				if starrt then
+					local teil = nearest.Character.PrimaryPart
+					local richtung = (origin - teil.Position) * FLACH
+					angesehen = teil.CFrame.LookVector:Dot(richtung.Unit) > 0.5
+					tempo = cfg.Anschleichen
+				end
 				last = nearest.Character.PrimaryPart.Position
 				untilTime = now + cfg.Gedaechtnis
 				seen[nearest] = now
@@ -706,6 +798,7 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 				state = "Jagd"
 				goal = spindOrt
 				last = goal
+				jagt = true
 				untilTime = now + 2
 				if ((goal - origin) * Vector3.new(1, 0, 1)).Magnitude < 3.5 then
 					found[spind] = nil
@@ -725,21 +818,85 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 				last = noise
 				goal = noise
 				untilTime = now + 3
+			elseif laut then
+				state = "Horchen"
+				last, goal = laut, laut
+				untilTime = now + 5 + flach(laut, origin) / speed[1]
+				laut = nil
 			elseif last and now < untilTime then
 				state = "Suche"
 				goal = last
+				if not pruefen and flach(last, origin) < 5 then
+					pruefen = naheSpinde(last)
+					untilTime = now + 4 + 6 * #pruefen
+				end
+				local slot = pruefen and pruefen[1]
+				if slot then
+					goal = Vector3.new(slot.Position.X, origin.Y, slot.Position.Z + 4.5)
+					if flach(goal, origin) < 3 then
+						-- Steht vor der Tür und lauscht, dann reißt er sie vielleicht auf
+						warten = warten or now + 1.8
+						schaue(root, slot.Position)
+						if now > warten then
+							table.remove(pruefen, 1)
+							warten = nil
+							for _, p in M.spieler() do
+								local char = p.Character
+								if
+									p:GetAttribute("Versteckt")
+									and char
+									and char.PrimaryPart
+									and flach(char.PrimaryPart.Position, slot.Position) < 2
+									and math.random() < cfg.Spindgriff
+								then
+									pull(p)
+								end
+							end
+							if not active() then
+								return
+							end
+						end
+					end
+				end
 			else
 				state = "Streife"
+				jagt = false
+				pruefen, warten = nil, nil
+				-- Zu weit weg? Dann verschwindet er in den Rohren und kommt in eurer Nähe wieder heraus
+				fern = abstand > 60 and abstand < math.huge and (fern or now) or nil
+				if fern and now - fern > 6 and now > naechsterSprung and not guarding then
+					local punkte = nahePunkte(nodes, orte, 32, 62, true, model)
+					if #punkte > 0 then
+						model:PivotTo(CFrame.new(punkte[math.random(#punkte)].Position))
+						model:SetAttribute("Sprung", now)
+						origin = root.Position
+						naechsterSprung = now + cfg.Rohrpause
+						fern, goal, previous = nil, nil, nil
+					end
+				end
 				if last or not goal or (goal - origin).Magnitude < 3 or now > patrolUntil then
 					local pool = guarding and #guard > 0 and guard or nodes
+					-- Meistens streift er dort herum, wo ihr gerade seid
+					if not guarding and math.random() < 0.8 then
+						local nah = nahePunkte(nodes, orte, 8, 45, false, model)
+						pool = #nah > 0 and nah or pool
+					end
 					goal = pool[math.random(#pool)].Position
 					patrolUntil = now + 14
 				end
 				last = nil
 			end
 			model:SetAttribute("Zustand", state)
-			hum.WalkSpeed = state == "Jagd" and speed[2] or speed[1]
-			if nearest and math.abs(goal.Y - origin.Y) < 2.5 then
+			hum.WalkSpeed = tempo or (state == "Jagd" and speed[2] or speed[1])
+			if state ~= "Starren" and starrt then
+				starrt = nil
+			end
+			if angesehen then
+				hum:MoveTo(origin)
+				schaue(root, goal)
+			elseif warten then
+				hum:MoveTo(origin)
+			elseif nearest and math.abs(goal.Y - origin.Y) < 2.5 then
 				hum:MoveTo(goal)
 				repath = 0
 			else
@@ -1154,6 +1311,7 @@ local function begin()
 			fuse:Destroy()
 			wake()
 			flow.aktion(state, "Finden")
+			monster.laerm(fuse.Position)
 			publish()
 		end)
 	end
@@ -1288,6 +1446,7 @@ function M.start()
 		local socket = box.Parent["Sockel" .. state.eingesetzt]
 		socket.Color = Color3.fromRGB(227, 171, 80)
 		socket.Material = Enum.Material.Neon
+		monster.laerm(box.Position)
 		if state.phase == "Rezept" then
 			power()
 		end
@@ -1298,6 +1457,7 @@ function M.start()
 			return
 		end
 		local id = round
+		monster.laerm(kettle.Position)
 		map:SetAttribute("GussBis", workspace:GetServerTimeNow() + cfg.Kuehlzeit)
 		publish()
 		task.delay(cfg.Kuehlzeit, function()
@@ -2271,6 +2431,7 @@ game:GetService("RunService").RenderStepped:Connect(function(dt)
 		elapsed = 0
 	end
 	-- Erste Person: Das Licht kommt aus der rechten Hand und folgt dem Blick leicht verzögert
+	local pos = c.PrimaryPart.Position
 	local ziel = camera.CFrame * CFrame.new(0.7, -0.5, -0.4)
 	target.CFrame = CFrame.new(ziel.Position) * target.CFrame.Rotation:Lerp(ziel.Rotation, 1 - math.exp(-14 * dt))
 	beam.Enabled = on
@@ -2278,6 +2439,16 @@ game:GetService("RunService").RenderStepped:Connect(function(dt)
 		and not me:GetAttribute("Versteckt")
 		and not me:GetAttribute("Statue")
 	local monster = workspace:FindFirstChild(cfg.Monster)
+	-- Der Boden bebt, wenn der Riese in der Nähe läuft
+	local mensch = c:FindFirstChildOfClass("Humanoid")
+	local alan = monster and monster.PrimaryPart
+	if mensch then
+		local beben = 0
+		if alan and alan.AssemblyLinearVelocity.Magnitude > 2 and not me:GetAttribute("Statue") then
+			beben = 0.16 * math.clamp(1 - (alan.Position - pos).Magnitude / 32, 0, 1) ^ 2
+		end
+		mensch.CameraOffset = Vector3.new(math.noise(t * 14, 1) * beben, math.noise(t * 14, 9) * beben, 0) * 2
+	end
 	beam.Brightness = mood.step(t, dt, camera, c, monster, powered)
 	for v, cf in drops do
 		v.CFrame = cf - Vector3.new(0, 6.7 * (t % 1) ^ 2, 0)
@@ -2406,6 +2577,7 @@ local function neuesMonster(wurzel: BasePart)
 		tempo = 0,
 		fuss = 0,
 		zustand = "",
+		sprung = nil :: number?,
 		naechstesKichern = os.clock() + 8,
 	}
 	for i = 1, 4 do
@@ -2435,9 +2607,16 @@ local function bewege(m, modell: Model, wurzel: BasePart, dt: number)
 		m.zustand = zustand
 	end
 	-- Beim Horchen ist es still. Genau das macht nervös.
-	if zustand ~= "Horchen" and zustand ~= "Jagd" and os.clock() > m.naechstesKichern then
+	if zustand ~= "Horchen" and zustand ~= "Jagd" and zustand ~= "Starren" and os.clock() > m.naechstesKichern then
 		kichere(m)
 	end
+	-- Er kam gerade irgendwo in der Nähe aus den Rohren
+	local sprung = modell:GetAttribute("Sprung")
+	if sprung ~= m.sprung then
+		m.sprung = sprung
+		kichere(m)
+	end
+	m.atem.Volume = if zustand == "Starren" then 0 else (Toene.Laut :: any).Atem
 	m.atem.PlaybackSpeed = if zustand == "Jagd" then 1.2 else 0.8
 
 	local v = wurzel.AssemblyLinearVelocity
@@ -3127,6 +3306,13 @@ function M.neu(map, me, cfg)
 			if alarm then
 				for _, l in tags:GetTagged("Alarm") do
 					l.Brightness = 2.5 + 1.7 * math.sin(4 * t)
+				end
+			end
+			-- Wo Alan ist, sterben die Lampen
+			for _, l in tags:GetTagged("Lampe") do
+				if l ~= flicker then
+					local dunkel = root and (l.Parent.Position - root.Position).Magnitude < 34
+					l.Brightness = dunkel and (math.random() < 0.15 and 0.4 or 0) or cfg.Lampe
 				end
 			end
 			if powered and playing and not alarm and t % 7 < 0.58 then

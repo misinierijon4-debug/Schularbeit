@@ -26,6 +26,10 @@ return {
 	HoerenGehen = 16, -- normales Gehen, Schleichen ist lautlos
 	Gedaechtnis = 8, -- so lange sucht es weiter
 	Greifen = 5,
+	Starren = 0.7, -- wie oft er erst starrt, statt gleich zu jagen
+	Anschleichen = 26, -- Tempo beim Starren, sobald man wegsieht
+	Spindgriff = 0.4, -- wie oft er beim Suchen in den richtigen Spind greift
+	Rohrpause = 30, -- Sekunden zwischen zwei Sprüngen durch die Rohre
 	Leben = 2,
 	Rettung = 6,
 	Start = "Nimm eine Taschenlampe am Empfang",
