@@ -12,6 +12,16 @@ Drücke **G** oder tippe oben rechts auf **Weniger Grusel**. Das gilt für dich 
 4. Achtet bei der Jagd auf schnellere Schritte, die Arme und den Puls. Für die Nahaufnahme beim Fangen wartet mindestens 60 Sekunden nach dem letzten Schreckmoment. Schaltet zum Vergleich „Weniger Grusel“ ein. Beim Einschalten setzt der Schalter das Spielerattribut `WenigerGrusel` auf `true`, beim Ausschalten auf `false`. Mit aktivem Schalter oder innerhalb der 60 Sekunden läuft beim Fang nur Schokolade über das Bild. In beiden Modi bleiben die Regeln für Rettung und Leben gleich.
 5. Achtet auf die Ausgabe in Studio. Prüft die Lautstärke zuerst leise und vergleicht Handy und PC. Echte Bewegung, Tonwiedergabe und Kamerawirkung sind in der Cloud nicht überprüfbar.
 
+## Musterraum Kesselhalle ansehen
+
+Die Kesselhalle ist der erste Raum im neuen, realistischen Stil. Die anderen Räume sind noch im alten Stil (siehe `bestandsaufnahme.md`).
+
+1. Geh ohne Strom durch Eingang und Produktion in die Halle. Nur Notausgangsschilder und schwaches Mondlicht sollen leuchten.
+2. Schalte den Strom ein. Jetzt glüht das Ofenloch, und die Hängelampen werfen klare Schatten.
+3. Prüfe, ob du an Fässern, Rohren und Treppen nirgends hängen bleibst und ob das Monster dir folgt.
+4. Teste einmal auf dem Handy, ob es flüssig läuft.
+5. Hol danach die 3D-Teile dazu (Anleitung in `modelle_fabrik/README.md`) und vergleiche.
+
 ## Probiert diese Runde aus
 
 1. Geh vom Haupttor geradeaus zum Empfang links. Halte E für eine Lampe. F schaltet sie um. Auf dem Touchscreen kannst du die Hinweise antippen.
@@ -29,6 +39,8 @@ Drücke **G** oder tippe oben rechts auf **Weniger Grusel**. Das gilt für dich 
 
 `./pruefen.sh` prüft die Formatierung und den Code, erzeugt die Karte samt Platzhalter, baut die Spieldatei und prüft ihren Aufbau. Der Wegtest sucht auf einem Raster mit drei Studs Platz für die Spielfigur nach erreichbaren Punkten, jeweils vor Möbeln. Bewegung, Kamera, Beleuchtung und Monsterverhalten brauchen einen Test in Studio.
 
+- Die Kesselhalle steht in `karte/kesselhalle.luau`. Die weichen Schmutzflecken nutzen eine Textur, die Roblox mitbringt (`rbxasset://textures/particles/explosion01_smoke_main.dds`).
+- Kontrollbilder: `lune run karte/ausgeben teile.json`, danach `karte/ansicht.py` (Python mit `bpy`). Sie sind eine Näherung an das Aussehen im Spiel.
 - Karte und provisorische Figur entstehen in `karte/bauen.luau`. Für das fertige Modell später nur den Pfad unter ServerStorage → Monster → ChocoAlan in `default.project.json` austauschen.
 - In `src/shared/Level/Fabrik.luau` stehen Tempo, Zeiten und Aufgaben. Der Server verwaltet Funde, Spinde, Monster und Rettungen. Die Anzeige und das Licht liegen in `src/client/`. Die Monsterbewegungen und der Fang kommen aus `src/client/Monster/` und `src/shared/MonsterPosen.luau`. Der Platzhalter nutzt dieselben sechs Gelenknamen wie das vorgesehene Modell.
 - 14 Spinde, davon sechs in der Umkleide. Das Monster startet in der Kesselhalle. Im Lager und im Formenraum ist je eine Spur mit dem Tag `Blut` markiert.

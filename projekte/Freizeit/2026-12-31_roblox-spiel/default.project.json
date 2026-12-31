@@ -7,7 +7,7 @@
     "ServerStorage": {"Monster":{"$className":"Folder","ChocoAlan":{"$path":"karte/Platzhalter.rbxm"}}},
     "StarterPlayer": {"StarterPlayerScripts":{"Client":{"$path":"src/client"}}},
     "Lighting": {
-      "$properties":{"ClockTime":0.4,"Brightness":0.3,"GlobalShadows":true,"Ambient":[0.072,0.062,0.06],"OutdoorAmbient":[0.04,0.045,0.06]},
+      "$properties":{"ClockTime":0.4,"Brightness":0.3,"GlobalShadows":true,"Technology":"Future","Ambient":[0.072,0.062,0.06],"OutdoorAmbient":[0.04,0.045,0.06]},
       "Dunst":{"$className":"Atmosphere","$properties":{"Density":0.42,"Haze":2}}
     },
     "Workspace": {"Fabrik":{"$path":"karte/Fabrik.rbxm"}}

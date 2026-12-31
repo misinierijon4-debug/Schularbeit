@@ -55,6 +55,7 @@ function M.neu(screen, map, me, cfg)
 	local climate = "Normal"
 	local nextCheck = 0
 	local flicker
+	local flickerBase = 1.6
 	local function blood(obj)
 		if obj:IsA("BasePart") then
 			obj.LocalTransparencyModifier = state.ruhig and 1 or 0
@@ -63,7 +64,7 @@ function M.neu(screen, map, me, cfg)
 	tags:GetInstanceAddedSignal("Blut"):Connect(blood)
 	local function restoreLight()
 		if flicker and flicker.Parent then
-			flicker.Brightness = 1.6
+			flicker.Brightness = flickerBase
 		end
 		flicker = nil
 	end
@@ -134,13 +135,14 @@ function M.neu(screen, map, me, cfg)
 							dist = d
 						end
 					end
+					flickerBase = flicker and flicker.Brightness or flickerBase
 				end
 			else
 				restoreLight()
 			end
 		end
 		if flicker and flicker.Parent then
-			flicker.Brightness = 1.6 - 1.4 * math.sin(math.pi * math.min(t % 13 / 0.58, 1)) ^ 2
+			flicker.Brightness = flickerBase * (1 - 0.875 * math.sin(math.pi * math.min(t % 13 / 0.58, 1)) ^ 2)
 		end
 		local fade = effects.step(t, cam, char, playing, near)
 		audio.update(t, climate, monster, near, playing)

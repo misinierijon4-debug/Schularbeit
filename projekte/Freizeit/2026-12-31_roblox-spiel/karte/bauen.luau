@@ -71,7 +71,7 @@ local function pipe(x, y, z, len, rad, axis, color)
 	p.CFrame *= C.Angles(0, axis == "z" and math.pi / 2 or 0, axis == "y" and math.pi / 2 or 0)
 	return p
 end
-local function hall(name, x, z, w, h, depth)
+local function hall(name, x, z, w, h, depth, eigen)
 	depth = depth or 50
 	room = new("Model", name, map)
 	local floor = part("Boden", x, -0.5, z, w, 1, depth, rgb(93, 86, 74), "Concrete")
@@ -85,6 +85,9 @@ local function hall(name, x, z, w, h, depth)
 			else "Normal"
 	)
 	part("Decke", x, h + 0.5, z, w, 1, depth, iron, "Concrete")
+	if eigen then
+		return
+	end
 	for i = -1, 1 do
 		local a = x + i * 15
 		part("Träger", a, h - 0.4, z, 0.6, 0.8, depth - 1, iron)
@@ -527,94 +530,18 @@ locker(34, -134)
 supplies("Kakao", { { 48, -132 }, { 75, -113 }, { 62, -83 } })
 points("MonsterWeg", { { 35, -105 }, { 48, -92 }, { 62, -121 }, { 55, -82 }, { 74, -112 } })
 stain(48, -106)
-hall("Kesselhalle", 0, -105, 60, 40, 70)
+hall("Kesselhalle", 0, -105, 60, 40, 70, true)
 wall(0, -140, 60, 40, false)
-local tank = pipe(0, 5.6, -105, 11.2, 23, "y", rust)
-tank.CanCollide = true
-tank.CanQuery = true
-for _, y in { 0.6, 5, 10.7 } do
-	pipe(0, y, -105, 0.7, 23.7, "y", iron)
-end
-local cocoa = pipe(0, 11.24, -105, 0.14, 22.6, "y", brown)
-cocoa.Material = E.Material.SmoothPlastic
-cocoa:AddTag("Schokolade")
-sign(part("Typenschild", 0, 7.1, -93.04, 8, 5, 0.3, black, nil, true), "Nº 13")
-for _, i in { -1, 1 } do
-	local x = i * 19
-	for j = 1, 28 do
-		local step = part("Stufe", x, j * 0.5 - 0.25, -78.5 - j, 8, 0.5, 1, iron, "DiamondPlate")
-		step:SetAttribute("Stufe", j)
-		part("Kante", x, j * 0.5 - 0.08, -78.05 - j, 8, 0.14, 0.09, cream, nil, true)
-	end
-	for _, k in { -1, 1 } do
-		for j = 0, 28, 4 do
-			part("Pfosten", x + k * 3.9, j * 0.5 + 1.5, -79 - j, 0.18, 3, 0.18, rust)
-		end
-		local rail = part("Handlauf", x + k * 3.9, 10, -93, 0.24, 0.25, math.sqrt(980), rust)
-		rail.CFrame *= C.Angles(math.atan(0.5), 0, 0)
-	end
-	pipe(i * 7, 26, -102, 28, 2, "y")
-	for j = 14, 38, 6 do
-		pipe(i * 7, j, -102, 0.44, 2.5, "y", iron)
-	end
-	for _, z in { -85, -124 } do
-		pipe(x, 29, z, 22, 0.2, "y", iron)
-		local shade = part("Hallenlicht", x, 18, z, 4, 0.45, 3, cream, nil, true)
-		light(shade, false)
-	end
-end
-part("Steg", 0, 13.65, -111, 46, 0.7, 8, iron, "DiamondPlate")
-for _, z in { -115, -107 } do
-	local w = z == -115 and 46 or 30
-	for x = -w / 2, w / 2, 5 do
-		part("Pfosten", x, 15.5, z, 0.2, 3, 0.2, rust)
-	end
-	part("Geländer", 0, 17, z, w, 0.25, 0.25, rust)
-end
-for _, x in { -23, 23 } do
-	part("Geländer", x, 15.5, -111, 0.25, 3, 8, iron)
-	part("Säule", x, 6.8, -114, 1, 13.6, 1, iron)
-end
-local hopper = part("Einfüllung", 0, 15.45, -108.1, 5, 2.9, 2, green, "DiamondPlate")
-hopper:AddTag("Kessel")
-sign(part("Schild", 0, 15.6, -109.15, 4.6, 1.4, 0.1, black, nil, true), "KESSEL 13", "Front")
--- Vernietete Ringe, Druckanzeige und Zulauf am Kessel.
-for index = 0, 31 do
-	local a = index * math.pi / 16
-	for _, h in { 0.6, 5, 10.7 } do
-		local stud =
-			part("Niete", math.sin(a) * 11.88, h, -105 + math.cos(a) * 11.88, 0.32, 0.32, 0.18, cream, "Metal", true)
-		stud.CFrame *= C.Angles(0, a, 0)
-	end
-end
-for _, i in { -1, 1 } do
-	local x = i * 5.8
-	pipe(x, 7, -94.85, 1, 2.2, "z", iron)
-	local dial = pipe(x, 7, -94.28, 0.15, 1.85, "z", cream)
-	dial.Material = E.Material.SmoothPlastic
-	local pointer = part("Zeiger", x, 7, -94.16, 0.1, 0.8, 0.06, black, nil, true)
-	pointer.CFrame *= C.Angles(0, 0, i * 0.65) * C.new(0, 0.35, 0)
-	pipe(i * 7, 11.63, -102, 0.82, 1.25, "y", brown).Material = E.Material.SmoothPlastic
-	for j = 0, 3 do
-		pipe(i * 7, 11.37 - j * 0.018, -102, 0.13, 1.6 + j * 0.72, "y", rgb(90 - j * 5, 43 - j * 3, 24)).Material =
-			E.Material.SmoothPlastic
-	end
-end
-for _, z in { -82, -105, -128 } do
-	part("Dachbinder", 0, 31, z, 59, 0.6, 0.8, iron)
-	for x = -24, 24, 8 do
-		local brace = part("Strebe", x, 35, z, 0.45, 10, 0.45, rust, nil, true)
-		brace.CFrame *= C.Angles(0, 0, math.rad(x % 16 == 0 and 38 or -38))
-	end
-end
-for _, x in { -19, 19 } do
-	local board = part("Aufstieg", x, 11, -85, 8, 1.5, 0.25, green, nil, true)
-	sign(board, "↑  KESSEL 13")
-	for _, a in { -3, 3 } do
-		pipe(x + a, 14.5, -85, 6, 0.12, "y", iron)
-	end
-end
-
+require("./kesselhalle")({
+	part = part,
+	pipe = pipe,
+	neu = new,
+	sign = sign,
+	raum = function(ziel)
+		room = ziel or room
+		return room
+	end,
+})
 mark("MonsterStart", 0, -127)
 points("MonsterWeg", { { 0, -83 }, { 0, -130 }, { -26, -105 }, { 26, -105 } })
 
