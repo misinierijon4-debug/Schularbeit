@@ -31,7 +31,7 @@ e.rectangle(p(88, 108, 188, 116), fill=0)
 e.rectangle(p(88, 172, 188, 180), fill=0)
 dose = dose.rotate(-24, center=(138 * F, 128 * F), resample=Image.BICUBIC)
 bild.paste(dose, (0, 0))
-for x, y, l in ((22, 118, 34), (30, 156, 30), (46, 194, 26)):
+for x, y, l in ((22, 118, 34), (30, 156, 30), (28, 198, 16)):
     linie([(x, y), (x + l, y - l * 0.42)], 13)
 
 # Lunge: Luftröhre und zwei Flügel

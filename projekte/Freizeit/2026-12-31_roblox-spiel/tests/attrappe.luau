@@ -221,6 +221,7 @@ function M.neu()
 	METHODEN.Raycast = function(_, von, richtung)
 		return welt.blockiert and welt.blockiert(von, richtung) or nil
 	end
+	workspace.Gravity = 196.2
 	METHODEN.GetServerTimeNow = function()
 		return welt.zeit
 	end
@@ -275,6 +276,7 @@ function M.neu()
 		Vector2 = r.Vector2,
 		CFrame = r.CFrame,
 		Color3 = r.Color3,
+		PhysicalProperties = r.PhysicalProperties,
 		RaycastParams = {
 			new = function()
 				return {}

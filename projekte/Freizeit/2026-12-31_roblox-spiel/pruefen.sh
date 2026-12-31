@@ -16,3 +16,4 @@ lune run tests/riese
 lune run tests/sprache
 lune run tests/regie
 lune run tests/luft
+lune run tests/dosen

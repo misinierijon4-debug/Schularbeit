@@ -126,6 +126,26 @@ function M.neu(bau, gui, flaeche)
 			or 0.94
 	end
 
+	-- Werfen: nur da, solange man eine Dose trägt
+	local wurf, _, wurfdruck, wurfZeigen = knopf("Werfen", 0, "Werfen", 62, 98, 92)
+	function api.wurfknopf(druecke)
+		wurf.InputBegan:Connect(function(eingabe)
+			if
+				eingabe.UserInputType == Enum.UserInputType.Touch
+				or eingabe.UserInputType == Enum.UserInputType.MouseButton1
+			then
+				wurfdruck.Scale = 0.88
+				sanft(wurfdruck, 0.2, { Scale = 1 })
+				druecke()
+			end
+		end)
+	end
+	function api.wurf(sichtbar)
+		if sichtbar ~= wurf.Visible then
+			wurfZeigen(sichtbar)
+		end
+	end
+
 	-- Dunkler Rand: zieht sich zu, wenn es ernst wird
 	local rand = neu("Frame", "Rand", flaeche, {
 		Size = UDim2.fromScale(1, 1),

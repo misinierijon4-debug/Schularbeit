@@ -174,6 +174,10 @@ local function beenden(name)
 	Monster.keinSprung(0)
 	sender:FireAllClients("Ende", { name = name })
 end
+-- Für andere Regeln, die allen etwas zeigen wollen
+function M.sende(name, daten)
+	sender:FireAllClients(name, daten)
+end
 function M.start(d)
 	map = d.map
 	sender = Instance.new("RemoteEvent")

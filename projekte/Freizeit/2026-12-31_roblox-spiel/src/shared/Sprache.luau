@@ -38,6 +38,11 @@ local FR = {
 	["versteckt"] = "caché",
 	["braucht Hilfe"] = "a besoin d'aide",
 	["wird befreit #%"] = "libération #%",
+	-- Dosen
+	["Blechdose"] = "Boîte de conserve",
+	["Werfen"] = "Lancer",
+	["Wirf sie weg, dann geht er dorthin."] = "Lance-la : il ira voir là-bas.",
+	["G: werfen. Er geht dorthin."] = "G : lancer. Il ira voir là-bas.",
 	-- Luft anhalten
 	["Halt die Luft an!"] = "Retiens ton souffle !",
 	["Leertaste halten: Luft anhalten!"] = "Maintiens Espace : retiens ton souffle !",

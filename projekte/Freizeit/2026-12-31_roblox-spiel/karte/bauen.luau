@@ -353,6 +353,7 @@ for _, spot in
 do
 	mark("Schatten", spot[1], spot[2], 2.75)
 end
+require("./fundplaetze")(map, bau, mark)
 fs.writeFile("karte/Fabrik.rbxm", r.serializeModel({ map }))
 
 -- Provisorisches Rig, austauschbar über den Pfad in default.project.json.

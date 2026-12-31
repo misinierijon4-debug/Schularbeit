@@ -30,6 +30,15 @@ return {
 	Anschleichen = 26, -- Tempo beim Starren, sobald man wegsieht
 	Rohrpause = 30, -- Sekunden zwischen zwei Sprüngen durch die Rohre
 	Leben = 2,
+	-- Blechdosen zum Ablenken
+	Dosen = {
+		Anzahl = 6, -- so viele liegen gleichzeitig herum
+		Nachschub = 45, -- Sekunden, bis eine neue auftaucht
+		Wurf = 62, -- Tempo beim Werfen
+		Bogen = 13, -- wie steil sie nach oben fliegt
+		Schwere = 60, -- je kleiner, desto weiter (Roblox normal: 196)
+		Hoerweite = 110, -- so weit weg hört Alan den Aufprall
+	},
 	-- Luft anhalten im Spind, alle Zeiten in Sekunden
 	Luft = {
 		Vorrat = 4, -- so lange reicht die Luft
