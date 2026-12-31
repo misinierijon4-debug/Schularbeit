@@ -371,6 +371,7 @@ local function begin()
 			fuse:Destroy()
 			wake()
 			flow.aktion(state, "Finden")
+			monster.laerm(fuse.Position)
 			publish()
 		end)
 	end
@@ -505,6 +506,7 @@ function M.start()
 		local socket = box.Parent["Sockel" .. state.eingesetzt]
 		socket.Color = Color3.fromRGB(227, 171, 80)
 		socket.Material = Enum.Material.Neon
+		monster.laerm(box.Position)
 		if state.phase == "Rezept" then
 			power()
 		end
@@ -515,6 +517,7 @@ function M.start()
 			return
 		end
 		local id = round
+		monster.laerm(kettle.Position)
 		map:SetAttribute("GussBis", workspace:GetServerTimeNow() + cfg.Kuehlzeit)
 		publish()
 		task.delay(cfg.Kuehlzeit, function()

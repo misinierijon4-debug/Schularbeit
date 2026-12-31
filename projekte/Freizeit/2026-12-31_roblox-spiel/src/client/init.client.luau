@@ -237,6 +237,7 @@ game:GetService("RunService").RenderStepped:Connect(function(dt)
 		elapsed = 0
 	end
 	-- Erste Person: Das Licht kommt aus der rechten Hand und folgt dem Blick leicht verzögert
+	local pos = c.PrimaryPart.Position
 	local ziel = camera.CFrame * CFrame.new(0.7, -0.5, -0.4)
 	target.CFrame = CFrame.new(ziel.Position) * target.CFrame.Rotation:Lerp(ziel.Rotation, 1 - math.exp(-14 * dt))
 	beam.Enabled = on
@@ -244,6 +245,16 @@ game:GetService("RunService").RenderStepped:Connect(function(dt)
 		and not me:GetAttribute("Versteckt")
 		and not me:GetAttribute("Statue")
 	local monster = workspace:FindFirstChild(cfg.Monster)
+	-- Der Boden bebt, wenn der Riese in der Nähe läuft
+	local mensch = c:FindFirstChildOfClass("Humanoid")
+	local alan = monster and monster.PrimaryPart
+	if mensch then
+		local beben = 0
+		if alan and alan.AssemblyLinearVelocity.Magnitude > 2 and not me:GetAttribute("Statue") then
+			beben = 0.16 * math.clamp(1 - (alan.Position - pos).Magnitude / 32, 0, 1) ^ 2
+		end
+		mensch.CameraOffset = Vector3.new(math.noise(t * 14, 1) * beben, math.noise(t * 14, 9) * beben, 0) * 2
+	end
 	beam.Brightness = mood.step(t, dt, camera, c, monster, powered)
 	for v, cf in drops do
 		v.CFrame = cf - Vector3.new(0, 6.7 * (t % 1) ^ 2, 0)

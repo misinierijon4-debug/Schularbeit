@@ -58,6 +58,13 @@ function M.neu(map, me, cfg)
 					l.Brightness = 2.5 + 1.7 * math.sin(4 * t)
 				end
 			end
+			-- Wo Alan ist, sterben die Lampen
+			for _, l in tags:GetTagged("Lampe") do
+				if l ~= flicker then
+					local dunkel = root and (l.Parent.Position - root.Position).Magnitude < 34
+					l.Brightness = dunkel and (math.random() < 0.15 and 0.4 or 0) or cfg.Lampe
+				end
+			end
 			if powered and playing and not alarm and t % 7 < 0.58 then
 				if not flicker then
 					local dist = 29

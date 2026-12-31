@@ -7,10 +7,10 @@ export type Gelenk = { x: number, y: number, z: number, hoch: number }
 export type Pose = { [string]: Gelenk }
 
 Posen.GELENKE = { "RootJoint", "Neck", "Left Shoulder", "Right Shoulder", "Left Hip", "Right Hip" }
-Posen.ZUSTAENDE = { "Ruhe", "Streife", "Horchen", "Suche", "Jagd", "Fang" }
+Posen.ZUSTAENDE = { "Ruhe", "Streife", "Horchen", "Suche", "Jagd", "Fang", "Starren" }
 
 local BEINLAENGE = 3.6
-local SCHRITT = { Ruhe = 18, Streife = 24, Horchen = 18, Suche = 22, Jagd = 38, Fang = 30 } -- Grad
+local SCHRITT = { Ruhe = 18, Streife = 24, Horchen = 18, Suche = 22, Jagd = 38, Fang = 30, Starren = 38 } -- Grad
 
 Posen.FANG_RUMPF = -20
 Posen.FANG_KOPF = 20
@@ -81,6 +81,13 @@ function Posen.berechne(zustand: string, t: number, phase: number, tempo: number
 		kopf.y = 48 * blick(t, 1.1, 5)
 		kopf.z = 34 * blick(t, 1.1, 9)
 		kopf.x = 14
+	elseif zustand == "Starren" then
+		-- steht unnatürlich still, Kopf weit zur Seite gekippt, nur ein seltener harter Ruck
+		rumpf.x = -6
+		links.x = 4
+		rechts.x = -40
+		kopf.x = 10
+		kopf.z = 42 + 26 * zucken(t, 1.7, 0.12, 6)
 	elseif zustand == "Suche" then
 		-- gebückt, Kopf schwenkt ruckartig, Arme tasten
 		rumpf.x = -30
