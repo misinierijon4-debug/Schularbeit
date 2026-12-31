@@ -22,7 +22,7 @@ Man spielt immer aus der Ich-Perspektive. Im Spind sieht man nur durch die Lüft
 Die Kesselhalle ist der erste Raum im neuen, realistischen Stil. Die anderen Räume sind noch im alten Stil (siehe `bestandsaufnahme.md`).
 
 1. Geh ohne Strom durch Eingang und Produktion in die Halle. Nur Notausgangsschilder und schwaches Mondlicht sollen leuchten.
-2. Schalte den Strom ein. Jetzt glüht das Ofenloch, und die Hängelampen werfen klare Schatten.
+2. Schalte den Strom ein. Etwa ein Drittel der Lampen geht an, jede Runde andere. Manchmal ist auch das glühende Ofenloch dabei.
 3. Prüfe, ob du an Fässern, Rohren und Treppen nirgends hängen bleibst und ob das Monster dir folgt.
 4. Teste einmal auf dem Handy, ob es flüssig läuft.
 5. Sobald die 3D-Teile hochgeladen sind (`modelle_fabrik/README.md`), vergleiche noch einmal.
