@@ -1,5 +1,5 @@
--- Fragt beim ersten Spielen nach der Sprache und übersetzt die Schilder in der Karte.
--- Danach kann man jederzeit über den kleinen Knopf links oben wechseln.
+-- Fragt bei jedem Spielstart nach der Sprache und übersetzt die Schilder in der Karte.
+-- Während des Spiels gibt es dafür bewusst keinen Knopf, der Bildschirm soll frei bleiben.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Sprache = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Sprache"))
 
@@ -75,52 +75,19 @@ function M.neu(gui, me, map)
 			o.Text = Sprache.t(texte[o])
 		end
 	end
-	local knopf = neu("TextButton", "SpracheKnopf", gui, {
-		Position = UDim2.fromOffset(14, 64),
-		Size = UDim2.fromOffset(46, 34),
-		BackgroundColor3 = DUNKEL,
-		BackgroundTransparency = 0.5,
-		Font = Enum.Font.GothamBold,
-		TextSize = 13,
-		TextColor3 = CREME,
-		TextTransparency = 0.25,
-	})
-	neu("UICorner", "Rund", knopf, { CornerRadius = UDim.new(1, 0) })
 	local function setze(sprache)
 		Sprache.aktuell = sprache
-		knopf.Text = string.upper(sprache)
 		for _, o in map:GetDescendants() do
 			schild(o)
 		end
 	end
-	local offen
-	local function waehle(sprache)
-		offen = nil
+	-- Bis zur Wahl gilt die Sprache des Handys
+	setze(string.sub(me.LocaleId, 1, 2) == "fr" and "fr" or "de")
+	map.DescendantAdded:Connect(schild)
+	M.fenster(gui, function(sprache)
 		setze(sprache)
 		remote:FireServer(sprache)
-	end
-	knopf.Activated:Connect(function()
-		waehle(Sprache.aktuell == "fr" and "de" or "fr")
 	end)
-	-- Bis zur Wahl gilt die Sprache des Handys
-	setze(me:GetAttribute("Sprache") or (string.sub(me.LocaleId, 1, 2) == "fr" and "fr" or "de"))
-	map.DescendantAdded:Connect(schild)
-	local function pruefe()
-		if me:GetAttribute("Sprache") then
-			if offen then
-				offen:Destroy()
-				offen = nil
-			end
-			if me:GetAttribute("Sprache") ~= Sprache.aktuell then
-				setze(me:GetAttribute("Sprache"))
-			end
-		elseif me:GetAttribute("SpracheOffen") and not offen then
-			offen = M.fenster(gui, waehle)
-		end
-	end
-	me:GetAttributeChangedSignal("Sprache"):Connect(pruefe)
-	me:GetAttributeChangedSignal("SpracheOffen"):Connect(pruefe)
-	pruefe()
 end
 
 return M
