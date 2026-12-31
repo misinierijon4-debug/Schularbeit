@@ -5,6 +5,7 @@ local M = { aktuell = "de", SPRACHEN = { "de", "fr" } }
 
 local FR = {
 	["Die Rohre gluckern? Ab in den Spind!"] = "Les tuyaux font du bruit ? Cache-toi !",
+	["Halt im Spind die Luft an, wenn er lauscht."] = "Retiens ton souffle dans le casier quand il écoute.",
 	["Er hört dich, wenn du rennst."] = "Il t'entend quand tu cours.",
 	["Versteck dich erst, wenn Alan dich nicht mehr sieht."] = "Attends qu'Alan te perde de vue avant de te cacher.",
 	["Lauf um eine Ecke und versteck dich."] = "Tourne au coin et cache-toi.",
@@ -78,6 +79,26 @@ local FR = {
 	["versteckt"] = "caché",
 	["braucht Hilfe"] = "a besoin d'aide",
 	["wird befreit #%"] = "libération #%",
+	-- Batterie
+	["Batterie"] = "Pile",
+	["Einlegen"] = "Mettre",
+	["Batterie leer. Such eine neue!"] = "Pile vide. Trouves-en une autre !",
+	["Die Batterie wird schwach."] = "La pile faiblit.",
+	-- Dosen
+	["Blechdose"] = "Boîte de conserve",
+	["Werfen"] = "Lancer",
+	["Wirf sie weg, dann geht er dorthin."] = "Lance-la : il ira voir là-bas.",
+	["G: werfen. Er geht dorthin."] = "G : lancer. Il ira voir là-bas.",
+	-- Luft anhalten
+	["Halt die Luft an!"] = "Retiens ton souffle !",
+	["Leertaste halten: Luft anhalten!"] = "Maintiens Espace : retiens ton souffle !",
+	["Er geht weiter ..."] = "Il s'éloigne ...",
+	["Luft"] = "Souffle",
+	-- Ereignisse
+	["Er lauscht. Beweg dich nicht!"] = "Il écoute. Ne bouge plus !",
+	["Er hat dich gehört!"] = "Il t'a entendu !",
+	["Er kommt. Versteck dich!"] = "Il arrive. Cache-toi !",
+	["Das Rohr platzt gleich. Weg hier!"] = "Le tuyau va éclater. Va-t'en !",
 	-- Benutzen
 	["Taschenlampe"] = "Lampe de poche",
 	["Nehmen"] = "Prendre",

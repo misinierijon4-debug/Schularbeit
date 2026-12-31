@@ -110,6 +110,7 @@ function M.neu(map, me, c, remote)
 		if tip.Visible then
 			tip.Text = grund == "Welle" and t("Die Rohre gluckern? Ab in den Spind!")
 				or grund == "Laut" and t("Er hört dich, wenn du rennst.")
+				or grund == "Luft" and t("Halt im Spind die Luft an, wenn er lauscht.")
 				or grund == "Spind" and t("Versteck dich erst, wenn Alan dich nicht mehr sieht.")
 				or t("Lauf um eine Ecke und versteck dich.")
 		end

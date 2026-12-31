@@ -18,6 +18,10 @@ function M.beginnen(status, zeit)
 	status.fruehestens = zeit + status.abstand
 	return true
 end
+-- Bis dahin keine kleinen Schreckmomente, zum Beispiel während eines Ereignisses
+function M.sperren(status, bis)
+	status.fruehestens = math.max(status.fruehestens, bis)
+end
 function M.naehe(distanz)
 	return math.clamp(1 - (distanz - 5) / 36, 0, 1)
 end

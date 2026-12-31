@@ -4,6 +4,7 @@ local shared = game:GetService("ReplicatedStorage")
 local cfg = require(shared.Shared.Config)
 local hide = require(script.Parent.Versteck)
 local monster = require(script.Parent.Monster)
+local zusatz = require(script.Parent.Zusatz)
 local map = workspace:WaitForChild(cfg.Karte)
 -- Die lokale Kopie bleibt auch beim letzten Fang verfügbar, wenn das echte Monster verschwindet.
 local portrait = game:GetService("ServerStorage").Monster[cfg.Monster]:Clone()
@@ -189,6 +190,7 @@ local function finish(outcome)
 		return
 	end
 	regie.stop()
+	zusatz.schluss()
 	if beast then
 		beast:Destroy()
 		beast = nil
@@ -273,6 +275,7 @@ local function catch(p, cause)
 	if not ready(p) or not running() then
 		return
 	end
+	zusatz.gefangen(p)
 	local c = p.Character
 	c.PrimaryPart.Anchored = true
 	statues[p] = {}
@@ -327,9 +330,9 @@ local function spawnMonster(start)
 			return round == id and running()
 		end,
 		catch,
-		function(p) -- aus dem Spind ziehen
+		function(p, cause) -- aus dem Spind ziehen
 			hide.exit(p)
-			catch(p, "Spind")
+			catch(p, cause or "Spind")
 		end,
 		function()
 			return state.phase
@@ -355,6 +358,7 @@ local function reset(p)
 	p:SetAttribute("Leben", cfg.Leben)
 	p:SetAttribute("Lampe", false)
 	p:SetAttribute("Tempo", "Schritt")
+	zusatz.zurueck(p)
 end
 local function begin()
 	table.clear(held)
@@ -413,6 +417,7 @@ local function begin()
 			publish()
 		end)
 	end
+	zusatz.runde()
 	publish()
 	local id = round
 	task.delay(cfg.Ruhe, function()
@@ -502,6 +507,7 @@ local function tickPlayer(p, dt)
 end
 local M = {}
 function M.start()
+	zusatz.start({ map = map, prompt = prompt, bereit = ready })
 	for _, v in lamps do
 		-- Ein schwacher Schein, damit man sie im Dunkeln findet
 		local schimmer = Instance.new("PointLight")
@@ -582,11 +588,11 @@ function M.start()
 		end
 	end)
 	input.OnServerEvent:Connect(function(p, command, value)
-		if command == "Licht" then
-			regie.ziel(p, value)
+		if zusatz.befehl(p, command, value) then
 			return
-		end
-		if command == "Raus" then
+		elseif command == "Licht" then
+			regie.ziel(p, value)
+		elseif command == "Raus" then
 			hide.exit(p)
 		elseif command == "Schritt" or command == "Schleichen" or (command == "Rennen" and (energy[p] or 0) > 1) then
 			p:SetAttribute("Tempo", command)
@@ -600,6 +606,7 @@ function M.start()
 			held[p].ProximityPrompt.Enabled = true
 			held[p] = nil
 		end
+		zusatz.weg(p)
 		hide.exit(p)
 		statues[p], rescue[p], spawnAt[p], energy[p] = nil, nil, nil, nil
 		draussen[p] = nil
@@ -622,12 +629,15 @@ function M.start()
 			if not running() then
 				break
 			end
+			-- Erst die Ereignisse, dann Welle und Geist: Beide sehen, ob der andere gerade dran ist
+			zusatz.schritt(dt, beast, state.phase)
 			regie.tick(dt, state.phase, beast, catch, spawnMonster)
 			if not running() then
 				break
 			end
 			for _, p in players:GetPlayers() do
-				hide.tick(p, dt, map:GetAttribute("Welle") ~= nil)
+				-- Der Spind schmilzt nicht weiter, solange Alan davor lauscht
+				hide.tick(p, dt, map:GetAttribute("Welle") ~= nil or p:GetAttribute("Lauscht") == true)
 				tickPlayer(p, dt)
 				zurueckholen(p, dt)
 				if

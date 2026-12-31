@@ -3,9 +3,11 @@ local players = game:GetService("Players")
 local storage = game:GetService("ServerStorage")
 local tags = game:GetService("CollectionService")
 local cfg = require(game.ReplicatedStorage.Shared.Config)
+local luft = require(script.Parent.Luft)
 local M = {}
 local FLACH = Vector3.new(1, 0, 1)
 local laut -- Ort des letzten lauten Geräuschs aus der Runde
+local lauscht, sprungfrei = 0, 0 -- Zeiten, gesetzt vom Regisseur
 -- Als Funktion, damit Tests eigene Spieler einsetzen können
 function M.spieler()
 	return players:GetPlayers()
@@ -13,6 +15,14 @@ end
 -- Lautes Ereignis (Sicherung, Kessel): Alan kommt nachsehen
 function M.laerm(ort)
 	laut = ort
+end
+-- Auf der Streife bleibt er bis dahin stehen und lauscht
+function M.lausche(bis)
+	lauscht = bis
+end
+-- Bis dahin springt er nicht durch die Rohre
+function M.keinSprung(bis)
+	sprungfrei = bis
 end
 local function clear(model, origin, pos, char)
 	local filter = RaycastParams.new()
@@ -67,6 +77,21 @@ local function naheSpinde(ort)
 	end)
 	return { liste[1], liste[2] }
 end
+-- Wer sitzt in diesem Spind?
+local function insasse(slot)
+	for _, p in M.spieler() do
+		local char = p.Character
+		if
+			p:GetAttribute("Versteckt")
+			and char
+			and char.PrimaryPart
+			and flach(char.PrimaryPart.Position, slot.Position) < 2
+		then
+			return p
+		end
+	end
+	return nil
+end
 -- Ein Wegpunkt in der Nähe der Spieler. `heimlich`: keiner kann ihn von dort aus sehen
 local function nahePunkte(nodes, orte, von, bis, heimlich, model)
 	local liste = {}
@@ -101,9 +126,11 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 		local prior = nil
 		local starrt, naechstesStarren = nil, 0 -- steht reglos da und starrt, bis wann
 		local jagt = false
-		local pruefen, warten = nil, nil -- Spinde, die er beim Suchen öffnet
+		local pruefen, warten = nil, nil -- Spinde, an denen er beim Suchen lauscht
+		local horcht = nil -- wer gerade im Spind vor ihm die Luft anhalten muss
 		local fern, naechsterSprung = nil, os.clock() + cfg.Rohrpause
 		laut = nil
+		lauscht, sprungfrei = 0, 0
 		local heard = {}
 		local seen, found = {}, {} -- wen es zuletzt gesehen hat und wessen Spind es kennt
 		while model.Parent and active() do
@@ -176,7 +203,7 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 				end
 			end
 			local state
-			local angesehen = false
+			local angesehen, steht = false, false
 			local tempo
 			if nearest or spind or target or noise or laut then
 				pruefen, warten = nil, nil
@@ -251,37 +278,43 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 				if slot then
 					goal = Vector3.new(slot.Position.X, origin.Y, slot.Position.Z + 4.5)
 					if flach(goal, origin) < 3 then
-						-- Steht vor der Tür und lauscht, dann reißt er sie vielleicht auf
+						-- Steht vor der Tür und lauscht. Hört er jemanden atmen, reißt er sie auf
 						warten = warten or now + 1.8
 						schaue(root, slot.Position)
-						if now > warten then
-							table.remove(pruefen, 1)
-							warten = nil
-							for _, p in M.spieler() do
-								local char = p.Character
-								if
-									p:GetAttribute("Versteckt")
-									and char
-									and char.PrimaryPart
-									and flach(char.PrimaryPart.Position, slot.Position) < 2
-									and math.random() < cfg.Spindgriff
-								then
-									pull(p)
-								end
+						if not horcht then
+							horcht = insasse(slot)
+							if horcht then
+								luft.beginnen(horcht, now)
 							end
-							if not active() then
-								return
+						end
+						local ergebnis = horcht and luft.schritt(horcht, now) or now > warten and "sicher"
+						if horcht and ergebnis == "lauscht" then
+							untilTime = math.max(untilTime, now + 2)
+						elseif ergebnis then
+							local wer = horcht
+							table.remove(pruefen, 1)
+							warten, horcht = nil, nil
+							if ergebnis == "gehoert" then
+								pull(wer, "Luft")
+								if not active() then
+									return
+								end
 							end
 						end
 					end
 				end
+			elseif now < lauscht then
+				state = "Horchen"
+				jagt = false
+				steht = true
+				goal, last = origin, nil
 			else
 				state = "Streife"
 				jagt = false
 				pruefen, warten = nil, nil
 				-- Zu weit weg? Dann verschwindet er in den Rohren und kommt in eurer Nähe wieder heraus
 				fern = abstand > 60 and abstand < math.huge and (fern or now) or nil
-				if fern and now - fern > 6 and now > naechsterSprung and not guarding then
+				if fern and now - fern > 6 and now > math.max(naechsterSprung, sprungfrei) and not guarding then
 					local punkte = nahePunkte(nodes, orte, 32, 62, true, model)
 					if #punkte > 0 then
 						model:PivotTo(CFrame.new(punkte[math.random(#punkte)].Position))
@@ -303,6 +336,11 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 				end
 				last = nil
 			end
+			-- Etwas anderes hat ihn abgelenkt: Wer im Spind sitzt, darf wieder atmen
+			if horcht and not warten then
+				luft.ende(horcht)
+				horcht = nil
+			end
 			model:SetAttribute("Zustand", state)
 			hum.WalkSpeed = tempo or (state == "Jagd" and speed[2] or speed[1])
 			if state ~= "Starren" and starrt then
@@ -311,7 +349,7 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 			if angesehen then
 				hum:MoveTo(origin)
 				schaue(root, goal)
-			elseif warten then
+			elseif warten or steht then
 				hum:MoveTo(origin)
 			elseif
 				nearest
@@ -348,6 +386,10 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 				hum:MoveTo(route[index] and route[index].Position or goal)
 			end
 			task.wait(0.12)
+		end
+		-- Die Welle holt ihn mitten beim Lauschen weg: wieder atmen
+		if horcht then
+			luft.ende(horcht)
 		end
 	end)
 	return model

@@ -1,3 +1,4 @@
+local luft = require(script.Parent.Luft)
 local shared = game:GetService("ReplicatedStorage").Shared
 local cfg = require(shared.Config).Gefahren
 local regeln = require(shared.Gefahren)
@@ -10,6 +11,7 @@ function M.exit(p)
 	end
 	local slot = entry.slot
 	slots[p] = nil
+	luft.ende(p)
 	slot:SetAttribute("Besetzt", false)
 	p:SetAttribute("Versteckt", false)
 	p:SetAttribute("Schmilzt", nil)

@@ -20,7 +20,7 @@ return {
 		Abstand = 9,
 		Kegel = 19,
 		Lichtweite = 38,
-		AbstandEreignisse = 14,
+		AbstandEreignisse = 14, -- so viele Sekunden Ruhe nach jeder Gefahr, gilt auch für den Regisseur
 		Tippdauer = 7,
 		Tuerzahl = 2,
 		Warnzeit = 1.8,
@@ -86,9 +86,42 @@ return {
 	Greifen = 5,
 	Starren = 0.7, -- wie oft er erst starrt, statt gleich zu jagen
 	Anschleichen = 26, -- Tempo beim Starren, sobald man wegsieht
-	Spindgriff = 0.4, -- wie oft er beim Suchen in den richtigen Spind greift
 	Rohrpause = 30, -- Sekunden zwischen zwei Sprüngen durch die Rohre
 	Leben = 2,
+	-- Batterie der Taschenlampe
+	Batterie = {
+		Haltbar = 180, -- Sekunden Licht mit einer Batterie
+		Schwach = 25, -- ab so viel Prozent wird sie schwächer und die Anzeige erscheint
+		Rest = 0.3, -- so hell bleibt sie, wenn sie leer ist (1 = voll)
+		Voll = 90, -- darüber kann man keine neue einlegen
+		Anzahl = 8, -- so viele liegen gleichzeitig herum
+		Nachschub = 50, -- Sekunden, bis eine neue auftaucht
+	},
+	-- Blechdosen zum Ablenken
+	Dosen = {
+		Anzahl = 10, -- so viele liegen gleichzeitig herum
+		Nachschub = 45, -- Sekunden, bis eine neue auftaucht
+		Wurf = 62, -- Tempo beim Werfen
+		Bogen = 13, -- wie steil sie nach oben fliegt
+		Schwere = 60, -- je kleiner, desto weiter (Roblox normal: 196)
+		Hoerweite = 110, -- so weit weg hört Alan den Aufprall
+	},
+	-- Luft anhalten im Spind, alle Zeiten in Sekunden
+	Luft = {
+		Vorrat = 4, -- so lange reicht die Luft
+		Reaktion = 1.3, -- so viel Zeit bleibt, den Knopf zu drücken
+		Lauschen = { 2.4, 3.8 }, -- so lange steht er vor dem Spind, immer kürzer als der Vorrat
+	},
+	-- Der Regisseur, alle Zeiten in Sekunden
+	Regie = {
+		Ruhe = { 24, 38 }, -- Pause nach einem Höhepunkt
+		Aufbau = { 16, 28 }, -- Pause zwischen Vorbote und Höhepunkt
+		NachJagd = { 14, 24 }, -- Pause nach einer Jagd
+		Vorlauf = { Stille = 2.5, Kontrolle = 5, Rohrbruch = 4 }, -- Vorwarnung
+		ErstesMal = 1.6, -- beim ersten Mal in der Runde ist die Vorwarnung so viel länger
+		Stille = 5, -- so lange lauscht er
+		ZuSchnell = 7.5, -- ab diesem Tempo hört er euch in der Stille (Gehen ist 12)
+	},
 	Rettung = 6,
 	Start = "Nimm eine Taschenlampe am Empfang",
 	Suche = "Sicherungen finden",

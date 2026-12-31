@@ -38,7 +38,7 @@ for _, raum in map:GetChildren() do
 	end
 end
 pruefe(anzahl <= 4000, `{anzahl} zusätzliche Teile sind zu viele fürs Handy`)
-for tag, zahl in { DosenPlatz = 17, BatteriePlatz = 12, ZettelPlatz = 8, WellenRohr = 4, Lueftung = 3 } do
+for tag, zahl in { DosenPlatz = 27, BatteriePlatz = 18, ZettelPlatz = 8, WellenRohr = 4, Lueftung = 3 } do
 	pruefe(#(marken[tag] or {}) == zahl, `{tag}: {#(marken[tag] or {})} statt {zahl}`)
 end
 for name, soll in RAEUME do
