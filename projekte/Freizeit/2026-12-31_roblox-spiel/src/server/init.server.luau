@@ -1,3 +1,5 @@
-local karte = workspace:WaitForChild("Fabrik")
-require(script.Ausstattung).einrichten(karte, game:GetService("ServerStorage"):FindFirstChild("Fabrikteile"))
+-- 3D-Teile der Karte laden nebenher. Bis sie da sind, stehen die einfachen Ersatzteile.
+task.spawn(require(script.Ausstattung).laden, workspace:WaitForChild("Fabrik"))
+-- Zuerst die echte Figur holen, denn die Runde kopiert sie gleich beim Start.
+require(script.Figur).laden()
 require(script.Runde).start()

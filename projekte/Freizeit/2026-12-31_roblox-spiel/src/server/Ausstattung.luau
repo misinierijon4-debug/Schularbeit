@@ -1,5 +1,6 @@
--- Tauscht einfache Ersatzteile gegen importierte 3D-Teile aus ServerStorage > Fabrikteile.
--- Fehlt der Ordner oder ein Teil darin, bleibt an der Stelle das Ersatzteil stehen.
+-- Holt die 3D-Teile der Karte aus dem Roblox-Konto und tauscht sie gegen die einfachen Ersatzteile.
+-- Klappt das nicht oder fehlt ein Teil, bleibt an der Stelle das Ersatzteil stehen.
+local MODELL = 0 -- Nummer nach dem Hochladen von modelle_fabrik/Fabrikteile.glb eintragen, 0 = noch keine
 local M = {}
 function M.einrichten(karte, vorlagen)
 	local teile = {}
@@ -36,5 +37,21 @@ function M.einrichten(karte, vorlagen)
 		anzahl += 1
 	end
 	return anzahl
+end
+function M.laden(karte)
+	if MODELL == 0 then
+		return 0
+	end
+	for versuch = 1, 3 do
+		local ok, ergebnis = pcall(function()
+			return game:GetService("InsertService"):LoadAsset(MODELL)
+		end)
+		if ok then
+			return M.einrichten(karte, ergebnis)
+		end
+		warn(`Fabrikteile laden nicht (Versuch {versuch}): {ergebnis}`)
+		task.wait(1)
+	end
+	return 0
 end
 return M

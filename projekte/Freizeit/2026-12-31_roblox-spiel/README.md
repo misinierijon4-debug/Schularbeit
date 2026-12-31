@@ -2,6 +2,11 @@
 
 Schritt 3 • Private Testversion für 1 bis 4 Personen. Öffne `spiel.rbxlx` auf einem PC oder Mac in Roblox Studio. Mit F5 startest du allein. Für zwei Fenster wähle im Testmenü „Server & Clients“, stelle zwei Spieler ein und starte den Test.
 
+## Am Handy spielen
+
+Das Spiel ist privat veröffentlicht: <https://www.roblox.com/games/83765488165545>. Eine neue Version lädt
+`./veroeffentlichen.sh` hoch (nur in der Cloud-Umgebung „Roblox“, dort ist der Zugang hinterlegt).
+
 ## Licht, Ton und Schreckmomente testen
 
 Drücke **G** oder tippe oben rechts auf **Weniger Grusel**. Das gilt für dich bis zum Verlassen des Spiels. Dein Mitspieler kann unabhängig wählen. Auch bei einem neuen Versuch bleibt die Wahl bestehen.
@@ -20,7 +25,7 @@ Die Kesselhalle ist der erste Raum im neuen, realistischen Stil. Die anderen Rä
 2. Schalte den Strom ein. Jetzt glüht das Ofenloch, und die Hängelampen werfen klare Schatten.
 3. Prüfe, ob du an Fässern, Rohren und Treppen nirgends hängen bleibst und ob das Monster dir folgt.
 4. Teste einmal auf dem Handy, ob es flüssig läuft.
-5. Hol danach die 3D-Teile dazu (Anleitung in `modelle_fabrik/README.md`) und vergleiche.
+5. Sobald die 3D-Teile hochgeladen sind (`modelle_fabrik/README.md`), vergleiche noch einmal.
 
 ## Probiert diese Runde aus
 
@@ -47,8 +52,8 @@ Die Kesselhalle ist der erste Raum im neuen, realistischen Stil. Die anderen Rä
 
 ## Tonquellen
 
-Für Schritte, Puls, Spind, Luftzug, Band, Schalter, Sicherungen, Guss, Schlüssel, Tor und Fang verwendet das Spiel sechs mit Roblox ausgelieferte Effekte in verschiedenen Geschwindigkeiten. Die Dateinamen stehen in `src/client/Ton.luau`. Das Paket `content-sounds.zip` des Windows-Clients `version-dad5a61e875c45b3` wurde mit dem Paketverzeichnis abgeglichen. Alle sechs Dateien ließen sich mit FFmpeg dekodieren. Die Spieldatei verweist ausschließlich auf lokale Roblox-Sounds. Es wurden keine Audiodateien hochgeladen.
+Für Schritte, Puls, Spind, Luftzug, Band, Schalter, Sicherungen, Guss, Schlüssel, Tor und Fang verwendet das Spiel sechs mit Roblox ausgelieferte Effekte in verschiedenen Geschwindigkeiten. Die Dateinamen stehen in `src/client/Ton.luau`. Das Paket `content-sounds.zip` des Windows-Clients `version-dad5a61e875c45b3` wurde mit dem Paketverzeichnis abgeglichen. Alle sechs Dateien ließen sich mit FFmpeg dekodieren. Die Spieldatei verweist ausschließlich auf lokale Roblox-Sounds. 
 
-Noch offen sind Kichern, Jagdmusik, Alarmsirene, Duschentropfen, Pressengeräusch und ein eigener Befreiungston. Die verwendeten Effekte sind Annäherungen. Das detaillierte Modell liegt als GLB im Modellordner. Bis zum Studio-Import gemäß `modelle/README.md` zeigt das Spiel den beweglichen Platzhalter.
+Die übrigen Geräusche stehen in `toene/README.md`, die Figur in `modelle/README.md`.
 
 Änderungen nur in Studio werden beim nächsten Bau aus dem Quellcode überschrieben. Bewahre deine Studio-Fassung separat auf.

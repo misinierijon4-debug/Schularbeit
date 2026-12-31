@@ -1,7 +1,6 @@
--- Hier die Nummer eintragen, die Roblox nach dem Hochladen von toene/ChocoAlanToene.ogg zeigt.
--- Solange sie 0 ist, bleibt alles stumm und die alten Geräusche laufen weiter.
+-- Nummer von toene/ChocoAlanToene.ogg bei Roblox. Bei 0 laufen nur die einfachen Geräusche.
 return {
-	Nummer = 0,
+	Nummer = 96493876260261,
 
 	-- Lautstärke je Geräusch
 	Laut = {

@@ -5,15 +5,14 @@ Kesselguss, Guss, Pfuetze, Ventilrad, Flansch, Kette, Fass und Schutt. Kein Teil
 
 **Ohne Import läuft das Spiel genauso**, dann stehen an diesen Stellen einfachere Teile aus Roblox-Bausteinen.
 
-## In Roblox Studio holen (einmal)
+## Ins Spiel bringen (ohne Studio)
 
-1. `Fabrikteile.glb` herunterladen und `spiel.rbxlx` in Studio öffnen.
-2. **Import 3D** öffnen, die Datei wählen, importieren. Die Teile einzeln lassen, nicht zusammenfassen.
-3. Das neue Modell im **Explorer** in `Fabrikteile` umbenennen und auf **ServerStorage** ziehen.
-4. Mit **F5** starten. Das Spiel tauscht die Teile beim Start selbst aus, Größe und Lage kommen aus der Karte.
-5. Das Modell mit Rechtsklick als `.rbxm` speichern und Claude schicken, dann kommt es fest ins Projekt.
+1. `Fabrikteile.glb` als Modell zu Roblox hochladen, so wie die Monsterfigur (siehe `modelle/README.md`).
+2. Die Nummer des Modells in `src/server/Ausstattung.luau` bei `MODELL` eintragen.
+3. `./pruefen.sh` ausführen und das Spiel veröffentlichen.
 
-Steht ein Teil falsch herum: Bildschirmfoto an Claude schicken. Der Import wurde noch nicht in Studio getestet.
+Beim Start holt das Spiel die Teile und tauscht sie aus. Größe und Lage kommen aus der Karte.
+Ob die Teile im Spiel richtig herum stehen, ist noch nicht geprüft.
 
 ## Technik
 

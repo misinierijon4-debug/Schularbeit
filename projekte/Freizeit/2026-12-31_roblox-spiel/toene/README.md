@@ -2,15 +2,8 @@
 
 Alle 18 Geräusche stecken in **einer** Datei: `ChocoAlanToene.ogg` (2:21 min, 1,3 MB).
 
-## Zu Roblox hochladen
-
-1. `ChocoAlanToene.ogg` herunterladen.
-2. <https://create.roblox.com> öffnen, **Development Items > Audio > Upload Asset**, Datei wählen, Namen eingeben, **Upload**.
-3. Warten, bis Roblox die Datei geprüft hat. Danach die **Asset ID** (die lange Nummer) kopieren.
-4. Die Nummer Claude schicken oder in `src/shared/Toene.luau` bei `Nummer` eintragen.
-
-Mit demselben Konto (oder derselben Gruppe) hochladen, dem das Spiel gehört, sonst bleibt der Ton stumm.
-Solange keine Nummer eingetragen ist, laufen die einfachen Geräusche aus `Ton.luau` weiter.
+Hochgeladen als Audio 96493876260261, eingetragen in `src/shared/Toene.luau`. Bei einer neuen Fassung
+erneut hochladen und dort die neue Nummer eintragen.
 
 ## Was wann spielt (`src/client/Klang.client.luau`)
 
