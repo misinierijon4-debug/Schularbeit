@@ -5,6 +5,7 @@ cd "$(dirname "$0")"
 stylua --check src tests karte
 selene src
 lune run karte/bauen
+lune run karte/intro
 rojo build --output spiel.rbxlx
 lune run tests/positionen
 lune run tests/monsterposen
@@ -21,3 +22,6 @@ lune run tests/dosen
 lune run tests/batterie
 lune run tests/bildschirm
 lune run tests/ganzerunde
+lune run tests/gefahren
+lune run tests/film
+lune run tests/filmkamera

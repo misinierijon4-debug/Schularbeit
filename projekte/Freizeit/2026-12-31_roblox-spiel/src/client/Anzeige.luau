@@ -5,7 +5,7 @@ local ProximityPromptService = game:GetService("ProximityPromptService")
 local t = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Sprache")).t
 
 local SYMBOLE = "rbxassetid://72876607774501" -- symbole/symbole.png, 3 x 2 Felder mit je 256 Pixeln
-local SYMBOLE2 = "" -- symbole/symbole2.png, 2 x 1 Felder. Solange leer, steht auf den Knöpfen ein Wort
+local SYMBOLE2 = "rbxassetid://84756142948440" -- symbole/symbole2.png, 2 x 1 Felder. Leer: Auf den Knöpfen steht ein Wort
 local FELD = {
 	Lampe = Vector2.new(0, 0),
 	Rennen = Vector2.new(256, 0),
@@ -145,7 +145,10 @@ function M.neu(gui, touch, druecke, maxLeben)
 	local hinweis = text(gui, "Hinweis", 14, Enum.Font.GothamMedium, CREME)
 	hinweis.AnchorPoint = Vector2.new(0.5, 1)
 	hinweis.Position = UDim2.new(0.5, 0, 1, -32)
-	hinweis.Size = UDim2.new(0.5, 0, 0, 20)
+	hinweis.Size = UDim2.new(0.56, 0, 0, 40)
+	hinweis.TextWrapped = true
+	hinweis.TextScaled = true
+	neu("UITextSizeConstraint", "Lesbarkeit", hinweis, { MaxTextSize = 14 })
 	hinweis.TextStrokeTransparency = 0.5
 
 	-- Runde Knöpfe für den rechten Daumen

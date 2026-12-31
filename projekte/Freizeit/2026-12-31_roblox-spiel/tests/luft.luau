@@ -60,6 +60,9 @@ local function versuch(art)
 			elseif art == "ablenken" and t > 1 then
 				monster.laerm(r.Vector3.new(60, 3, 50))
 				art = "abgelenkt"
+			elseif art == "welle" and t > 1 then
+				alan:Destroy() -- so räumt Regie.luau ihn für die Welle weg
+				art = "weggeholt"
 			elseif art == "raus" and t > 1 then
 				versteck.exit(p)
 				return true
@@ -85,6 +88,8 @@ end
 local gefangen, dauer = versuch("ablenken")
 assert(not gefangen and dauer < 1.5, "Ein Geräusch lenkt ihn vom Spind ab")
 assert(not versuch("raus"))
+gefangen, dauer = versuch("welle")
+assert(not gefangen and dauer < 1.5, "Kommt die Welle, endet das Lauschen")
 
 -- Stille: Er bleibt auf der Streife wirklich stehen
 local welt = require("./attrappe").neu()

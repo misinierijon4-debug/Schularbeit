@@ -60,12 +60,14 @@ function M.neu(map, me, cfg)
 			end
 			-- Wo Alan ist, sterben die Lampen
 			for _, l in tags:GetTagged("Lampe") do
-				if l ~= flicker then
+				if map:GetAttribute("Welle") then
+					l.Brightness = cfg.Lampe * (0.6 + 0.4 * math.cos(t * 9))
+				elseif l ~= flicker then
 					local dunkel = root and (l.Parent.Position - root.Position).Magnitude < 34
 					l.Brightness = dunkel and (math.random() < 0.15 and 0.4 or 0) or cfg.Lampe
 				end
 			end
-			if powered and playing and not alarm and t % 7 < 0.58 then
+			if not map:GetAttribute("Welle") and powered and playing and not alarm and t % 7 < 0.58 then
 				if not flicker then
 					local dist = 29
 					for _, l in tags:GetTagged("Lampe") do

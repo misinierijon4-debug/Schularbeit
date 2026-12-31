@@ -70,6 +70,23 @@ local function irgendwoher(ort)
 	return ort + Vector3.new(math.cos(winkel), 0, math.sin(winkel)) * 42
 end
 
+-- Welle, Geist und große Flucht haben Vorrang (Regie.luau und Finale.luau)
+local function andereGefahr()
+	if map:GetAttribute("Welle") or map:GetAttribute("Warnung") then
+		return true
+	end
+	for _, p in players:GetPlayers() do
+		if p:GetAttribute("GeistOrt") then
+			return true
+		end
+	end
+	return false
+end
+-- So lange beginnt auch Regie.luau nichts
+local function belege(dauer)
+	map:SetAttribute("EreignisBis", workspace:GetServerTimeNow() + dauer + cfg.Gefahren.AbstandEreignisse)
+end
+
 -- moeglich(ort, alan): geht es gerade? start(ort): liefert Dauer, Daten für die Bildschirme, schritt(jetzt)
 local EREIGNISSE = {}
 EREIGNISSE.Klopfen = {
@@ -175,6 +192,7 @@ EREIGNISSE.Rohrbruch = {
 
 local function beenden(name)
 	aktiv = nil
+	belege(0)
 	Monster.lausche(0)
 	Monster.keinSprung(0)
 	sender:FireAllClients("Ende", { name = name })
@@ -195,6 +213,13 @@ function M.runde()
 	end
 	regie = Regie.neu(zahlen, math.random, os.clock())
 end
+-- Runde vorbei: nichts darf in den Film hinüberlaufen
+function M.schluss()
+	if aktiv then
+		beenden(regie.laeuft)
+	end
+	regie = nil
+end
 function M.schritt(_, beast, phase)
 	if not regie then
 		return
@@ -202,12 +227,16 @@ function M.schritt(_, beast, phase)
 	local jetzt = os.clock()
 	local alan = beast and beast.Parent and beast.PrimaryPart
 	local zustand = alan and beast:GetAttribute("Zustand")
+	local gefahr = andereGefahr()
+	if gefahr then
+		Regie.warte(regie, jetzt + cfg.Gefahren.AbstandEreignisse)
+	end
 	local leute = lebende()
 	local ziel = #leute > 0 and leute[math.random(#leute)].Character.PrimaryPart.Position or nil
 	local lage = {
 		jagd = zustand == "Jagd" or zustand == "Starren" or phase == "Flucht" or phase == "Tor" or #leute == 0,
 		-- Kam er gerade aus den Rohren, ist das schon Schreck genug
-		frei = zustand == "Streife" and jetzt - (beast:GetAttribute("Sprung") or -100) > 8,
+		frei = not gefahr and zustand == "Streife" and jetzt - (beast:GetAttribute("Sprung") or -100) > 8,
 		moeglich = function(name)
 			local pruefe = EREIGNISSE[name].moeglich
 			return not pruefe or pruefe(ziel, alan)
@@ -222,6 +251,7 @@ function M.schritt(_, beast, phase)
 		daten.gesamt = dauer
 		aktiv = schritt or function() end
 		Regie.dauer(regie, jetzt + dauer)
+		belege(dauer)
 		Monster.keinSprung(jetzt + dauer)
 		sender:FireAllClients(name, daten)
 	elseif was == "Ende" then

@@ -29,7 +29,10 @@ local spinde = {}
 for i = 0, 5 do
 	spinde[i + 1] = teil("Versteck", (i % 3) * 50, 3.9, -math.floor(i / 3) * 60 - 10)
 end
-teil("Sicherungskasten", 80, 3, 0)
+teil("Sicherungskasten", 92, 3, -2)
+for i, name in cfg.Zutaten do
+	teil("ZutatPlatz", i * 40 + 12, 3, -80):SetAttribute("Zutat", name)
+end
 teil("Kessel", 0, 17, -100)
 teil("Schluessel", 300, 4, -45)
 teil("Ausgang", 0, 5, 200)
@@ -59,8 +62,11 @@ local p = welt.spieler("A", 5, 20)
 p.CharacterAdded = { Connect = function() end }
 neu("Part", { Name = "LeftHand", CFrame = r.CFrame.new() }).Parent = p.Character
 local wurzel = p.Character.PrimaryPart
+-- Den Vorspann prüft film.luau
+welt.ersetze("src/server/Vorspann", { zeigen = function() end })
 local runde = welt.lade("src/server/Runde")
 welt.task.spawn(runde.start)
+welt.laufe(0.5)
 local steuerung = welt.shared.Steuerung.OnServerEvent
 local function benutze(tag, name)
 	for _, o in karte:GetChildren() do
@@ -74,16 +80,64 @@ end
 -- Lampe holen, das weckt Alan
 wurzel.CFrame = r.CFrame.new(5, 3, 14)
 assert(benutze("Taschenlampe") and p:GetAttribute("Lampe") and p:GetAttribute("Batterie") == 100)
-steuerung.feuere(p, "Licht", true)
+steuerung.feuere(p, "LampeAn", true)
 local zaehler = { gelauscht = 0, wuerfe = 0, batterien = 0, gefangen = 0, runden = 1 }
+-- Nie zwei Dinge zugleich, und nach jeder Gefahr mindestens 14 Sekunden Ruhe
+local gefahren = { Welle = 0, Geist = 0, Ereignis = 0, dunkel = 0 }
+local offen, geschickt, letzteGefahr, letztesEnde = nil, 0, nil, -100
+local function pruefeAbstand()
+	for i = geschickt + 1, #welt.gesendet do
+		local name = welt.gesendet[i].name
+		if name == "Ende" then
+			offen = nil
+		elseif name ~= "Gehoert" and name ~= "Dosenwurf" then
+			offen = name
+		end
+	end
+	geschickt = #welt.gesendet
+	local liste = {}
+	if offen then
+		table.insert(liste, "Ereignis")
+	end
+	if karte:GetAttribute("Welle") then
+		table.insert(liste, "Welle")
+		assert(not welt.workspace:FindFirstChild("ChocoAlan"), "Alan läuft während der Welle herum")
+	end
+	if p:GetAttribute("GeistOrt") then
+		table.insert(liste, "Geist")
+	end
+	assert(#liste <= 1, table.concat(liste, " und ") .. " zugleich")
+	local jetzige = liste[1]
+	if jetzige ~= letzteGefahr then
+		if letzteGefahr then
+			letztesEnde = welt.zeit
+		end
+		if jetzige then
+			gefahren[jetzige] += 1
+			local ruhe = welt.zeit - letztesEnde
+			assert(ruhe >= 13.8, `Nur {ruhe} Sekunden Ruhe vor {jetzige}`)
+		end
+		letzteGefahr = jetzige
+	end
+end
+local rundeSeit = welt.zeit
 local zufall, ziel, haelt, war, drinSeit = 7, nil, false, false, 0
 local function wuerfel()
 	zufall = zufall * 16807 % 2147483647
 	return zufall / 2147483647
 end
-welt.laufe(1500, function()
+welt.laufe(3000, function()
+	pruefeAbstand()
+	-- Mal trifft er den Geist mit der Lampe, mal nicht
+	if p:GetAttribute("GeistOrt") and gefahren.Geist % 2 == 0 then
+		local zum = p:GetAttribute("GeistOrt") - (wurzel.Position + r.Vector3.new(0, 1.4, 0))
+		steuerung.feuere(p, "Licht", zum.Unit)
+	end
+	local dunkel = (p:GetAttribute("DunkelBis") or 0) > welt.zeit
+	gefahren.dunkel += dunkel and 0.03 or 0
 	if karte:GetAttribute("Runde") ~= zaehler.runden then
 		zaehler.runden = karte:GetAttribute("Runde")
+		rundeSeit = welt.zeit
 		wurzel.CFrame = r.CFrame.new(5, 3, 14)
 		benutze("Taschenlampe")
 	end
@@ -110,6 +164,22 @@ welt.laufe(1500, function()
 			steuerung.feuere(p, "Raus")
 		end
 		return false
+	end
+	-- Nach einer Minute springt er kurz zu allen Sicherungen und zum Kasten, damit auch Wellen kommen
+	if karte:GetAttribute("Phase") == "Strom" and welt.zeit - rundeSeit > 60 then
+		local hier = wurzel.CFrame
+		for _, o in karte:GetChildren() do
+			if o.tags.Fund then
+				wurzel.CFrame = r.CFrame.new(o.Position.X, 3, o.Position.Z + 2)
+				assert(benutze("Fund", o))
+			end
+		end
+		wurzel.CFrame = r.CFrame.new(92, 3, 0)
+		for _ = 1, cfg.Ziel do
+			assert(benutze("Sicherungskasten"))
+		end
+		wurzel.CFrame = hier
+		assert(karte:GetAttribute("Phase") == "Rezept")
 	end
 	-- Herumlaufen, bei Gefahr zum nächsten Spind
 	if not ziel or (ziel - wurzel.Position).Magnitude < 1 then
@@ -138,7 +208,7 @@ welt.laufe(1500, function()
 	if p:GetAttribute("Batterie") < 80 and benutze("Batterie") then
 		zaehler.batterien += 1
 	end
-	if p:GetAttribute("Dose") and wuerfel() < 0.002 then
+	if p:GetAttribute("Dose") and not p:GetAttribute("Versteckt") and wuerfel() < 0.002 then
 		zaehler.wuerfe += 1
 		steuerung.feuere(p, "Werfen", r.Vector3.new(0, 0, -1))
 	end
@@ -158,12 +228,14 @@ assert(ereignisse > 10, "Zu wenige Ereignisse: " .. ereignisse)
 assert(zaehler.gelauscht > 0, "Alan hat nie am Spind gelauscht")
 assert(zaehler.wuerfe > 0 and arten.Dosenwurf == zaehler.wuerfe)
 assert(zaehler.batterien > 0)
+assert(gefahren.Welle > 3 and gefahren.Geist > 3 and gefahren.dunkel > 5, "Welle oder Geist kommen nicht mehr dran")
 -- Wer das Spiel verlässt, hinterlässt nichts
 for _, f in gegangen do
 	f(p)
 end
 assert(cfg.Leben == 2)
 print(
-	`25 Minuten: {ereignisse} Ereignisse, {zaehler.gelauscht} mal gelauscht, {zaehler.wuerfe} Würfe,`
-		.. ` {zaehler.batterien} Batterien, {zaehler.gefangen} mal gefangen, {zaehler.runden} Runden.`
+	`50 Minuten: {ereignisse} Ereignisse, {zaehler.gelauscht} mal gelauscht, {zaehler.wuerfe} Würfe,`
+		.. ` {zaehler.batterien} Batterien, {zaehler.gefangen} mal gefangen, {zaehler.runden} Runden,`
+		.. ` {gefahren.Welle} Wellen, {gefahren.Geist} Geister, nie zwei zugleich, immer 14 Sekunden Ruhe.`
 )

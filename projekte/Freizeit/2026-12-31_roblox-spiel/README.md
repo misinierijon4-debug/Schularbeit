@@ -2,6 +2,15 @@
 
 Schritt 3 • Private Testversion für 1 bis 4 Personen. Öffne `spiel.rbxlx` auf einem PC oder Mac in Roblox Studio. Mit F5 startest du allein. Für zwei Fenster wähle im Testmenü „Server & Clients“, stelle zwei Spieler ein und starte den Test.
 
+## Neue Gefahren in Studio testen
+
+1. Startet zwei Runden. Bis zu zwei Rolltore versperren andere Wege. Prüft, ob beide Spieler an die Sicherungen und alle Zutaten kommen.
+2. Bleib im Spind, wenn Alan weit weg ist. Nach 15 Sekunden tropft Schokolade ins Bild. Nach 20 Sekunden kommst du raus. Der Spind bleibt dann zehn Sekunden gesperrt.
+3. Warte mit Lampe in einem dunklen Gang, während Alan streift. Beim hohen Kichern umdrehen und den Geist eine Sekunde anleuchten. Beim nächsten Mal abwarten. Die Lampe soll acht Sekunden ausfallen und Alan hört dich. Beim ersten Mal hast du acht Sekunden, danach sechs. Zwischen zwei Geistern liegen für dich mindestens 75 Sekunden.
+4. Nach dem Einschalten des Stroms warnt das Licht vor der ersten Welle zwölf Sekunden lang, danach acht. Bleib im Spind oder oben auf dem Steg. Der Empfang ist sicher. Während Warnung und Welle pausiert die Spindzeit.
+5. Lasst einen Spieler im Gang von der Welle treffen. Prüft den Tipp in der gewählten Sprache und befreit die Statue. Beim nächsten Fang durch Alan sollte ein anderer Tipp erscheinen.
+6. Nehmt den goldenen Schlüssel. Die Rolltore öffnen sich, Alan jagt und die roten Pfeile führen zum Haupttor. Prüft, ob ihr an der brechenden Wand, dem undichten Rohr und den Kisten vorbeikommt. In der nächsten Runde müssen die Pfeile und die Hindernisse weg sein.
+
 ## Am Handy spielen
 
 Das Spiel ist privat veröffentlicht: <https://www.roblox.com/games/83765488165545>. Eine neue Version lädt
@@ -39,6 +48,8 @@ Alle Räume sind jetzt im realistischen Stil der Kesselhalle. In `bestandsaufnah
 
 Ist es zu schwer, zu leicht, zu oft oder zu selten? Alle Zahlen stehen in `src/shared/Level/Fabrik.luau` unter `Regie`, `Luft`, `Dosen` und `Batterie`.
 
+Zwischen zwei Gefahren liegen immer mindestens 14 Sekunden, auch bei Welle und Geist (`Gefahren.AbstandEreignisse`).
+
 ## Den alten Flügel testen
 
 1. Geh vom Empfang nach links durch die Tür „Museum“. Lauf einmal um das Riesenei herum und schau, wohin die Fußspuren führen.
@@ -65,6 +76,20 @@ Ist es zu schwer, zu leicht, zu oft oder zu selten? Alle Zahlen stehen in `src/s
 `src/client/Anzeige.luau` zeichnet Aufgabe, Leben, Kraft, Hinweise und alle Knöpfe. Die selbst gezeichneten Symbole liegen in
 `symbole/symbole.png` (Bildnummer 72876607774501 bei Roblox). Springen ist ausgeschaltet, an der Stelle liegt „Rennen“.
 
+## Vorspann und Schlussbild
+
+Handlung, Bilder und Regeln stehen in `geschichte.md`, die genauen Zeiten in `src/shared/Drehbuch.luau`.
+
+- `src/server/Vorspann.luau` entscheidet, wer welche Fassung sieht und wann die Runde beginnt.
+- `src/client/Film/` spielt den Film ab, `Buehne.luau` stellt dafür die Kulisse aus `karte/intro.luau`.
+- Der Ton liegt in `toene/FilmToene.ogg`. Nach dem Hochladen die Nummer bei `Film` in `src/shared/Toene.luau` eintragen.
+  Bis dahin nimmt der Film Geräusche aus Alans Datei.
+- Vorschau ohne Roblox: `lune run karte/film_ausgeben <Ziel.json> lang 35.7`, dann `python karte/film_rendern.py`
+  (braucht das Python-Paket `bpy`). Das zeigt Bildausschnitt und Ablauf, das Licht in Roblox sieht etwas anders aus.
+
+Bitte in Roblox prüfen: Helligkeit der Szenen, ob der Film am Handy ruckelt, ob Ton und Bild zusammenpassen, der
+Knopf „Überspringen“ und der Ablauf zu zweit.
+
 ## Weiterbauen
 
 `./pruefen.sh` prüft die Formatierung und den Code, erzeugt die Karte samt Platzhalter, baut die Spieldatei und prüft ihren Aufbau. Der Wegtest sucht auf einem Raster mit drei Studs Platz für die Spielfigur nach erreichbaren Punkten, jeweils vor Möbeln. Bewegung, Kamera, Beleuchtung und Monsterverhalten brauchen einen Test in Studio.
@@ -80,7 +105,7 @@ Ist es zu schwer, zu leicht, zu oft oder zu selten? Alle Zahlen stehen in `src/s
 
 ## Tonquellen
 
-Für Schritte, Puls, Spind, Luftzug, Band, Schalter, Sicherungen, Guss, Schlüssel, Tor und Fang verwendet das Spiel sechs mit Roblox ausgelieferte Effekte in verschiedenen Geschwindigkeiten. Die Dateinamen stehen in `src/client/Ton.luau`. Das Paket `content-sounds.zip` des Windows-Clients `version-dad5a61e875c45b3` wurde mit dem Paketverzeichnis abgeglichen. Alle sechs Dateien ließen sich mit FFmpeg dekodieren. Die Spieldatei verweist ausschließlich auf lokale Roblox-Sounds. 
+Für Schritte, Puls, Spind, Luftzug, Band, Schalter, Sicherungen, Guss, Schlüssel, Tor und Fang verwendet das Spiel sechs mit Roblox ausgelieferte Effekte in verschiedenen Geschwindigkeiten. Die Dateinamen stehen in `src/client/Ton.luau`. Das Paket `content-sounds.zip` des Windows-Clients `version-dad5a61e875c45b3` wurde mit dem Paketverzeichnis abgeglichen. Alle sechs Dateien ließen sich mit FFmpeg dekodieren. Für die Welle wird der vorhandene Tropfenton lauter. Der Geist nutzt eine höhere Variante des vorhandenen Kicherns. Beide kommen aus dem Tonpaket in `toene/`.
 
 Die übrigen Geräusche stehen in `toene/README.md`, die Figur in `modelle/README.md`.
 

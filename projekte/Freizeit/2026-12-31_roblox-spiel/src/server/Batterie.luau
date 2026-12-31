@@ -71,6 +71,7 @@ function M.schritt(dt)
 			and p:GetAttribute("Lampe")
 			and not p:GetAttribute("Versteckt")
 			and not p:GetAttribute("Statue")
+			and (p:GetAttribute("DunkelBis") or 0) <= workspace:GetServerTimeNow() -- der Geist hat sie ausgemacht
 		then
 			setze(p, Akku.verbrauche(stand[p], dt, cfg))
 		end
@@ -83,7 +84,7 @@ function M.weg(p)
 	stand[p], an[p] = nil, nil
 end
 function M.befehl(p, name, wert)
-	if name ~= "Licht" then
+	if name ~= "LampeAn" then
 		return false
 	end
 	an[p] = wert == true

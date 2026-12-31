@@ -126,6 +126,10 @@ function M.neu()
 		if art == "Part" and o.werte.Transparency == nil then
 			o.werte.Transparency, o.werte.Anchored = 0, false
 		end
+		if art == "Part" then
+			o.werte.CFrame = o.werte.CFrame or r.CFrame.new()
+			o.werte.Size = o.werte.Size or r.Vector3.one
+		end
 		if art == "RemoteEvent" then
 			o.OnServerEvent = signal()
 			o.OnClientEvent = signal()
@@ -160,6 +164,20 @@ function M.neu()
 	end
 	function METHODEN.AddTag(o, tag)
 		o.tags[tag] = true
+	end
+	function METHODEN.HasTag(o, tag)
+		return o.tags[tag] == true
+	end
+	function METHODEN.ClearAllChildren(o)
+		for _, kind in table.clone(o.kinder) do
+			kind:Destroy()
+		end
+	end
+	function METHODEN.GetScale(o)
+		return o.werte.Massstab or 1
+	end
+	function METHODEN.ScaleTo(o, wert)
+		o.werte.Massstab = wert
 	end
 	function METHODEN.IsA(o, art)
 		return o.ClassName == art or art == "BasePart" and o.ClassName == "Part"
@@ -433,6 +451,10 @@ function M.neu()
 		end,
 	}
 	welt.lade = lade
+	-- Setzt für eine Datei einen einfachen Ersatz ein, den der Test selbst schreibt
+	function welt.ersetze(ort, modul)
+		geladen[ort] = modul
+	end
 	welt.task = task
 
 	-- Spieler und Alan

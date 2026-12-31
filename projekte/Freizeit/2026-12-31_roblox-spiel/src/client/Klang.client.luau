@@ -204,8 +204,10 @@ end)
 spieler:GetAttributeChangedSignal("Statue"):Connect(function()
 	if spieler:GetAttribute("Statue") then
 		herz:Stop()
-		schrei:Play()
-		task.wait(1)
+		if spieler:GetAttribute("Grund") ~= "Welle" then
+			schrei:Play()
+			task.wait(1)
+		end
 		if spieler:GetAttribute("Statue") then
 			statue:Play()
 		end
@@ -215,6 +217,29 @@ spieler:GetAttributeChangedSignal("Statue"):Connect(function()
 	end
 end)
 
+local rohre = ton("Tropfen")
+rohre.Volume = 0
+rohre.PlaybackSpeed = 1.45
+local quelle = Instance.new("Part")
+quelle.Name = "Geiststimme"
+quelle.Anchored = true
+quelle.CanCollide = false
+quelle.CanTouch = false
+quelle.CanQuery = false
+quelle.Transparency = 1
+quelle.Parent = workspace
+local kichern = ton("Kichern2", quelle, 35)
+kichern.PlaybackSpeed = 1.43
+kichern.Volume = 0.48
+spieler:GetAttributeChangedSignal("GeistOrt"):Connect(function()
+	local ort = spieler:GetAttribute("GeistOrt")
+	if ort then
+		quelle.Position = ort
+		kichern:Play()
+	else
+		kichern:Stop()
+	end
+end)
 local naechsteSuche, naechsterSchlag = 0, 0
 
 RunService.Heartbeat:Connect(function(dt)
@@ -223,6 +248,8 @@ RunService.Heartbeat:Connect(function(dt)
 		naechsteSuche = jetzt + 0.5
 		suche()
 	end
+	local start = karte and karte:GetAttribute("Welle")
+	blende(rohre, start and math.clamp(1 - (start - workspace:GetServerTimeNow()) / 13, 0.15, 1) or 0, dt)
 	local phase = karte and karte:GetAttribute("Phase")
 	if phase ~= letztePhase then
 		phaseGewechselt(phase)

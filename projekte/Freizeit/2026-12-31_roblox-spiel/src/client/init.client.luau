@@ -33,6 +33,7 @@ shade.BackgroundTransparency = 0.28
 shade.BorderSizePixel = 0
 shade.Visible = false
 shade.Parent = flaeche
+local film = require(script:WaitForChild("Film")).neu(map, me, remote, { screen, flaeche })
 local target = Instance.new("Part")
 target.Name = "Lichtkegel"
 target.Size = Vector3.one * 0.1
@@ -51,6 +52,7 @@ beam.Shadows = true
 beam.Enabled = false
 beam.Parent = target
 local mood = require(script:WaitForChild("Stimmung")).neu(map, me, cfg.Stimmung)
+local bild = require(script:WaitForChild("Gefahrenbild")).neu(map, me, cfg.Gefahren, remote)
 local on = true
 
 -- Im Spind sieht man nur durch die Lüftungsschlitze der Tür
@@ -209,12 +211,12 @@ local function update()
 		leben = me:GetAttribute("Leben") or cfg.Leben,
 		team = table.concat(info, "\n"),
 		kraft = me:GetAttribute("Kraft") or 100,
-		hinweis = hinweis,
+		hinweis = bild.hinweis(hinweis),
 		versteckt = hidden == true,
 		gefangen = caught == true,
 		tempo = me:GetAttribute("Tempo"),
 		hatLampe = me:GetAttribute("Lampe") == true,
-		lampeAn = on,
+		lampeAn = on and (me:GetAttribute("DunkelBis") or 0) <= workspace:GetServerTimeNow(),
 		lauscht = me:GetAttribute("Lauscht") == true,
 	})
 	for _, tag in
@@ -248,6 +250,7 @@ local function update()
 				local c = me.Character
 				allowed = allowed
 					and not v:GetAttribute("Besetzt")
+					and (v:GetAttribute("GesperrtBis") or 0) <= workspace:GetServerTimeNow()
 					and c
 					and c.PrimaryPart
 					and c.PrimaryPart.Position.Z > v.Position.Z + 1.8
@@ -263,6 +266,10 @@ local elapsed = 0
 game:GetService("RunService").RenderStepped:Connect(function(dt)
 	local camera = workspace.CurrentCamera
 	local c = me.Character
+	if film.laeuft() then
+		beam.Enabled = false
+		return
+	end
 	if not camera or not c or not c.PrimaryPart then
 		return
 	end
@@ -277,6 +284,7 @@ game:GetService("RunService").RenderStepped:Connect(function(dt)
 	local ziel = camera.CFrame * CFrame.new(0.7, -0.5, -0.4)
 	target.CFrame = CFrame.new(ziel.Position) * target.CFrame.Rotation:Lerp(ziel.Rotation, 1 - math.exp(-14 * dt))
 	beam.Enabled = on
+		and (me:GetAttribute("DunkelBis") or 0) <= workspace:GetServerTimeNow()
 		and me:GetAttribute("Lampe") == true
 		and not me:GetAttribute("Versteckt")
 		and not me:GetAttribute("Statue")
@@ -294,6 +302,7 @@ game:GetService("RunService").RenderStepped:Connect(function(dt)
 	end
 	local hell = mood.step(zeit, dt, camera, c, monster, powered) * zusatz.schritt(dt, camera, on)
 	beam.Brightness = math.max(0.15, hell) -- nie ganz blind
+	bild.step(camera, beam, target, dt)
 	for v, cf in drops do
 		v.CFrame = cf - Vector3.new(0, 6.7 * (zeit % 1) ^ 2, 0)
 	end

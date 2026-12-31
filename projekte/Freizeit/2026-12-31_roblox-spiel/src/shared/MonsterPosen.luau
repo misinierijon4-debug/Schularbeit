@@ -7,10 +7,20 @@ export type Gelenk = { x: number, y: number, z: number, hoch: number }
 export type Pose = { [string]: Gelenk }
 
 Posen.GELENKE = { "RootJoint", "Neck", "Left Shoulder", "Right Shoulder", "Left Hip", "Right Hip" }
-Posen.ZUSTAENDE = { "Ruhe", "Streife", "Horchen", "Suche", "Jagd", "Fang", "Starren" }
+Posen.ZUSTAENDE = { "Ruhe", "Streife", "Horchen", "Suche", "Jagd", "Fang", "Starren", "Sockel", "Erwachen" }
 
 local BEINLAENGE = 3.6
-local SCHRITT = { Ruhe = 18, Streife = 24, Horchen = 18, Suche = 22, Jagd = 38, Fang = 30, Starren = 38 } -- Grad
+local SCHRITT = {
+	Ruhe = 18,
+	Streife = 24,
+	Horchen = 18,
+	Suche = 22,
+	Jagd = 38,
+	Fang = 30,
+	Starren = 38,
+	Sockel = 18,
+	Erwachen = 18,
+} -- Grad
 
 Posen.FANG_RUMPF = -20
 Posen.FANG_KOPF = 20
@@ -88,6 +98,21 @@ function Posen.berechne(zustand: string, t: number, phase: number, tempo: number
 		rechts.x = -40
 		kopf.x = 10
 		kopf.z = 42 + 26 * zucken(t, 1.7, 0.12, 6)
+	elseif zustand == "Sockel" or zustand == "Erwachen" then
+		-- Vorspann: das Maskottchen steht fröhlich winkend auf dem Sockel, ganz starr.
+		-- Beim Erwachen ist t = 0 der Augenblick, in dem der Kopf herumruckt.
+		local ruck = 0
+		if zustand == "Erwachen" then
+			ruck = math.clamp(t / 0.07, 0, 1)
+			kopf.z = 1.5 * zucken(t + 60, 0.8, 0.1, 2) * math.clamp(1 + t, 0, 1) -- winziges Zittern davor
+		end
+		kopf.x = 4 + 8 * ruck
+		kopf.y = -14 + 30 * ruck
+		kopf.z += -7 + 47 * ruck + 5 * ruck * math.sin(t * 60) * math.exp(-math.max(t, 0) * 7)
+		links.x = 6
+		links.z = -8
+		rechts.x = 12 - 20 * ruck
+		rechts.z = 132 - 34 * ruck
 	elseif zustand == "Suche" then
 		-- gebückt, Kopf schwenkt ruckartig, Arme tasten
 		rumpf.x = -30

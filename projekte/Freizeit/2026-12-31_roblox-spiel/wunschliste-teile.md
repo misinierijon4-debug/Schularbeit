@@ -9,7 +9,7 @@ Alles andere an Paket 1 ist unabhängig davon fertig.
 |---|---|---|
 | `symbole/symbole2.png` (Dose, Lunge, je 256 Pixel) | Bild | `src/client/Anzeige.luau`, `SYMBOLE2` (Form: `rbxassetid://…`) |
 
-Solange `SYMBOLE2` leer ist, steht auf den beiden Knöpfen „Werfen“ und „Luft“ (französisch „Lancer“ und „Souffle“).
+`symbole2.png` ist hochgeladen und in `SYMBOLE2` eingetragen. Fehlt es einmal (leerer Eintrag), steht auf den Knöpfen „Werfen“ und „Luft“ (französisch „Lancer“ und „Souffle“).
 
 ## 3D-Teile
 

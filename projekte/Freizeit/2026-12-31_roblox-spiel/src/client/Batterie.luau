@@ -35,7 +35,7 @@ function M.neu(k)
 				sichtbarBis = jetzt + 2
 			end
 			gemeldet = leuchtet
-			k.remote:FireServer("Licht", leuchtet)
+			k.remote:FireServer("LampeAn", leuchtet)
 		end
 		staerke = Akku.staerke(letzter, cfg)
 		k.strahl.Range = reichweite * (0.5 + 0.5 * staerke)

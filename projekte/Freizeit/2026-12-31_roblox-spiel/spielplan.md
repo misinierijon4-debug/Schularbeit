@@ -4,10 +4,10 @@ Arbeitstitel, 1 bis 4 Spieler, eine Runde dauert etwa 10 bis 15 Minuten.
 
 ## Worum es geht
 
-Ihr wacht nachts in einer verlassenen Schokoladenfabrik auf. Die Tür ist zu, der Strom ist weg.
-Vor Jahren ist hier ein Kind heimlich vom Rundgang weggelaufen und hat aus dem verbotenen
-Kessel Nr. 13 genascht. Seitdem streift etwas aus Schokolade durch die Gänge und sucht
-jemanden zum Spielen.
+Du bist die neue Nachtwache in einer verlassenen Schokoladenfabrik. Kaum bist du drin, fällt das Tor zu.
+Vor Jahren lief hier Kessel Nr. 13 über, und die Schokolade weckte Choco-Alan auf, das Maskottchen der Fabrik.
+Er war nie ein echtes Kind. Er will nicht mehr allein sein und macht jeden, den er fängt, zu Schokolade.
+Die ganze Geschichte und das Drehbuch für den Vorspann stehen in `geschichte.md`.
 
 **Ziel:** vier Aufgaben schaffen und fliehen, bevor alle zu Schokolade geworden sind.
 

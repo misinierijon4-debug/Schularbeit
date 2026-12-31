@@ -51,6 +51,16 @@ local function spiele(touch, sprache)
 	welt.dienste.Players.LocalPlayer = ich
 	local eingabe = welt.dienste.UserInputService
 	eingabe.TouchEnabled, eingabe.MouseEnabled = touch, not touch
+	-- Den Vorspann prüfen film.luau und filmkamera.luau
+	welt.ersetze("src/client/Film", {
+		neu = function()
+			return {
+				laeuft = function()
+					return false
+				end,
+			}
+		end,
+	})
 	welt.lade("src/client/init.client")
 
 	local function laufe(dauer, jeder)
@@ -162,7 +172,7 @@ local function spiele(touch, sprache)
 	ich:SetAttribute("Lampe", true)
 	laufe(1)
 	local strahl = welt.workspace.Lichtkegel.SpotLight
-	local licht = befehle("Licht")
+	local licht = befehle("LampeAn")
 	assert(licht[#licht].wert == true and strahl.Enabled)
 	local voll = strahl.Range
 	laufe(3)

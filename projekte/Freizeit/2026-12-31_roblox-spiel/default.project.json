@@ -2,7 +2,7 @@
   "name": "Nachtschicht",
   "tree": {
     "$className": "DataModel",
-    "ReplicatedStorage": {"Shared":{"$path":"src/shared"}},
+    "ReplicatedStorage": {"Shared":{"$path":"src/shared"},"Kulisse":{"$path":"karte/Intro.rbxm"}},
     "ServerScriptService": {"Server":{"$path":"src/server"}},
     "ServerStorage": {"Monster":{"$className":"Folder","ChocoAlan":{"$path":"karte/Platzhalter.rbxm"}}},
     "StarterPlayer": {"$properties":{"CameraMode":"LockFirstPerson","CharacterUseJumpPower":false,"CharacterJumpHeight":0},"StarterPlayerScripts":{"Client":{"$path":"src/client"}}},
