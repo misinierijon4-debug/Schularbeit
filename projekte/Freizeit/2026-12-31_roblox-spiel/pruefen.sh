@@ -6,4 +6,5 @@ stylua --check src tests
 selene src
 rojo build --output spiel.rbxlx
 lune run tests/positionen
+lune run tests/monsterposen
 lune run tests/spieldatei
