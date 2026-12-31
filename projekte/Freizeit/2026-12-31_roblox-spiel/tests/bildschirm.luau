@@ -61,6 +61,8 @@ local function spiele(touch, sprache)
 			}
 		end,
 	})
+	welt.shared:SetAttribute("Betriebsart", "Spiel")
+	ich:SetAttribute("Angekommen", true)
 	welt.lade("src/client/init.client")
 
 	local function laufe(dauer, jeder)

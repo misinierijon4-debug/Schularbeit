@@ -1,10 +1,10 @@
 -- Schreibt alle sichtbaren Teile aus spiel.rbxlx als Liste für karte/ansicht.py.
--- Start: lune run karte/ausgeben <Ziel.json>
+-- Start: lune run karte/ausgeben <Ziel.json> [Lobby]
 local fs = require("@lune/fs")
 local r = require("@lune/roblox")
 local serde = require("@lune/serde")
 local process = require("@lune/process")
-local map = r.deserializePlace(fs.readFile("spiel.rbxlx")).Workspace.Fabrik
+local map = r.deserializePlace(fs.readFile("spiel.rbxlx")).Workspace[process.args[2] or "Fabrik"]
 local out = {}
 local function rgb(c)
 	return { c.R, c.G, c.B }

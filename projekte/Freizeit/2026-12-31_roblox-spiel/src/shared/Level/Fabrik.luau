@@ -75,7 +75,7 @@ return {
 			Keller = { Farbe = { 236, 208, 176 }, Dunst = 0.56, Kontrast = 0.16 },
 		},
 	},
-	Pause = 16,
+	Pause = 22, -- so lange kann man nach der Runde „Nochmal“ oder „Zur Lobby“ wählen
 	Schritt = 12,
 	Rennen = 21,
 	Schleichen = 7,

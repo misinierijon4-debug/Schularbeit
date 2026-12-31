@@ -3,6 +3,8 @@ local tags = game:GetService("CollectionService")
 local input = game:GetService("UserInputService")
 local shared = game:GetService("ReplicatedStorage")
 local binding = game:GetService("ContextActionService")
+-- Zeigt die Lobby und kehrt erst zurück, wenn dieser Server das Spiel ist
+require(script:WaitForChild("Betriebsart")).start()
 local cfg = require(shared:WaitForChild("Shared"):WaitForChild("Config"))
 local t = require(shared.Shared:WaitForChild("Sprache")).t
 local remote = shared:WaitForChild("Steuerung")
@@ -34,6 +36,7 @@ shade.BorderSizePixel = 0
 shade.Visible = false
 shade.Parent = flaeche
 local film = require(script:WaitForChild("Film")).neu(map, me, remote, { screen, flaeche })
+require(script:WaitForChild("Nachrunde")).neu(map, me, film)
 local target = Instance.new("Part")
 target.Name = "Lichtkegel"
 target.Size = Vector3.one * 0.1

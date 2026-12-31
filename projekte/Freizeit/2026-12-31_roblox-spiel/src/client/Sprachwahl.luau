@@ -1,4 +1,4 @@
--- Fragt bei jedem Spielstart nach der Sprache und übersetzt die Schilder in der Karte.
+-- Fragt beim Betreten der Lobby nach der Sprache (im Spiel nur, wenn keine mitgebracht wurde) und übersetzt die Schilder in der Karte.
 -- Während des Spiels gibt es dafür bewusst keinen Knopf, der Bildschirm soll frei bleiben.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Sprache = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Sprache"))
@@ -50,6 +50,7 @@ function M.fenster(gui, gewaehlt)
 			Font = Enum.Font.GothamBold,
 			TextSize = 22,
 			TextColor3 = CREME,
+			Modal = true, -- gibt am PC die Maus frei
 			ZIndex = 21,
 		})
 		neu("UICorner", "Ecke", k, { CornerRadius = UDim.new(0, 18) })
@@ -81,9 +82,15 @@ function M.neu(gui, me, map)
 			schild(o)
 		end
 	end
+	map.DescendantAdded:Connect(schild)
+	-- Schon in der Lobby gewählt: nicht noch einmal fragen
+	local mitgebracht = me:GetAttribute("Sprache")
+	if mitgebracht == "de" or mitgebracht == "fr" then
+		setze(mitgebracht)
+		return
+	end
 	-- Bis zur Wahl gilt die Sprache des Handys
 	setze(string.sub(me.LocaleId, 1, 2) == "fr" and "fr" or "de")
-	map.DescendantAdded:Connect(schild)
 	M.fenster(gui, function(sprache)
 		setze(sprache)
 		remote:FireServer(sprache)
