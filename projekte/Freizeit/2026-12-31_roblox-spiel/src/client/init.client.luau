@@ -220,8 +220,16 @@ local function update()
 	if not playing then
 		hinweis = t("Neue Runde in Kürze")
 	elseif caught then
-		hinweis = map:GetAttribute("Solo") and t("Zu Schokolade geworden")
-			or t("Zu Schokolade geworden. Ein Freund kann dich retten.")
+		-- Leben zählt das jetzige mit: Beim letzten kommt man nicht mehr von selbst frei
+		local freiUm = me:GetAttribute("FreiUm")
+		local warten = freiUm and math.max(1, math.ceil(freiUm - workspace:GetServerTimeNow()))
+		if map:GetAttribute("Solo") then
+			hinweis = t("Zu Schokolade geworden")
+		elseif warten then
+			hinweis = t(`Ein Freund kann dich retten. Sonst kostet es in {warten} s ein Leben.`)
+		else
+			hinweis = t("Zu Schokolade geworden. Ein Freund kann dich retten.")
+		end
 	elseif hidden then
 		hinweis = touch and t("Im Spind. Bleib still.") or t("Im Spind. F zum Verlassen.")
 	elseif gefangene then

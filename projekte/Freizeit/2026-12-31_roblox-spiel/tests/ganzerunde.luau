@@ -242,7 +242,7 @@ assert(
 for _, f in gegangen do
 	f(p)
 end
-assert(cfg.Leben == 2)
+assert(cfg.Leben == 3)
 print(
 	`50 Minuten: {ereignisse} Ereignisse, {zaehler.gelauscht} mal gelauscht, {zaehler.wuerfe} Würfe,`
 		.. ` {zaehler.batterien} Batterien, {zaehler.gefangen} mal gefangen, {zaehler.runden} Runden,`

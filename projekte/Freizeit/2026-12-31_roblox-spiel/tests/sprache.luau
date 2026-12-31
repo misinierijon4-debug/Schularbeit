@@ -46,7 +46,12 @@ for text in string.gmatch(runde, '"Aufgabe", "([^"]+)"') do
 end
 pruefe("Zum Kessel 13 • Treppe hoch und Zutaten einfüllen", "Runde")
 for _, text in
-	{ "wird befreit 40%", "Stell dich 6 Sekunden neben die Statue", "Sucht 3 Sicherungen • Bleibt zusammen" }
+	{
+		"wird befreit 40%",
+		"Ein Freund kann dich retten. Sonst kostet es in 12 s ein Leben.",
+		"Stell dich 3 Sekunden neben die Statue",
+		"Sucht 3 Sicherungen • Bleibt zusammen",
+	}
 do
 	pruefe(text, "Anzeige")
 end

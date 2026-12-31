@@ -115,7 +115,7 @@ function M.neu(gui, touch, druecke, maxLeben)
 		tropfen[i] = symbol(leben, "Tropfen", UDim2.fromOffset(24, 24), KAKAO)
 		tropfen[i].LayoutOrder = i
 	end
-	-- Mit Freunden stehen dort statt der Leben die Mitspieler
+	-- Mit Freunden stehen dort die Mitspieler
 	local team = text(gui, "Team", 13, Enum.Font.GothamMedium, CREME)
 	team.AnchorPoint = Vector2.new(1, 0)
 	team.Position = UDim2.new(1, -14, 0, 10)
@@ -322,7 +322,8 @@ function M.neu(gui, touch, druecke, maxLeben)
 		kopf.TextColor3 = d.alarm and ROT or BERNSTEIN
 		aufgabe.BackgroundColor3 = d.alarm and Color3.fromRGB(70, 12, 6) or Color3.fromRGB(12, 7, 5)
 
-		leben.Visible = d.solo
+		-- Mit Freunden stehen die eigenen Leben unter den Namen
+		leben.Position = UDim2.new(1, -14, 0, d.solo and 14 or 16 + 16 * #string.split(d.team, "\n"))
 		for i, bild in tropfen do
 			bild.ImageColor3 = i <= d.leben and KAKAO or Color3.fromRGB(120, 100, 90)
 			bild.ImageTransparency = i <= d.leben and 0 or 0.65

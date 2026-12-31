@@ -66,9 +66,11 @@ allein und zu viert. Wenn etwas zu leicht oder zu schwer ist: Die Zahlen stehen 
 4. **Dose:** Ein Treffer auf Alan macht ihn benommen. Daneben geworfen lockt sie ihn wie bisher weg.
 5. **Losreißen:** Packt er zu, erscheint 3 Sekunden lang „Losreißen!“. Das geht einmal in jedem Leben. Ein Freund kann
    einen auch mit Dose, Dampf oder Gitter befreien.
-6. **Herz und Pfeil:** Ab 62 Studs klopft das Herz und der Bildrand pulsiert rot. Ab 36 Studs zeigt ein Pfeil in einem Ring,
+6. **Zu zweit gefangen:** Lasst euch beide kurz nacheinander fangen. Es darf nicht vorbei sein. Prüft, ob Alan von der Statue
+   weggeht und ob die Leben unter den Namen stimmen.
+7. **Herz und Pfeil:** Ab 62 Studs klopft das Herz und der Bildrand pulsiert rot. Ab 36 Studs zeigt ein Pfeil in einem Ring,
    woher Alan kommt: oben ist vorn, unten hinten. Prüft das Herz am Handy ohne Kopfhörer, auch während der Jagdmusik.
-7. **Taschenlampe:** Der Lichtkegel ist fast doppelt so breit. Prüft, ob es trotzdem gruselig dunkel bleibt.
+8. **Taschenlampe:** Der Lichtkegel ist fast doppelt so breit. Prüft, ob es trotzdem gruselig dunkel bleibt.
 
 ## Neu in Paket 1 testen
 
@@ -109,9 +111,9 @@ Die Zahlen dazu stehen in `src/shared/Level/Fabrik.luau` unter `Duo` und `Gruppe
 
 1. Geh vom Haupttor geradeaus zum Empfang links. Halte E für eine Lampe. F schaltet sie um. Auf dem Touchscreen kannst du die Hinweise antippen.
 2. Folge den grünen Schildern im Kreis über Stromraum, Umkleide und Fließband zurück zum Empfang. Von der Produktion führen weitere Durchgänge zur Presse und in die Kesselhalle. Nur das Haupttor ist verriegelt. Prüfe, ob du bei ausgeschalteter Lampe noch zurückfindest.
-3. Nach der ersten Lampe bleiben 12 Sekunden bis zur Streife. Eine Sicherung weckt das Monster sofort, sonst spätestens nach 45 Sekunden. Shift schaltet Rennen ein und aus, C schaltet Schleichen um. Renn hinter einem Generator entlang und wechsle dann die Richtung. Prüfe, ob das Monster dich durch die Wand sieht oder am letzten Ort sucht. Es hört auch normales Gehen in der Nähe, nur Schleichen ist lautlos.
+3. Nach der ersten Lampe bleiben 30 Sekunden bis zur Streife. Eine Sicherung weckt das Monster sofort, sonst spätestens nach 75 Sekunden. Danach streift es zuerst 12 Sekunden weit weg vom Eingang. Shift schaltet Rennen ein und aus, C schaltet Schleichen um. Renn hinter einem Generator entlang und wechsle dann die Richtung. Prüfe, ob das Monster dich durch die Wand sieht oder am letzten Ort sucht. Es hört auch normales Gehen in der Nähe, nur Schleichen ist lautlos.
 4. Geh von vorn an einen Spind. E versteckt dich, F bringt dich heraus. Testet zu zweit, ob derselbe Spind für den anderen besetzt bleibt. Wer sich vor Alans Augen versteckt, wird herausgezogen.
-5. Lass dich fangen. Allein hast du zwei Leben. Zu zweit muss der andere sechs Sekunden direkt neben der Schokoladenstatue bleiben. Geh nach zwei Sekunden weg und prüfe, ob der Fortschritt wieder bei null beginnt. Wenn alle gefangen sind, startet die Runde nach höchstens 22 Sekunden neu.
+5. Lass dich fangen. Jeder hat drei Leben, allein und in der Gruppe. Zu zweit muss der andere drei Sekunden direkt neben der Schokoladenstatue bleiben, das kostet kein Leben. Kommt niemand, wirst du nach 18 Sekunden von selbst frei und verlierst eins. Seid ihr alle gefangen, geht es nach 4 Sekunden am Eingang weiter, solange jemand noch Leben hat. Geh beim Helfen nach zwei Sekunden weg und prüfe, ob der Fortschritt wieder bei null beginnt. Wenn alle ohne Leben gefangen sind, startet die Runde nach höchstens 22 Sekunden neu.
 6. Sucht die gelben Sicherungen (allein 3, zu zweit 4, zu dritt 5, zu viert 6). Sie gehören dem ganzen Team. Setzt sie mit je einmal E am Kasten an der Ostwand im Stromraum ein. Prüft, ob Licht und beide Bänder anspringen. Mit der letzten Sicherung erscheinen die Zutaten.
 7. Teilt euch die Suche auf. Kakao liegt im Lager oder in der Packhalle, Milch im Kühlraum oder im Keller, Zucker im Formenraum oder im Labor. Jede Zutat hat fünf mögliche Plätze. Die Anzeige nennt noch fehlende Zutaten. Ein Fang löscht keine Funde.
 8. Geht durch die Produktion in die Kesselhalle. Nehmt eine der beiden Treppen und füllt auf dem Steg die Zutaten mit E ein. Testet auch den Rückweg über die andere Treppe. Prüft, ob das Monster auf die Treppe kommt.

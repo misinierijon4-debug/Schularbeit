@@ -72,6 +72,7 @@ local solo = false
 local imTresor -- diese Zutat gibt es nur im Tresor
 local kammerfund -- die Sicherung hinter dem Rolltor
 local energy, statues, rescue, spawnAt = {}, {}, {}, {}
+local seit, alleSeit = {}, nil -- seit wann ist jemand eine Statue, und seit wann sind es alle
 -- So viele Sicherungen braucht diese Runde. Hängt von der Zahl der Spieler ab
 local function ziel()
 	return state.config.Ziel
@@ -182,10 +183,14 @@ local function restore(p)
 			c.PrimaryPart.Anchored = false
 		end
 	end
-	statues[p], rescue[p] = nil, nil
+	if statues[p] then
+		energy[p] = cfg.Ausdauer
+	end
+	statues[p], rescue[p], seit[p] = nil, nil, nil
+	p:SetAttribute("FreiUm", nil)
 	p:SetAttribute("Statue", false)
 	p:SetAttribute("Rettung", 0)
-	p:SetAttribute("Schutz", workspace:GetServerTimeNow() + 4)
+	p:SetAttribute("Schutz", workspace:GetServerTimeNow() + cfg.Freischutz)
 end
 local function place(p)
 	local c = p.Character
@@ -308,28 +313,51 @@ local function power()
 		legeZutat(name, locations[math.random(#locations)].CFrame)
 	end
 end
+-- Verloren ist erst, wenn alle Statuen sind und niemand mehr ein Leben übrig hat
 local function checkLoss()
 	if not running() then
 		return
 	end
 	for _, p in players:GetPlayers() do
-		if not p:GetAttribute("Statue") or (solo and p:GetAttribute("Leben") > 0) then
+		if not p:GetAttribute("Statue") or p:GetAttribute("Leben") > 1 then
 			return
 		end
 	end
+	for _, p in players:GetPlayers() do
+		p:SetAttribute("Leben", 0)
+	end
 	finish("Verloren")
 end
--- Allein gibt es niemanden, der hilft: Es kostet ein Leben, dann geht es am Eingang weiter
-local function alleinWeiter(p, lives)
-	p:SetAttribute("Leben", lives)
-	local id = round
-	if lives > 0 then
-		task.delay(3, function()
-			if round == id and p.Parent and running() and statues[p] then
-				restore(p)
+-- Statuen kommen von selbst wieder frei, das kostet ein Leben. Rettet einen ein Freund, kostet es keins.
+-- Sind alle gefangen, geht es schon nach wenigen Sekunden am Eingang weiter
+local function tickStatuen()
+	local jetzt, alle = os.clock(), true
+	for _, p in players:GetPlayers() do
+		alle = alle and statues[p] ~= nil
+	end
+	alleSeit = alle and (alleSeit or jetzt) or nil
+	for _, p in players:GetPlayers() do
+		if not statues[p] then
+			continue
+		end
+		local um = p:GetAttribute("Leben") > 1 and seit[p] + cfg.Selbstfrei or nil
+		if um and alle then
+			um = math.min(um, alleSeit + cfg.AlleStatuen)
+		end
+		-- Dauert es länger, weil gerade ein Freund hilft, nimmt ihm das nichts weg
+		if um and jetzt >= um and not rescue[p] then
+			p:SetAttribute("Leben", p:GetAttribute("Leben") - 1)
+			restore(p)
+			if alle then
 				place(p)
 			end
-		end)
+		else
+			local frei = um and workspace:GetServerTimeNow() + um - jetzt
+			local alt = p:GetAttribute("FreiUm")
+			if not frei or not alt or math.abs(frei - alt) > 0.3 then
+				p:SetAttribute("FreiUm", frei)
+			end
+		end
 	end
 end
 local function sockel()
@@ -366,7 +394,7 @@ local function weniger()
 		map:SetAttribute("Solo", true)
 		local p = liste[1]
 		if statues[p] then
-			alleinWeiter(p, math.max(1, p:GetAttribute("Leben") - 1))
+			p:SetAttribute("Leben", math.max(2, p:GetAttribute("Leben"))) -- niemand kann mehr helfen
 		end
 	end
 	publish()
@@ -414,8 +442,11 @@ function catch(p, cause, sofort)
 	p:SetAttribute("Grund", cause or "Sicht")
 	p:SetAttribute("TippBis", workspace:GetServerTimeNow() + cfg.Gefahren.Tippdauer)
 	p:SetAttribute("Statue", true)
-	if solo then
-		alleinWeiter(p, p:GetAttribute("Leben") - 1)
+	seit[p] = seit[p] or os.clock()
+	-- Alan geht erst einmal weg, damit Freunde helfen können
+	local alan = beast and beast.PrimaryPart
+	if alan and (alan.Position - c.PrimaryPart.Position).Magnitude < 40 then
+		monster.geh(c.PrimaryPart.Position, cfg.Abzug)
 	end
 	checkLoss()
 end
@@ -445,6 +476,8 @@ local function wake()
 	flow.aktion(state, "Wecken")
 	publish()
 	spawnMonster()
+	-- Er streift zuerst weit weg vom Eingang
+	monster.geh(tagged("SpielerStart")[1].Position, cfg.Anlauf)
 end
 local function reset(p)
 	for _, a in { "GeistPause", "DunkelBis", "TippBis", "Grund" } do
@@ -571,10 +604,6 @@ local function join(p)
 		if p:GetAttribute("Statue") then
 			statues[p] = nil
 			p:SetAttribute("Statue", false)
-			local lives = p:GetAttribute("Leben")
-			if solo then
-				p:SetAttribute("Leben", lives + 1)
-			end
 			catch(p, nil, true)
 		end
 	end
@@ -755,7 +784,7 @@ function M.start()
 		end
 		zusatz.weg(p)
 		hide.exit(p)
-		statues[p], rescue[p], spawnAt[p], energy[p] = nil, nil, nil, nil
+		statues[p], rescue[p], spawnAt[p], energy[p], seit[p] = nil, nil, nil, nil, nil
 		draussen[p] = nil
 		task.defer(function()
 			weniger()
@@ -785,6 +814,7 @@ function M.start()
 			if not running() then
 				break
 			end
+			tickStatuen()
 			for _, p in players:GetPlayers() do
 				-- Der Spind schmilzt nicht weiter, solange Alan davor lauscht
 				hide.tick(p, dt, map:GetAttribute("Welle") ~= nil or p:GetAttribute("Lauscht") == true)

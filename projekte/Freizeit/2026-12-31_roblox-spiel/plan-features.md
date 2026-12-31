@@ -10,7 +10,8 @@ zwei Sekunden Vorsprung, Alan langsamer, sieht und hört weniger weit, sieben Se
 
 Rückmeldung nach dem zweiten Test am Handy: Alan ist immer noch viel zu schwer. Daraufhin gebaut: schneller und länger
 rennen mit wippendem Bild, Alan deutlich langsamer, Fallgitter an allen 19 Innentüren, 14 Dampfventile, Treffer mit der Dose,
-einmal Losreißen pro Leben, Herzklopfen am Handy hörbar, Warnring mit Pfeil und eine breitere Taschenlampe. Alles wartet
+einmal Losreißen pro Leben, Herzklopfen am Handy hörbar, Warnring mit Pfeil und eine breitere Taschenlampe. Zu zweit waren beide sehr schnell tot, deshalb hat jetzt jeder drei Leben,
+Statuen werden von selbst frei, und Alan geht nach einem Fang weg. Alles wartet
 auf den Test am Handy (siehe „Alan entkommen testen“ in `README.md`).
 
 ## Schon eingebaut: Alans neues Gehirn

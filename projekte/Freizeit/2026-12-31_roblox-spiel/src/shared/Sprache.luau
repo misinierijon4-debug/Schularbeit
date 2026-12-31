@@ -90,6 +90,7 @@ local FR = {
 	-- Hinweise
 	["Neue Runde in Kürze"] = "Nouvelle partie dans un instant",
 	["Zu Schokolade geworden"] = "Changé en chocolat",
+	["Ein Freund kann dich retten. Sonst kostet es in # s ein Leben."] = "Un ami peut te sauver. Sinon, dans # s, tu perds une vie.",
 	["Zu Schokolade geworden. Ein Freund kann dich retten."] = "Changé en chocolat. Un ami peut te sauver.",
 	["Im Spind. Bleib still."] = "Dans le casier. Ne bouge pas.",
 	["Im Spind. F zum Verlassen."] = "Dans le casier. F pour sortir.",

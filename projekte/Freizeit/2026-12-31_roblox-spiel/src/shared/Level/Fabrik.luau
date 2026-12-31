@@ -66,8 +66,8 @@ return {
 		Spinde = { 2, 2, 2, 3 }, -- an so vielen Spinden lauscht er dabei
 		Rohrpause = { 1, 1, 0.9, 0.8 }, -- so viel kürzer ist die Pause zwischen zwei Sprüngen
 	},
-	Ruhe = 45, -- spätestens dann wacht das Monster auf
-	Weckzeit = 12, -- Sekunden nach der ersten Taschenlampe
+	Ruhe = 75, -- spätestens dann wacht das Monster auf
+	Weckzeit = 30, -- Sekunden nach der ersten Taschenlampe
 	Ausdauer = 12, -- Sekunden Rennen am Stück, auf der Flucht doppelt so lange
 	Erholung = 1.2, -- so viele Sekunden Kraft kommen je Sekunde zurück
 	Weiterrennen = 0.3, -- außer Atem: Ab diesem Anteil rennt man von selbst weiter
@@ -111,7 +111,13 @@ return {
 	Naehe = 0.35, -- wie oft er dort streift, wo die Spieler sind (1 = immer)
 	Anschleichen = 9, -- Tempo beim Starren, sobald man wegsieht
 	Rohrpause = 80, -- Sekunden zwischen zwei Sprüngen durch die Rohre
-	Leben = 2,
+	Leben = 3,
+	Selbstfrei = 18, -- nach so vielen Sekunden wird eine Statue von selbst frei, das kostet ein Leben
+	AlleStatuen = 4, -- sind alle Statuen, geht es schon so bald weiter
+	Freischutz = 6, -- so lange kann Alan einen nach dem Befreien nicht sehen
+	Abzug = 10, -- so lange geht Alan nach einem Fang weg und beachtet niemanden
+	Anlauf = 12, -- dasselbe gleich nach dem Aufwachen
+	Abstand = 45, -- so weit geht er dabei mindestens weg
 	-- Taschenlampe: ein heller Kegel mit Schatten, dazu breites schwaches Streulicht ohne Schatten.
 	-- Roblox-Lichter reichen höchstens 60 Studs
 	Taschenlampe = {
@@ -230,7 +236,7 @@ return {
 		},
 		TafelWeite = 24, -- so nah muss man an der Tafel stehen, um die Bilder zu sehen
 	},
-	Rettung = 6,
+	Rettung = 3,
 	Start = "Nimm eine Taschenlampe am Empfang",
 	Suche = "Sicherungen finden",
 	Kammer = "Die letzte liegt hinter dem Rolltor im Treppenhaus",

@@ -310,7 +310,9 @@ do
 	assert(p:GetAttribute("Tempo") == "Rennen" and p.Character.Humanoid.WalkSpeed == cfg.Rennen)
 	assert(p:GetAttribute("Leben") == leben and not p:GetAttribute("Statue"))
 	s.fange(p, "Sicht")
-	assert(p:GetAttribute("Statue") and not p:GetAttribute("Griff") and p:GetAttribute("Leben") == leben - 1)
+	assert(p:GetAttribute("Statue") and not p:GetAttribute("Griff"))
+	s.laufe(cfg.AlleStatuen + 0.5)
+	assert(not p:GetAttribute("Statue") and p:GetAttribute("Leben") == leben - 1)
 end
 -- Zu jedem Zeitpunkt gehen alle bis auf einen, der gerade frei oder eine Statue ist
 for n = 2, 4 do
@@ -339,7 +341,7 @@ for n = 2, 4 do
 				local wo = `{n} Spieler, {gefunden} gefunden, {eingesetzt} eingesetzt, Statue {statue}`
 				assert(s.karte:GetAttribute("Solo") and s.phase() ~= "Verloren", wo)
 				if statue then
-					s.laufe(4)
+					s.laufe(cfg.AlleStatuen + 1)
 					assert(not rest:GetAttribute("Statue") and rest:GetAttribute("Leben") == cfg.Leben - 1, wo)
 				end
 				gewinne(s, wo)
@@ -348,13 +350,118 @@ for n = 2, 4 do
 		end
 	end
 end
--- Einer geht, zwei bleiben: Es bleibt ein Spiel zu zweit, und zwei Statuen verlieren weiterhin
-local s = neuesSpiel(3)
-s.gehe(s.leute[3])
-assert(not s.karte:GetAttribute("Solo") and s.sichtbar() == G.Sicherungen[2])
-for i, p in s.leute do
-	p.Character.PrimaryPart.CFrame = r.CFrame.new(60 * i, 3, -120)
-	s.fange(p, "Welle")
+-- Einer geht, zwei bleiben: Es bleibt ein Spiel zu zweit
+do
+	local s = neuesSpiel(3)
+	s.gehe(s.leute[3])
+	assert(not s.karte:GetAttribute("Solo") and s.sichtbar() == G.Sicherungen[2])
 end
-assert(s.phase() == "Verloren")
+-- Alle weit auseinander stellen und fangen
+local function fangeAlle(s)
+	for i, p in s.leute do
+		if not p:GetAttribute("Statue") then
+			p.Character.PrimaryPart.CFrame = r.CFrame.new(60 * i, 3, -120)
+			s.fange(p, "Welle")
+			assert(p:GetAttribute("Statue"))
+		end
+	end
+end
+assert(cfg.Leben >= 3 and cfg.Rettung <= 3 and cfg.Selbstfrei >= 15 and cfg.Selbstfrei <= 20)
+for n = 1, 4 do
+	-- Alle zugleich gefangen heißt nicht verloren, solange jemand noch ein Leben hat
+	local s = neuesSpiel(n)
+	for runde = 1, cfg.Leben - 1 do
+		fangeAlle(s)
+		assert(s.phase() ~= "Verloren", `{n} Spieler: nach {runde} Fängen schon verloren`)
+		s.laufe(cfg.AlleStatuen - 1)
+		assert(s.leute[1]:GetAttribute("Statue"))
+		s.laufe(1.5)
+		for _, p in s.leute do
+			assert(not p:GetAttribute("Statue") and p:GetAttribute("Leben") == cfg.Leben - runde)
+			assert(p.Character.PrimaryPart.Position.Z == 20, "Nach dem Neuanfang stehen alle am Eingang")
+			assert(not p.Character.PrimaryPart.Anchored)
+		end
+	end
+	fangeAlle(s)
+	assert(s.phase() == "Verloren", `{n} Spieler: ohne Leben ist Schluss`)
+end
+-- Ohne Hilfe kommt man nach einer Weile frei und verliert ein Leben. Hilft ein Freund, kostet es keins
+do
+	local s = neuesSpiel(2)
+	local a, b = s.leute[1], s.leute[2]
+	local function stelle(p, x)
+		p.Character.PrimaryPart.CFrame = r.CFrame.new(x, 3, -120)
+	end
+	stelle(a, 0)
+	stelle(b, 100)
+	s.fange(a, "Welle")
+	s.laufe(1)
+	local rest = a:GetAttribute("FreiUm") - s.welt.zeit
+	assert(rest > cfg.Selbstfrei - 2 and rest < cfg.Selbstfrei, "Der Bildschirm zeigt die falsche Zeit")
+	s.laufe(cfg.Selbstfrei - 2)
+	assert(a:GetAttribute("Statue"))
+	s.laufe(1.5)
+	assert(not a:GetAttribute("Statue") and a:GetAttribute("Leben") == cfg.Leben - 1 and not a:GetAttribute("FreiUm"))
+	assert(a.Character.PrimaryPart.Position.X == 0, "Allein befreit bleibt man, wo man ist")
+	s.fange(a, "Welle")
+	s.laufe(2)
+	stelle(b, 4)
+	s.laufe(cfg.Rettung + 0.5)
+	assert(not a:GetAttribute("Statue") and a:GetAttribute("Leben") == cfg.Leben - 1, "Helfen kostet kein Leben")
+	-- Beim letzten Leben hilft nur noch der Freund
+	a:SetAttribute("Leben", 1)
+	stelle(b, 100)
+	s.fange(a, "Welle")
+	s.laufe(cfg.Selbstfrei * 2)
+	assert(a:GetAttribute("Statue") and not a:GetAttribute("FreiUm") and s.phase() ~= "Verloren")
+	-- Der Freund wird auch gefangen, hat aber noch Leben: Es geht weiter, und er kann den anderen holen
+	s.fange(b, "Welle")
+	s.laufe(cfg.AlleStatuen + 0.5)
+	assert(not b:GetAttribute("Statue") and a:GetAttribute("Statue") and s.phase() ~= "Verloren")
+	stelle(b, 4)
+	s.laufe(cfg.Rettung + 0.5)
+	assert(not a:GetAttribute("Statue") and a:GetAttribute("Leben") == 1)
+	-- Geht der Letzte mit Leben, während der andere eine Statue ist, spielt der allein weiter
+	s.fange(a, "Welle")
+	s.gehe(b)
+	s.laufe(cfg.AlleStatuen + 0.5)
+	assert(not a:GetAttribute("Statue") and s.phase() ~= "Verloren")
+end
+-- Nach einem Fang geht der echte Alan weg, auch in der Flucht, und lässt den Nächsten in Ruhe
+for _, phase in { "Strom", "Schluessel", "Flucht", "Tor" } do
+	local welt = require("./attrappe").neu()
+	welt.alanVorlage()
+	local punkte = {}
+	for i = -3, 3 do
+		table.insert(punkte, welt.neu("Part", { CFrame = r.CFrame.new(i * 25, 3, 0) }))
+	end
+	local monster = welt.lade("src/server/Monster")
+	monster.anpassen(2)
+	local a, b = welt.spieler("A", 0, -8), welt.spieler("B", 5, -10)
+	local gefangen = {}
+	local alan = monster.start(punkte[4], punkte, function()
+		return true
+	end, function(p)
+		table.insert(gefangen, p)
+		p:SetAttribute("Statue", true)
+		monster.geh(p.Character.PrimaryPart.Position, cfg.Abzug)
+	end, function() end, function()
+		return phase
+	end, V(0, 0, 0))
+	assert(
+		welt.laufe(30, function()
+			return #gefangen == 1
+		end),
+		phase .. ": Er fängt gar nicht mehr"
+	)
+	local ort = gefangen[1].Character.PrimaryPart.Position
+	local weiteste = 0
+	welt.laufe(cfg.Abzug - 0.3, function()
+		weiteste = math.max(weiteste, (alan.PrimaryPart.Position - ort).Magnitude)
+		return false
+	end)
+	assert(weiteste > 35, `{phase}: Er bleibt bei der Statue stehen ({weiteste})`)
+	assert(#gefangen == 1, phase .. ": Er greift gleich den Nächsten")
+	assert(a and b)
+end
 print(`1 bis 4 Spieler: {runden} ganze Runden gewonnen, egal wer wann geht.`)

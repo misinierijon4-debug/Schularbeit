@@ -12,6 +12,7 @@ local laut -- Ort des letzten lauten Geräuschs aus der Runde
 local lauscht, sprungfrei = 0, 0 -- Zeiten, gesetzt vom Regisseur
 local betaeubt, haltung = 0, "Horchen" -- bis dahin steht er still und fängt niemanden, und so sieht er dabei aus
 local zaehBis = 0 -- gleich nach dem Aufwachen haut ihn nichts wieder um, sonst stünde er ewig da
+local abzug -- nach einem Fang: { ort, bis }
 local tore, wegwechsel = {}, 0 -- Fallgitter, die ihn aufhalten (Flucht.luau)
 -- Als Funktion, damit Tests eigene Spieler einsetzen können
 function M.spieler()
@@ -41,6 +42,10 @@ end
 -- Er hält jemanden fest
 function M.halte(bis)
 	betaeubt, haltung = bis, "Fang"
+end
+-- Er hat genug: So viele Sekunden geht er weg von diesem Ort und beachtet niemanden
+function M.geh(ort, dauer)
+	abzug = { ort = ort, bis = os.clock() + dauer }
 end
 -- Etwas hat ihn getroffen. sicher: wirkt immer, auch wenn er gerade erst aufgewacht ist.
 -- Liefert false, wenn es ihm nichts ausmacht
@@ -171,7 +176,8 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 		local horcht = nil -- wer gerade im Spind vor ihm die Luft anhalten muss
 		local fern, naechsterSprung = nil, os.clock() + werte.Rohrpause
 		laut = nil
-		lauscht, sprungfrei, betaeubt, zaehBis = 0, 0, 0, 0
+		lauscht, sprungfrei, betaeubt, zaehBis, abzug = 0, 0, 0, 0, nil
+		local gegangen = nil -- der Abzug, für den schon ein Ziel gewählt ist
 		local wechsel = wegwechsel
 		-- Alle Schritte gehen hier durch: Vor einem Gitter bleibt er stehen, statt hindurchzulaufen
 		local function geh(ziel)
@@ -267,6 +273,15 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 						nearest, dist = p, d
 					end
 				end
+			end
+			local geht = abzug and now < abzug.bis and abzug or nil
+			if geht then
+				nearest, spind, target, noise, laut = nil, nil, nil, nil, nil
+				starrt, last, untilTime = nil, nil, 0
+				lauscht, sprungfrei = 0, math.max(sprungfrei, geht.bis)
+				table.clear(found)
+				table.clear(seen)
+				table.clear(entdeckt)
 			end
 			local state
 			local angesehen, steht = false, false
@@ -408,7 +423,20 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 						fern, goal, previous = nil, nil, nil
 					end
 				end
-				if last or not goal or (goal - origin).Magnitude < 3 or now > patrolUntil then
+				if geht and (gegangen ~= geht or (goal - origin).Magnitude < 3) then
+					local weit = {}
+					for _, node in nodes do
+						if (node.Position - geht.ort).Magnitude > cfg.Abstand then
+							table.insert(weit, node)
+						end
+					end
+					table.sort(weit, function(a, b)
+						return (a.Position - origin).Magnitude < (b.Position - origin).Magnitude
+					end)
+					gegangen = geht
+					goal = #weit > 0 and weit[math.random(math.min(4, #weit))].Position or origin
+					patrolUntil = geht.bis
+				elseif last or not goal or (goal - origin).Magnitude < 3 or now > patrolUntil then
 					local pool = guarding and #guard > 0 and guard or nodes
 					-- Meistens streift er dort herum, wo ihr gerade seid
 					if not guarding and math.random() < cfg.Naehe then
