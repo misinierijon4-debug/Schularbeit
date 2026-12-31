@@ -46,7 +46,7 @@ Jeder Raum hat damit mindestens zwei Ausgänge. Einrichtung darf keinen Weg vers
 - Farben: Dunkelbraun, schmutziges Beige, Rostrot. Warmes Licht nur an wichtigen Stellen.
 - Schokolade läuft aus Rohren und Wänden, dazu Pfützen und kleine Handabdrücke.
 - Sparsam Blutspuren (Schleifspuren, Handabdrücke), je Raum höchstens eine auffällige Stelle. Tag
-  `Blut` setzen, damit „Weniger Grusel“ sie ausblenden kann.
+  `Blut` setzen.
 - `Lighting`: Nacht, fast kein Umgebungslicht, `Atmosphere` mit Dunst. Vor dem Strom leuchten nur
   Notausgangsschilder, danach flackern einzelne Lampen.
 - Höchstens etwa 5000 Teile, damit es auf dem Handy läuft. Alles Feste ist `Anchored`.
@@ -97,7 +97,7 @@ Bis sie fertig ist, einen schlichten Platzhalter mit gleichem Namen und Aufbau v
 1. **Testversion:** Eingang, Stromraum, Umkleide, Fließband. Übrige Türen verschlossen. Taschenlampe,
    3 Sicherungen, Verstecke, Monster jagt und fängt. Danach dem Nutzer zum Testen geben.
 2. **Ganze Karte:** Kesselhalle, Lager, Kühlraum, Formenraum mit allen Aufgaben und der Flucht.
-3. **Stimmung:** Licht, Nebel, Schreckmomente, Einstellung „Weniger Grusel“.
+3. **Stimmung:** Licht, Nebel, Schreckmomente.
 4. **Feinschliff:** Deutsch und Französisch, Handysteuerung, Schwierigkeit.
 
 ## Fertig ist ein Schritt, wenn

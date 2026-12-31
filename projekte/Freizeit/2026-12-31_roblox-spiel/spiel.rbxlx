@@ -3,24 +3,38 @@
     <Properties>
       <string name="Name">Lighting</string>
       <Color3 name="Ambient">
-        <R>0.072</R>
-        <G>0.062</G>
-        <B>0.06</B>
+        <R>0.018</R>
+        <G>0.015</G>
+        <B>0.016</B>
       </Color3>
-      <float name="Brightness">0.3</float>
+      <float name="Brightness">0</float>
       <float name="ClockTime">0.4</float>
+      <float name="EnvironmentDiffuseScale">0</float>
+      <float name="EnvironmentSpecularScale">0.2</float>
       <bool name="GlobalShadows">true</bool>
       <Color3 name="OutdoorAmbient">
-        <R>0.04</R>
-        <G>0.045</G>
-        <B>0.06</B>
+        <R>0.012</R>
+        <G>0.013</G>
+        <B>0.02</B>
       </Color3>
+      <token name="Technology">4</token>
     </Properties>
     <Item class="Atmosphere" referent="1">
       <Properties>
         <string name="Name">Dunst</string>
+        <Color3 name="Color">
+          <R>0.03</R>
+          <G>0.026</G>
+          <B>0.026</B>
+        </Color3>
+        <Color3 name="Decay">
+          <R>0.02</R>
+          <G>0.016</G>
+          <B>0.016</B>
+        </Color3>
         <float name="Density">0.42</float>
-        <float name="Haze">2</float>
+        <float name="Glare">0</float>
+        <float name="Haze">1.2</float>
       </Properties>
     </Item>
   </Item>
@@ -50,9 +64,14 @@
 	Karte = "Fabrik",
 	Monster = "ChocoAlan",
 	Ziel = 3,
-	Ruhe = 120,
+	Ruhe = 45, -- spätestens dann wacht das Monster auf
+	Weckzeit = 6, -- Sekunden nach der ersten Taschenlampe
+	Ausdauer = 4,
+	Erholung = 0.4,
+	Lampen = 0.35, -- Anteil, der nach dem Strom noch leuchtet
 	Stimmung = {
 		Abstand = 60,
+		Lampe = 0.7, -- Helligkeit einer Deckenlampe
 		Licht = {
 			Normal = { Farbe = { 237, 233, 224 }, Dunst = 0.37, Kontrast = 0.12 },
 			Band = { Farbe = { 241, 222, 198 }, Dunst = 0.43, Kontrast = 0.14 },
@@ -64,12 +83,13 @@
 	Schritt = 12,
 	Rennen = 21,
 	Schleichen = 7,
-	Streife = 8,
-	Jagd = 17,
-	Reichweite = 45,
-	Hoeren = 31,
-	Leben = 3,
-	Rettung = 4,
+	Reichweite = 60,
+	Hoeren = 45, -- Rennen
+	HoerenGehen = 16, -- normales Gehen, Schleichen ist lautlos
+	Gedaechtnis = 8, -- so lange sucht es weiter
+	Greifen = 5,
+	Leben = 2,
+	Rettung = 6,
 	Start = "Nimm eine Taschenlampe am Empfang",
 	Suche = "Sicherungen finden",
 	Auftrag = "Zum Kasten an der Ostwand im Stromraum",
@@ -77,7 +97,7 @@
 	Zutaten = { "Kakao", "Milch", "Zucker" },
 	Orte = { Kakao = "Lager", Milch = "Kühlraum", Zucker = "Formenraum" },
 	Farben = { Kakao = { 150, 80, 40 }, Milch = { 174, 222, 255 }, Zucker = { 255, 238, 170 } },
-	Kuehlzeit = 12,
+	Kuehlzeit = 25,
 	Ziele = {
 		Kuehlen = "Guss kühlt ab • Zur Presse im Formenraum",
 		Schluessel = "Goldenen Schlüssel an der Presse nehmen",
@@ -85,14 +105,14 @@
 		Tor = "Durchs offene Tor auf den Vorplatz!",
 	},
 	Tempo = {
-		Strom = { 8, 16 },
-		Rezept = { 10, 17 },
-		Kuehlen = { 12, 18 },
-		Schluessel = { 12, 18 },
-		Flucht = { 14, 19 },
+		Strom = { 10, 17 },
+		Rezept = { 12, 18.5 },
+		Kuehlen = { 13, 19 },
+		Schluessel = { 13, 19.5 },
+		Flucht = { 16, 20 },
 		Tor = {
-			14,
-			19,
+			16,
+			20.5,
 		},
 	},
 	Verloren = "Alle sind zu Schokolade geworden.",
@@ -115,8 +135,11 @@ export type Pose = { [string]: Gelenk }
 Posen.GELENKE = { "RootJoint", "Neck", "Left Shoulder", "Right Shoulder", "Left Hip", "Right Hip" }
 Posen.ZUSTAENDE = { "Ruhe", "Streife", "Horchen", "Suche", "Jagd", "Fang" }
 
-local BEINLAENGE = 2
-local SCHRITT = { Ruhe = 18, Streife = 24, Horchen = 18, Suche = 22, Jagd = 42, Fang = 30 } -- Grad
+local BEINLAENGE = 3.6
+local SCHRITT = { Ruhe = 18, Streife = 24, Horchen = 18, Suche = 22, Jagd = 38, Fang = 30 } -- Grad
+
+Posen.FANG_RUMPF = -20
+Posen.FANG_KOPF = 20
 
 local function zufall(n: number): number
 	local s = math.sin(n * 127.1 + 11.7) * 43758.5453
@@ -167,53 +190,56 @@ function Posen.berechne(zustand: string, t: number, phase: number, tempo: number
 
 	if zustand == "Jagd" then
 		-- vorgebeugt, beide Arme greifen nach vorn, der Kopf bebt
-		rumpf.x = -16 * laufen - 4
+		rumpf.x = -26 * laufen - 8
 		rumpf.z = 5 * welle * laufen
 		rumpf.y = 6 * welle * laufen
-		links.x = 88 + 13 * math.sin(phase * 2 + 1)
+		links.x = 112 + 13 * math.sin(phase * 2 + 1)
 		links.z = 6
-		rechts.x = 26 + 13 * math.sin(phase * 2)
-		kopf.x = 18 + 4 * math.sin(t * 31)
-		kopf.z = 7 * math.sin(t * 23) + 10 * zucken(t, 0.9, 0.16, 3)
+		rechts.x = 52 + 13 * math.sin(phase * 2)
+		kopf.x = 32 + 5 * math.sin(t * 31)
+		kopf.z = 9 * math.sin(t * 23) + 22 * zucken(t, 0.9, 0.16, 3)
 		kopf.y = 5 * math.sin(t * 19)
 	elseif zustand == "Horchen" then
 		-- erstarrt; nur der Kopf ruckt und legt sich schief
-		rumpf.x = -5
-		links.x = 12
-		rechts.x = -22
+		rumpf.x = -14
+		links.x = 20
+		rechts.x = -12
 		kopf.y = 48 * blick(t, 1.1, 5)
-		kopf.z = 16 * blick(t, 1.1, 9)
-		kopf.x = 5
+		kopf.z = 34 * blick(t, 1.1, 9)
+		kopf.x = 14
 	elseif zustand == "Suche" then
 		-- gebückt, Kopf schwenkt ruckartig, Arme tasten
-		rumpf.x = -13
+		rumpf.x = -30
 		rumpf.y = 14 * math.sin(t * 0.9)
 		kopf.y = 58 * blick(t, 0.65, 2)
-		kopf.x = 14 + 7 * math.sin(t * 2.3)
+		kopf.x = 26 + 7 * math.sin(t * 2.3)
 		kopf.z = 18 * zucken(t, 1.6, 0.2, 7)
-		links.x = 42 + 16 * math.sin(t * 2.1)
+		links.x = 58 + 16 * math.sin(t * 2.1)
 		links.y = 12 * math.sin(t * 1.4)
-		rechts.x = -4 + 16 * math.sin(t * 2.1 + 2)
+		rechts.x = 12 + 16 * math.sin(t * 2.1 + 2)
 		rechts.y = 12 * math.sin(t * 1.4 + 1)
 	elseif zustand == "Fang" then
 		-- Sprung ins Gesicht: Arme hoch, alles zittert
-		rumpf.x = -20
+		rumpf.x = Posen.FANG_RUMPF
 		links.x = 118 + 7 * math.sin(t * 47)
 		links.z = -14
 		rechts.x = 48 + 7 * math.sin(t * 43)
 		rechts.z = 14
-		kopf.x = 20 + 6 * math.sin(t * 53)
-		kopf.z = 15 * math.sin(t * 37)
+		kopf.x = Posen.FANG_KOPF + 5 * math.sin(t * 53)
+		kopf.z = 9 * math.sin(t * 37)
 	else
 		-- Ruhe und Streife: schlurft, wankt, Arme baumeln, ab und zu ein Zucken
-		rumpf.x = -5 * laufen + 1.2 * atmen
+		rumpf.x = -20 - 4 * laufen + 1.5 * atmen
 		rumpf.z = 6 * welle * laufen
-		links.x = -14 * welle * laufen + 2 * atmen
-		rechts.x = -46 + 10 * welle * laufen + 2 * atmen
-		kopf.x = 4 + 2 * atmen
+		links.x = 22 - 10 * welle * laufen + 2 * atmen
+		rechts.x = -24 + 8 * welle * laufen + 2 * atmen
+		kopf.x = 20 + 2 * atmen
 		kopf.y = 14 * math.sin(t * 0.6) + 28 * zucken(t, 3.1, 0.22, 1)
-		kopf.z = -5 * welle * laufen + 24 * zucken(t, 2.3, 0.18, 4)
+		kopf.z = 14 - 5 * welle * laufen + 26 * zucken(t, 2.3, 0.18, 4)
 	end
+	-- Beine hängen am Rumpf: Neigung ausgleichen, damit die Füße unter dem Körper bleiben
+	p["Left Hip"].x -= rumpf.x
+	p["Right Hip"].x -= rumpf.x
 	return p
 end
 
@@ -259,7 +285,6 @@ return {
 		Statue = 0.7,
 		Befreit = 0.8,
 	},
-	WenigerGrusel = 0.35, -- alles leiser, dazu kein Schrei, kein Kichern und keine Jagdmusik
 }
 ]]></string>
         </Properties>
@@ -371,6 +396,72 @@ local ServerStorage = game:GetService("ServerStorage")
 local MODELL = 98731882600483 -- hochgeladen aus modelle/ChocoAlan.glb
 local Figur = {}
 
+-- Aus der Kinderfigur wird ein Riese: jede Gruppe wird an ihrem Gelenk gestreckt.
+-- Alt/Neu = Gelenk vorher und nachher, Kern = unsichtbares Bauteil, Mitte = sein Abstand vom Gelenk
+local v3 = Vector3.new
+local GRUPPEN = {
+	Torso = {
+		Alt = v3(0, 2, 0),
+		Neu = v3(0, 3.55, 0),
+		Streckung = v3(1.02, 1.42, 1),
+		Kern = v3(1.3, 2.3, 0.8),
+		Mitte = v3(0, 1.2, 0),
+	},
+	Head = {
+		Gelenk = "Neck",
+		Alt = v3(0, 3.85, 0),
+		Neu = v3(0, 6.12, -0.12),
+		Streckung = v3(1.18, 1.32, 1.18),
+		Kern = v3(1, 1.8, 1),
+		Mitte = v3(0, 1, -0.3),
+	},
+	LeftArm = {
+		Gelenk = "Left Shoulder",
+		Alt = v3(-0.56, 3.66, 0.02),
+		Neu = v3(-0.6, 5.85, 0.02),
+		Streckung = v3(1, 1.75, 1.45),
+		Kern = v3(0.5, 3, 0.5),
+		Mitte = v3(-0.3, -1.8, 0),
+	},
+	RightArm = {
+		Gelenk = "Right Shoulder",
+		Alt = v3(0.56, 3.66, 0.02),
+		Neu = v3(0.6, 5.85, 0.02),
+		Streckung = v3(1, 1.75, 1.45),
+		Kern = v3(0.5, 1.6, 1),
+		Mitte = v3(0.3, -1.2, -0.4),
+	},
+	LeftLeg = {
+		Gelenk = "Left Hip",
+		Alt = v3(-0.27, 2, 0.05),
+		Neu = v3(-0.25, 3.6, 0.05),
+		Streckung = v3(0.72, 1.8, 0.75),
+		Kern = v3(0.5, 3.2, 0.5),
+		Mitte = v3(0, -1.8, 0),
+	},
+	RightLeg = {
+		Gelenk = "Right Hip",
+		Alt = v3(0.27, 2, 0.05),
+		Neu = v3(0.25, 3.6, 0.05),
+		Streckung = v3(0.72, 1.8, 0.75),
+		Kern = v3(0.5, 3.2, 0.5),
+		Mitte = v3(0, -1.8, 0),
+	},
+}
+local SCHUH = v3(1, 1.8, 1.25)
+-- Dunkel und schokoladenverschmiert statt sauberer Kinderkleidung
+local FARBEN = {
+	Gesicht = Color3.fromRGB(205, 196, 188),
+	Jacke = Color3.fromRGB(105, 96, 92),
+	Aermel = Color3.fromRGB(105, 96, 92),
+	Kapuze = Color3.fromRGB(92, 74, 62),
+	Hose = Color3.fromRGB(70, 52, 44),
+	Becken = Color3.fromRGB(70, 52, 44),
+	Schuh = Color3.fromRGB(62, 46, 40),
+	Hand = Color3.fromRGB(190, 175, 165),
+	Kordeln = Color3.fromRGB(80, 62, 54),
+}
+
 function Figur.bauen(import: Instance): Model
 	local teile = {}
 	for _, objekt in import:GetDescendants() do
@@ -421,63 +512,41 @@ function Figur.bauen(import: Instance): Model
 	end
 
 	local wurzel = kern("HumanoidRootPart", Vector3.new(1.6, 1.8, 1), Vector3.new(0, 2.6, 0))
-	local rumpf = kern("Torso", Vector3.new(1.3, 1.7, 0.8), Vector3.new(0, 2.85, 0))
-	gelenk("RootJoint", wurzel, rumpf, Vector3.new(0, 2, 0))
-	local kerne = { Torso = rumpf }
-	for _, k in
-		{
-			{ "Head", "Neck", Vector3.new(1, 1.4, 1), Vector3.new(0, 4.6, -0.3), Vector3.new(0, 3.85, 0) },
-			{
-				"LeftArm",
-				"Left Shoulder",
-				Vector3.new(0.5, 2, 0.5),
-				Vector3.new(-0.85, 2.6, 0),
-				Vector3.new(-0.56, 3.66, 0.02),
-			},
-			{
-				"RightArm",
-				"Right Shoulder",
-				Vector3.new(0.5, 1, 1),
-				Vector3.new(0.9, 3, -0.3),
-				Vector3.new(0.56, 3.66, 0.02),
-			},
-			{
-				"LeftLeg",
-				"Left Hip",
-				Vector3.new(0.6, 1.8, 0.6),
-				Vector3.new(-0.33, 1, 0),
-				Vector3.new(-0.27, 2, 0.05),
-			},
-			{
-				"RightLeg",
-				"Right Hip",
-				Vector3.new(0.6, 1.8, 0.6),
-				Vector3.new(0.33, 1, 0),
-				Vector3.new(0.27, 2, 0.05),
-			},
-		}
-	do
-		kerne[k[1]] = kern(k[1], k[3], k[4])
-		gelenk(k[2], rumpf, kerne[k[1]], k[5])
+	local kerne = {}
+	for gruppe, g in GRUPPEN do
+		kerne[gruppe] = kern(gruppe, g.Kern, g.Neu + g.Mitte)
+	end
+	gelenk("RootJoint", wurzel, kerne.Torso, GRUPPEN.Torso.Neu)
+	for gruppe, g in GRUPPEN do
+		if gruppe ~= "Torso" then
+			gelenk(g.Gelenk, kerne.Torso, kerne[gruppe], g.Neu)
+		end
 	end
 
 	for name, original in teile do
-		local haupt = kerne[string.match(name, "^(%a+)_") or ""]
+		local gruppe = string.match(name, "^(%a+)_") or ""
+		local haupt, g = kerne[gruppe], GRUPPEN[gruppe]
 		if haupt then
 			local p = original:Clone()
 			local lage = ist:ToObjectSpace(p.CFrame)
-			p.Size = p.Size * groesse
-			p.CFrame = soll * (lage - lage.Position + lage.Position * groesse)
+			local cf = soll * (lage - lage.Position + lage.Position * groesse)
+			local streckung = if string.find(name, "Schuh") then SCHUH else g.Streckung
+			p.Size = p.Size * groesse * streckung
+			p.CFrame = cf - cf.Position + g.Neu + (cf.Position - g.Alt) * streckung
 			p.Anchored = false
 			p.CanCollide = false
 			p.Massless = true
+			local haut = p:FindFirstChildOfClass("SurfaceAppearance")
+			if haut then
+				haut.Color = FARBEN[string.match(name, "_(%a+)$")] or Color3.new(1, 1, 1)
+			end
 			if string.find(name, "Glut") then
 				p.Material = Enum.Material.Neon
 				p.Color = Color3.fromRGB(255, 45, 10)
 				local licht = Instance.new("PointLight")
-				licht.Color = Color3.fromRGB(255, 50, 15)
-				licht.Range = 6
-				licht.Brightness = 1.5
+				licht.Color = Color3.fromRGB(255, 40, 10)
+				licht.Range = 5
+				licht.Brightness = 0.9
 				licht.Parent = p
 			elseif string.find(name, "Auge") then
 				p.Color = Color3.fromRGB(5, 3, 3)
@@ -541,7 +610,7 @@ local function clear(model, origin, pos, char)
 	local hit = workspace:Raycast(origin, pos - origin, filter)
 	return not hit or hit.Instance:IsDescendantOf(char)
 end
-function M.start(start, nodes, active, catch, phase, keyPosition)
+function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 	local model = storage.Monster[cfg.Monster]:Clone()
 	model:PivotTo(start.CFrame)
 	model.Parent = workspace
@@ -558,6 +627,7 @@ function M.start(start, nodes, active, catch, phase, keyPosition)
 			end
 		end
 		local prior = nil
+		local seen, found = {}, {} -- wen es zuletzt gesehen hat und wessen Spind es kennt
 		while model.Parent and active() do
 			local now = os.clock()
 			local stage = phase()
@@ -572,6 +642,22 @@ function M.start(start, nodes, active, catch, phase, keyPosition)
 			local target, distance = nil, math.huge
 			local nearest, dist, noise = nil, cfg.Reichweite, nil
 			local origin = root.Position
+			local eyes = origin + Vector3.new(0, 3.5, 0) -- schaut über Möbel hinweg
+			local spind, spindOrt
+			for _, p in players:GetPlayers() do
+				local char = p.Character
+				if not p:GetAttribute("Versteckt") or not char or not char.PrimaryPart then
+					found[p] = nil
+				else
+					-- Wer sich vor seinen Augen versteckt, wird herausgezogen
+					if not found[p] and now - (seen[p] or -math.huge) < 1.5 then
+						found[p] = now + 14
+					end
+					if found[p] and now < found[p] then
+						spind, spindOrt = p, char.PrimaryPart.Position + Vector3.new(0, 0, 4.5)
+					end
+				end
+			end
 			for _, p in players:GetPlayers() do
 				local char = p.Character
 				if
@@ -587,17 +673,17 @@ function M.start(start, nodes, active, catch, phase, keyPosition)
 						target = char.PrimaryPart.Position
 						distance = d
 					end
+					local tempo = p:GetAttribute("Tempo")
 					if
-						d < cfg.Hoeren
-						and p:GetAttribute("Tempo") == "Rennen"
+						d < (tempo == "Rennen" and cfg.Hoeren or tempo == "Schritt" and cfg.HoerenGehen or 0)
 						and char.PrimaryPart.AssemblyLinearVelocity.Magnitude > 5
 					then
 						noise = char.PrimaryPart.Position
 					end
 					if
 						d < dist
-						and (alarm or d < 10 or root.CFrame.LookVector:Dot(delta.Unit) > 0.1)
-						and clear(model, origin, char.PrimaryPart.Position, char)
+						and (alarm or d < 10 or root.CFrame.LookVector:Dot(delta.Unit) > -0.1)
+						and clear(model, eyes, char.PrimaryPart.Position, char)
 					then
 						nearest, dist = p, d
 					end
@@ -607,10 +693,24 @@ function M.start(start, nodes, active, catch, phase, keyPosition)
 			if nearest then
 				state = "Jagd"
 				last = nearest.Character.PrimaryPart.Position
-				untilTime = now + 4
+				untilTime = now + cfg.Gedaechtnis
+				seen[nearest] = now
 				goal = last
-				if dist < 3.8 then
+				if dist < cfg.Greifen then
 					catch(nearest)
+					if not active() then
+						return
+					end
+				end
+			elseif spind then
+				state = "Jagd"
+				goal = spindOrt
+				last = goal
+				untilTime = now + 2
+				if ((goal - origin) * Vector3.new(1, 0, 1)).Magnitude < 3.5 then
+					found[spind] = nil
+					seen[spind] = nil
+					pull(spind)
 					if not active() then
 						return
 					end
@@ -646,7 +746,7 @@ function M.start(start, nodes, active, catch, phase, keyPosition)
 				if now >= repath or not previous or (goal - previous).Magnitude > 4 then
 					local path = paths:CreatePath({
 						AgentRadius = 2,
-						AgentHeight = 6,
+						AgentHeight = 8,
 						AgentCanJump = false,
 						WaypointSpacing = 5,
 					})
@@ -831,7 +931,7 @@ local function restore(p)
 	statues[p], rescue[p] = nil, nil
 	p:SetAttribute("Statue", false)
 	p:SetAttribute("Rettung", 0)
-	p:SetAttribute("Schutz", workspace:GetServerTimeNow() + 6)
+	p:SetAttribute("Schutz", workspace:GetServerTimeNow() + 4)
 end
 local function place(p)
 	local c = p.Character
@@ -855,8 +955,12 @@ end
 local function power()
 	map:SetAttribute("Strom", true)
 	for _, l in tagged("Lampe") do
-		l.Enabled = true
-		l.Parent.Material = Enum.Material.Neon
+		-- Nach so vielen Jahren gehen nur noch wenige Lampen, jede Runde andere
+		if math.random() < cfg.Lampen then
+			l.Enabled = true
+			l.Brightness = cfg.Stimmung.Lampe
+			l.Parent.Material = Enum.Material.Neon
+		end
 	end
 	for _, b in tagged("Band") do
 		b.AssemblyLinearVelocity = Vector3.new(6, 0, 0)
@@ -980,6 +1084,10 @@ local function wake()
 			return round == id and running()
 		end,
 		catch,
+		function(p) -- aus dem Spind ziehen
+			hide.exit(p)
+			catch(p)
+		end,
 		function()
 			return state.phase
 		end,
@@ -989,7 +1097,7 @@ end
 local function reset(p)
 	restore(p)
 	place(p)
-	energy[p] = 5
+	energy[p] = cfg.Ausdauer
 	p:SetAttribute("Leben", cfg.Leben)
 	p:SetAttribute("Lampe", false)
 	p:SetAttribute("Tempo", "Schritt")
@@ -1018,6 +1126,7 @@ local function begin()
 	end
 	for _, v in lamps do
 		v.Transparency = 0
+		v.Schimmer.Enabled = true
 		v.ProximityPrompt.Enabled = true
 	end
 	for i = 1, cfg.Ziel do
@@ -1057,9 +1166,6 @@ local function begin()
 	end)
 end
 local function join(p)
-	if p:GetAttribute("WenigerGrusel") == nil then
-		p:SetAttribute("WenigerGrusel", false)
-	end
 	local occupied = {}
 	for _, point in spawnAt do
 		occupied[point] = true
@@ -1125,20 +1231,29 @@ local function tickPlayer(p, dt)
 	end
 	local mode = p:GetAttribute("Tempo")
 	if mode == "Rennen" and ready(p) and c.PrimaryPart.AssemblyLinearVelocity.Magnitude > 3 then
-		energy[p] = math.max(0, energy[p] - dt)
+		-- Auf der Flucht hilft Adrenalin: Die Kraft hält doppelt so lange
+		local flucht = state.phase == "Flucht" or state.phase == "Tor"
+		energy[p] = math.max(0, energy[p] - (flucht and dt / 2 or dt))
 		if energy[p] == 0 then
 			mode = "Schritt"
 			p:SetAttribute("Tempo", mode)
 		end
 	else
-		energy[p] = math.min(5, energy[p] + dt * 0.7)
+		energy[p] = math.min(cfg.Ausdauer, energy[p] + dt * cfg.Erholung)
 	end
 	c.Humanoid.WalkSpeed = cfg[mode]
-	p:SetAttribute("Kraft", math.floor(energy[p] * 20))
+	p:SetAttribute("Kraft", math.floor(energy[p] / cfg.Ausdauer * 100))
 end
 local M = {}
 function M.start()
 	for _, v in lamps do
+		-- Ein schwacher Schein, damit man sie im Dunkeln findet
+		local schimmer = Instance.new("PointLight")
+		schimmer.Name = "Schimmer"
+		schimmer.Color = Color3.fromRGB(255, 190, 110)
+		schimmer.Brightness = 0.5
+		schimmer.Range = 7
+		schimmer.Parent = v
 		prompt(v, "Taschenlampe", "Nehmen", function(p, use)
 			if p:GetAttribute("Lampe") then
 				return
@@ -1147,9 +1262,10 @@ function M.start()
 			p:SetAttribute("Lampe", true)
 			use.Enabled = false
 			v.Transparency = 1
+			v.Schimmer.Enabled = false
 			if state.phase == "Ankommen" then
 				local id = round
-				task.delay(12, function()
+				task.delay(cfg.Weckzeit, function()
 					if id == round then
 						wake()
 					end
@@ -1203,12 +1319,8 @@ function M.start()
 			publish()
 		end
 	end)
-	input.OnServerEvent:Connect(function(p, command, value)
-		if command == "WenigerGrusel" then
-			if typeof(value) == "boolean" then
-				p:SetAttribute("WenigerGrusel", value)
-			end
-		elseif command == "Raus" then
+	input.OnServerEvent:Connect(function(p, command)
+		if command == "Raus" then
 			hide.exit(p)
 		elseif command == "Schritt" or command == "Schleichen" or (command == "Rennen" and (energy[p] or 0) > 1) then
 			p:SetAttribute("Tempo", command)
@@ -1218,6 +1330,7 @@ function M.start()
 	players.PlayerRemoving:Connect(function(p)
 		if held[p] then
 			held[p].Transparency = 0
+			held[p].Schimmer.Enabled = true
 			held[p].ProximityPrompt.Enabled = true
 			held[p] = nil
 		end
@@ -1910,6 +2023,7 @@ return M
   <Item class="StarterPlayer" referent="38">
     <Properties>
       <string name="Name">StarterPlayer</string>
+      <token name="CameraMode">1</token>
     </Properties>
     <Item class="StarterPlayerScripts" referent="39">
       <Properties>
@@ -1969,15 +2083,71 @@ target.CanQuery = false
 target.Transparency = 1
 target.Parent = workspace
 local beam = Instance.new("SpotLight")
-beam.Angle = 67
-beam.Range = 58
-beam.Brightness = 4
+beam.Angle = 46
+beam.Range = 44
+beam.Brightness = 2.6
 beam.Color = Color3.fromRGB(255, 230, 194)
 beam.Shadows = true
 beam.Enabled = false
 beam.Parent = target
-local mood = require(script:WaitForChild("Stimmung")).neu(screen, map, me, cfg.Stimmung)
+local mood = require(script:WaitForChild("Stimmung")).neu(map, me, cfg.Stimmung)
 local on = true
+
+-- Im Spind sieht man nur durch die Lüftungsschlitze der Tür
+local schlitze = Instance.new("Frame")
+schlitze.Name = "Schlitze"
+schlitze.Size = UDim2.fromScale(1, 1)
+schlitze.BackgroundTransparency = 1
+schlitze.ZIndex = 0
+schlitze.Visible = false
+schlitze.Parent = screen
+for i = 0, 5 do
+	local blech = Instance.new("Frame")
+	blech.BorderSizePixel = 0
+	blech.BackgroundColor3 = Color3.fromRGB(6, 7, 6)
+	blech.Position = UDim2.fromScale(0, i == 0 and -0.3 or i * 0.18 - 0.06)
+	blech.Size = UDim2.fromScale(1, i == 0 and 0.36 or i == 5 and 0.6 or 0.11)
+	blech.ZIndex = 0
+	blech.Parent = schlitze
+end
+local offeneTuer
+local function spindblick(drin)
+	if offeneTuer then
+		for _, teil in offeneTuer:GetDescendants() do
+			if teil:IsA("BasePart") then
+				teil.LocalTransparencyModifier = 0
+			elseif teil:IsA("SurfaceGui") then
+				teil.Enabled = true
+			end
+		end
+		offeneTuer = nil
+	end
+	schlitze.Visible = drin
+	local c = me.Character
+	if not drin or not c or not c.PrimaryPart then
+		return
+	end
+	local naechster, abstand = nil, math.huge
+	for _, spind in tags:GetTagged("Versteck") do
+		-- Die Figur wird erst kurz nach dem Attribut versetzt, steht aber schon direkt davor
+		local d = (spind.Position - c.PrimaryPart.Position).Magnitude
+		if d < abstand then
+			naechster, abstand = spind, d
+		end
+	end
+	if naechster then
+		offeneTuer = naechster
+		for _, teil in naechster:GetDescendants() do
+			if teil:IsA("BasePart") then
+				teil.LocalTransparencyModifier = 1
+			elseif teil:IsA("SurfaceGui") then
+				teil.Enabled = false
+			end
+		end
+		local kamera = workspace.CurrentCamera
+		kamera.CFrame = CFrame.lookAt(kamera.CFrame.Position, kamera.CFrame.Position + Vector3.zAxis)
+	end
+end
 local function action(key, state)
 	if state ~= Enum.UserInputState.Begin then
 		return Enum.ContextActionResult.Pass
@@ -2006,6 +2176,7 @@ me:GetAttributeChangedSignal("Lampe"):Connect(function()
 end)
 me:GetAttributeChangedSignal("Versteckt"):Connect(function()
 	binding:SetTitle("Lampe", me:GetAttribute("Versteckt") and "Raus" or "Lampe")
+	spindblick(me:GetAttribute("Versteckt") == true)
 end)
 local bars = {}
 local drops = {}
@@ -2031,8 +2202,8 @@ local function update()
 	taskText.BackgroundColor3 = alarm and Color3.fromRGB(123, 32, 16) or Color3.fromRGB(24, 18, 16)
 	taskText.Text = objective
 	stamina.Size = UDim2.new((me:GetAttribute("Kraft") or 100) / 200, 0, 0, 4)
-	shade.Visible = caught or hidden or false
-	shade.BackgroundTransparency = hidden and 0.52 or 0.28
+	shade.Visible = caught == true
+	shade.BackgroundTransparency = 0.28
 	local info = {}
 	for _, p in players:GetPlayers() do
 		if p:GetAttribute("Statue") then
@@ -2041,14 +2212,14 @@ local function update()
 			table.insert(info, p:GetAttribute("Versteckt") and "Versteckt" or "Frei")
 		end
 	end
-	team.Text = map:GetAttribute("Solo") and ("Leben  " .. (me:GetAttribute("Leben") or 3))
+	team.Text = map:GetAttribute("Solo") and ("Leben  " .. (me:GetAttribute("Leben") or cfg.Leben))
 		or table.concat(info, "   /   ")
 	if not playing then
 		hint.Text = "Neue Runde in Kürze"
 	elseif hidden then
 		hint.Text = input.TouchEnabled and "Im Spind • Raus antippen" or "Im Spind • F zum Verlassen"
 	elseif table.find(info, "Frei") and #info > 1 and string.find(team.Text, "Statue") then
-		hint.Text = "Rettung • 4 Sekunden neben der Statue bleiben"
+		hint.Text = "Rettung • " .. cfg.Rettung .. " Sekunden neben der Statue bleiben"
 	elseif caught then
 		hint.Text = "Zu Schokolade geworden"
 	elseif input.TouchEnabled then
@@ -2099,8 +2270,9 @@ game:GetService("RunService").RenderStepped:Connect(function(dt)
 		update()
 		elapsed = 0
 	end
-	local pos = c.PrimaryPart.Position + Vector3.new(0, 1.35, 0)
-	target.CFrame = CFrame.lookAt(pos, pos + camera.CFrame.LookVector)
+	-- Erste Person: Das Licht kommt aus der rechten Hand und folgt dem Blick leicht verzögert
+	local ziel = camera.CFrame * CFrame.new(0.7, -0.5, -0.4)
+	target.CFrame = CFrame.new(ziel.Position) * target.CFrame.Rotation:Lerp(ziel.Rotation, 1 - math.exp(-14 * dt))
 	beam.Enabled = on
 		and me:GetAttribute("Lampe") == true
 		and not me:GetAttribute("Versteckt")
@@ -2123,7 +2295,7 @@ end)
             <string name="Source"><![CDATA[-- Eine gemeinsame Sperre pro Person, auch bei Rundenwechsel.
 local M = {}
 function M.neu(abstand)
-	return { ruhig = false, fruehestens = -math.huge, abstand = math.max(60, abstand) }
+	return { fruehestens = -math.huge, abstand = math.max(60, abstand) }
 end
 -- ModuleScript-Zustand nur auf diesem Client, gemeinsam für Umgebung und Fang.
 local session
@@ -2134,25 +2306,17 @@ function M.lokal(abstand)
 	return session
 end
 function M.beginnen(status, zeit)
-	if status.ruhig or zeit < status.fruehestens then
+	if zeit < status.fruehestens then
 		return false
 	end
 	status.fruehestens = zeit + status.abstand
 	return true
-end
-function M.schalten(me, inputEvent)
-	local enabled = me:GetAttribute("WenigerGrusel") ~= true
-	me:SetAttribute("WenigerGrusel", enabled)
-	inputEvent:FireServer("WenigerGrusel", enabled)
 end
 function M.naehe(distanz)
 	return math.clamp(1 - (distanz - 5) / 36, 0, 1)
 end
 function M.puls(naehe)
 	return 1.03 - 0.57 * naehe
-end
-function M.staerke(ruhig)
-	return ruhig and 0.24 or 1
 end
 return M
 ]]></string>
@@ -2162,7 +2326,7 @@ return M
           <Properties>
             <string name="Name">Klang</string>
             <string name="Source"><![CDATA[-- Spielt Choco-Alans Geräusche. Alle stecken in einer einzigen Datei (siehe toene/README.md).
--- Liest nur Attribute: Monster "Zustand", Karte "Phase", Spieler "Statue" und "WenigerGrusel".
+-- Liest nur Attribute: Monster "Zustand", Karte "Phase" und Spieler "Statue".
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -2216,10 +2380,6 @@ local function ton(name: string, ort: Instance?, weite: number?): Sound
 	return s
 end
 
-local function ruhig(): boolean
-	return spieler:GetAttribute("WenigerGrusel") == true
-end
-
 local function blende(s: Sound, ziel: number, dt: number)
 	s.Volume += (ziel - s.Volume) * (1 - math.exp(-2.5 * dt))
 	if ziel > 0 and not s.IsPlaying then
@@ -2259,10 +2419,8 @@ local function neuesMonster(wurzel: BasePart)
 end
 
 local function kichere(m)
-	if not ruhig() then
-		m.kichern[zufall:NextInteger(1, 3)]:Play()
-	end
-	m.naechstesKichern = os.clock() + zufall:NextNumber(16, 34)
+	m.kichern[zufall:NextInteger(1, 3)]:Play()
+	m.naechstesKichern = os.clock() + zufall:NextNumber(12, 26)
 end
 
 local function bewege(m, modell: Model, wurzel: BasePart, dt: number)
@@ -2280,7 +2438,7 @@ local function bewege(m, modell: Model, wurzel: BasePart, dt: number)
 	if zustand ~= "Horchen" and zustand ~= "Jagd" and os.clock() > m.naechstesKichern then
 		kichere(m)
 	end
-	m.atem.PlaybackSpeed = if zustand == "Jagd" then 1.45 else 1
+	m.atem.PlaybackSpeed = if zustand == "Jagd" then 1.2 else 0.8
 
 	local v = wurzel.AssemblyLinearVelocity
 	m.tempo += (Vector3.new(v.X, 0, v.Z).Magnitude - m.tempo) * (1 - math.exp(-10 * dt))
@@ -2291,7 +2449,7 @@ local function bewege(m, modell: Model, wurzel: BasePart, dt: number)
 		m.fuss = fuss
 		if m.tempo > 1 then
 			local s = m.schritte[fuss % 4 + 1]
-			s.PlaybackSpeed = zufall:NextNumber(0.92, 1.08)
+			s.PlaybackSpeed = zufall:NextNumber(0.72, 0.82) -- schwere, tiefe Schritte
 			s:Play()
 		end
 	end
@@ -2357,7 +2515,7 @@ SoundService.ChildAdded:Connect(ersetze)
 
 -- Der Schatten, der kurz im Dunkeln steht
 workspace.ChildAdded:Connect(function(objekt)
-	if objekt.Name == "Erscheinung" and not ruhig() and not spieler:GetAttribute("Statue") then
+	if objekt.Name == "Erscheinung" and not spieler:GetAttribute("Statue") then
 		schreck:Play()
 	end
 end)
@@ -2365,10 +2523,8 @@ end)
 spieler:GetAttributeChangedSignal("Statue"):Connect(function()
 	if spieler:GetAttribute("Statue") then
 		herz:Stop()
-		if not ruhig() then
-			schrei:Play()
-		end
-		task.wait(if ruhig() then 0 else 1)
+		schrei:Play()
+		task.wait(1)
 		if spieler:GetAttribute("Statue") then
 			statue:Play()
 		end
@@ -2386,8 +2542,6 @@ RunService.Heartbeat:Connect(function(dt)
 		naechsteSuche = jetzt + 0.5
 		suche()
 	end
-	gruppe.Volume = if ruhig() then Toene.WenigerGrusel else 1
-
 	local phase = karte and karte:GetAttribute("Phase")
 	if phase ~= letztePhase then
 		phaseGewechselt(phase)
@@ -2414,7 +2568,7 @@ RunService.Heartbeat:Connect(function(dt)
 		end
 	end
 
-	local jagd = spielt and not gefangen and not ruhig() and jagdAbstand < 75
+	local jagd = spielt and not gefangen and jagdAbstand < 75
 	blende(nacht, if spielt then Toene.Laut.Fabriknacht else 0, dt)
 	blende(musik, if jagd then Toene.Laut.Jagdmusik else 0, dt)
 	blende(alarm, if phase == "Tor" or phase == "Flucht" then Toene.Laut.Alarm else 0, dt)
@@ -2483,9 +2637,9 @@ end)
 
 local function gefangen()
 	if spieler:GetAttribute("Statue") then
-		local ruhig = spieler:GetAttribute("WenigerGrusel") == true
 		local vorlage = workspace:FindFirstChild(config.Monster) or ersatz
-		Jumpscare.zeigen(vorlage, ruhig or not Grusel.beginnen(status, os.clock()))
+		Grusel.beginnen(status, os.clock()) -- danach erst einmal Ruhe vor den kleinen Schreckmomenten
+		Jumpscare.zeigen(vorlage)
 	end
 end
 spieler:GetAttributeChangedSignal("Statue"):Connect(gefangen)
@@ -2509,6 +2663,7 @@ function Figur.neu(modell: Model)
 		phase = 0,
 		zeit = 0,
 		tempo = 0,
+		bild = -1,
 	}, Figur)
 end
 
@@ -2518,7 +2673,18 @@ function Figur.schritt(self, dt: number, zustand: string, tempo: number, sofort:
 	self.phase += Posen.schrittphase(zustand, self.tempo * dt)
 
 	local ziel = Posen.berechne(zustand, self.zeit, self.phase, self.tempo)
-	self.pose = Posen.mische(self.pose, ziel, if sofort then 1 else 1 - math.exp(-14 * dt))
+	local neu = Posen.mische(self.pose, ziel, if sofort then 1 else 1 - math.exp(-14 * dt))
+	if not sofort then
+		-- Der Oberkörper bewegt sich nur 11 Mal pro Sekunde, das wirkt unnatürlich. Beine bleiben flüssig.
+		local bild = math.floor(self.zeit * 11)
+		local springen = bild ~= self.bild
+		self.bild = bild
+		local ruck = Posen.mische(self.pose, ziel, 0.75)
+		for _, name in { "Neck", "Left Shoulder", "Right Shoulder" } do
+			neu[name] = if springen then ruck[name] else self.pose[name]
+		end
+	end
+	self.pose = neu
 
 	for name, g in self.pose do
 		local motor = self.gelenke[name]
@@ -2546,14 +2712,23 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
+local Posen = require(game:GetService("ReplicatedStorage").Shared.MonsterPosen)
 local Figur = require(script.Parent.Figur)
 
 local spieler = Players.LocalPlayer
 local Jumpscare = {}
 local laeuft = false
 
-local KOPFHOEHE = 4.45 -- Mitte des Gesichts über dem Boden
-local WURZELHOEHE = 2.6
+-- Mitte des Gesichts, von der Wurzel aus gesehen, in der Haltung "Fang"
+local GESICHT = CFrame.new(
+	(
+		CFrame.new(0, 3.55 - 2.6, 0)
+		* CFrame.Angles(math.rad(Posen.FANG_RUMPF), 0, 0)
+		* CFrame.new(0, 2.57, -0.12)
+		* CFrame.Angles(math.rad(Posen.FANG_KOPF), 0, 0)
+		* CFrame.new(0, 0.85, -0.6)
+	).Position
+)
 
 local function schokolade(gui: ScreenGui)
 	local zufall = Random.new()
@@ -2625,13 +2800,11 @@ local function sprung(gui: ScreenGui, vorlage: Model?)
 	local figur = Figur.neu(kopie)
 	local dauer, t = 1.15, 0
 	local beendet = false
-	local wechsel
 	local function aufraeumen()
 		if beendet then
 			return
 		end
 		beendet = true
-		wechsel:Disconnect()
 		kopie:Destroy()
 		lampe:Destroy()
 		rot:Destroy()
@@ -2641,11 +2814,6 @@ local function sprung(gui: ScreenGui, vorlage: Model?)
 		end
 	end
 	task.delay(3, aufraeumen) -- Kamera auch bei vorzeitigem Abbruch freigeben
-	wechsel = spieler:GetAttributeChangedSignal("WenigerGrusel"):Connect(function()
-		if spieler:GetAttribute("WenigerGrusel") then
-			aufraeumen()
-		end
-	end)
 	local zufall = Random.new()
 
 	-- Kamera schaut waagerecht, damit das Gesicht immer genau im Bild landet
@@ -2664,11 +2832,20 @@ local function sprung(gui: ScreenGui, vorlage: Model?)
 		end
 		t = math.min(dauer, t + dt)
 		local nah = 1 - (1 - math.min(t / 0.16, 1)) ^ 3 -- schießt in 0,16 Sekunden heran
-		local abstand = 7 - 4.6 * nah
-		local ort = blick * CFrame.new(0, WURZELHOEHE - KOPFHOEHE, -abstand) * CFrame.Angles(0, math.pi, 0)
+		local biss = math.clamp((t - 0.75) / 0.1, 0, 1) -- kurz vor Schluss schnappt er noch einmal zu
+		local abstand = 8 - 5.7 * nah - 0.8 * biss
+		local ort = blick * CFrame.new(0, 0, -abstand) * CFrame.Angles(0, math.pi, 0) * GESICHT:Inverse()
+		-- Der eigene Körper darf die Sicht nicht verdecken
+		if spieler.Character then
+			for _, teil in spieler.Character:GetDescendants() do
+				if teil:IsA("BasePart") then
+					teil.LocalTransparencyModifier = 1
+				end
+			end
+		end
 		wurzel.CFrame = ort
 		figur:schritt(dt, "Fang", 0, true)
-		local wackeln = 0.09 * (1 - t / dauer)
+		local wackeln = 0.16 * (1 - t / dauer)
 		kamera.CFrame = blick
 			* CFrame.new(zufall:NextNumber(-wackeln, wackeln), zufall:NextNumber(-wackeln, wackeln), 0)
 			* CFrame.Angles(0, 0, zufall:NextNumber(-wackeln, wackeln) * 0.5)
@@ -2681,7 +2858,7 @@ local function sprung(gui: ScreenGui, vorlage: Model?)
 	task.delay(0.9, aufraeumen)
 end
 
-function Jumpscare.zeigen(vorlage: Model?, wenigerGrusel: boolean)
+function Jumpscare.zeigen(vorlage: Model?)
 	if laeuft then
 		return
 	end
@@ -2694,9 +2871,7 @@ function Jumpscare.zeigen(vorlage: Model?, wenigerGrusel: boolean)
 	gui.ResetOnSpawn = false
 	gui.Parent = spieler:WaitForChild("PlayerGui")
 
-	if not wenigerGrusel and not spieler:GetAttribute("WenigerGrusel") then
-		sprung(gui, vorlage)
-	end
+	sprung(gui, vorlage)
 	schokolade(gui)
 	local seit = os.clock()
 	while spieler:GetAttribute("Statue") and os.clock() - seit < 2.2 do
@@ -2796,7 +2971,7 @@ function M.neu(map, me, status, audio)
 	end
 	api.stop = stop
 	local function spooky(now, camera, char)
-		if now < nextCheck or now < status.fruehestens or status.ruhig then
+		if now < nextCheck or now < status.fruehestens then
 			return
 		end
 		nextCheck = now + 0.38
@@ -2825,6 +3000,10 @@ function M.neu(map, me, status, audio)
 					end
 					if p.Material ~= Enum.Material.Neon then
 						p.Color = Color3.fromRGB(14, 9, 7)
+						local haut = p:FindFirstChildOfClass("SurfaceAppearance")
+						if haut then
+							haut.Color = Color3.fromRGB(45, 38, 35)
+						end
 					end
 				end
 				ghost.Parent = workspace
@@ -2847,10 +3026,6 @@ function M.neu(map, me, status, audio)
 			table.clear(used)
 			nextCheck = now + 12
 			stop()
-		end
-		if status.ruhig then
-			stop()
-			return 0
 		end
 		if not playing or me:GetAttribute("Statue") or me:GetAttribute("Versteckt") or near > 0.64 then
 			stop()
@@ -2896,7 +3071,6 @@ return M
             <string name="Name">Stimmung</string>
             <string name="Source"><![CDATA[local tags = game:GetService("CollectionService")
 local lighting = game:GetService("Lighting")
-local input = game:GetService("UserInputService")
 local logic = require(script.Parent:WaitForChild("Grusel"))
 local M = {}
 local function climateAt(pos)
@@ -2908,36 +3082,10 @@ local function climateAt(pos)
 	end
 	return "Normal"
 end
-local function option(screen)
-	local button = Instance.new("TextButton")
-	button.Name = "WenigerGrusel"
-	button.AnchorPoint = Vector2.new(1, 0)
-	button.Position = UDim2.new(1, -10, 0, 44)
-	button.Size = UDim2.new(0.19, 0, 0, 43)
-	local bounds = Instance.new("UISizeConstraint")
-	bounds.MinSize = Vector2.new(80, 43)
-	bounds.MaxSize = Vector2.new(162, 43)
-	bounds.Parent = button
-	button.TextScaled = true
-	button.TextWrapped = true
-	button.Font = Enum.Font.GothamMedium
-	button.TextColor3 = Color3.fromRGB(255, 238, 208)
-	button.ZIndex = 10
-	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = 14
-	limit.Parent = button
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 8)
-	corner.Parent = button
-	button.Parent = screen
-	return button
-end
-function M.neu(screen, map, me, cfg)
+function M.neu(map, me, cfg)
 	local state = logic.lokal(cfg.Abstand)
 	local audio = require(script.Parent:WaitForChild("Ton")).neu(map, me)
 	local effects = require(script.Parent:WaitForChild("Schreck")).neu(map, me, state, audio)
-	local toggle = option(screen)
-	local inputEvent = game:GetService("ReplicatedStorage"):WaitForChild("Steuerung")
 	local atmosphere = lighting:WaitForChild("Dunst")
 	local tone = Instance.new("ColorCorrectionEffect")
 	tone.Name = "Nachtlicht"
@@ -2947,57 +3095,18 @@ function M.neu(screen, map, me, cfg)
 	glow.Size = 17
 	glow.Threshold = 1.4
 	glow.Parent = lighting
-	local base = lighting.Ambient
 	local climate = "Normal"
 	local nextCheck = 0
 	local flicker
-	local function blood(obj)
-		if obj:IsA("BasePart") then
-			obj.LocalTransparencyModifier = state.ruhig and 1 or 0
-		end
-	end
-	tags:GetInstanceAddedSignal("Blut"):Connect(blood)
 	local function restoreLight()
 		if flicker and flicker.Parent then
-			flicker.Brightness = 1.6
+			flicker.Brightness = cfg.Lampe
 		end
 		flicker = nil
 	end
-	local function mode(quiet)
-		state.ruhig = quiet
-		audio.ruhig(quiet)
-		if quiet then
-			effects.stop()
-
-			restoreLight()
-		end
-		toggle.Text = "Weniger Grusel\n" .. (quiet and "AN" or "AUS") .. (input.KeyboardEnabled and "  [G]" or "")
-		toggle.BackgroundColor3 = quiet and Color3.fromRGB(26, 88, 69) or Color3.fromRGB(43, 34, 32)
-		lighting.Ambient = quiet and Color3.fromRGB(105, 105, 109) or base
-		for _, v in tags:GetTagged("Blut") do
-			blood(v)
-		end
-		for _, mist in tags:GetTagged("Kaltluft") do
-			mist.Opacity = quiet and 0.05 or 0.32
-		end
-		for _, l in tags:GetTagged("Alarm") do
-			l.Brightness = quiet and 1 or 2.5
-		end
+	for _, mist in tags:GetTagged("Kaltluft") do
+		mist.Opacity = 0.2
 	end
-	local function readMode()
-		mode(me:GetAttribute("WenigerGrusel") == true)
-	end
-	local function switch()
-		logic.schalten(me, inputEvent)
-	end
-	me:GetAttributeChangedSignal("WenigerGrusel"):Connect(readMode)
-	readMode()
-	toggle.Activated:Connect(switch)
-	input.InputBegan:Connect(function(key, handled)
-		if not handled and key.KeyCode == Enum.KeyCode.G then
-			switch()
-		end
-	end)
 	me:GetAttributeChangedSignal("Statue"):Connect(function()
 		effects.stop()
 		if me:GetAttribute("Statue") then
@@ -3015,17 +3124,17 @@ function M.neu(screen, map, me, cfg)
 		if t >= nextCheck then
 			climate = climateAt(pos)
 			nextCheck = t + 0.14
-			if not state.ruhig and alarm then
+			if alarm then
 				for _, l in tags:GetTagged("Alarm") do
 					l.Brightness = 2.5 + 1.7 * math.sin(4 * t)
 				end
 			end
-			if powered and playing and not state.ruhig and not alarm and t % 13 < 0.58 then
+			if powered and playing and not alarm and t % 7 < 0.58 then
 				if not flicker then
 					local dist = 29
 					for _, l in tags:GetTagged("Lampe") do
 						local d = (l.Parent.Position - pos).Magnitude
-						if d < dist then
+						if l.Enabled and d < dist then
 							flicker = l
 							dist = d
 						end
@@ -3036,23 +3145,21 @@ function M.neu(screen, map, me, cfg)
 			end
 		end
 		if flicker and flicker.Parent then
-			flicker.Brightness = 1.6 - 1.4 * math.sin(math.pi * math.min(t % 13 / 0.58, 1)) ^ 2
+			flicker.Brightness = cfg.Lampe - 0.6 * math.sin(math.pi * math.min(t % 7 / 0.58, 1)) ^ 2
 		end
 		local fade = effects.step(t, cam, char, playing, near)
 		audio.update(t, climate, monster, near, playing)
 		local profile = cfg.Licht[climate] or cfg.Licht.Normal
 		local blend = 1 - math.exp(-dt * 2.7)
-		local density = state.ruhig and 0.19 or profile.Dunst
+		local density = profile.Dunst
 		atmosphere.Density += (density - atmosphere.Density) * blend
-		atmosphere.Haze = state.ruhig and 0.45 or (climate == "Kalt" and 3.5 or 1.6)
+		atmosphere.Haze = climate == "Kalt" and 2.4 or 1.2
 		tone.TintColor = tone.TintColor:Lerp(Color3.fromRGB(table.unpack(profile.Farbe)), blend)
-		tone.Contrast = state.ruhig and 0.015 or profile.Kontrast
-		tone.Brightness = state.ruhig and 0.045 or -0.19 * fade
-		if state.ruhig then
-			return 4.6
-		end
-		local dim = near > 0.61 and math.max(0, math.sin(t * 5)) ^ 6 or 0
-		return 4 - 2 * dim - 1.65 * fade
+		tone.Contrast = profile.Kontrast
+		tone.Brightness = -0.19 * fade
+		-- Je näher er ist, desto stärker flackert die Taschenlampe
+		local dim = near > 0.4 and math.max(0, math.sin(t * 5) + 0.6 * math.sin(t * 17)) ^ 3 or 0
+		return math.max(0.15, 2.6 - 2.2 * math.min(1, dim * near) - 1.4 * fade)
 	end
 	return api
 end
@@ -3105,9 +3212,6 @@ function M.neu(map, me)
 	local nextBeat, secondBeat = 0, math.huge
 	local oldPhase = map:GetAttribute("Phase")
 	local api = {}
-	function api.ruhig(on)
-		group.Volume = logic.staerke(on)
-	end
 	function api.klick()
 		lock:Play()
 	end

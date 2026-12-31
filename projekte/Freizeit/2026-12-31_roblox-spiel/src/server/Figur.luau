@@ -6,6 +6,72 @@ local ServerStorage = game:GetService("ServerStorage")
 local MODELL = 98731882600483 -- hochgeladen aus modelle/ChocoAlan.glb
 local Figur = {}
 
+-- Aus der Kinderfigur wird ein Riese: jede Gruppe wird an ihrem Gelenk gestreckt.
+-- Alt/Neu = Gelenk vorher und nachher, Kern = unsichtbares Bauteil, Mitte = sein Abstand vom Gelenk
+local v3 = Vector3.new
+local GRUPPEN = {
+	Torso = {
+		Alt = v3(0, 2, 0),
+		Neu = v3(0, 3.55, 0),
+		Streckung = v3(1.02, 1.42, 1),
+		Kern = v3(1.3, 2.3, 0.8),
+		Mitte = v3(0, 1.2, 0),
+	},
+	Head = {
+		Gelenk = "Neck",
+		Alt = v3(0, 3.85, 0),
+		Neu = v3(0, 6.12, -0.12),
+		Streckung = v3(1.18, 1.32, 1.18),
+		Kern = v3(1, 1.8, 1),
+		Mitte = v3(0, 1, -0.3),
+	},
+	LeftArm = {
+		Gelenk = "Left Shoulder",
+		Alt = v3(-0.56, 3.66, 0.02),
+		Neu = v3(-0.6, 5.85, 0.02),
+		Streckung = v3(1, 1.75, 1.45),
+		Kern = v3(0.5, 3, 0.5),
+		Mitte = v3(-0.3, -1.8, 0),
+	},
+	RightArm = {
+		Gelenk = "Right Shoulder",
+		Alt = v3(0.56, 3.66, 0.02),
+		Neu = v3(0.6, 5.85, 0.02),
+		Streckung = v3(1, 1.75, 1.45),
+		Kern = v3(0.5, 1.6, 1),
+		Mitte = v3(0.3, -1.2, -0.4),
+	},
+	LeftLeg = {
+		Gelenk = "Left Hip",
+		Alt = v3(-0.27, 2, 0.05),
+		Neu = v3(-0.25, 3.6, 0.05),
+		Streckung = v3(0.72, 1.8, 0.75),
+		Kern = v3(0.5, 3.2, 0.5),
+		Mitte = v3(0, -1.8, 0),
+	},
+	RightLeg = {
+		Gelenk = "Right Hip",
+		Alt = v3(0.27, 2, 0.05),
+		Neu = v3(0.25, 3.6, 0.05),
+		Streckung = v3(0.72, 1.8, 0.75),
+		Kern = v3(0.5, 3.2, 0.5),
+		Mitte = v3(0, -1.8, 0),
+	},
+}
+local SCHUH = v3(1, 1.8, 1.25)
+-- Dunkel und schokoladenverschmiert statt sauberer Kinderkleidung
+local FARBEN = {
+	Gesicht = Color3.fromRGB(205, 196, 188),
+	Jacke = Color3.fromRGB(105, 96, 92),
+	Aermel = Color3.fromRGB(105, 96, 92),
+	Kapuze = Color3.fromRGB(92, 74, 62),
+	Hose = Color3.fromRGB(70, 52, 44),
+	Becken = Color3.fromRGB(70, 52, 44),
+	Schuh = Color3.fromRGB(62, 46, 40),
+	Hand = Color3.fromRGB(190, 175, 165),
+	Kordeln = Color3.fromRGB(80, 62, 54),
+}
+
 function Figur.bauen(import: Instance): Model
 	local teile = {}
 	for _, objekt in import:GetDescendants() do
@@ -56,63 +122,41 @@ function Figur.bauen(import: Instance): Model
 	end
 
 	local wurzel = kern("HumanoidRootPart", Vector3.new(1.6, 1.8, 1), Vector3.new(0, 2.6, 0))
-	local rumpf = kern("Torso", Vector3.new(1.3, 1.7, 0.8), Vector3.new(0, 2.85, 0))
-	gelenk("RootJoint", wurzel, rumpf, Vector3.new(0, 2, 0))
-	local kerne = { Torso = rumpf }
-	for _, k in
-		{
-			{ "Head", "Neck", Vector3.new(1, 1.4, 1), Vector3.new(0, 4.6, -0.3), Vector3.new(0, 3.85, 0) },
-			{
-				"LeftArm",
-				"Left Shoulder",
-				Vector3.new(0.5, 2, 0.5),
-				Vector3.new(-0.85, 2.6, 0),
-				Vector3.new(-0.56, 3.66, 0.02),
-			},
-			{
-				"RightArm",
-				"Right Shoulder",
-				Vector3.new(0.5, 1, 1),
-				Vector3.new(0.9, 3, -0.3),
-				Vector3.new(0.56, 3.66, 0.02),
-			},
-			{
-				"LeftLeg",
-				"Left Hip",
-				Vector3.new(0.6, 1.8, 0.6),
-				Vector3.new(-0.33, 1, 0),
-				Vector3.new(-0.27, 2, 0.05),
-			},
-			{
-				"RightLeg",
-				"Right Hip",
-				Vector3.new(0.6, 1.8, 0.6),
-				Vector3.new(0.33, 1, 0),
-				Vector3.new(0.27, 2, 0.05),
-			},
-		}
-	do
-		kerne[k[1]] = kern(k[1], k[3], k[4])
-		gelenk(k[2], rumpf, kerne[k[1]], k[5])
+	local kerne = {}
+	for gruppe, g in GRUPPEN do
+		kerne[gruppe] = kern(gruppe, g.Kern, g.Neu + g.Mitte)
+	end
+	gelenk("RootJoint", wurzel, kerne.Torso, GRUPPEN.Torso.Neu)
+	for gruppe, g in GRUPPEN do
+		if gruppe ~= "Torso" then
+			gelenk(g.Gelenk, kerne.Torso, kerne[gruppe], g.Neu)
+		end
 	end
 
 	for name, original in teile do
-		local haupt = kerne[string.match(name, "^(%a+)_") or ""]
+		local gruppe = string.match(name, "^(%a+)_") or ""
+		local haupt, g = kerne[gruppe], GRUPPEN[gruppe]
 		if haupt then
 			local p = original:Clone()
 			local lage = ist:ToObjectSpace(p.CFrame)
-			p.Size = p.Size * groesse
-			p.CFrame = soll * (lage - lage.Position + lage.Position * groesse)
+			local cf = soll * (lage - lage.Position + lage.Position * groesse)
+			local streckung = if string.find(name, "Schuh") then SCHUH else g.Streckung
+			p.Size = p.Size * groesse * streckung
+			p.CFrame = cf - cf.Position + g.Neu + (cf.Position - g.Alt) * streckung
 			p.Anchored = false
 			p.CanCollide = false
 			p.Massless = true
+			local haut = p:FindFirstChildOfClass("SurfaceAppearance")
+			if haut then
+				haut.Color = FARBEN[string.match(name, "_(%a+)$")] or Color3.new(1, 1, 1)
+			end
 			if string.find(name, "Glut") then
 				p.Material = Enum.Material.Neon
 				p.Color = Color3.fromRGB(255, 45, 10)
 				local licht = Instance.new("PointLight")
-				licht.Color = Color3.fromRGB(255, 50, 15)
-				licht.Range = 6
-				licht.Brightness = 1.5
+				licht.Color = Color3.fromRGB(255, 40, 10)
+				licht.Range = 5
+				licht.Brightness = 0.9
 				licht.Parent = p
 			elseif string.find(name, "Auge") then
 				p.Color = Color3.fromRGB(5, 3, 3)

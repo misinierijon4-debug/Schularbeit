@@ -2,9 +2,14 @@ return {
 	Karte = "Fabrik",
 	Monster = "ChocoAlan",
 	Ziel = 3,
-	Ruhe = 120,
+	Ruhe = 45, -- spätestens dann wacht das Monster auf
+	Weckzeit = 6, -- Sekunden nach der ersten Taschenlampe
+	Ausdauer = 4,
+	Erholung = 0.4,
+	Lampen = 0.35, -- Anteil, der nach dem Strom noch leuchtet
 	Stimmung = {
 		Abstand = 60,
+		Lampe = 0.7, -- Helligkeit einer Deckenlampe
 		Licht = {
 			Normal = { Farbe = { 237, 233, 224 }, Dunst = 0.37, Kontrast = 0.12 },
 			Band = { Farbe = { 241, 222, 198 }, Dunst = 0.43, Kontrast = 0.14 },
@@ -16,12 +21,13 @@ return {
 	Schritt = 12,
 	Rennen = 21,
 	Schleichen = 7,
-	Streife = 8,
-	Jagd = 17,
-	Reichweite = 45,
-	Hoeren = 31,
-	Leben = 3,
-	Rettung = 4,
+	Reichweite = 60,
+	Hoeren = 45, -- Rennen
+	HoerenGehen = 16, -- normales Gehen, Schleichen ist lautlos
+	Gedaechtnis = 8, -- so lange sucht es weiter
+	Greifen = 5,
+	Leben = 2,
+	Rettung = 6,
 	Start = "Nimm eine Taschenlampe am Empfang",
 	Suche = "Sicherungen finden",
 	Auftrag = "Zum Kasten an der Ostwand im Stromraum",
@@ -29,7 +35,7 @@ return {
 	Zutaten = { "Kakao", "Milch", "Zucker" },
 	Orte = { Kakao = "Lager", Milch = "Kühlraum", Zucker = "Formenraum" },
 	Farben = { Kakao = { 150, 80, 40 }, Milch = { 174, 222, 255 }, Zucker = { 255, 238, 170 } },
-	Kuehlzeit = 12,
+	Kuehlzeit = 25,
 	Ziele = {
 		Kuehlen = "Guss kühlt ab • Zur Presse im Formenraum",
 		Schluessel = "Goldenen Schlüssel an der Presse nehmen",
@@ -37,14 +43,14 @@ return {
 		Tor = "Durchs offene Tor auf den Vorplatz!",
 	},
 	Tempo = {
-		Strom = { 8, 16 },
-		Rezept = { 10, 17 },
-		Kuehlen = { 12, 18 },
-		Schluessel = { 12, 18 },
-		Flucht = { 14, 19 },
+		Strom = { 10, 17 },
+		Rezept = { 12, 18.5 },
+		Kuehlen = { 13, 19 },
+		Schluessel = { 13, 19.5 },
+		Flucht = { 16, 20 },
 		Tor = {
-			14,
-			19,
+			16,
+			20.5,
 		},
 	},
 	Verloren = "Alle sind zu Schokolade geworden.",

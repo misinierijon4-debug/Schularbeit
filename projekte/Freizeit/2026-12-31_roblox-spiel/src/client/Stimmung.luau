@@ -1,6 +1,5 @@
 local tags = game:GetService("CollectionService")
 local lighting = game:GetService("Lighting")
-local input = game:GetService("UserInputService")
 local logic = require(script.Parent:WaitForChild("Grusel"))
 local M = {}
 local function climateAt(pos)
@@ -12,36 +11,10 @@ local function climateAt(pos)
 	end
 	return "Normal"
 end
-local function option(screen)
-	local button = Instance.new("TextButton")
-	button.Name = "WenigerGrusel"
-	button.AnchorPoint = Vector2.new(1, 0)
-	button.Position = UDim2.new(1, -10, 0, 44)
-	button.Size = UDim2.new(0.19, 0, 0, 43)
-	local bounds = Instance.new("UISizeConstraint")
-	bounds.MinSize = Vector2.new(80, 43)
-	bounds.MaxSize = Vector2.new(162, 43)
-	bounds.Parent = button
-	button.TextScaled = true
-	button.TextWrapped = true
-	button.Font = Enum.Font.GothamMedium
-	button.TextColor3 = Color3.fromRGB(255, 238, 208)
-	button.ZIndex = 10
-	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = 14
-	limit.Parent = button
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 8)
-	corner.Parent = button
-	button.Parent = screen
-	return button
-end
-function M.neu(screen, map, me, cfg)
+function M.neu(map, me, cfg)
 	local state = logic.lokal(cfg.Abstand)
 	local audio = require(script.Parent:WaitForChild("Ton")).neu(map, me)
 	local effects = require(script.Parent:WaitForChild("Schreck")).neu(map, me, state, audio)
-	local toggle = option(screen)
-	local inputEvent = game:GetService("ReplicatedStorage"):WaitForChild("Steuerung")
 	local atmosphere = lighting:WaitForChild("Dunst")
 	local tone = Instance.new("ColorCorrectionEffect")
 	tone.Name = "Nachtlicht"
@@ -51,57 +24,18 @@ function M.neu(screen, map, me, cfg)
 	glow.Size = 17
 	glow.Threshold = 1.4
 	glow.Parent = lighting
-	local base = lighting.Ambient
 	local climate = "Normal"
 	local nextCheck = 0
 	local flicker
-	local function blood(obj)
-		if obj:IsA("BasePart") then
-			obj.LocalTransparencyModifier = state.ruhig and 1 or 0
-		end
-	end
-	tags:GetInstanceAddedSignal("Blut"):Connect(blood)
 	local function restoreLight()
 		if flicker and flicker.Parent then
-			flicker.Brightness = 1.6
+			flicker.Brightness = cfg.Lampe
 		end
 		flicker = nil
 	end
-	local function mode(quiet)
-		state.ruhig = quiet
-		audio.ruhig(quiet)
-		if quiet then
-			effects.stop()
-
-			restoreLight()
-		end
-		toggle.Text = "Weniger Grusel\n" .. (quiet and "AN" or "AUS") .. (input.KeyboardEnabled and "  [G]" or "")
-		toggle.BackgroundColor3 = quiet and Color3.fromRGB(26, 88, 69) or Color3.fromRGB(43, 34, 32)
-		lighting.Ambient = quiet and Color3.fromRGB(105, 105, 109) or base
-		for _, v in tags:GetTagged("Blut") do
-			blood(v)
-		end
-		for _, mist in tags:GetTagged("Kaltluft") do
-			mist.Opacity = quiet and 0.05 or 0.32
-		end
-		for _, l in tags:GetTagged("Alarm") do
-			l.Brightness = quiet and 1 or 2.5
-		end
+	for _, mist in tags:GetTagged("Kaltluft") do
+		mist.Opacity = 0.2
 	end
-	local function readMode()
-		mode(me:GetAttribute("WenigerGrusel") == true)
-	end
-	local function switch()
-		logic.schalten(me, inputEvent)
-	end
-	me:GetAttributeChangedSignal("WenigerGrusel"):Connect(readMode)
-	readMode()
-	toggle.Activated:Connect(switch)
-	input.InputBegan:Connect(function(key, handled)
-		if not handled and key.KeyCode == Enum.KeyCode.G then
-			switch()
-		end
-	end)
 	me:GetAttributeChangedSignal("Statue"):Connect(function()
 		effects.stop()
 		if me:GetAttribute("Statue") then
@@ -119,17 +53,17 @@ function M.neu(screen, map, me, cfg)
 		if t >= nextCheck then
 			climate = climateAt(pos)
 			nextCheck = t + 0.14
-			if not state.ruhig and alarm then
+			if alarm then
 				for _, l in tags:GetTagged("Alarm") do
 					l.Brightness = 2.5 + 1.7 * math.sin(4 * t)
 				end
 			end
-			if powered and playing and not state.ruhig and not alarm and t % 13 < 0.58 then
+			if powered and playing and not alarm and t % 7 < 0.58 then
 				if not flicker then
 					local dist = 29
 					for _, l in tags:GetTagged("Lampe") do
 						local d = (l.Parent.Position - pos).Magnitude
-						if d < dist then
+						if l.Enabled and d < dist then
 							flicker = l
 							dist = d
 						end
@@ -140,23 +74,21 @@ function M.neu(screen, map, me, cfg)
 			end
 		end
 		if flicker and flicker.Parent then
-			flicker.Brightness = 1.6 - 1.4 * math.sin(math.pi * math.min(t % 13 / 0.58, 1)) ^ 2
+			flicker.Brightness = cfg.Lampe - 0.6 * math.sin(math.pi * math.min(t % 7 / 0.58, 1)) ^ 2
 		end
 		local fade = effects.step(t, cam, char, playing, near)
 		audio.update(t, climate, monster, near, playing)
 		local profile = cfg.Licht[climate] or cfg.Licht.Normal
 		local blend = 1 - math.exp(-dt * 2.7)
-		local density = state.ruhig and 0.19 or profile.Dunst
+		local density = profile.Dunst
 		atmosphere.Density += (density - atmosphere.Density) * blend
-		atmosphere.Haze = state.ruhig and 0.45 or (climate == "Kalt" and 3.5 or 1.6)
+		atmosphere.Haze = climate == "Kalt" and 2.4 or 1.2
 		tone.TintColor = tone.TintColor:Lerp(Color3.fromRGB(table.unpack(profile.Farbe)), blend)
-		tone.Contrast = state.ruhig and 0.015 or profile.Kontrast
-		tone.Brightness = state.ruhig and 0.045 or -0.19 * fade
-		if state.ruhig then
-			return 4.6
-		end
-		local dim = near > 0.61 and math.max(0, math.sin(t * 5)) ^ 6 or 0
-		return 4 - 2 * dim - 1.65 * fade
+		tone.Contrast = profile.Kontrast
+		tone.Brightness = -0.19 * fade
+		-- Je näher er ist, desto stärker flackert die Taschenlampe
+		local dim = near > 0.4 and math.max(0, math.sin(t * 5) + 0.6 * math.sin(t * 17)) ^ 3 or 0
+		return math.max(0.15, 2.6 - 2.2 * math.min(1, dim * near) - 1.4 * fade)
 	end
 	return api
 end

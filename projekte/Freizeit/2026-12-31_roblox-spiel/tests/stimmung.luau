@@ -1,36 +1,13 @@
 local logic = require("../src/client/Grusel")
 local cfg = require("../src/shared/Level/Fabrik")
-local player = { attributes = {} }
-function player:GetAttribute(name)
-	return self.attributes[name]
-end
-function player:SetAttribute(name, val)
-	self.attributes[name] = val
-end
-local remote = { calls = 0 }
-function remote:FireServer(name, val)
-	self.calls += 1
-	assert(name == "WenigerGrusel" and type(val) == "boolean" and player:GetAttribute(name) == val)
-end
-logic.schalten(player, remote)
-assert(player:GetAttribute("WenigerGrusel") == true)
-logic.schalten(player, remote)
-assert(player:GetAttribute("WenigerGrusel") == false and remote.calls == 2)
 local a = logic.neu(cfg.Stimmung.Abstand)
 local b = logic.neu(1)
-a.ruhig = true
-assert(not logic.beginnen(a, 1))
 assert(logic.beginnen(b, 1))
 assert(not logic.beginnen(b, 60.99))
 assert(logic.beginnen(b, 61))
-a.ruhig = false
 assert(logic.beginnen(a, 61))
-a.ruhig = true
-assert(not logic.beginnen(a, 63))
-a.ruhig = false
 assert(not logic.beginnen(a, 120.99))
 assert(logic.beginnen(a, 121))
-assert(logic.staerke(true) < logic.staerke(false))
 assert(logic.naehe(0) == 1 and logic.naehe(42) == 0)
 for d = 6, 41 do
 	local near, far = logic.naehe(d - 1), logic.naehe(d)
@@ -92,4 +69,6 @@ for _, p in game.Workspace.Fabrik:GetDescendants() do
 	end
 end
 assert(rooms == 8)
-print("Gruselmodus, Sperrzeit, Puls, Tonliste und bewegliche Teile geprüft.")
+assert(game.StarterPlayer.CameraMode == r.Enum.CameraMode.LockFirstPerson)
+assert(game.Lighting.Brightness == 0 and game.Lighting.Ambient.R < 0.03, "Fabrik zu hell")
+print("Ich-Perspektive, Dunkelheit, Sperrzeit, Puls, Tonliste und bewegliche Teile geprüft.")

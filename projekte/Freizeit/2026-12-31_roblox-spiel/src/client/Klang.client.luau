@@ -1,5 +1,5 @@
 -- Spielt Choco-Alans Geräusche. Alle stecken in einer einzigen Datei (siehe toene/README.md).
--- Liest nur Attribute: Monster "Zustand", Karte "Phase", Spieler "Statue" und "WenigerGrusel".
+-- Liest nur Attribute: Monster "Zustand", Karte "Phase" und Spieler "Statue".
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -53,10 +53,6 @@ local function ton(name: string, ort: Instance?, weite: number?): Sound
 	return s
 end
 
-local function ruhig(): boolean
-	return spieler:GetAttribute("WenigerGrusel") == true
-end
-
 local function blende(s: Sound, ziel: number, dt: number)
 	s.Volume += (ziel - s.Volume) * (1 - math.exp(-2.5 * dt))
 	if ziel > 0 and not s.IsPlaying then
@@ -96,10 +92,8 @@ local function neuesMonster(wurzel: BasePart)
 end
 
 local function kichere(m)
-	if not ruhig() then
-		m.kichern[zufall:NextInteger(1, 3)]:Play()
-	end
-	m.naechstesKichern = os.clock() + zufall:NextNumber(16, 34)
+	m.kichern[zufall:NextInteger(1, 3)]:Play()
+	m.naechstesKichern = os.clock() + zufall:NextNumber(12, 26)
 end
 
 local function bewege(m, modell: Model, wurzel: BasePart, dt: number)
@@ -117,7 +111,7 @@ local function bewege(m, modell: Model, wurzel: BasePart, dt: number)
 	if zustand ~= "Horchen" and zustand ~= "Jagd" and os.clock() > m.naechstesKichern then
 		kichere(m)
 	end
-	m.atem.PlaybackSpeed = if zustand == "Jagd" then 1.45 else 1
+	m.atem.PlaybackSpeed = if zustand == "Jagd" then 1.2 else 0.8
 
 	local v = wurzel.AssemblyLinearVelocity
 	m.tempo += (Vector3.new(v.X, 0, v.Z).Magnitude - m.tempo) * (1 - math.exp(-10 * dt))
@@ -128,7 +122,7 @@ local function bewege(m, modell: Model, wurzel: BasePart, dt: number)
 		m.fuss = fuss
 		if m.tempo > 1 then
 			local s = m.schritte[fuss % 4 + 1]
-			s.PlaybackSpeed = zufall:NextNumber(0.92, 1.08)
+			s.PlaybackSpeed = zufall:NextNumber(0.72, 0.82) -- schwere, tiefe Schritte
 			s:Play()
 		end
 	end
@@ -194,7 +188,7 @@ SoundService.ChildAdded:Connect(ersetze)
 
 -- Der Schatten, der kurz im Dunkeln steht
 workspace.ChildAdded:Connect(function(objekt)
-	if objekt.Name == "Erscheinung" and not ruhig() and not spieler:GetAttribute("Statue") then
+	if objekt.Name == "Erscheinung" and not spieler:GetAttribute("Statue") then
 		schreck:Play()
 	end
 end)
@@ -202,10 +196,8 @@ end)
 spieler:GetAttributeChangedSignal("Statue"):Connect(function()
 	if spieler:GetAttribute("Statue") then
 		herz:Stop()
-		if not ruhig() then
-			schrei:Play()
-		end
-		task.wait(if ruhig() then 0 else 1)
+		schrei:Play()
+		task.wait(1)
 		if spieler:GetAttribute("Statue") then
 			statue:Play()
 		end
@@ -223,8 +215,6 @@ RunService.Heartbeat:Connect(function(dt)
 		naechsteSuche = jetzt + 0.5
 		suche()
 	end
-	gruppe.Volume = if ruhig() then Toene.WenigerGrusel else 1
-
 	local phase = karte and karte:GetAttribute("Phase")
 	if phase ~= letztePhase then
 		phaseGewechselt(phase)
@@ -251,7 +241,7 @@ RunService.Heartbeat:Connect(function(dt)
 		end
 	end
 
-	local jagd = spielt and not gefangen and not ruhig() and jagdAbstand < 75
+	local jagd = spielt and not gefangen and jagdAbstand < 75
 	blende(nacht, if spielt then Toene.Laut.Fabriknacht else 0, dt)
 	blende(musik, if jagd then Toene.Laut.Jagdmusik else 0, dt)
 	blende(alarm, if phase == "Tor" or phase == "Flucht" then Toene.Laut.Alarm else 0, dt)

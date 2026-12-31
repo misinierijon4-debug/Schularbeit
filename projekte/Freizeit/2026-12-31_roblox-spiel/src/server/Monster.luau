@@ -11,7 +11,7 @@ local function clear(model, origin, pos, char)
 	local hit = workspace:Raycast(origin, pos - origin, filter)
 	return not hit or hit.Instance:IsDescendantOf(char)
 end
-function M.start(start, nodes, active, catch, phase, keyPosition)
+function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 	local model = storage.Monster[cfg.Monster]:Clone()
 	model:PivotTo(start.CFrame)
 	model.Parent = workspace
@@ -28,6 +28,7 @@ function M.start(start, nodes, active, catch, phase, keyPosition)
 			end
 		end
 		local prior = nil
+		local seen, found = {}, {} -- wen es zuletzt gesehen hat und wessen Spind es kennt
 		while model.Parent and active() do
 			local now = os.clock()
 			local stage = phase()
@@ -42,6 +43,22 @@ function M.start(start, nodes, active, catch, phase, keyPosition)
 			local target, distance = nil, math.huge
 			local nearest, dist, noise = nil, cfg.Reichweite, nil
 			local origin = root.Position
+			local eyes = origin + Vector3.new(0, 3.5, 0) -- schaut über Möbel hinweg
+			local spind, spindOrt
+			for _, p in players:GetPlayers() do
+				local char = p.Character
+				if not p:GetAttribute("Versteckt") or not char or not char.PrimaryPart then
+					found[p] = nil
+				else
+					-- Wer sich vor seinen Augen versteckt, wird herausgezogen
+					if not found[p] and now - (seen[p] or -math.huge) < 1.5 then
+						found[p] = now + 14
+					end
+					if found[p] and now < found[p] then
+						spind, spindOrt = p, char.PrimaryPart.Position + Vector3.new(0, 0, 4.5)
+					end
+				end
+			end
 			for _, p in players:GetPlayers() do
 				local char = p.Character
 				if
@@ -57,17 +74,17 @@ function M.start(start, nodes, active, catch, phase, keyPosition)
 						target = char.PrimaryPart.Position
 						distance = d
 					end
+					local tempo = p:GetAttribute("Tempo")
 					if
-						d < cfg.Hoeren
-						and p:GetAttribute("Tempo") == "Rennen"
+						d < (tempo == "Rennen" and cfg.Hoeren or tempo == "Schritt" and cfg.HoerenGehen or 0)
 						and char.PrimaryPart.AssemblyLinearVelocity.Magnitude > 5
 					then
 						noise = char.PrimaryPart.Position
 					end
 					if
 						d < dist
-						and (alarm or d < 10 or root.CFrame.LookVector:Dot(delta.Unit) > 0.1)
-						and clear(model, origin, char.PrimaryPart.Position, char)
+						and (alarm or d < 10 or root.CFrame.LookVector:Dot(delta.Unit) > -0.1)
+						and clear(model, eyes, char.PrimaryPart.Position, char)
 					then
 						nearest, dist = p, d
 					end
@@ -77,10 +94,24 @@ function M.start(start, nodes, active, catch, phase, keyPosition)
 			if nearest then
 				state = "Jagd"
 				last = nearest.Character.PrimaryPart.Position
-				untilTime = now + 4
+				untilTime = now + cfg.Gedaechtnis
+				seen[nearest] = now
 				goal = last
-				if dist < 3.8 then
+				if dist < cfg.Greifen then
 					catch(nearest)
+					if not active() then
+						return
+					end
+				end
+			elseif spind then
+				state = "Jagd"
+				goal = spindOrt
+				last = goal
+				untilTime = now + 2
+				if ((goal - origin) * Vector3.new(1, 0, 1)).Magnitude < 3.5 then
+					found[spind] = nil
+					seen[spind] = nil
+					pull(spind)
 					if not active() then
 						return
 					end
@@ -116,7 +147,7 @@ function M.start(start, nodes, active, catch, phase, keyPosition)
 				if now >= repath or not previous or (goal - previous).Magnitude > 4 then
 					local path = paths:CreatePath({
 						AgentRadius = 2,
-						AgentHeight = 6,
+						AgentHeight = 8,
 						AgentCanJump = false,
 						WaypointSpacing = 5,
 					})

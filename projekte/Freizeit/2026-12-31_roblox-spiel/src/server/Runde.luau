@@ -148,7 +148,7 @@ local function restore(p)
 	statues[p], rescue[p] = nil, nil
 	p:SetAttribute("Statue", false)
 	p:SetAttribute("Rettung", 0)
-	p:SetAttribute("Schutz", workspace:GetServerTimeNow() + 6)
+	p:SetAttribute("Schutz", workspace:GetServerTimeNow() + 4)
 end
 local function place(p)
 	local c = p.Character
@@ -172,8 +172,12 @@ end
 local function power()
 	map:SetAttribute("Strom", true)
 	for _, l in tagged("Lampe") do
-		l.Enabled = true
-		l.Parent.Material = Enum.Material.Neon
+		-- Nach so vielen Jahren gehen nur noch wenige Lampen, jede Runde andere
+		if math.random() < cfg.Lampen then
+			l.Enabled = true
+			l.Brightness = cfg.Stimmung.Lampe
+			l.Parent.Material = Enum.Material.Neon
+		end
 	end
 	for _, b in tagged("Band") do
 		b.AssemblyLinearVelocity = Vector3.new(6, 0, 0)
@@ -297,6 +301,10 @@ local function wake()
 			return round == id and running()
 		end,
 		catch,
+		function(p) -- aus dem Spind ziehen
+			hide.exit(p)
+			catch(p)
+		end,
 		function()
 			return state.phase
 		end,
@@ -306,7 +314,7 @@ end
 local function reset(p)
 	restore(p)
 	place(p)
-	energy[p] = 5
+	energy[p] = cfg.Ausdauer
 	p:SetAttribute("Leben", cfg.Leben)
 	p:SetAttribute("Lampe", false)
 	p:SetAttribute("Tempo", "Schritt")
@@ -335,6 +343,7 @@ local function begin()
 	end
 	for _, v in lamps do
 		v.Transparency = 0
+		v.Schimmer.Enabled = true
 		v.ProximityPrompt.Enabled = true
 	end
 	for i = 1, cfg.Ziel do
@@ -374,9 +383,6 @@ local function begin()
 	end)
 end
 local function join(p)
-	if p:GetAttribute("WenigerGrusel") == nil then
-		p:SetAttribute("WenigerGrusel", false)
-	end
 	local occupied = {}
 	for _, point in spawnAt do
 		occupied[point] = true
@@ -442,20 +448,29 @@ local function tickPlayer(p, dt)
 	end
 	local mode = p:GetAttribute("Tempo")
 	if mode == "Rennen" and ready(p) and c.PrimaryPart.AssemblyLinearVelocity.Magnitude > 3 then
-		energy[p] = math.max(0, energy[p] - dt)
+		-- Auf der Flucht hilft Adrenalin: Die Kraft hält doppelt so lange
+		local flucht = state.phase == "Flucht" or state.phase == "Tor"
+		energy[p] = math.max(0, energy[p] - (flucht and dt / 2 or dt))
 		if energy[p] == 0 then
 			mode = "Schritt"
 			p:SetAttribute("Tempo", mode)
 		end
 	else
-		energy[p] = math.min(5, energy[p] + dt * 0.7)
+		energy[p] = math.min(cfg.Ausdauer, energy[p] + dt * cfg.Erholung)
 	end
 	c.Humanoid.WalkSpeed = cfg[mode]
-	p:SetAttribute("Kraft", math.floor(energy[p] * 20))
+	p:SetAttribute("Kraft", math.floor(energy[p] / cfg.Ausdauer * 100))
 end
 local M = {}
 function M.start()
 	for _, v in lamps do
+		-- Ein schwacher Schein, damit man sie im Dunkeln findet
+		local schimmer = Instance.new("PointLight")
+		schimmer.Name = "Schimmer"
+		schimmer.Color = Color3.fromRGB(255, 190, 110)
+		schimmer.Brightness = 0.5
+		schimmer.Range = 7
+		schimmer.Parent = v
 		prompt(v, "Taschenlampe", "Nehmen", function(p, use)
 			if p:GetAttribute("Lampe") then
 				return
@@ -464,9 +479,10 @@ function M.start()
 			p:SetAttribute("Lampe", true)
 			use.Enabled = false
 			v.Transparency = 1
+			v.Schimmer.Enabled = false
 			if state.phase == "Ankommen" then
 				local id = round
-				task.delay(12, function()
+				task.delay(cfg.Weckzeit, function()
 					if id == round then
 						wake()
 					end
@@ -520,12 +536,8 @@ function M.start()
 			publish()
 		end
 	end)
-	input.OnServerEvent:Connect(function(p, command, value)
-		if command == "WenigerGrusel" then
-			if typeof(value) == "boolean" then
-				p:SetAttribute("WenigerGrusel", value)
-			end
-		elseif command == "Raus" then
+	input.OnServerEvent:Connect(function(p, command)
+		if command == "Raus" then
 			hide.exit(p)
 		elseif command == "Schritt" or command == "Schleichen" or (command == "Rennen" and (energy[p] or 0) > 1) then
 			p:SetAttribute("Tempo", command)
@@ -535,6 +547,7 @@ function M.start()
 	players.PlayerRemoving:Connect(function(p)
 		if held[p] then
 			held[p].Transparency = 0
+			held[p].Schimmer.Enabled = true
 			held[p].ProximityPrompt.Enabled = true
 			held[p] = nil
 		end

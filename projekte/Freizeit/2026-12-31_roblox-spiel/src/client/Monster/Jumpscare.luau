@@ -3,14 +3,23 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
+local Posen = require(game:GetService("ReplicatedStorage").Shared.MonsterPosen)
 local Figur = require(script.Parent.Figur)
 
 local spieler = Players.LocalPlayer
 local Jumpscare = {}
 local laeuft = false
 
-local KOPFHOEHE = 4.45 -- Mitte des Gesichts über dem Boden
-local WURZELHOEHE = 2.6
+-- Mitte des Gesichts, von der Wurzel aus gesehen, in der Haltung "Fang"
+local GESICHT = CFrame.new(
+	(
+		CFrame.new(0, 3.55 - 2.6, 0)
+		* CFrame.Angles(math.rad(Posen.FANG_RUMPF), 0, 0)
+		* CFrame.new(0, 2.57, -0.12)
+		* CFrame.Angles(math.rad(Posen.FANG_KOPF), 0, 0)
+		* CFrame.new(0, 0.85, -0.6)
+	).Position
+)
 
 local function schokolade(gui: ScreenGui)
 	local zufall = Random.new()
@@ -82,13 +91,11 @@ local function sprung(gui: ScreenGui, vorlage: Model?)
 	local figur = Figur.neu(kopie)
 	local dauer, t = 1.15, 0
 	local beendet = false
-	local wechsel
 	local function aufraeumen()
 		if beendet then
 			return
 		end
 		beendet = true
-		wechsel:Disconnect()
 		kopie:Destroy()
 		lampe:Destroy()
 		rot:Destroy()
@@ -98,11 +105,6 @@ local function sprung(gui: ScreenGui, vorlage: Model?)
 		end
 	end
 	task.delay(3, aufraeumen) -- Kamera auch bei vorzeitigem Abbruch freigeben
-	wechsel = spieler:GetAttributeChangedSignal("WenigerGrusel"):Connect(function()
-		if spieler:GetAttribute("WenigerGrusel") then
-			aufraeumen()
-		end
-	end)
 	local zufall = Random.new()
 
 	-- Kamera schaut waagerecht, damit das Gesicht immer genau im Bild landet
@@ -121,11 +123,20 @@ local function sprung(gui: ScreenGui, vorlage: Model?)
 		end
 		t = math.min(dauer, t + dt)
 		local nah = 1 - (1 - math.min(t / 0.16, 1)) ^ 3 -- schießt in 0,16 Sekunden heran
-		local abstand = 7 - 4.6 * nah
-		local ort = blick * CFrame.new(0, WURZELHOEHE - KOPFHOEHE, -abstand) * CFrame.Angles(0, math.pi, 0)
+		local biss = math.clamp((t - 0.75) / 0.1, 0, 1) -- kurz vor Schluss schnappt er noch einmal zu
+		local abstand = 8 - 5.7 * nah - 0.8 * biss
+		local ort = blick * CFrame.new(0, 0, -abstand) * CFrame.Angles(0, math.pi, 0) * GESICHT:Inverse()
+		-- Der eigene Körper darf die Sicht nicht verdecken
+		if spieler.Character then
+			for _, teil in spieler.Character:GetDescendants() do
+				if teil:IsA("BasePart") then
+					teil.LocalTransparencyModifier = 1
+				end
+			end
+		end
 		wurzel.CFrame = ort
 		figur:schritt(dt, "Fang", 0, true)
-		local wackeln = 0.09 * (1 - t / dauer)
+		local wackeln = 0.16 * (1 - t / dauer)
 		kamera.CFrame = blick
 			* CFrame.new(zufall:NextNumber(-wackeln, wackeln), zufall:NextNumber(-wackeln, wackeln), 0)
 			* CFrame.Angles(0, 0, zufall:NextNumber(-wackeln, wackeln) * 0.5)
@@ -138,7 +149,7 @@ local function sprung(gui: ScreenGui, vorlage: Model?)
 	task.delay(0.9, aufraeumen)
 end
 
-function Jumpscare.zeigen(vorlage: Model?, wenigerGrusel: boolean)
+function Jumpscare.zeigen(vorlage: Model?)
 	if laeuft then
 		return
 	end
@@ -151,9 +162,7 @@ function Jumpscare.zeigen(vorlage: Model?, wenigerGrusel: boolean)
 	gui.ResetOnSpawn = false
 	gui.Parent = spieler:WaitForChild("PlayerGui")
 
-	if not wenigerGrusel and not spieler:GetAttribute("WenigerGrusel") then
-		sprung(gui, vorlage)
-	end
+	sprung(gui, vorlage)
 	schokolade(gui)
 	local seit = os.clock()
 	while spieler:GetAttribute("Statue") and os.clock() - seit < 2.2 do

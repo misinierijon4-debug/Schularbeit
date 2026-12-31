@@ -18,5 +18,4 @@ return {
 		Statue = 0.7,
 		Befreit = 0.8,
 	},
-	WenigerGrusel = 0.35, -- alles leiser, dazu kein Schrei, kein Kichern und keine Jagdmusik
 }

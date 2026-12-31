@@ -18,6 +18,6 @@ Neu erzeugen (Python mit `bpy`, `scikit-image`, `scipy`):
 
 `src/client/Monster/` bewegt jedes Modell im Workspace, das das Attribut `Zustand` hat
 (`Ruhe`, `Streife`, `Horchen`, `Suche`, `Jagd`). Die Haltungen stehen in `src/shared/MonsterPosen.luau`.
-Wird ein Spieler zur Statue (Spieler-Attribut `Statue`), startet der Jumpscare. Mit dem
-Spieler-Attribut `WenigerGrusel` läuft nur Schokolade über den Bildschirm.
+Wird ein Spieler zur Statue (Spieler-Attribut `Statue`), startet der Jumpscare. Er kommt bei jedem Fang.
+`src/server/Figur.luau` streckt die Figur beim Laden auf 8,5 Studs und färbt sie dunkler.
 Animationen müssen nicht zu Roblox hochgeladen werden.

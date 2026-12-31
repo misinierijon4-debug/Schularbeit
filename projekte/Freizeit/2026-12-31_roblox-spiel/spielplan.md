@@ -62,10 +62,10 @@ Kapuze, viel zu lange Arme, leuchtende Augen, breites Grinsen. Ein erfundenes Ge
 wenige Sekunden. Schleichen ist lautlos. Am Start gibt es eine Schonzeit.
 
 **Gefangen:** Der Bildschirm läuft mit Schokolade zu und man wird zur Statue. Ein Mitspieler
-kann einen befreien, indem er 4 Sekunden daneben stehen bleibt. Allein hat man 3 Leben.
+kann einen befreien, indem er 6 Sekunden daneben stehen bleibt. Allein hat man 2 Leben.
 
 **Blut:** sparsam als Spuren (Handabdrücke, Schleifspuren, an Zähnen und Krallen des Monsters). Keine
-abgetrennten Körperteile, keine Verletzungen an Spielern. „Weniger Grusel“ blendet es aus.
+abgetrennten Körperteile, keine Verletzungen an Spielern.
 
 ## Grusel und Jumpscares
 
@@ -75,7 +75,6 @@ abgetrennten Körperteile, keine Verletzungen an Spielern. „Weniger Grusel“ 
 - **Kleine Schreckmomente:** eine Statue dreht den Kopf, ein Spind knallt auf, das Licht geht
   aus und danach steht es am Ende des Gangs.
 - Zwischen zwei Schreckmomenten liegen mindestens 60 Sekunden, sonst wirken sie nicht mehr.
-- Einstellung **„Weniger Grusel“**: keine Jumpscares, leisere Töne, mehr Licht.
 
 ## Steuerung und Anzeige
 
@@ -89,7 +88,7 @@ Angezeigt werden nur die aktuelle Aufgabe, Ausdauer und Mitspieler. Texte auf De
 2. **Figur:** Monster fertig gestalten, Lauf- und Jagdanimation, Jumpscare.
 3. **Ganze Fabrik:** alle Räume und Aufgaben, Retten von Mitspielern, Flucht.
 4. **Stimmung:** Licht, Nebel, Geräusche, Musik, kleine Schreckmomente.
-5. **Feinschliff:** Schwierigkeit, zwei Sprachen, „Weniger Grusel“, Handysteuerung.
+5. **Feinschliff:** Schwierigkeit, zwei Sprachen, Handysteuerung.
 
 ## Spätere Level
 

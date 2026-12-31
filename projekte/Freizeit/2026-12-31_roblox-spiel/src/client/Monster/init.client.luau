@@ -47,9 +47,9 @@ end)
 
 local function gefangen()
 	if spieler:GetAttribute("Statue") then
-		local ruhig = spieler:GetAttribute("WenigerGrusel") == true
 		local vorlage = workspace:FindFirstChild(config.Monster) or ersatz
-		Jumpscare.zeigen(vorlage, ruhig or not Grusel.beginnen(status, os.clock()))
+		Grusel.beginnen(status, os.clock()) -- danach erst einmal Ruhe vor den kleinen Schreckmomenten
+		Jumpscare.zeigen(vorlage)
 	end
 end
 spieler:GetAttributeChangedSignal("Statue"):Connect(gefangen)
