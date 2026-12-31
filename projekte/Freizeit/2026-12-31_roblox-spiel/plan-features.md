@@ -8,6 +8,11 @@ Rückmeldung nach dem ersten Test von Paket 1: Es passiert zu viel, Alan ist kau
 erst, wenn er einen schon hat. Dosenwurf und Flüssigkeit sind gut. Daraufhin geändert: Warnung beim Entdecken und knapp
 zwei Sekunden Vorsprung, Alan langsamer, sieht und hört weniger weit, sieben Sekunden Rennen, seltener Ereignisse.
 
+Rückmeldung nach dem zweiten Test am Handy: Alan ist immer noch viel zu schwer. Daraufhin gebaut: schneller und länger
+rennen mit wippendem Bild, Alan deutlich langsamer, Fallgitter an allen 19 Innentüren, 14 Dampfventile, Treffer mit der Dose,
+einmal Losreißen pro Leben, Herzklopfen am Handy hörbar, Warnring mit Pfeil und eine breitere Taschenlampe. Alles wartet
+auf den Test am Handy (siehe „Alan entkommen testen“ in `README.md`).
+
 ## Schon eingebaut: Alans neues Gehirn
 
 - **Starren:** Er bleibt stehen und starrt. Wer ihn ansieht, hält ihn bis zu 7 Sekunden fest. Wer wegsieht, dem schleicht er nach.

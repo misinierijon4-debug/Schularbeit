@@ -115,8 +115,8 @@ return {
 	-- Taschenlampe: ein heller Kegel mit Schatten, dazu breites schwaches Streulicht ohne Schatten.
 	-- Roblox-Lichter reichen höchstens 60 Studs
 	Taschenlampe = {
-		Kegel = { Winkel = 78, Weite = 60, Hell = 4.4 },
-		Streulicht = { Winkel = 135, Weite = 30, Hell = 0.9 },
+		Kegel = { Winkel = 84, Weite = 60, Hell = 4.4 },
+		Streulicht = { Winkel = 135, Weite = 30, Hell = 1.4 },
 	},
 	-- Batterie der Taschenlampe
 	Batterie = {

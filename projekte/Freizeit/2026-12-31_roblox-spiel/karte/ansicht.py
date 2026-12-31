@@ -352,7 +352,11 @@ for m, q in licht_liste:
 if LAMPE and not OBEN:
     r = (blick - auge).normalized()
     seite = r.cross(Vector((0, 0, 1)))
-    leuchte(auge + seite * 0.7 - Vector((0, 0, 0.8)), (1, 0.9, 0.76), 2.6, 44, 46, r)
+    # Wie Taschenlampe in Level/Fabrik.luau: heller Kegel mit Schatten, dazu breites Streulicht ohne Schatten
+    hand = auge + seite * 0.7 - Vector((0, 0, 0.8))
+    leuchte(hand, (1, 0.9, 0.76), opt("kegelhell", 4.4), opt("kegelweite", 60.0), opt("kegel", 84.0), r)
+    if opt("streu", 135.0):
+        leuchte(hand, (1, 0.9, 0.76), 1.4, 30, opt("streu", 135.0), r, False)
 
 if opt("pruef", 0.0):  # nur zur Kontrolle: Licht an der Kamera, damit man den ganzen Raum erkennt
     leuchte(auge, (1, 0.95, 0.9), opt("pruef", 0.0), 90, schatten=False)

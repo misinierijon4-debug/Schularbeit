@@ -51,6 +51,25 @@ Alle Räume sind jetzt im realistischen Stil der Kesselhalle. In `bestandsaufnah
 4. Schau im Kühlraum die Statuen länger an und warte vor den Spinden: Köpfe und Türen sollen sich sauber bewegen.
 5. Teste auf dem Handy, ob es flüssig läuft, vor allem im Lager.
 
+## Alan entkommen testen
+
+Alan ist langsamer, sieht weniger weit und gibt früher auf. Wer rennt, ist mindestens 9 Studs pro Sekunde schneller als er,
+allein und zu viert. Wenn etwas zu leicht oder zu schwer ist: Die Zahlen stehen in `src/shared/Level/Fabrik.luau` unter
+`Tempo`, `Flucht`, `Warnung`, `Wippen` und `Taschenlampe`.
+
+1. **Rennen:** Etwa 12 Sekunden am Stück. Das Bild wippt im Takt der Schritte und geht etwas auf. Wird jemandem davon
+   schlecht? Dann `Wippen` kleiner stellen. Ist die Puste weg, geht es nach kurzer Pause von selbst weiter.
+2. **Fallgitter:** Neben jeder Innentür glüht auf beiden Seiten ein roter Hebel. Ist Alan in der Nähe, erscheint dort
+   „Gitter runter!“. Das Gitter hält ihn 7 Sekunden auf, ihr passt darunter durch. Steht er genau darunter, ist er benommen.
+   Prüft, ob es schnell genug geht, den Knopf im Rennen zu treffen, und ob Alan danach weiterläuft.
+3. **Dampfventile:** In jedem Raum hängt eins (gelber Knopf, rotes Rad). Wer es aufdreht, macht Alan im Dampf 4 Sekunden benommen.
+4. **Dose:** Ein Treffer auf Alan macht ihn benommen. Daneben geworfen lockt sie ihn wie bisher weg.
+5. **Losreißen:** Packt er zu, erscheint 3 Sekunden lang „Losreißen!“. Das geht einmal in jedem Leben. Ein Freund kann
+   einen auch mit Dose, Dampf oder Gitter befreien.
+6. **Herz und Pfeil:** Ab 62 Studs klopft das Herz und der Bildrand pulsiert rot. Ab 36 Studs zeigt ein Pfeil in einem Ring,
+   woher Alan kommt: oben ist vorn, unten hinten. Prüft das Herz am Handy ohne Kopfhörer, auch während der Jagdmusik.
+7. **Taschenlampe:** Der Lichtkegel ist fast doppelt so breit. Prüft, ob es trotzdem gruselig dunkel bleibt.
+
 ## Neu in Paket 1 testen
 
 1. **Regisseur:** Etwa jede Minute passiert etwas. Erst ein Vorbote (Schläge in den Rohren, Schritte, rüttelnde Spinde, sterbende Lampen), dann eine Gefahr:
@@ -58,7 +77,7 @@ Alle Räume sind jetzt im realistischen Stil der Kesselhalle. In `bestandsaufnah
    - „Er kommt. Versteck dich!“: ab in den Spind oder weit weg schleichen.
    - „Das Rohr platzt gleich. Weg hier!“: weggehen, der Knall lockt Alan an.
 2. **Luft anhalten:** Steht Alan vor deinem Spind, drück sofort den großen Knopf und halt ihn, bis Alan weitergeht (am PC die Leertaste).
-3. **Alan entkommen:** Entdeckt er dich, steht sofort „Alan hat dich gesehen! Lauf!“ im Bild, und er bleibt knapp zwei Sekunden stehen. Renn um eine Ecke und versteck dich erst, wenn er dich nicht mehr sieht.
+3. **Alan entkommen:** Entdeckt er dich, steht sofort „Alan hat dich gesehen! Lauf!“ im Bild, und er bleibt gut zweieinhalb Sekunden stehen. Renn um eine Ecke und versteck dich erst, wenn er dich nicht mehr sieht.
 4. **Dose:** Aufheben, dorthin schauen, wo Alan hin soll, „Werfen“ antippen (am PC G).
 5. **Batterie:** Hält 3 Minuten Licht. Aus und im Spind spart sie Strom. Die Anzeige kommt erst, wenn sie schwach wird.
 
@@ -90,7 +109,7 @@ Die Zahlen dazu stehen in `src/shared/Level/Fabrik.luau` unter `Duo` und `Gruppe
 
 1. Geh vom Haupttor geradeaus zum Empfang links. Halte E für eine Lampe. F schaltet sie um. Auf dem Touchscreen kannst du die Hinweise antippen.
 2. Folge den grünen Schildern im Kreis über Stromraum, Umkleide und Fließband zurück zum Empfang. Von der Produktion führen weitere Durchgänge zur Presse und in die Kesselhalle. Nur das Haupttor ist verriegelt. Prüfe, ob du bei ausgeschalteter Lampe noch zurückfindest.
-3. Nach der ersten Lampe bleiben 6 Sekunden bis zur Streife. Eine Sicherung weckt das Monster sofort, sonst spätestens nach 45 Sekunden. Shift schaltet Rennen ein und aus, C schaltet Schleichen um. Renn hinter einem Generator entlang und wechsle dann die Richtung. Prüfe, ob das Monster dich durch die Wand sieht oder am letzten Ort sucht. Es hört auch normales Gehen in der Nähe, nur Schleichen ist lautlos.
+3. Nach der ersten Lampe bleiben 12 Sekunden bis zur Streife. Eine Sicherung weckt das Monster sofort, sonst spätestens nach 45 Sekunden. Shift schaltet Rennen ein und aus, C schaltet Schleichen um. Renn hinter einem Generator entlang und wechsle dann die Richtung. Prüfe, ob das Monster dich durch die Wand sieht oder am letzten Ort sucht. Es hört auch normales Gehen in der Nähe, nur Schleichen ist lautlos.
 4. Geh von vorn an einen Spind. E versteckt dich, F bringt dich heraus. Testet zu zweit, ob derselbe Spind für den anderen besetzt bleibt. Wer sich vor Alans Augen versteckt, wird herausgezogen.
 5. Lass dich fangen. Allein hast du zwei Leben. Zu zweit muss der andere sechs Sekunden direkt neben der Schokoladenstatue bleiben. Geh nach zwei Sekunden weg und prüfe, ob der Fortschritt wieder bei null beginnt. Wenn alle gefangen sind, startet die Runde nach höchstens 22 Sekunden neu.
 6. Sucht die gelben Sicherungen (allein 3, zu zweit 4, zu dritt 5, zu viert 6). Sie gehören dem ganzen Team. Setzt sie mit je einmal E am Kasten an der Ostwand im Stromraum ein. Prüft, ob Licht und beide Bänder anspringen. Mit der letzten Sicherung erscheinen die Zutaten.
@@ -128,6 +147,7 @@ Knopf „Überspringen“ und der Ablauf zu zweit.
 - Zusatzregeln sind eigene Dateien. `src/server/Zusatz.luau` und `src/client/Zusatz.luau` verbinden sie mit der Runde und dem Bildschirm. Fundorte setzt `karte/fundplaetze.luau`, neue Räume nutzen dieselben Tags `DosenPlatz` und `BatteriePlatz`.
 - `tests/attrappe.luau` baut eine kleine Roblox-Welt nach. Damit laufen Server- und Bildschirm-Code im Test, zum Beispiel 25 Spielminuten in `tests/ganzerunde.luau`. Physik, echte Wände, Aussehen und Klang prüft sie nicht.
 - In `src/shared/Level/Fabrik.luau` stehen Tempo, Zeiten und Aufgaben. Der Server verwaltet Funde, Spinde, Monster und Rettungen. Die Anzeige und das Licht liegen in `src/client/`. Die Monsterbewegungen und der Fang kommen aus `src/client/Monster/` und `src/shared/MonsterPosen.luau`. Der Platzhalter nutzt dieselben sechs Gelenknamen wie das vorgesehene Modell.
+- Fallgitter und Dampfventile stehen in `karte/flucht.luau` (241 Teile), die Regeln in `src/server/Flucht.luau`. `tests/flucht.luau` prüft, dass Spieler immer durchkommen und Alan nie feststeckt.
 - Der alte Flügel und der Keller stehen in `karte/anbau.luau`, das fertige Museum in `karte/museum.luau`, die Bauhelfer in `karte/anbauwerkzeug.luau`. Grundriss und Marken für spätere Features: `anbau-plan.md`. `tests/anbau.luau` prüft Wege über alle Stockwerke, Löcher in der Hülle, Sackgassen und dass Alan nicht in die Lüftungen passt.
 - 30 Spinde, davon sechs in der Umkleide und 16 im Anbau. Das Monster startet in der Kesselhalle. Im Lager und im Formenraum ist je eine Spur mit dem Tag `Blut` markiert.
 
