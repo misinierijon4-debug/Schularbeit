@@ -47,7 +47,7 @@ Der Server steuert den Ablauf in `server/Regie.luau`. Bild und Ton liegen in `cl
 | Zeichen | Leises Kichern direkt hinter dem Spieler, nur er hört es |
 | Richtige Antwort | Umdrehen und 1 Sekunde anleuchten, dann zerläuft der Geist |
 | Zu langsam (zuerst 8, dann 6 Sekunden) | Taschenlampe geht 8 Sekunden aus und Choco-Alan hört das Geräusch |
-| Wann | Nur in dunklen Räumen mit Lampe in der Hand, höchstens alle 75 Sekunden pro Spieler |
+| Wann | Nur in dunklen Räumen mit Lampe in der Hand, höchstens alle 130 Sekunden pro Spieler |
 
 Der Geist fängt niemanden selbst. Er bekommt ein **eigenes Aussehen** (kleiner tropfender Klumpen mit
 Glutaugen) im Stil von Choco-Alan und ein eigenes Kichern, damit man ihn nicht mit Alan verwechselt.

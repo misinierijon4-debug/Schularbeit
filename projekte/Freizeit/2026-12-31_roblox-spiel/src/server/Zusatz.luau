@@ -1,0 +1,28 @@
+-- Verbindet die Zusatzregeln mit der Runde. Runde.luau ruft nur diese Datei auf.
+-- Neue Regel: Datei anlegen und hier eintragen. Jede Datei darf diese Funktionen haben:
+-- start(d), runde(), schluss(), schritt(dt, beast, phase), zurueck(p), gefangen(p), weg(p), befehl(p, name, wert)
+local TEILE = {
+	require(script.Parent.Ereignisse),
+	require(script.Parent.Luft),
+	require(script.Parent.Dosen),
+	require(script.Parent.Batterie),
+}
+local M = {}
+for _, name in { "start", "runde", "schluss", "schritt", "zurueck", "gefangen", "weg" } do
+	M[name] = function(...)
+		for _, teil in TEILE do
+			if teil[name] then
+				teil[name](...)
+			end
+		end
+	end
+end
+function M.befehl(p, name, wert)
+	for _, teil in TEILE do
+		if teil.befehl and teil.befehl(p, name, wert) then
+			return true
+		end
+	end
+	return false
+end
+return M

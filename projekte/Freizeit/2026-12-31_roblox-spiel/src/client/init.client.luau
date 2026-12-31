@@ -138,6 +138,18 @@ local touch = input.TouchEnabled and not input.MouseEnabled
 local anzeige = require(script:WaitForChild("Anzeige")).neu(screen, touch, function(name)
 	action(name, Enum.UserInputState.Begin)
 end, cfg.Leben)
+local zusatz = require(script:WaitForChild("Zusatz")).neu({
+	map = map,
+	me = me,
+	cfg = cfg,
+	t = t,
+	remote = remote,
+	touch = touch,
+	gui = screen,
+	flaeche = flaeche,
+	strahl = beam,
+	bau = require(script.Anzeige).bau,
+})
 me:GetAttributeChangedSignal("Lampe"):Connect(function()
 	on = true
 end)
@@ -208,14 +220,27 @@ local function update()
 		tempo = me:GetAttribute("Tempo"),
 		hatLampe = me:GetAttribute("Lampe") == true,
 		lampeAn = on and (me:GetAttribute("DunkelBis") or 0) <= workspace:GetServerTimeNow(),
+		lauscht = me:GetAttribute("Lauscht") == true,
 	})
-	for _, tag in { "Versteck", "Taschenlampe", "Fund", "Sicherungskasten", "Schluessel", "Kessel", "Ausgang" } do
+	for _, tag in
+		{
+			"Versteck",
+			"Taschenlampe",
+			"Fund",
+			"Dose",
+			"Batterie",
+			"Sicherungskasten",
+			"Schluessel",
+			"Kessel",
+			"Ausgang",
+		}
+	do
 		for _, v in tags:GetTagged(tag) do
 			local use = v:FindFirstChildOfClass("ProximityPrompt")
 			if not use then
 				continue
 			end
-			local allowed = playing and not hidden and not caught
+			local allowed = playing and not hidden and not caught and zusatz.erlaubt(tag)
 			if tag == "Schluessel" then
 				allowed = allowed and phase == "Schluessel"
 			elseif tag == "Kessel" then
@@ -275,9 +300,11 @@ game:GetService("RunService").RenderStepped:Connect(function(dt)
 		if alan and alan.AssemblyLinearVelocity.Magnitude > 2 and not me:GetAttribute("Statue") then
 			beben = 0.16 * math.clamp(1 - (alan.Position - pos).Magnitude / 32, 0, 1) ^ 2
 		end
+		beben = math.max(beben, zusatz.beben())
 		mensch.CameraOffset = Vector3.new(math.noise(zeit * 14, 1) * beben, math.noise(zeit * 14, 9) * beben, 0) * 2
 	end
-	beam.Brightness = mood.step(zeit, dt, camera, c, monster, powered)
+	local hell = mood.step(zeit, dt, camera, c, monster, powered) * zusatz.schritt(dt, camera, on)
+	beam.Brightness = math.max(0.15, hell) -- nie ganz blind
 	bild.step(camera, beam, target, dt)
 	for v, cf in drops do
 		v.CFrame = cf - Vector3.new(0, 6.7 * (zeit % 1) ^ 2, 0)

@@ -1,21 +1,27 @@
 # Plan: Damit es nie langweilig wird
 
-Rückmeldung des Nutzers: Alan läuft nur herum, das Spiel ist etwas langweilig und etwas zu leicht. Ziel: Alle 30 bis
-60 Sekunden passiert etwas, und jede Runde läuft anders. Dieser Plan ersetzt die Reihenfolge in
+Rückmeldung des Nutzers: Alan läuft nur herum, das Spiel ist etwas langweilig und etwas zu leicht. Ziel: Etwa jede
+Minute passiert etwas, und jede Runde läuft anders. Dieser Plan ersetzt die Reihenfolge in
 `plan-neue-gefahren.md`. Die genauen Regeln für Welle, Geist und Spind stehen weiter dort.
+
+Rückmeldung nach dem ersten Test von Paket 1: Es passiert zu viel, Alan ist kaum zu entkommen, und die Warnung kommt
+erst, wenn er einen schon hat. Dosenwurf und Flüssigkeit sind gut. Daraufhin geändert: Warnung beim Entdecken und knapp
+zwei Sekunden Vorsprung, Alan langsamer, sieht und hört weniger weit, sieben Sekunden Rennen, seltener Ereignisse.
 
 ## Schon eingebaut: Alans neues Gehirn
 
-- **Starren:** Er bleibt stehen und starrt. Wer ihn ansieht, hält ihn bis zu 7 Sekunden fest. Wer wegsieht, hat ihn vor sich.
+- **Starren:** Er bleibt stehen und starrt. Wer ihn ansieht, hält ihn bis zu 7 Sekunden fest. Wer wegsieht, dem schleicht er nach.
 - **Rohre:** Ist er zu weit weg, kommt er ungesehen in der Nähe wieder heraus und kichert.
 - **Spinde:** Er sucht am letzten Ort, bleibt vor den nächsten Spinden stehen und reißt sie manchmal auf.
 - **Gehör:** Sicherungen und Kessel machen Lärm, dann kommt er nachsehen.
 - **Dunkelheit:** Lampen sterben in seiner Nähe, der Boden bebt bei seinen Schritten.
 
-## Paket 1: Spannung in jeder Minute
+## Paket 1: Spannung in jeder Minute (gebaut, wartet auf den Test am Handy)
 
-1. **Regisseur** (`server/Regie.luau`): wechselt zwischen Ruhe, Aufbau und Höhepunkt. Er entscheidet, welches Ereignis
+1. **Regisseur** (`server/Regisseur.luau`): wechselt zwischen Ruhe, Aufbau und Höhepunkt. Er entscheidet, welches Ereignis
    wann kommt. Nie zwei gleichzeitig, nie dasselbe zweimal hintereinander, keins mitten in einer Jagd.
+   Welle und Geist (`server/Regie.luau`) sind eigene Gefahren. Alle zusammen teilen sich einen Abstand:
+   mindestens 25 Sekunden Ruhe nach jeder Gefahr (`Gefahren.AbstandEreignisse`).
 2. **Luft anhalten:** Steht Alan vor dem Spind, erscheint ein Knopf zum Halten. Die Luft reicht 4 Sekunden. Wer zu früh
    loslässt, wird gehört. Das ersetzt den Zufall `Spindgriff`.
 3. **Ablenken:** Blechdosen liegen herum. Eine tragen, werfen, Alan geht zum Aufprall (`Monster.laerm`).
@@ -23,8 +29,8 @@ Rückmeldung des Nutzers: Alan läuft nur herum, das Spiel ist etwas langweilig 
 
 ## Paket 2: Neue Gefahren
 
-5. **Schokoladenwelle:** Rohre gluckern, dann schießt eine Welle durch die Räume. Rettung: Spind oder Steg.
-6. **Schokogeist:** kichert direkt hinter dir. Umdrehen und anleuchten, sonst geht deine Lampe aus und Alan kommt.
+5. **Schokoladenwelle (gebaut):** Rohre gluckern, dann schießt eine Welle durch die Räume. Rettung: Spind oder Steg.
+6. **Schokogeist (gebaut):** kichert direkt hinter dir. Umdrehen und anleuchten, sonst geht deine Lampe aus und Alan kommt.
 7. **Klebriger Boden:** Pfützen machen langsam und hinterlassen Fußspuren, denen Alan folgt.
 8. **Stromausfall:** Einmal pro Runde geht alles aus. Einer muss zurück zum Sicherungskasten.
 
@@ -38,7 +44,7 @@ Rückmeldung des Nutzers: Alan läuft nur herum, das Spiel ist etwas langweilig 
 
 ## Paket 4: Das große Finale
 
-13. **Flucht:** Alan bricht durch eine Wand, Rohre platzen, Kisten kippen, rotes Licht zeigt den Weg. Jedes Hindernis
+13. **Flucht (gebaut):** Alan bricht durch eine Wand, Rohre platzen, Kisten kippen, rotes Licht zeigt den Weg. Jedes Hindernis
     kündigt sich an und lässt einen Weg frei. Braucht die fertig umgebaute Karte.
 
 ## Regeln

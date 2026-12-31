@@ -164,7 +164,8 @@ function M.neu(map, c, ready)
 			end
 			return
 		end
-		if now < ruhe or not g.startbar(zustand, phase) then
+		-- Nie zugleich mit einem Ereignis aus Ereignisse.luau
+		if now < math.max(ruhe, map:GetAttribute("EreignisBis") or 0) or not g.startbar(zustand, phase) then
 			return
 		end
 		if wellenzeit and now >= wellenzeit then
