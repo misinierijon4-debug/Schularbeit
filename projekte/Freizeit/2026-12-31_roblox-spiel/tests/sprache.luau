@@ -1,0 +1,72 @@
+-- Regel: Jeder sichtbare Text gibt es auf Deutsch und Französisch. Start: lune run tests/sprache
+local fs = require("@lune/fs")
+local r = require("@lune/roblox")
+local Sprache = require("../src/shared/Sprache")
+local cfg = require("../src/shared/Level/Fabrik")
+
+local fehlt, anzahl = {}, 0
+local function pruefe(text, woher)
+	anzahl += 1
+	local _, vollstaendig = Sprache.franzoesisch(text)
+	if not vollstaendig then
+		table.insert(fehlt, `"{text}" ({woher})`)
+	end
+end
+
+-- Schilder in der Karte
+for _, o in r.deserializePlace(fs.readFile("spiel.rbxlx")):GetDescendants() do
+	if o:IsA("TextLabel") or o:IsA("TextButton") then
+		pruefe(o.Text, "Karte")
+	end
+end
+-- Texte aus dem Level
+for _, name in { "Start", "Ende", "Verloren" } do
+	pruefe((cfg :: any)[name], "Level")
+end
+for _, text in cfg.Ziele do
+	pruefe(text, "Level")
+end
+pruefe(cfg.Suche .. "  1/3 • Eingesetzt 0", "Level")
+pruefe(cfg.Auftrag .. " • Eingesetzt 2", "Level")
+for _, name in cfg.Zutaten do
+	pruefe(name, "Zutat")
+	pruefe(string.upper(name), "Zutat")
+	pruefe(`{name} ({(cfg.Orte :: any)[name]})`, "Zutat")
+end
+-- Texte im Code: prompt(..., "Ding", "Tat"), Sprache.t("...") und feste Aufgaben
+local runde = fs.readFile("src/server/Runde.luau")
+for ding, tat in string.gmatch(runde, 'prompt%([^,\n]+, "([^"]+)", "([^"]+)"') do
+	pruefe(ding, "Runde")
+	pruefe(tat, "Runde")
+end
+pruefe("Einpacken", "Runde")
+for text in string.gmatch(runde, '"Aufgabe", "([^"]+)"') do
+	pruefe(text, "Runde")
+end
+pruefe("Zum Kessel 13 • Treppe hoch und Zutaten einfüllen", "Runde")
+for _, text in
+	{ "wird befreit 40%", "Stell dich 6 Sekunden neben die Statue", "Sucht 3 Sicherungen • Bleibt zusammen" }
+do
+	pruefe(text, "Anzeige")
+end
+local function ordner(pfad)
+	for _, name in fs.readDir(pfad) do
+		local ort = pfad .. "/" .. name
+		if fs.isDir(ort) then
+			ordner(ort)
+		elseif string.find(name, "%.luau$") then
+			for text in string.gmatch(fs.readFile(ort), '[%.%s%(]t%("([^"]+)"%)') do
+				pruefe(text, name)
+			end
+		end
+	end
+end
+ordner("src/client")
+
+assert(#fehlt == 0, "Französisch fehlt in src/shared/Sprache.luau:\n" .. table.concat(fehlt, "\n"))
+Sprache.aktuell = "fr"
+assert(Sprache.t("Sicherungen finden  2/3 • Eingesetzt 1") == "Trouver les fusibles 2/3 • Installés : 1")
+assert(Sprache.t("01  /  PRODUKTION") == "01  /  PRODUCTION")
+Sprache.aktuell = "de"
+assert(Sprache.t("Spind") == "Spind")
+print(anzahl, "Texte auf Deutsch und Französisch geprüft.")

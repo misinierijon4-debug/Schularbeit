@@ -4,6 +4,7 @@ local input = game:GetService("UserInputService")
 local shared = game:GetService("ReplicatedStorage")
 local binding = game:GetService("ContextActionService")
 local cfg = require(shared:WaitForChild("Shared"):WaitForChild("Config"))
+local t = require(shared.Shared:WaitForChild("Sprache")).t
 local remote = shared:WaitForChild("Steuerung")
 local map = workspace:WaitForChild(cfg.Karte)
 local me = players.LocalPlayer
@@ -13,6 +14,9 @@ screen.ResetOnSpawn = false
 screen.IgnoreGuiInset = true
 screen.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets -- neben der Roblox-Leiste, aber nicht unter der Kamerakerbe
 screen.Parent = me:WaitForChild("PlayerGui")
+task.spawn(function()
+	require(script:WaitForChild("Sprachwahl")).neu(screen, me, map)
+end)
 -- Vollflächige Bilder hinter der Anzeige, auch unter Kamerakerbe und Roblox-Leiste
 local flaeche = Instance.new("ScreenGui")
 flaeche.Name = "Bild"
@@ -148,7 +152,7 @@ local beltTime = 0
 local function update()
 	local hidden = me:GetAttribute("Versteckt")
 	local caught = me:GetAttribute("Statue")
-	local objective = map:GetAttribute("Aufgabe") or cfg.Start
+	local objective = t(map:GetAttribute("Aufgabe") or cfg.Start)
 	powered = map:GetAttribute("Strom") == true
 	local phase = map:GetAttribute("Phase")
 	local playing = phase ~= "Sieg" and phase ~= "Verloren"
@@ -160,14 +164,14 @@ local function update()
 	local info, gefangene = {}, false
 	for _, p in players:GetPlayers() do
 		if p ~= me then
-			local zustand, farbe = "frei", "f3e3c8"
+			local zustand, farbe = t("frei"), "f3e3c8"
 			if p:GetAttribute("Statue") then
 				local fortschritt = math.floor(100 * (p:GetAttribute("Rettung") or 0) / cfg.Rettung)
-				zustand = fortschritt > 0 and "wird befreit " .. fortschritt .. "%" or "braucht Hilfe"
+				zustand = fortschritt > 0 and t("wird befreit " .. fortschritt .. "%") or t("braucht Hilfe")
 				farbe = "e8603c"
 				gefangene = true
 			elseif p:GetAttribute("Versteckt") then
-				zustand = "versteckt"
+				zustand = t("versteckt")
 				farbe = "a89a88"
 			end
 			table.insert(info, `{p.Name}  <font color="#{farbe}">{zustand}</font>`)
@@ -175,16 +179,16 @@ local function update()
 	end
 	local hinweis = ""
 	if not playing then
-		hinweis = "Neue Runde in Kürze"
+		hinweis = t("Neue Runde in Kürze")
 	elseif caught then
-		hinweis = map:GetAttribute("Solo") and "Zu Schokolade geworden"
-			or "Zu Schokolade geworden. Ein Freund kann dich retten."
+		hinweis = map:GetAttribute("Solo") and t("Zu Schokolade geworden")
+			or t("Zu Schokolade geworden. Ein Freund kann dich retten.")
 	elseif hidden then
-		hinweis = touch and "Im Spind. Bleib still." or "Im Spind. F zum Verlassen."
+		hinweis = touch and t("Im Spind. Bleib still.") or t("Im Spind. F zum Verlassen.")
 	elseif gefangene then
-		hinweis = "Stell dich " .. cfg.Rettung .. " Sekunden neben die Statue"
+		hinweis = t("Stell dich " .. cfg.Rettung .. " Sekunden neben die Statue")
 	elseif not touch and phase == "Ankommen" then
-		hinweis = "F Licht    Shift Rennen    C Schleichen    E Benutzen"
+		hinweis = t("F Licht    Shift Rennen    C Schleichen    E Benutzen")
 	end
 	anzeige.zeige({
 		aufgabe = objective,
@@ -237,7 +241,7 @@ game:GetService("RunService").RenderStepped:Connect(function(dt)
 	if not camera or not c or not c.PrimaryPart then
 		return
 	end
-	local t = os.clock()
+	local zeit = os.clock()
 	elapsed += dt
 	if elapsed > 0.15 then
 		update()
@@ -260,11 +264,11 @@ game:GetService("RunService").RenderStepped:Connect(function(dt)
 		if alan and alan.AssemblyLinearVelocity.Magnitude > 2 and not me:GetAttribute("Statue") then
 			beben = 0.16 * math.clamp(1 - (alan.Position - pos).Magnitude / 32, 0, 1) ^ 2
 		end
-		mensch.CameraOffset = Vector3.new(math.noise(t * 14, 1) * beben, math.noise(t * 14, 9) * beben, 0) * 2
+		mensch.CameraOffset = Vector3.new(math.noise(zeit * 14, 1) * beben, math.noise(zeit * 14, 9) * beben, 0) * 2
 	end
-	beam.Brightness = mood.step(t, dt, camera, c, monster, powered)
+	beam.Brightness = mood.step(zeit, dt, camera, c, monster, powered)
 	for v, cf in drops do
-		v.CFrame = cf - Vector3.new(0, 6.7 * (t % 1) ^ 2, 0)
+		v.CFrame = cf - Vector3.new(0, 6.7 * (zeit % 1) ^ 2, 0)
 	end
 	beltTime = powered and beltTime + dt or 0
 	for v, cf in bars do

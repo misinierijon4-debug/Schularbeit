@@ -2,6 +2,7 @@
 -- Zeigt nur, was man gerade braucht. Aussehen und Maße stehen hier, die Spielregeln nicht.
 local TweenService = game:GetService("TweenService")
 local ProximityPromptService = game:GetService("ProximityPromptService")
+local t = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Sprache")).t
 
 local SYMBOLE = "rbxassetid://72876607774501" -- symbole/symbole.png, 3 x 2 Felder mit je 256 Pixeln
 local FELD = {
@@ -83,7 +84,6 @@ function M.neu(gui, touch, druecke, maxLeben)
 		}),
 	})
 	local kopf = text(aufgabe, "Kopf", 10, Enum.Font.GothamBold, BERNSTEIN)
-	kopf.Text = "AUFGABE"
 	kopf.Position = UDim2.fromOffset(0, 6)
 	kopf.Size = UDim2.new(1, 0, 0, 10)
 	local ziel = text(aufgabe, "Ziel", 16, Enum.Font.GothamBold, CREME)
@@ -239,12 +239,12 @@ function M.neu(gui, touch, druecke, maxLeben)
 		LayoutOrder = 2,
 	})
 	local function zeile(name, groesse, schrift, y)
-		local t = text(worte, name, groesse, schrift, CREME)
-		t.Position = UDim2.fromOffset(0, y)
-		t.Size = UDim2.fromOffset(0, 18)
-		t.AutomaticSize = Enum.AutomaticSize.X
-		t.TextXAlignment = Enum.TextXAlignment.Left
-		return t
+		local l = text(worte, name, groesse, schrift, CREME)
+		l.Position = UDim2.fromOffset(0, y)
+		l.Size = UDim2.fromOffset(0, 18)
+		l.AutomaticSize = Enum.AutomaticSize.X
+		l.TextXAlignment = Enum.TextXAlignment.Left
+		return l
 	end
 	local tat, ding = zeile("Tat", 15, Enum.Font.GothamBold, 1), zeile("Ding", 11, Enum.Font.GothamMedium, 18)
 	ding.TextTransparency = 0.3
@@ -278,8 +278,8 @@ function M.neu(gui, touch, druecke, maxLeben)
 			end
 			loslassen()
 			aktiv = prompt
-			tat.Text = prompt.ActionText
-			ding.Text = prompt.ObjectText
+			tat.Text = t(prompt.ActionText)
+			ding.Text = t(prompt.ObjectText)
 			benutzen.Visible = true
 		end),
 		ProximityPromptService.PromptHidden:Connect(function(prompt)
@@ -311,14 +311,14 @@ function M.neu(gui, touch, druecke, maxLeben)
 			sichtbarBis = nil
 			sanft(aufgabe, 1.2, { GroupTransparency = 0.4 })
 		end
-		kopf.Text = d.alarm and "ALARM" or "AUFGABE"
+		kopf.Text = d.alarm and t("ALARM") or t("AUFGABE")
 		kopf.TextColor3 = d.alarm and ROT or BERNSTEIN
 		aufgabe.BackgroundColor3 = d.alarm and Color3.fromRGB(70, 12, 6) or Color3.fromRGB(12, 7, 5)
 
 		leben.Visible = d.solo
-		for i, t in tropfen do
-			t.ImageColor3 = i <= d.leben and KAKAO or Color3.fromRGB(120, 100, 90)
-			t.ImageTransparency = i <= d.leben and 0 or 0.65
+		for i, bild in tropfen do
+			bild.ImageColor3 = i <= d.leben and KAKAO or Color3.fromRGB(120, 100, 90)
+			bild.ImageTransparency = i <= d.leben and 0 or 0.65
 		end
 		team.Visible = not d.solo
 		team.Text = d.team
