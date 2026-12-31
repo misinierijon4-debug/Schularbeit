@@ -11,3 +11,4 @@ lune run tests/monsterposen
 lune run tests/spieldatei
 lune run tests/ablauf
 lune run tests/stimmung
+lune run tests/sprache
