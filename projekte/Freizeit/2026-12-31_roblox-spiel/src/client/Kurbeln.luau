@@ -5,6 +5,7 @@ local M = {}
 function M.neu(k)
 	local api = {}
 	local me, map = k.me, k.map
+	local randBis = 0
 	local raeder = {} -- Kurbel → Teile mit ihrer Lage zur Nabe, Winkel, nächstes Klacken
 	k.benutzen.Kurbel = function(ding, _, phase)
 		if me:GetAttribute("Haelt") == "Kurbel" then
@@ -29,6 +30,7 @@ function M.neu(k)
 	map:GetAttributeChangedSignal("TorStand"):Connect(function()
 		local tor = tags:GetTagged("Ausgang")[1]
 		if map:GetAttribute("TorStand") == 0 and tor then
+			randBis = os.clock() + k.cfg.Duo.Kurbel.Randdauer
 			Geraeusch.spiele("Presse", tor.Position, 1, 1.7, 200)
 			Geraeusch.spiele("Hall", tor.Position, 0.9, 1.5, 200)
 			k.anzeige.warne(k.t("Das Tor kreischt! Alan hält sich die Ohren zu. Schnell an die Kurbeln!"), 4)
@@ -45,8 +47,32 @@ function M.neu(k)
 			end
 		end
 	end)
+	-- Der vorhandene Kranz leuchtet nur vor Ort. Kein Symbol durch Wände.
+	local function rand(e, an)
+		if an and not e.alt then
+			e.alt = {}
+			for p in e.teile do
+				if p.Name == "Radkranz" then
+					e.alt[p] = { p.Color, p.Material }
+					p.Color = Color3.fromRGB(255, 190, 92)
+					p.Material = Enum.Material.Neon
+				end
+			end
+		elseif not an and e.alt then
+			for p, alt in e.alt do
+				p.Color, p.Material = alt[1], alt[2]
+			end
+			e.alt = nil
+		end
+	end
 	function api.schritt(dt)
+		local leuchtet = os.clock() < randBis
+			and map:GetAttribute("Phase") == "Flucht"
+			and map:GetAttribute("TorStand") ~= nil
 		for _, kurbel in tags:GetTagged("Kurbel") do
+			if leuchtet or raeder[kurbel] then
+				rand(rad(kurbel), leuchtet and not kurbel:GetAttribute("Halter"))
+			end
 			if not kurbel:GetAttribute("Halter") then
 				continue
 			end

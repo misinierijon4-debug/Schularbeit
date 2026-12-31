@@ -22,6 +22,17 @@ local function darf(p, jetzt)
 	vorrat[p] = rest - 1
 	return true
 end
+local function sende(p, nr, wurzel, andere)
+	for _, q in andere do
+		if q ~= p then
+			Duo.an(q, "Ruf", { nr = nr, von = p, ort = wurzel.Position })
+		end
+	end
+end
+-- Einmaliger Hilferuf einer Statue. Der Rufvorrat und Alan bleiben unberührt.
+function M.hilfe(p)
+	sende(p, 3, p.Character.PrimaryPart, players:GetPlayers())
+end
 function M.befehl(p, name, nr)
 	if name ~= "Ruf" then
 		return false
@@ -35,11 +46,7 @@ function M.befehl(p, name, nr)
 	if #andere < 2 or not darf(p, jetzt) then
 		return true
 	end
-	for _, q in andere do
-		if q ~= p then
-			Duo.an(q, "Ruf", { nr = nr, von = p, ort = wurzel.Position })
-		end
-	end
+	sende(p, nr, wurzel, andere)
 	-- Laute Rufe hört auch Alan. Eine Statue bekommt nur ein dumpfes Murmeln heraus
 	local ruf = cfg.Rufe[nr]
 	local ohr = alan and alan.Parent and alan.PrimaryPart

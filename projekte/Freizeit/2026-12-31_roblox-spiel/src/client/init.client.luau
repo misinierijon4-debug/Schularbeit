@@ -135,7 +135,11 @@ for _, v in { { "Lampe", Enum.KeyCode.F }, { "Rennen", Enum.KeyCode.LeftShift },
 	binding:BindAction(v[1], action, false, v[2])
 end
 local touch = input.TouchEnabled and not input.MouseEnabled
-local anzeige = require(script:WaitForChild("Anzeige")).neu(screen, touch, function(name)
+local anzeige = require(script:WaitForChild("Anzeige")).neu(screen, touch, function(name, id)
+	if name == "Klopfen" then
+		remote:FireServer("Klopfen", id)
+		return
+	end
 	action(name, Enum.UserInputState.Begin)
 end, cfg.Leben)
 local zusatz = require(script:WaitForChild("Zusatz")).neu({
@@ -166,27 +170,21 @@ for _, v in tags:GetTagged("Tropfen") do
 end
 local powered = false
 local beltTime = 0
+local aufgabe = require(script:WaitForChild("Aufgaben")).neu(map, me)
 local function update()
 	local hidden = me:GetAttribute("Versteckt")
 	local caught = me:GetAttribute("Statue")
-	local objective = t(map:GetAttribute("Aufgabe") or cfg.Start)
 	powered = map:GetAttribute("Strom") == true
 	local phase = map:GetAttribute("Phase")
 	local playing = phase ~= "Sieg" and phase ~= "Verloren"
-	if phase == "Kuehlen" then
-		objective ..= "  " .. math.max(0, math.ceil((map:GetAttribute("GussBis") or 0) - workspace:GetServerTimeNow())) .. " s"
-	end
-	local torstand = map:GetAttribute("TorStand")
-	if phase == "Flucht" and torstand then
-		objective ..= "  " .. math.floor(torstand * 100 + 0.5) .. "%"
-	end
 	local alarm = phase == "Tor" or phase == "Flucht"
 	shade.Visible = caught == true
-	local info, gefangene = {}, false
+	local info, gefangene, frei, halb = {}, false, false, false
 	for _, p in players:GetPlayers() do
 		if p ~= me then
 			local zustand, farbe = t("frei"), "f3e3c8"
 			if p:GetAttribute("Statue") then
+				halb = halb or (p:GetAttribute("Rettung") or 0) >= cfg.Rettung / 2
 				local fortschritt = math.floor(100 * (p:GetAttribute("Rettung") or 0) / cfg.Rettung)
 				zustand = fortschritt > 0 and t("wird befreit " .. fortschritt .. "%") or t("braucht Hilfe")
 				farbe = "e8603c"
@@ -198,6 +196,7 @@ local function update()
 				zustand = t("hält fest")
 				farbe = "f0b95a"
 			end
+			frei = frei or not p:GetAttribute("Statue")
 			table.insert(info, `{p.Name}  <font color="#{farbe}">{zustand}</font>`)
 		end
 	end
@@ -210,11 +209,51 @@ local function update()
 	elseif hidden then
 		hinweis = touch and t("Im Spind. Bleib still.") or t("Im Spind. F zum Verlassen.")
 	elseif gefangene then
-		hinweis = t("Stell dich " .. cfg.Rettung .. " Sekunden neben die Statue")
+		hinweis = halb and t("Schon halb frei!") or t("Bleib bei der Statue.")
 	elseif not touch and phase == "Ankommen" then
 		hinweis = t("F Licht    Shift Rennen    C Schleichen    E Benutzen")
 	end
+	local alan = workspace:FindFirstChild(cfg.Monster)
+	local art = alan and alan:GetAttribute("Zustand")
+	local raetsel = screen.Tresorfeld.Visible or screen.Zettelblatt.Visible or screen.Rufauswahl.Visible
+	local blockiert = raetsel
+		or caught
+		or hidden
+		or gefangene
+		or me:GetAttribute("Haelt")
+		or me:GetAttribute("GeistOrt")
+		or map:GetAttribute("Welle")
+		or map:GetAttribute("Warnung")
+		or (me:GetAttribute("DunkelBis") or 0) > workspace:GetServerTimeNow()
+		or screen.Warnung.TextTransparency < 1
+		or art == "Jagd"
+		or art == "Starren"
+	local objective, kopf = aufgabe(phase, blockiert)
+	if phase == "Kuehlen" then
+		objective ..= "  " .. math.max(0, math.ceil((map:GetAttribute("GussBis") or 0) - workspace:GetServerTimeNow())) .. " s"
+	end
+	local torstand = map:GetAttribute("TorStand")
+	if phase == "Flucht" and torstand then
+		if not me:GetAttribute("Haelt") then
+			for _, rad in tags:GetTagged("Kurbel") do
+				if not rad:GetAttribute("Halter") then
+					objective = t("Nimm das freie Rad!")
+					break
+				end
+			end
+		end
+		objective ..= "  " .. math.floor(torstand * 100 + 0.5) .. "%"
+	end
 	anzeige.zeige({
+		kopf = kopf,
+		fangGui = bild.fangGui,
+		ausblenden = raetsel or caught or hidden,
+		klopfen = playing
+			and caught
+			and frei
+			and not map:GetAttribute("Solo")
+			and not me:GetAttribute("Geklopft")
+			and me:GetAttribute("FangId"),
 		aufgabe = objective,
 		alarm = alarm,
 		solo = map:GetAttribute("Solo") == true,

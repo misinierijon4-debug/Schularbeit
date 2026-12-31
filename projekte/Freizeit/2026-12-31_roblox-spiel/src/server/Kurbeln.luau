@@ -40,7 +40,7 @@ function M.beginne(h, f)
 	if #kurbeln == 0 then
 		return false
 	end
-	if not stand then
+	if not stand and map:GetAttribute("TorStand") == nil then
 		stand, heben, fertig = 0, h, f
 		map:SetAttribute("TorStand", 0)
 		Monster.betaeube(os.clock() + wert(cfg.Betaeubung))
@@ -58,7 +58,14 @@ function M.schritt(dt)
 	if haende == 0 then
 		return
 	end
-	stand = math.min(1, stand + dt * haende / wert(cfg.Zeit))
+	local frei = 0
+	for _, p in players:GetPlayers() do
+		if not p:GetAttribute("Statue") then
+			frei += 1
+		end
+	end
+	local dauer = frei == 1 and cfg.Zeit[1] or wert(cfg.Zeit)
+	stand = math.min(1, stand + dt * haende / dauer)
 	map:SetAttribute("TorStand", math.floor(stand * 100) / 100)
 	if stand >= 1 then
 		local auf = fertig

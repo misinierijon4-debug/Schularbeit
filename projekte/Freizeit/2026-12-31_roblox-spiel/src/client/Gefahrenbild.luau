@@ -1,4 +1,6 @@
 local shared = game:GetService("ReplicatedStorage").Shared
+local cfg = require(shared.Config)
+local ton = require(script.Parent.Geraeusch)
 local g = require(shared:WaitForChild("Gefahren"))
 local t = require(shared.Sprache).t
 local tags = game:GetService("CollectionService")
@@ -76,6 +78,49 @@ function M.neu(map, me, c, remote)
 	gui.DisplayOrder = 110
 	gui.IgnoreGuiInset = true
 	gui.Parent = me.PlayerGui
+	api.fangGui = gui
+	-- Leuchtende Bruchkante auf der Schokoladenschicht, keine Teile in der Welt.
+	local riss = Instance.new("Frame")
+	riss.Name = "Riss"
+	riss.AnchorPoint = Vector2.one / 2
+	riss.Position = UDim2.fromScale(0.5, 0.38)
+	riss.Size = UDim2.fromOffset(120, 100)
+	riss.BackgroundTransparency = 1
+	riss.Visible = false
+	riss.Parent = gui
+	local function linie(x, y, a, b, dicke)
+		local l = Instance.new("Frame")
+		l.AnchorPoint = Vector2.one / 2
+		l.Position = UDim2.fromOffset((x + a) / 2, (y + b) / 2)
+		l.Size = UDim2.fromOffset(math.sqrt((x - a) ^ 2 + (y - b) ^ 2) + 1, dicke)
+		l.Rotation = math.deg(math.atan2(b - y, a - x))
+		l.BackgroundColor3 = Color3.fromRGB(250, 199, 126)
+		l.BorderSizePixel = 0
+		l.Parent = riss
+	end
+	linie(75, 0, 48, 37, 2)
+	linie(48, 37, 69, 45, 3)
+	linie(69, 45, 42, 92, 2)
+	linie(48, 37, 38, 30, 1)
+	linie(38, 30, 14, 41, 1)
+	linie(61, 59, 91, 55, 1)
+	linie(91, 55, 108, 69, 1)
+	local stand = Instance.new("TextLabel")
+	stand.Name = "Rettung"
+	stand.Position = UDim2.fromScale(0.15, 0.51)
+	stand.Size = UDim2.fromScale(0.7, 0.07)
+	stand.TextColor3 = Color3.fromRGB(255, 224, 173)
+	stand.BackgroundTransparency = 1
+	stand.TextStrokeTransparency = 0.25
+	stand.TextSize = 17
+	stand.Font = Enum.Font.GothamBold
+	stand.Visible = false
+	stand.Parent = gui
+	me:GetAttributeChangedSignal("Geklopft"):Connect(function()
+		if me:GetAttribute("Geklopft") then
+			ton.spiele("Aufprall", nil, 0.55, 0.75)
+		end
+	end)
 	local tip = Instance.new("TextLabel")
 	tip.Position = UDim2.fromScale(0.1, 0.62)
 	tip.Size = UDim2.fromScale(0.8, 0.09)
@@ -106,6 +151,24 @@ function M.neu(map, me, c, remote)
 	function api.hinweis(default)
 		local now = workspace:GetServerTimeNow()
 		local grund = me:GetAttribute("Grund")
+		local solo = map:GetAttribute("Solo")
+		local fortschritt = me:GetAttribute("Rettung") or 0
+		local aktiv = me:GetAttribute("Statue")
+			and map:GetAttribute("Phase") ~= "Verloren"
+			and map:GetAttribute("Phase") ~= "Sieg"
+		riss.Visible = aktiv == true
+			and (
+				solo and (me:GetAttribute("Leben") or 0) > 0
+				or me:GetAttribute("Geklopft") == true
+				or fortschritt >= cfg.Rettung / 2
+			)
+		stand.Visible = aktiv == true and not solo and fortschritt > 0
+		if stand.Visible then
+			stand.Text = fortschritt >= cfg.Rettung / 2 and t("Schon halb frei!")
+				or me:GetAttribute("Geklopft") and t("Hilfe gerufen")
+				or t("wird befreit " .. math.floor(fortschritt * 100 / cfg.Rettung) .. "%")
+		end
+		tip.Position = UDim2.fromScale(0.1, aktiv and not solo and 0.16 or 0.62)
 		tip.Visible = (me:GetAttribute("TippBis") or 0) > now
 		if tip.Visible then
 			tip.Text = grund == "Welle" and t("Die Rohre gluckern? Ab in den Spind!")

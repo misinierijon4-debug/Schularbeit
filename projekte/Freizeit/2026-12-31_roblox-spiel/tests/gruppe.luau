@@ -108,6 +108,37 @@ for i = 1, G.Sicherungen[4] do
 end
 assert(plaetze >= G.Sicherungen[4] * 2, "Zu wenige Verstecke, die Runden würden sich gleichen")
 
+-- Auf der gebauten Karte genau ein Eingangsplatz, im nächsten Durchlauf der andere.
+local fundorte = require("../src/server/Fundorte")
+local marken, kammer = {}, nil
+for _, p in map:GetDescendants() do
+	if p:HasTag("SicherungPlatz") then
+		table.insert(marken, p)
+	elseif p:HasTag("Kammerplatz") then
+		kammer = p
+	end
+end
+assert(kammer)
+for n = 1, 4 do
+	local letzter
+	for _ = 1, 30 do
+		local liste, erster = fundorte.sicherungen(map, marken, kammer, G.Sicherungen[n], n == 1, letzter)
+		assert(erster and erster ~= letzter and table.find(liste, kammer))
+		assert(#liste == G.Sicherungen[n] + (n == 1 and 1 or 0))
+		local gesehen, empfang = {}, 0
+		for _, ort in liste do
+			assert(not gesehen[ort])
+			gesehen[ort] = true
+			if fundorte.raum(map, ort) == "Eingang" then
+				empfang += 1
+			end
+		end
+		assert(empfang == 1)
+		letzter = erster
+	end
+end
+assert(#fundorte.sicherungen(map, { marken[1] }, nil, 4, false) == 1)
+
 local function neuesSpiel(anzahl)
 	local welt = require("./attrappe").neu()
 	local neu = welt.neu
@@ -129,6 +160,7 @@ local function neuesSpiel(anzahl)
 		neu("Part", { Name = "Sockel" .. i }).Parent = karte
 	end
 	teil("Kammerplatz", -112, 1, -9)
+	teil("Taschenlampe", 5, 4, 10)
 	teil("Sicherungskasten", 92, 3, -2)
 	for i, name in cfg.Zutaten do
 		teil("ZutatPlatz", i * 40 + 12, 3, -80):SetAttribute("Zutat", name)
@@ -173,6 +205,17 @@ local function neuesSpiel(anzahl)
 			}
 		end,
 	})
+	local alan = welt.lade("src/server/Monster")
+	local start, laerm = alan.start, alan.laerm
+	s.starts, s.krach = 0, 0
+	alan.start = function(...)
+		s.starts += 1
+		return start(...)
+	end
+	alan.laerm = function(ort)
+		s.krach += 1
+		return laerm(ort)
+	end
 	local runde = welt.lade("src/server/Runde")
 	welt.task.spawn(runde.start)
 	function s.laufe(dauer)
@@ -225,6 +268,125 @@ local function neuesSpiel(anzahl)
 	s.laufe(1)
 	return s
 end
+-- Weckgründe unabhängig von der Stromphase und vom Lampenbesitz.
+for n = 1, 4 do
+	local s = neuesSpiel(n)
+	s.benutze(s.karte.Taschenlampe)
+	s.laufe(8)
+	assert(s.starts == 0 and s.phase() == "Ankommen")
+	s.benutze(s.karte.Sicherungskasten)
+	assert(s.starts == 0, "Leerer Kasten darf nicht wecken")
+	local fund = s.funde("Sicherung")
+	local knopf = fund[1].ProximityPrompt
+	s.benutze(fund[1])
+	knopf.Triggered.feuere(s.leute[n])
+	assert(s.karte:GetAttribute("Gefunden") == 1 and s.phase() == "Strom")
+	assert(s.starts == 0 and s.krach == 0 and s.karte:GetAttribute("ErsterFund"))
+	s.benutze(fund[2])
+	s.benutze(fund[3])
+	assert(s.starts == 1 and s.krach == 2)
+	s.laufe(46)
+	assert(s.starts == 1, "Kein zweiter Alan nach Ablauf der Frist")
+end
+do
+	local s = neuesSpiel(2)
+	s.benutze(s.funde("Sicherung")[1])
+	s.benutze(s.karte.Sicherungskasten)
+	assert(s.starts == 1 and s.krach == 1 and s.karte:GetAttribute("Sicherungen") == 1)
+end
+for _, erster in { true, false } do
+	local s = neuesSpiel(2)
+	if erster then
+		s.benutze(s.funde("Sicherung")[1])
+	end
+	s.laufe(43.5)
+	assert(s.starts == 0)
+	s.laufe(1.5)
+	assert(s.starts == 1)
+	s.benutze(s.funde("Sicherung")[1])
+	assert(s.starts == 1 and s.krach == 1)
+end
+do
+	local s = neuesSpiel(2)
+	for _, p in s.leute do
+		s.fange(p)
+	end
+	s.laufe(cfg.Pause + 2)
+	assert(s.karte:GetAttribute("Runde") == 2)
+	s.laufe(23)
+	assert(s.starts == 0, "Ein alter Timer weckt die neue Runde")
+end
+-- Grenzfälle ohne Rundungsfehler des Simulators.
+for _, zeit in { 2.9, 3.1 } do
+	for _, klopfen in { true, false } do
+		local w = require("./attrappe").neu()
+		w.lade("src/server/Duo").start()
+		local rettung = w.lade("src/server/Rettung")
+		local p = w.spieler("A", 0, 0)
+		w.spieler("B", 10, 0)
+		p:SetAttribute("Statue", true)
+		rettung.neu(p)
+		assert(not rettung.schritt(p, zeit, true))
+		if klopfen then
+			rettung.klopfen(p, p:GetAttribute("FangId"))
+			assert(p:GetAttribute("Rettung") == zeit, "Der Bonus darf sich nicht addieren")
+		end
+		rettung.schritt(p, 0.1, false)
+		assert(p:GetAttribute("Rettung") == (zeit > 3 and 3 or klopfen and 2 or 0))
+	end
+end
+do
+	local s = neuesSpiel(3)
+	local a, b, c = table.unpack(s.leute)
+	local sende = s.welt.shared.Steuerung.OnServerEvent.feuere
+	local nah, fern = r.CFrame.new(5, 3, 20), r.CFrame.new(50, 3, 20)
+	a.Character.PrimaryPart.CFrame = r.CFrame.new(2, 3, 20)
+	c.Character.PrimaryPart.CFrame = fern
+	b.Character.PrimaryPart.CFrame = fern
+	s.fange(a)
+	local id = a:GetAttribute("FangId")
+	sende(a, "Klopfen", id + 1)
+	sende(b, "Klopfen", id)
+	assert(a:GetAttribute("Rettung") == 0)
+	local vorherRufe = #s.welt.gesendet
+	sende(a, "Klopfen", id)
+	sende(a, "Klopfen", id)
+	assert(#s.welt.gesendet == vorherRufe + 2 and s.krach == 0)
+	assert(s.welt.gesendet[vorherRufe + 1].daten.nr == 3)
+	s.laufe(1)
+	assert(a:GetAttribute("Rettung") == 2)
+	b.Character.PrimaryPart.CFrame = nah
+	local alt = s.welt.blockiert
+	s.welt.blockiert = function(von, weg)
+		if weg.Magnitude < 6 then
+			return { Instance = s.karte }
+		end
+		return alt(von, weg)
+	end
+	s.laufe(1)
+	assert(a:GetAttribute("Rettung") == 2, "Rettung durch Wand")
+	s.welt.blockiert = alt
+	s.laufe(0.6)
+	b.Character.PrimaryPart.CFrame, c.Character.PrimaryPart.CFrame = fern, nah
+	s.laufe(0.7)
+	assert(a:GetAttribute("Rettung") >= 3, "Helferwechsel hat Fortschritt gelöscht")
+	c.Character.PrimaryPart.CFrame = fern
+	s.laufe(0.4)
+	assert(a:GetAttribute("Rettung") == 3)
+	b.Character.PrimaryPart.CFrame, c.Character.PrimaryPart.CFrame = nah, nah
+	s.laufe(2)
+	assert(a:GetAttribute("Statue"), "Zwei Helfer zählen doppelt")
+	s.laufe(1.5)
+	assert(not a:GetAttribute("Statue") and not a:GetAttribute("FangId"))
+	s.fange(a)
+	sende(a, "Klopfen", id)
+	assert(a:GetAttribute("Rettung") == 0 and not a:GetAttribute("Geklopft"))
+	s.gehe(c)
+	s.gehe(b)
+	s.laufe(4)
+	assert(not a:GetAttribute("Statue") and not a:GetAttribute("FangId"))
+end
+print("Fundorte, Aufwachen, Stillstand, Klopfen und Rettungswechsel geprüft.")
 -- Spielt von jedem Stand aus bis zum Sieg
 local function gewinne(s, wo)
 	local schritte = 0

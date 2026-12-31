@@ -67,7 +67,10 @@ return {
 		Rohrpause = { 1, 1, 0.9, 0.8 }, -- so viel kürzer ist die Pause zwischen zwei Sprüngen
 	},
 	Ruhe = 45, -- spätestens dann wacht das Monster auf
-	Weckzeit = 6, -- Sekunden nach der ersten Taschenlampe
+	Weckfund = 2, -- alternativ beim ersten Einsetzen oder nach Ruhe
+	Klopfen = 2, -- gesicherte Rettungssekunden beim ersten Klopfen
+	Raumtipp = { Warten = 35, Dauer = 5 },
+	Laermtipp = 4,
 	Ausdauer = 7, -- Sekunden Rennen am Stück
 	Erholung = 0.6,
 	Lampen = 0.35, -- Anteil, der nach dem Strom noch leuchtet
@@ -166,7 +169,8 @@ return {
 		-- Kurbeln am Haupttor, die Zahlen gelten für 1, 2, 3 und 4 Spieler
 		Kurbel = {
 			Zeit = { 3.2, 7, 9, 10 }, -- so lange braucht einer allein, zwei zugleich halb so lange
-			Betaeubung = { 4.5, 3, 3, 3 }, -- so lange hält Alan sich nach dem Aufschließen die Ohren zu
+			Betaeubung = { 4.5, 5.5, 6.5, 7 }, -- so lange hält Alan sich nach dem Aufschließen die Ohren zu
+			Randdauer = 4,
 			Hub = 4, -- so weit hebt sich das Tor beim Kurbeln, durch kommt man erst am Ende
 		},
 		TafelWeite = 24, -- so nah muss man an der Tafel stehen, um die Bilder zu sehen
