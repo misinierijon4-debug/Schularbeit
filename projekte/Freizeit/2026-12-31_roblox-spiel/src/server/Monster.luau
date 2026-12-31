@@ -214,7 +214,7 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 					end
 					if
 						d < dist
-						and (alarm or d < 10 or root.CFrame.LookVector:Dot(delta.Unit) > -0.1)
+						and (alarm or d < cfg.Spueren or root.CFrame.LookVector:Dot(delta.Unit) > -0.1)
 						and clear(model, eyes, char.PrimaryPart.Position, char)
 					then
 						nearest, dist = p, d
@@ -234,7 +234,7 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 				-- Neu entdeckt: Der Spieler bekommt eine Warnung und einen Vorsprung
 				if now - (entdeckt[nearest] or -math.huge) > cfg.Gedaechtnis then
 					nearest:SetAttribute("Entdeckt", workspace:GetServerTimeNow())
-					darf[nearest] = now + (alarm and 0 or cfg.Schrecksekunde)
+					darf[nearest] = now + (alarm and cfg.SchreckAlarm or cfg.Schrecksekunde)
 					-- Jagt er schon jemand anderen, läuft er weiter
 					if model:GetAttribute("Zustand") ~= "Jagd" then
 						erstarrt = darf[nearest]

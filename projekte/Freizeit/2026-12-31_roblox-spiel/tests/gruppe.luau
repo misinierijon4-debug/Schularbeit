@@ -12,7 +12,7 @@ local vorher
 for n = 1, 4 do
 	local w = Gruppe.fuer(cfg, n)
 	for phase, v in w.Tempo do
-		assert(v[1] < v[2] and v[2] < cfg.Rennen, `Bei {n} Spielern ist Alan in {phase} zu schnell`)
+		assert(v[1] < v[2] and v[2] <= cfg.Rennen - 9, `Bei {n} Spielern ist Alan in {phase} zu schnell`)
 		assert(not vorher or v[2] >= vorher.Tempo[phase][2])
 	end
 	assert(not vorher or w.Ziel > vorher.Ziel and w.Gedaechtnis >= vorher.Gedaechtnis)
@@ -72,14 +72,9 @@ local function entkommt(n, abstand, phase)
 end
 for n = 1, 4 do
 	for _, phase in { "Strom", "Rezept", "Schluessel", "Flucht" } do
-		for _, abstand in { 12, 25, 40 } do
-			if phase ~= "Flucht" or abstand > 20 then
-				for _ = 1, 5 do
-					assert(
-						entkommt(n, abstand, phase),
-						`{n} Spieler, {phase}, {abstand} Studs: kein Entkommen vom Griff`
-					)
-				end
+		for _, abstand in { 8, 20, cfg.Reichweite - 2 } do
+			for _ = 1, 3 do
+				assert(entkommt(n, abstand, phase), `{n} Spieler, {phase}, {abstand} Studs: kein Entkommen vom Griff`)
 			end
 		end
 	end

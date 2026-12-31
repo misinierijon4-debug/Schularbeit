@@ -61,13 +61,13 @@ return {
 	Gruppe = {
 		Sicherungen = { 3, 4, 5, 6 }, -- höchstens 6, so viele Plätze hat der Kasten
 		Tempo = { 1, 1, 1.02, 1.04 }, -- so viel schneller ist Alan, zu zweit genau wie allein
-		Vorsprung = 0.3, -- so viel schneller rennt man mindestens als er
+		Vorsprung = 9, -- so viel schneller rennt man mindestens als er, in jeder Phase und mit jeder Gruppe
 		Suche = { 1, 1, 1.15, 1.3 }, -- so viel länger sucht er weiter
 		Spinde = { 2, 2, 2, 3 }, -- an so vielen Spinden lauscht er dabei
 		Rohrpause = { 1, 1, 0.9, 0.8 }, -- so viel kürzer ist die Pause zwischen zwei Sprüngen
 	},
 	Ruhe = 45, -- spätestens dann wacht das Monster auf
-	Weckzeit = 6, -- Sekunden nach der ersten Taschenlampe
+	Weckzeit = 12, -- Sekunden nach der ersten Taschenlampe
 	Ausdauer = 12, -- Sekunden Rennen am Stück, auf der Flucht doppelt so lange
 	Erholung = 1.2, -- so viele Sekunden Kraft kommen je Sekunde zurück
 	Weiterrennen = 0.3, -- außer Atem: Ab diesem Anteil rennt man von selbst weiter
@@ -98,17 +98,19 @@ return {
 	Schritt = 13,
 	Rennen = 26,
 	Schleichen = 7,
-	Reichweite = 45, -- so weit sieht er
-	Hoeren = 32, -- Rennen
-	HoerenGehen = 10, -- normales Gehen, Schleichen ist lautlos
-	Gedaechtnis = 5, -- so lange sucht es weiter
-	Greifen = 5,
+	Reichweite = 36, -- so weit sieht er
+	Spueren = 7, -- so nah bemerkt er euch auch hinter seinem Rücken
+	Hoeren = 26, -- Rennen
+	HoerenGehen = 8, -- normales Gehen, Schleichen ist lautlos
+	Gedaechtnis = 3.5, -- so lange sucht es weiter
+	Greifen = 4.5,
 	Starren = 0.7, -- wie oft er erst starrt, statt gleich zu jagen
-	Schrecksekunde = 1.8, -- so lange steht er da, nachdem er jemanden entdeckt hat, und kann nicht fangen
-	Gesehen = 1, -- wer sich so viele Sekunden nach dem letzten Blick versteckt, wird herausgezogen
-	Naehe = 0.5, -- wie oft er dort streift, wo die Spieler sind (1 = immer)
-	Anschleichen = 13, -- Tempo beim Starren, sobald man wegsieht
-	Rohrpause = 60, -- Sekunden zwischen zwei Sprüngen durch die Rohre
+	Schrecksekunde = 2.6, -- so lange steht er da, nachdem er jemanden entdeckt hat, und kann nicht fangen
+	SchreckAlarm = 1.3, -- auf der Flucht läuft er sofort weiter, kann aber so lange nicht fangen
+	Gesehen = 0.6, -- wer sich so viele Sekunden nach dem letzten Blick versteckt, wird herausgezogen
+	Naehe = 0.35, -- wie oft er dort streift, wo die Spieler sind (1 = immer)
+	Anschleichen = 9, -- Tempo beim Starren, sobald man wegsieht
+	Rohrpause = 80, -- Sekunden zwischen zwei Sprüngen durch die Rohre
 	Leben = 2,
 	-- Batterie der Taschenlampe
 	Batterie = {
@@ -200,15 +202,13 @@ return {
 		Tor = "Durchs offene Tor auf den Vorplatz!",
 	},
 	Tempo = {
-		Strom = { 9, 14.5 },
-		Rezept = { 10, 15.5 },
-		Kuehlen = { 11, 16 },
-		Schluessel = { 11, 16.5 },
-		Flucht = { 14, 18 },
-		Tor = {
-			14,
-			18.5,
-		},
+		-- Streife und Jagd. Gehen ist 13, Rennen 26
+		Strom = { 8, 12 },
+		Rezept = { 8.5, 12.5 },
+		Kuehlen = { 9, 13 },
+		Schluessel = { 9, 13 },
+		Flucht = { 11, 14.5 },
+		Tor = { 11, 14.5 },
 	},
 	Verloren = "Alle sind zu Schokolade geworden.",
 }

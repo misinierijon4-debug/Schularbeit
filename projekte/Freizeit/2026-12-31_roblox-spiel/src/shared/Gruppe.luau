@@ -6,8 +6,8 @@ function M.fuer(cfg, anzahl)
 	local i = math.clamp(anzahl, 1, #g.Sicherungen)
 	local tempo = {}
 	for phase, v in cfg.Tempo do
-		-- Rennend bleibt man immer schneller als Alan
-		local grenze = math.max(v[2], cfg.Rennen - g.Vorsprung)
+		-- Wer rennt, ist immer klar schneller als Alan
+		local grenze = cfg.Rennen - g.Vorsprung
 		tempo[phase] = { math.min(v[1] * g.Tempo[i], grenze), math.min(v[2] * g.Tempo[i], grenze) }
 	end
 	return {
