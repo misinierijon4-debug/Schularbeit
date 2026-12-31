@@ -1,9 +1,11 @@
 -- Fenster nach der Runde: „Nochmal“ oder „Zur Lobby“. Erst nach dem Schlussbild, jeder wählt für sich.
--- Wer nichts antippt, spielt nochmal (server/Nachrunde.luau).
+-- Wer nichts antippt, spielt nochmal (server/Nachrunde.luau). Haben alle schon einmal gewonnen, steht darunter
+-- noch die freiwillige Herausforderung.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local t = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Sprache")).t
 local BERNSTEIN, CREME = Color3.fromRGB(240, 185, 90), Color3.fromRGB(243, 227, 200)
-local DUNKEL = Color3.fromRGB(20, 12, 8)
+local DUNKEL, ROT = Color3.fromRGB(20, 12, 8), Color3.fromRGB(176, 54, 34)
+local players = game:GetService("Players")
 local M = {}
 
 local function neu(klasse, name, eltern, werte)
@@ -72,7 +74,58 @@ local function fenster(me, schicht, gewaehlt)
 			gewaehlt(w[1])
 		end)
 	end
-	return gui
+	-- Freiwillig und schwerer: Wer sie wählt, sieht, wie viele sie schon wollen
+	local schwer = neu("TextButton", "Herausforderung", flaeche, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0.5, 0, 0.5, 74),
+		Size = UDim2.fromOffset(398, 54),
+		BackgroundColor3 = DUNKEL,
+		Text = "",
+		Modal = true,
+	})
+	neu("UICorner", "Ecke", schwer, { CornerRadius = UDim.new(0, 16) })
+	neu("UIStroke", "Rand", schwer, {
+		Color = ROT,
+		Thickness = 2,
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+	})
+	for i, w in { { "Wort", 17, CREME }, { "Regel", 12, BERNSTEIN } } do
+		local l = neu("TextLabel", w[1], schwer, {
+			Position = UDim2.fromOffset(10, i == 1 and 7 or 30),
+			Size = UDim2.new(1, -20, 0, i == 1 and 22 or 17),
+			BackgroundTransparency = 1,
+			Text = "",
+			Font = i == 1 and Enum.Font.GothamBold or Enum.Font.GothamMedium,
+			TextSize = w[2],
+			TextColor3 = w[3],
+			TextScaled = true,
+		})
+		neu("UITextSizeConstraint", "Schrift", l, { MaxTextSize = w[2], MinTextSize = 8 })
+	end
+	local function stand()
+		local da = ReplicatedStorage:GetAttribute("Herausforderung") == true
+		local ja = ReplicatedStorage:GetAttribute("Stimmen") or 0
+		schwer.Visible = da
+		local viele = #players:GetPlayers() > 1
+		schwer.Regel.Text = viele and t("Keine Raumtipps, am Tor weniger Zeit. Nur wenn alle wollen.")
+			or t("Keine Raumtipps.")
+		schwer.Wort.Text = t("Herausforderung") .. (ja > 0 and ` • {ja}/{#players:GetPlayers()}` or "")
+		flaeche.Unter.Position = UDim2.new(0.5, 0, 0.5, da and 118 or 72)
+	end
+	stand()
+	schwer.Activated:Once(function()
+		gewaehlt("Herausforderung")
+	end)
+	local verbindungen = {
+		ReplicatedStorage:GetAttributeChangedSignal("Herausforderung"):Connect(stand),
+		ReplicatedStorage:GetAttributeChangedSignal("Stimmen"):Connect(stand),
+	}
+	return gui, function()
+		for _, v in verbindungen do
+			v:Disconnect()
+		end
+		gui:Destroy()
+	end
 end
 
 function M.neu(map, me, film)
@@ -80,7 +133,7 @@ function M.neu(map, me, film)
 	local nr = 0
 	local function schliessen()
 		if offen then
-			offen:Destroy()
+			offen()
 			offen = nil
 		end
 	end
@@ -101,7 +154,7 @@ function M.neu(map, me, film)
 		if nr ~= jetzt or not remote then
 			return
 		end
-		offen = fenster(me, map:GetAttribute("Schichtzettel"), function(wahl)
+		_, offen = fenster(me, map:GetAttribute("Schichtzettel"), function(wahl)
 			schliessen()
 			remote:FireServer(wahl)
 		end)

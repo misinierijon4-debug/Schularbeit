@@ -40,7 +40,10 @@ Die Sätze erscheinen beim Wechsel der Aufgabe etwa sechs Sekunden unter der Auf
 Otto und der Direktor haben Zettel hinterlassen. Sie liegen am Boden, leuchten schwach und bleiben für alle liegen. Man muss sie
 nicht finden, um zu gewinnen. Wer mit seiner Gruppe alle acht liest, erfährt im Schlussbild die Wahrheit: „Die Anzeige war von
 ihm. Er brauchte dich für das Tor.“ Räume: Eingang, Umkleide, Museum, Packhalle, Büro, Labor, Keller, Kesselhalle.
-Texte und Plätze stehen in `src/shared/Zettel.luau`. Gelesen gilt, bis alle den Server verlassen, gespeichert wird nichts.
+Texte und Plätze stehen in `src/shared/Zettel.luau`. Für das Schlussbild zählt,
+was die Gruppe gelesen hat, bis alle den Server verlassen. Dauerhaft gespeichert werden nur die Nummern der selbst gelesenen
+Zettel und ob man schon einmal gewonnen hat. Beides zeigt **Ottos Heft** am Aushang in der Lobby. Ungelesene Zettel verrät es
+nicht. Wer alle acht selbst gelesen hat, findet dort noch einen Satz von Otto.
 
 ## Der Vorspann (57 Sekunden)
 

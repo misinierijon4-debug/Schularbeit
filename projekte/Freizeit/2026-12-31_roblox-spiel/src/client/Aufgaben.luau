@@ -54,6 +54,7 @@ function M.neu(map, me)
 	local zeit, zuletzt, fortschritt = 0, os.clock(), nil
 	local laerm = 0
 	local ansage, schein = 0, 0 -- so lange stehen Besonderheit und Lieferschein noch da
+	local schwer = 0 -- und so lange, ob die Herausforderung gilt
 	map:GetAttributeChangedSignal("ErsterFund"):Connect(function()
 		local seit = map:GetAttribute("ErsterFund")
 		laerm = seit and cfg.Laermtipp or 0
@@ -73,6 +74,12 @@ function M.neu(map, me)
 	map:GetAttributeChangedSignal("Runde"):Connect(neueNacht)
 	map:GetAttributeChangedSignal("Besonderheit"):Connect(neueNacht)
 	neueNacht()
+	local function herausforderung()
+		schwer = map:GetAttribute("Herausforderung") and cfg.Herausforderung.Ansage or 0
+	end
+	map:GetAttributeChangedSignal("Runde"):Connect(herausforderung)
+	map:GetAttributeChangedSignal("Herausforderung"):Connect(herausforderung)
+	herausforderung()
 	map:GetAttributeChangedSignal("Lieferschein"):Connect(function()
 		schein = map:GetAttribute("Lieferschein") and karten.Ansage or 0
 	end)
@@ -85,7 +92,18 @@ function M.neu(map, me)
 		if not strom and phase ~= "Rezept" then
 			return ziel
 		end
-		-- Erst die Besonderheit dieser Nacht. Bei Gefahr wartet die Ansage
+		local gilt = map:GetAttribute("Herausforderung")
+		if schwer > 0 and gilt and not blockiert then
+			schwer -= dt
+			if gilt == "an" then
+				-- Allein bleibt die Pause am Tor gleich lang
+				local regeln = map:GetAttribute("Solo") and t("Keine Raumtipps.")
+					or t("Keine Raumtipps, am Tor weniger Zeit.")
+				return regeln, t("Herausforderung")
+			end
+			return t("Nicht alle wollten die Herausforderung."), t("Normale Nacht")
+		end
+		-- Dann die Besonderheit dieser Nacht. Bei Gefahr wartet die Ansage
 		local karte = ansage > 0 and karten.Texte[map:GetAttribute("Besonderheit")]
 		if karte and not blockiert then
 			ansage -= dt
@@ -145,7 +163,7 @@ function M.neu(map, me)
 			end
 			local regel = cfg.Raumtipp
 			local hinweis = M.raeume[map:GetAttribute("Suchraum")]
-			if hinweis and zeit >= regel.Warten and zeit < regel.Warten + regel.Dauer then
+			if gilt ~= "an" and hinweis and zeit >= regel.Warten and zeit < regel.Warten + regel.Dauer then
 				return t(hinweis), kopf
 			end
 		end

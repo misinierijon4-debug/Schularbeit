@@ -3,7 +3,8 @@
 -- Beim Aufschließen kreischt das Tor so laut, dass Alan sich kurz die Ohren zuhält.
 local tags = game:GetService("CollectionService")
 local players = game:GetService("Players")
-local cfg = require(game:GetService("ReplicatedStorage").Shared.Config).Duo.Kurbel
+local alles = require(game:GetService("ReplicatedStorage").Shared.Config)
+local cfg = alles.Duo.Kurbel
 local Halten = require(script.Parent.Halten)
 local Monster = require(script.Parent.Monster)
 local M = {}
@@ -43,7 +44,8 @@ function M.beginne(h, f)
 	if not stand and map:GetAttribute("TorStand") == nil then
 		stand, heben, fertig = 0, h, f
 		map:SetAttribute("TorStand", 0)
-		Monster.betaeube(os.clock() + wert(cfg.Betaeubung))
+		local schwer = map:GetAttribute("Herausforderung") == "an"
+		Monster.betaeube(os.clock() + wert(schwer and alles.Herausforderung.Kurbelpause or cfg.Betaeubung))
 	end
 	return true
 end

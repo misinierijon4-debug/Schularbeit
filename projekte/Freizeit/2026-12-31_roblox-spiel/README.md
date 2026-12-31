@@ -113,6 +113,17 @@ Am besten zu zweit und vier Nächte hintereinander mit „Nochmal“, dann komme
 
 Die Zahlen stehen in `src/shared/Level/Fabrik.luau` unter `Besonderheit`, `Schichtzettel` und `Duo.Reihe`, die Regeln in `src/server/Besonderheit.luau`, `src/server/Schichtzettel.luau` und `src/server/Tresor.luau`.
 
+## Neu in Paket 3 testen
+
+Am besten zu zweit, einer auf Deutsch, einer auf Französisch.
+
+1. **Falsche Antwort:** Schaltet den Strom ein, dann ruft einer „Komm her!“. Irgendwann danach klickt es zweimal, und über einem tropfenden Rohr steht der Satz noch einmal, aber abgebrochen. Beim ersten Mal kichert es. Ein echter Ruf hat immer einen Namen und einen Pfeil. Spielt es einmal ohne Ton: Erkennt ihr den Unterschied? Allein kommt ein Satz aus der Stellenanzeige, aber nur, wenn man sie im Vorspann gelesen hat.
+2. **Spieluhr:** Wartet nach dem Füllen oben am Kessel kurz und zieht dort die Spieluhr auf. Nach fünf Sekunden klappert es, und Alan geht hin, wenn er gerade niemanden jagt. Zieht sie einmal auf, während er einen von euch jagt: Er darf die Jagd nicht abbrechen.
+3. **Ottos Heft:** Lest zwei Zettel und geht zur Lobby. Am Aushang „Nachtwache gesucht“ steht „Lesen“. Jeder sieht nur seine eigenen Zettel. Schließt Roblox ganz, startet neu und schaut noch einmal nach. Nach einem Sieg ist ein roter Stempel drin.
+4. **Herausforderung:** Haben alle schon einmal gewonnen, steht nach der Runde ein dritter Knopf im Fenster. Tippt ihn einmal beide an und einmal nur einer. Nur wenn beide wollen, kommt die schwerere Nacht. Oben steht am Anfang, was gilt.
+
+Die Zahlen stehen in `src/shared/Level/Fabrik.luau` unter `Regie.Rohrruf`, `Spieluhr` und `Herausforderung`. Gespeichert wird in `src/server/Speicher.luau`, und zwar nur Zettelnummern und Sieg unter der Roblox-Nummer des Spielers. In Studio wird nie ein echter Spielstand angefasst. Dort gilt der Stand bis zum Beenden.
+
 ## Den alten Flügel testen
 
 1. Geh vom Empfang nach links durch die Tür „Museum“. Lauf einmal um das Riesenei herum und schau, wohin die Fußspuren führen.

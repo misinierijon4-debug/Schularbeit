@@ -43,6 +43,7 @@ local vorspann = require(script.Parent.Vorspann)
 local gruppe = require(shared.Shared.Gruppe)
 local Lauf = require(shared.Shared.Lauf)
 local nachrunde = require(script.Parent.Nachrunde)
+local speicher = require(script.Parent.Speicher)
 local state = flow.neu(cfg)
 flow.aktion(state, "Verloren") -- vor der ersten Runde (Vorspann) ist noch nichts benutzbar
 local round, beast = 0, nil
@@ -270,6 +271,9 @@ local function finish(outcome)
 	end
 	for _, p in players:GetPlayers() do
 		hide.exit(p)
+		if outcome == "Sieg" then
+			speicher.sieg(p)
+		end
 	end
 	publish()
 end
@@ -547,6 +551,7 @@ end
 local function begin()
 	table.clear(held)
 	round += 1
+	map:SetAttribute("Herausforderung", nachrunde.ergebnis())
 	weckenAb = os.clock() + cfg.Ruhe
 	map:SetAttribute("ErsterFund", nil)
 	map:SetAttribute("Schichtzettel", nil)
@@ -655,6 +660,10 @@ local function join(p)
 	if #players:GetPlayers() > 1 then
 		solo = false
 		map:SetAttribute("Solo", false)
+	end
+	-- Wer mittendrin dazukommt, hat der Herausforderung nicht zugestimmt: Ab jetzt ist es eine normale Nacht
+	if map:GetAttribute("Herausforderung") == "an" and not nachrunde.dafuer(p) then
+		map:SetAttribute("Herausforderung", nil)
 	end
 	monster.anpassen(#players:GetPlayers())
 	reset(p)

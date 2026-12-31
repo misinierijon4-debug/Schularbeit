@@ -84,6 +84,9 @@ return {
 	},
 	Schichtzettel = { Dosen = 3 }, -- ab so vielen Würfen erwähnt er die Dosen
 	Raumtipp = { Warten = 35, Dauer = 5 },
+	-- Freiwillig nach einem Sieg, nur einstimmig (server/Nachrunde.luau): keine Raumtipps und
+	-- am Tor nur so lange Ruhe vor Alan (1 bis 4 Spieler), sonst gilt Duo.Kurbel.Betaeubung
+	Herausforderung = { Kurbelpause = { 4.5, 3, 3, 3 }, Ansage = 6 },
 	Laermtipp = 4,
 	Ausdauer = 12, -- Sekunden Rennen am Stück, auf der Flucht doppelt so lange
 	Erholung = 1.2, -- so viele Sekunden Kraft kommen je Sekunde zurück

@@ -33,6 +33,12 @@ licht.Ambient, licht.OutdoorAmbient = r.Color3.fromRGB(1, 1, 1), r.Color3.fromRG
 neu("Atmosphere", { Name = "Dunst", Density = 0.46, Color = r.Color3.new(), Decay = r.Color3.new() }).Parent = licht
 neu("RemoteEvent", { Name = "Sprachwahl" }).Parent = welt.shared
 neu("RemoteEvent", { Name = "Rundenwahl" }).Parent = welt.shared
+local heft = neu("RemoteEvent", { Name = "Heft" })
+heft.Parent = welt.shared
+local aushang = neu("Part", { Name = "Zettel", CFrame = r.CFrame.new(0, 5, -4) })
+aushang.Parent = lobby
+local griff = neu("ProximityPrompt", { Name = "Heftgriff", ObjectText = "Ottos Heft", ActionText = "Lesen" })
+griff.Parent = aushang
 local ich = welt.spieler("A", 0, 0)
 local gui = neu("PlayerGui")
 gui.Parent = ich
@@ -42,7 +48,7 @@ ich.CameraMode = r.Enum.CameraMode.LockFirstPerson
 welt.dienste.Players.LocalPlayer = ich
 local B = welt.lade("src/client/Betriebsart")
 -- Vorab laden: Das Lesen der Dateien würde sonst die künstliche Uhr anhalten
-for _, m in { "Reisebild", "Lobby", "Sprachwahl", "Nachrunde" } do
+for _, m in { "Reisebild", "Lobby", "Sprachwahl", "Nachrunde", "Heft" } do
 	welt.lade("src/client/" .. m)
 end
 local fertig = false
@@ -94,6 +100,59 @@ lobby:SetAttribute("Zahl2", 0)
 lobby:SetAttribute("Ende2", nil)
 laufe(0.3)
 assert(h.Text == "")
+-- Ottos Heft: nur die eigenen Zettel, Stempel nach dem Sieg, bei allen acht eine Zeile mehr
+do
+	local Zettel = welt.lade("src/shared/Zettel")
+	local t = welt.lade("src/shared/Sprache").t
+	local seiten = welt.lade("src/client/Heft").seiten
+	assert(griff.ObjectText == "Le carnet d’Otto" and griff.ActionText == "Lire", "Der Griff ist nicht übersetzt")
+	local h = gui.Lobby.Heft
+	assert(not h.Visible, "Das Heft ist erst nach dem Antippen zu sehen")
+	local function oeffne(zettel, sieg, klemmt)
+		heft.OnClientEvent.feuere("Heft", { zettel = zettel, sieg = sieg, klemmt = klemmt == true })
+		laufe(0.3)
+		assert(h.Visible)
+	end
+	oeffne({ 2, 5 }, false)
+	assert(h.Blatt.Von.Text == "Le carnet d’Otto" and h.Blatt.Inhalt.Text == "Notes 2/8", h.Blatt.Inhalt.Text)
+	assert(not h.Blatt.Stempel.Visible and not h.Zurueck.Visible and h.Weiter.Visible)
+	local gelesen = {}
+	for _ = 1, 5 do
+		h.Weiter.Activated.feuere()
+		gelesen[h.Blatt.Inhalt.Text] = true
+	end
+	assert(not h.Weiter.Visible and h.Zurueck.Visible and h.Blatt.Seite.Text == "3/3")
+	for nr, z in Zettel do
+		assert(
+			(gelesen[t(z.text)] == true) == (nr == 2 or nr == 5),
+			`Zettel {nr}: Das Heft verrät zu viel oder zu wenig`
+		)
+	end
+	h.Zurueck.Activated.feuere()
+	assert(h.Blatt.Inhalt.Text == t(Zettel[2].text))
+	h.Zu.Activated.feuere()
+	assert(not h.Visible)
+	-- Weglaufen schließt es auch, und der Bildschirm ist wieder frei
+	oeffne({}, true)
+	assert(h.Blatt.Stempel.Visible and h.Blatt.Stempel.Text == "NUIT SURMONTÉE" and not h.Weiter.Visible)
+	assert(string.find(h.Blatt.Inhalt.Text, "Encore vide", 1, true))
+	ich.Character.PrimaryPart.CFrame = r.CFrame.new(40, 3, 0)
+	laufe(0.3)
+	assert(not h.Visible)
+	ich.Character.PrimaryPart.CFrame = r.CFrame.new(0, 3, 0)
+	oeffne({}, false, true)
+	assert(string.find(h.Blatt.Inhalt.Text, "coincé", 1, true), "Ein Ladefehler sieht aus wie ein leeres Heft")
+	h.Zu.Activated.feuere()
+	-- Seiten zählen: Umschlag, eigene Zettel, Ottos Zusatz nur bei allen acht. Unbekannte Nummern stören nicht
+	assert(#seiten({ zettel = { 1, 2, 3, 4, 5, 6, 7 }, sieg = true }) == 8)
+	assert(#seiten({ zettel = { 1, 2, 3, 4, 5, 6, 7, 8, 99 }, sieg = true }) == 10)
+	assert(#seiten({ zettel = {}, sieg = true }) == 1)
+	-- Passt auf ein kleines Handy (568 mal 320), Knöpfe groß genug für den Daumen
+	assert(h.Size.X.Offset <= 480 and h.Size.Y.Offset <= 240)
+	for _, name in { "Zurueck", "Weiter", "Zu" } do
+		assert(h[name].Size.X.Offset >= 44 and h[name].Size.Y.Offset >= 44)
+	end
+end
 -- Reise
 local s = gui.Reisebild.Schwarz
 local function bild(z)
@@ -155,6 +214,19 @@ do
 	end
 	assert(kante(f.Titel, -1) > -160 and kante(f.Titel, 1) <= kante(f.Schicht, -1))
 	assert(kante(f.Schicht, 1) <= kante(f.Nochmal, -1))
+	-- Die Herausforderung ist erst zu sehen, wenn alle schon einmal gewonnen haben
+	local h = f.Herausforderung
+	assert(not h.Visible and f.Unter.Position.Y.Offset == 72)
+	welt.shared:SetAttribute("Herausforderung", true)
+	assert(h.Visible and h.Wort.Text == "Défi" and h.Regel.Text == "Sans indices de salle.")
+	assert(kante(h, -1) >= kante(f.Nochmal, 1) and kante(h, 1) <= kante(f.Unter, -1) and kante(f.Unter, 1) < 160)
+	assert(h.Size.Y.Offset >= 44)
+	welt.spieler("B", 5, 0)
+	welt.shared:SetAttribute("Stimmen", 1)
+	assert(h.Wort.Text == "Défi • 1/2" and string.find(h.Regel.Text, "Si tous sont d’accord", 1, true))
+	h.Activated.feuere()
+	assert(not gui.Nachrunde and welt.befehle[#welt.befehle].name == "Herausforderung")
+	welt.shared:SetAttribute("Stimmen", 2) -- danach darf nichts mehr am geschlossenen Fenster hängen
 end
 map:SetAttribute("Phase", "Strom")
 laufe(1)

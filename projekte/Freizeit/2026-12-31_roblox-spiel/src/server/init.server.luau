@@ -5,7 +5,9 @@ local art = Betriebsart.jetzt()
 Betriebsart.setze(art)
 require(script.Sprachwahl).start()
 Ankunft.start()
+require(script.Speicher).start()
 if art == "Lobby" then
+	require(script.Heft).start()
 	-- Kehrt nur in Studio zurück, wenn eine Gruppe losfährt
 	require(script.Lobby).start(game:GetService("RunService"):IsStudio())
 end
