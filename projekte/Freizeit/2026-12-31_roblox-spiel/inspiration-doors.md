@@ -26,6 +26,8 @@ Räume, Bilder oder Töne aus DOORS.
 
 „Weniger Grusel“ und die Pause zwischen Schreckmomenten gelten für alles.
 
+Der Bauplan dazu steht in `plan-neue-gefahren.md`.
+
 ## Quellen
 
 - <https://doorsgame.wiki/wiki/The_Hotel>
