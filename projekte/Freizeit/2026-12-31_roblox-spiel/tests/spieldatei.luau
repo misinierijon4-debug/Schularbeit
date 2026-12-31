@@ -29,4 +29,13 @@ for _, obj in spiel:GetDescendants() do
 		assert(loadstring(obj.Source, obj.Name))
 	end
 end
-print("Spiel und Rig geprüft.")
+local startpunkte = 0
+for _, obj in spiel.Workspace.Fabrik:GetDescendants() do
+	if obj:IsA("SpawnLocation") then
+		startpunkte += 1
+		assert(obj.Neutral and obj.Enabled and obj.Anchored)
+		assert(math.abs(obj.Position.X) < 28 and obj.Position.Z > -18 and obj.Position.Z < 28, "Startpunkt außerhalb")
+	end
+end
+assert(startpunkte == 4, "Roblox braucht echte Startpunkte im Eingang")
+print("Spiel, Rig und Startpunkte geprüft.")
