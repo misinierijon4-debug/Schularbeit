@@ -154,7 +154,7 @@ EREIGNISSE.Stille = {
 EREIGNISSE.Kontrolle = {
 	moeglich = function(ort, alan)
 		local d = abstand(alan.Position, ort)
-		return d > 18 and d < 110 and anzahlNah("Versteck", ort, 45) > 0
+		return d > 45 and d < 110 and anzahlNah("Versteck", ort, 45) > 0
 	end,
 	start = function(ort)
 		local warnung = vorlauf("Kontrolle")

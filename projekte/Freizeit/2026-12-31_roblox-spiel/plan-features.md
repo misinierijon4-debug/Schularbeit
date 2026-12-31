@@ -1,12 +1,16 @@
 # Plan: Damit es nie langweilig wird
 
-Rückmeldung des Nutzers: Alan läuft nur herum, das Spiel ist etwas langweilig und etwas zu leicht. Ziel: Alle 30 bis
-60 Sekunden passiert etwas, und jede Runde läuft anders. Dieser Plan ersetzt die Reihenfolge in
+Rückmeldung des Nutzers: Alan läuft nur herum, das Spiel ist etwas langweilig und etwas zu leicht. Ziel: Etwa jede
+Minute passiert etwas, und jede Runde läuft anders. Dieser Plan ersetzt die Reihenfolge in
 `plan-neue-gefahren.md`. Die genauen Regeln für Welle, Geist und Spind stehen weiter dort.
+
+Rückmeldung nach dem ersten Test von Paket 1: Es passiert zu viel, Alan ist kaum zu entkommen, und die Warnung kommt
+erst, wenn er einen schon hat. Dosenwurf und Flüssigkeit sind gut. Daraufhin geändert: Warnung beim Entdecken und knapp
+zwei Sekunden Vorsprung, Alan langsamer, sieht und hört weniger weit, sieben Sekunden Rennen, seltener Ereignisse.
 
 ## Schon eingebaut: Alans neues Gehirn
 
-- **Starren:** Er bleibt stehen und starrt. Wer ihn ansieht, hält ihn bis zu 7 Sekunden fest. Wer wegsieht, hat ihn vor sich.
+- **Starren:** Er bleibt stehen und starrt. Wer ihn ansieht, hält ihn bis zu 7 Sekunden fest. Wer wegsieht, dem schleicht er nach.
 - **Rohre:** Ist er zu weit weg, kommt er ungesehen in der Nähe wieder heraus und kichert.
 - **Spinde:** Er sucht am letzten Ort, bleibt vor den nächsten Spinden stehen und reißt sie manchmal auf.
 - **Gehör:** Sicherungen und Kessel machen Lärm, dann kommt er nachsehen.
@@ -17,7 +21,7 @@ Rückmeldung des Nutzers: Alan läuft nur herum, das Spiel ist etwas langweilig 
 1. **Regisseur** (`server/Regisseur.luau`): wechselt zwischen Ruhe, Aufbau und Höhepunkt. Er entscheidet, welches Ereignis
    wann kommt. Nie zwei gleichzeitig, nie dasselbe zweimal hintereinander, keins mitten in einer Jagd.
    Welle und Geist (`server/Regie.luau`) sind eigene Gefahren. Alle zusammen teilen sich einen Abstand:
-   mindestens 14 Sekunden Ruhe nach jeder Gefahr (`Gefahren.AbstandEreignisse`).
+   mindestens 25 Sekunden Ruhe nach jeder Gefahr (`Gefahren.AbstandEreignisse`).
 2. **Luft anhalten:** Steht Alan vor dem Spind, erscheint ein Knopf zum Halten. Die Luft reicht 4 Sekunden. Wer zu früh
    loslässt, wird gehört. Das ersetzt den Zufall `Spindgriff`.
 3. **Ablenken:** Blechdosen liegen herum. Eine tragen, werfen, Alan geht zum Aufprall (`Monster.laerm`).

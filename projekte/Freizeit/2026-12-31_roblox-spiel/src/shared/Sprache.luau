@@ -97,6 +97,7 @@ local FR = {
 	-- Ereignisse
 	["Er lauscht. Beweg dich nicht!"] = "Il écoute. Ne bouge plus !",
 	["Er hat dich gehört!"] = "Il t'a entendu !",
+	["Alan hat dich gesehen! Lauf!"] = "Alan t'a vu ! Cours !",
 	["Er kommt. Versteck dich!"] = "Il arrive. Cache-toi !",
 	["Das Rohr platzt gleich. Weg hier!"] = "Le tuyau va éclater. Va-t'en !",
 	-- Benutzen

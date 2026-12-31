@@ -18,6 +18,7 @@ lune run tests/anbau
 lune run tests/sprache
 lune run tests/regisseur
 lune run tests/luft
+lune run tests/verfolgung
 lune run tests/dosen
 lune run tests/batterie
 lune run tests/bildschirm

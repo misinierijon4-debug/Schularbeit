@@ -58,7 +58,7 @@ for _, name in Regie.NAMEN do
 	assert(gesehen[name], name .. " kommt nie vor")
 end
 local mittel = summe / abstaende
-assert(mittel > 25 and mittel < 60, `Im Mittel alle {mittel} Sekunden`)
+assert(mittel > 45 and mittel < 75, `Im Mittel alle {mittel} Sekunden`)
 -- Ohne Möglichkeiten passiert nichts, und kleine Schreckmomente verschieben den Beginn
 local warten = Regie.neu(cfg.Regie, zufall(5), 0)
 Regie.warte(warten, 500)

@@ -6,7 +6,7 @@ Schritt 3 • Private Testversion für 1 bis 4 Personen. Öffne `spiel.rbxlx` au
 
 1. Startet zwei Runden. Bis zu zwei Rolltore versperren andere Wege. Prüft, ob beide Spieler an die Sicherungen und alle Zutaten kommen.
 2. Bleib im Spind, wenn Alan weit weg ist. Nach 15 Sekunden tropft Schokolade ins Bild. Nach 20 Sekunden kommst du raus. Der Spind bleibt dann zehn Sekunden gesperrt.
-3. Warte mit Lampe in einem dunklen Gang, während Alan streift. Beim hohen Kichern umdrehen und den Geist eine Sekunde anleuchten. Beim nächsten Mal abwarten. Die Lampe soll acht Sekunden ausfallen und Alan hört dich. Beim ersten Mal hast du acht Sekunden, danach sechs. Zwischen zwei Geistern liegen für dich mindestens 75 Sekunden.
+3. Warte mit Lampe in einem dunklen Gang, während Alan streift. Beim hohen Kichern umdrehen und den Geist eine Sekunde anleuchten. Beim nächsten Mal abwarten. Die Lampe soll acht Sekunden ausfallen und Alan hört dich. Beim ersten Mal hast du acht Sekunden, danach sechs. Zwischen zwei Geistern liegen für dich mindestens 130 Sekunden.
 4. Nach dem Einschalten des Stroms warnt das Licht vor der ersten Welle zwölf Sekunden lang, danach acht. Bleib im Spind oder oben auf dem Steg. Der Empfang ist sicher. Während Warnung und Welle pausiert die Spindzeit.
 5. Lasst einen Spieler im Gang von der Welle treffen. Prüft den Tipp in der gewählten Sprache und befreit die Statue. Beim nächsten Fang durch Alan sollte ein anderer Tipp erscheinen.
 6. Nehmt den goldenen Schlüssel. Die Rolltore öffnen sich, Alan jagt und die roten Pfeile führen zum Haupttor. Prüft, ob ihr an der brechenden Wand, dem undichten Rohr und den Kisten vorbeikommt. In der nächsten Runde müssen die Pfeile und die Hindernisse weg sein.
@@ -38,17 +38,18 @@ Alle Räume sind jetzt im realistischen Stil der Kesselhalle. In `bestandsaufnah
 
 ## Neu in Paket 1 testen
 
-1. **Regisseur:** Etwa alle 30 bis 40 Sekunden passiert etwas. Erst ein Vorbote (Schläge in den Rohren, Schritte, rüttelnde Spinde, sterbende Lampen), dann eine Gefahr:
+1. **Regisseur:** Etwa jede Minute passiert etwas. Erst ein Vorbote (Schläge in den Rohren, Schritte, rüttelnde Spinde, sterbende Lampen), dann eine Gefahr:
    - „Er lauscht. Beweg dich nicht!“: stehen bleiben oder schleichen, bis der Ton zurückkommt.
    - „Er kommt. Versteck dich!“: ab in den Spind oder weit weg schleichen.
    - „Das Rohr platzt gleich. Weg hier!“: weggehen, der Knall lockt Alan an.
 2. **Luft anhalten:** Steht Alan vor deinem Spind, drück sofort den großen Knopf und halt ihn, bis Alan weitergeht (am PC die Leertaste).
-3. **Dose:** Aufheben, dorthin schauen, wo Alan hin soll, „Werfen“ antippen (am PC G).
-4. **Batterie:** Hält 3 Minuten Licht. Aus und im Spind spart sie Strom. Die Anzeige kommt erst, wenn sie schwach wird.
+3. **Alan entkommen:** Entdeckt er dich, steht sofort „Alan hat dich gesehen! Lauf!“ im Bild, und er bleibt knapp zwei Sekunden stehen. Renn um eine Ecke und versteck dich erst, wenn er dich nicht mehr sieht.
+4. **Dose:** Aufheben, dorthin schauen, wo Alan hin soll, „Werfen“ antippen (am PC G).
+5. **Batterie:** Hält 3 Minuten Licht. Aus und im Spind spart sie Strom. Die Anzeige kommt erst, wenn sie schwach wird.
 
 Ist es zu schwer, zu leicht, zu oft oder zu selten? Alle Zahlen stehen in `src/shared/Level/Fabrik.luau` unter `Regie`, `Luft`, `Dosen` und `Batterie`.
 
-Zwischen zwei Gefahren liegen immer mindestens 14 Sekunden, auch bei Welle und Geist (`Gefahren.AbstandEreignisse`).
+Zwischen zwei Gefahren liegen immer mindestens 25 Sekunden, auch bei Welle und Geist (`Gefahren.AbstandEreignisse`).
 
 ## Den alten Flügel testen
 

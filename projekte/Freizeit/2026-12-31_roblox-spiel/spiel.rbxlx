@@ -38846,16 +38846,16 @@ return M
 		SpindWarnung = 15,
 		SpindEnde = 20,
 		SpindSperre = 10,
-		ErsteWelle = 15,
-		WellenPause = { 90, 150 },
+		ErsteWelle = 45,
+		WellenPause = { 150, 240 },
 		WellenWarnung = { 12, 8 },
 		WellenTempo = 27,
 		Nord = -140,
 		Sued = 30,
 		Breite = 6,
 		Steghoehe = 15,
-		ErsteGeistzeit = 20,
-		Geistpause = 75,
+		ErsteGeistzeit = 60,
+		Geistpause = 130,
 		Geistdauer = 6,
 		ErsterGeist = 8,
 		Leuchten = 1,
@@ -38863,7 +38863,7 @@ return M
 		Abstand = 9,
 		Kegel = 19,
 		Lichtweite = 38,
-		AbstandEreignisse = 14, -- so viele Sekunden Ruhe nach jeder Gefahr, gilt auch für den Regisseur
+		AbstandEreignisse = 25, -- so viele Sekunden Ruhe nach jeder Gefahr, gilt auch für den Regisseur
 		Tippdauer = 7,
 		Tuerzahl = 2,
 		Warnzeit = 1.8,
@@ -38902,8 +38902,8 @@ return M
 	Ziel = 3,
 	Ruhe = 45, -- spätestens dann wacht das Monster auf
 	Weckzeit = 6, -- Sekunden nach der ersten Taschenlampe
-	Ausdauer = 4,
-	Erholung = 0.4,
+	Ausdauer = 7, -- Sekunden Rennen am Stück
+	Erholung = 0.6,
 	Lampen = 0.35, -- Anteil, der nach dem Strom noch leuchtet
 	Stimmung = {
 		Abstand = 60,
@@ -38922,14 +38922,17 @@ return M
 	Schritt = 12,
 	Rennen = 21,
 	Schleichen = 7,
-	Reichweite = 60,
-	Hoeren = 45, -- Rennen
-	HoerenGehen = 16, -- normales Gehen, Schleichen ist lautlos
-	Gedaechtnis = 8, -- so lange sucht es weiter
+	Reichweite = 45, -- so weit sieht er
+	Hoeren = 32, -- Rennen
+	HoerenGehen = 10, -- normales Gehen, Schleichen ist lautlos
+	Gedaechtnis = 5, -- so lange sucht es weiter
 	Greifen = 5,
 	Starren = 0.7, -- wie oft er erst starrt, statt gleich zu jagen
-	Anschleichen = 26, -- Tempo beim Starren, sobald man wegsieht
-	Rohrpause = 30, -- Sekunden zwischen zwei Sprüngen durch die Rohre
+	Schrecksekunde = 1.8, -- so lange steht er da, nachdem er jemanden entdeckt hat, und kann nicht fangen
+	Gesehen = 1, -- wer sich so viele Sekunden nach dem letzten Blick versteckt, wird herausgezogen
+	Naehe = 0.5, -- wie oft er dort streift, wo die Spieler sind (1 = immer)
+	Anschleichen = 13, -- Tempo beim Starren, sobald man wegsieht
+	Rohrpause = 60, -- Sekunden zwischen zwei Sprüngen durch die Rohre
 	Leben = 2,
 	-- Batterie der Taschenlampe
 	Batterie = {
@@ -38957,10 +38960,10 @@ return M
 	},
 	-- Der Regisseur, alle Zeiten in Sekunden
 	Regie = {
-		Ruhe = { 24, 38 }, -- Pause nach einem Höhepunkt
-		Aufbau = { 16, 28 }, -- Pause zwischen Vorbote und Höhepunkt
-		NachJagd = { 14, 24 }, -- Pause nach einer Jagd
-		Vorlauf = { Stille = 2.5, Kontrolle = 5, Rohrbruch = 4 }, -- Vorwarnung
+		Ruhe = { 45, 70 }, -- Pause nach einem Höhepunkt
+		Aufbau = { 25, 40 }, -- Pause zwischen Vorbote und Höhepunkt
+		NachJagd = { 30, 45 }, -- Pause nach einer Jagd
+		Vorlauf = { Stille = 2.5, Kontrolle = 8, Rohrbruch = 4 }, -- Vorwarnung
 		ErstesMal = 1.6, -- beim ersten Mal in der Runde ist die Vorwarnung so viel länger
 		Stille = 5, -- so lange lauscht er
 		ZuSchnell = 7.5, -- ab diesem Tempo hört er euch in der Stille (Gehen ist 12)
@@ -38981,14 +38984,14 @@ return M
 		Tor = "Durchs offene Tor auf den Vorplatz!",
 	},
 	Tempo = {
-		Strom = { 10, 17 },
-		Rezept = { 12, 18.5 },
-		Kuehlen = { 13, 19 },
-		Schluessel = { 13, 19.5 },
-		Flucht = { 16, 20 },
+		Strom = { 9, 14.5 },
+		Rezept = { 10, 15.5 },
+		Kuehlen = { 11, 16 },
+		Schluessel = { 11, 16.5 },
+		Flucht = { 14, 18 },
 		Tor = {
-			16,
-			20.5,
+			14,
+			18.5,
 		},
 	},
 	Verloren = "Alle sind zu Schokolade geworden.",
@@ -39272,6 +39275,7 @@ local FR = {
 	-- Ereignisse
 	["Er lauscht. Beweg dich nicht!"] = "Il écoute. Ne bouge plus !",
 	["Er hat dich gehört!"] = "Il t'a entendu !",
+	["Alan hat dich gesehen! Lauf!"] = "Alan t'a vu ! Cours !",
 	["Er kommt. Versteck dich!"] = "Il arrive. Cache-toi !",
 	["Das Rohr platzt gleich. Weg hier!"] = "Le tuyau va éclater. Va-t'en !",
 	-- Benutzen
@@ -40251,7 +40255,7 @@ EREIGNISSE.Stille = {
 EREIGNISSE.Kontrolle = {
 	moeglich = function(ort, alan)
 		local d = abstand(alan.Position, ort)
-		return d > 18 and d < 110 and anzahlNah("Versteck", ort, 45) > 0
+		return d > 45 and d < 110 and anzahlNah("Versteck", ort, 45) > 0
 	end,
 	start = function(ort)
 		local warnung = vorlauf("Kontrolle")
@@ -41057,6 +41061,8 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 		laut = nil
 		lauscht, sprungfrei = 0, 0
 		local heard = {}
+		local erstarrt = 0 -- bis dahin steht er nach dem Entdecken still
+		local entdeckt, darf = {}, {} -- wen er wann gesehen hat und ab wann er ihn fangen darf
 		local seen, found = {}, {} -- wen es zuletzt gesehen hat und wessen Spind es kennt
 		while model.Parent and active() do
 			local now = os.clock()
@@ -41085,7 +41091,7 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 					found[p] = nil
 				else
 					-- Wer sich vor seinen Augen versteckt, wird herausgezogen
-					if not found[p] and now - (seen[p] or -math.huge) < 1.5 then
+					if not found[p] and now - (seen[p] or -math.huge) < cfg.Gesehen then
 						found[p] = now + 14
 					end
 					if found[p] and now < found[p] then
@@ -41130,12 +41136,25 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 			local state
 			local angesehen, steht = false, false
 			local tempo
+			if not nearest then
+				erstarrt = 0
+			end
 			if nearest or spind or target or noise or laut then
 				pruefen, warten = nil, nil
 			end
 			if nearest then
+				-- Neu entdeckt: Der Spieler bekommt eine Warnung und einen Vorsprung
+				if now - (entdeckt[nearest] or -math.huge) > cfg.Gedaechtnis then
+					nearest:SetAttribute("Entdeckt", workspace:GetServerTimeNow())
+					darf[nearest] = now + (alarm and 0 or cfg.Schrecksekunde)
+					-- Jagt er schon jemand anderen, läuft er weiter
+					if model:GetAttribute("Zustand") ~= "Jagd" then
+						erstarrt = darf[nearest]
+					end
+				end
+				entdeckt[nearest] = now
 				-- Manchmal rennt er nicht sofort los. Er bleibt stehen und starrt.
-				-- Wer ihn ansieht, hält ihn fest. Wer wegsieht, hat ihn plötzlich vor sich.
+				-- Wer ihn ansieht, hält ihn fest. Wer wegsieht, dem schleicht er nach.
 				if not jagt and not alarm and dist > 14 and now > naechstesStarren then
 					naechstesStarren = now + 25
 					if math.random() < cfg.Starren then
@@ -41153,11 +41172,16 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 					angesehen = teil.CFrame.LookVector:Dot(richtung.Unit) > 0.5
 					tempo = cfg.Anschleichen
 				end
+				if now < erstarrt then
+					state = "Starren"
+					angesehen = true
+				end
 				last = nearest.Character.PrimaryPart.Position
 				untilTime = now + cfg.Gedaechtnis
 				seen[nearest] = now
 				goal = last
-				if dist < cfg.Greifen then
+				if dist < cfg.Greifen and now >= darf[nearest] then
+					entdeckt[nearest] = nil
 					catch(nearest, now - (heard[nearest] or -math.huge) < 9 and "Laut" or "Sicht")
 					if not active() then
 						return
@@ -41252,7 +41276,7 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 				if last or not goal or (goal - origin).Magnitude < 3 or now > patrolUntil then
 					local pool = guarding and #guard > 0 and guard or nodes
 					-- Meistens streift er dort herum, wo ihr gerade seid
-					if not guarding and math.random() < 0.8 then
+					if not guarding and math.random() < cfg.Naehe then
 						local nah = nahePunkte(nodes, orte, 8, 45, false, model)
 						pool = #nah > 0 and nah or pool
 					end
@@ -44272,9 +44296,23 @@ function M.neu(k)
 		end
 	end
 
+	-- Alan hat dich entdeckt: sofort warnen, solange er noch steht
+	local entdecktBis = 0
+	local function entdeckt()
+		warne("Alan hat dich gesehen! Lauf!", math.max(0.5, entdecktBis - os.clock()), true)
+	end
+	me:GetAttributeChangedSignal("Entdeckt"):Connect(function()
+		entdecktBis = os.clock() + 3
+		entdeckt()
+		Geraeusch.spiele("Schreck", nil, 0.6)
+	end)
+
 	k.ereignis.OnClientEvent:Connect(function(name, d)
 		if name == "Ende" then
 			ende()
+			if os.clock() < entdecktBis then
+				entdeckt() -- das abgebrochene Ereignis darf die Warnung nicht löschen
+			end
 		elseif name == "Gehoert" then
 			ende()
 			warne("Er hat dich gehört!", 2.5, true)

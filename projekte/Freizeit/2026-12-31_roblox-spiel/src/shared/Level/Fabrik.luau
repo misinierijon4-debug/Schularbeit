@@ -3,16 +3,16 @@ return {
 		SpindWarnung = 15,
 		SpindEnde = 20,
 		SpindSperre = 10,
-		ErsteWelle = 15,
-		WellenPause = { 90, 150 },
+		ErsteWelle = 45,
+		WellenPause = { 150, 240 },
 		WellenWarnung = { 12, 8 },
 		WellenTempo = 27,
 		Nord = -140,
 		Sued = 30,
 		Breite = 6,
 		Steghoehe = 15,
-		ErsteGeistzeit = 20,
-		Geistpause = 75,
+		ErsteGeistzeit = 60,
+		Geistpause = 130,
 		Geistdauer = 6,
 		ErsterGeist = 8,
 		Leuchten = 1,
@@ -20,7 +20,7 @@ return {
 		Abstand = 9,
 		Kegel = 19,
 		Lichtweite = 38,
-		AbstandEreignisse = 14, -- so viele Sekunden Ruhe nach jeder Gefahr, gilt auch für den Regisseur
+		AbstandEreignisse = 25, -- so viele Sekunden Ruhe nach jeder Gefahr, gilt auch für den Regisseur
 		Tippdauer = 7,
 		Tuerzahl = 2,
 		Warnzeit = 1.8,
@@ -59,8 +59,8 @@ return {
 	Ziel = 3,
 	Ruhe = 45, -- spätestens dann wacht das Monster auf
 	Weckzeit = 6, -- Sekunden nach der ersten Taschenlampe
-	Ausdauer = 4,
-	Erholung = 0.4,
+	Ausdauer = 7, -- Sekunden Rennen am Stück
+	Erholung = 0.6,
 	Lampen = 0.35, -- Anteil, der nach dem Strom noch leuchtet
 	Stimmung = {
 		Abstand = 60,
@@ -79,14 +79,17 @@ return {
 	Schritt = 12,
 	Rennen = 21,
 	Schleichen = 7,
-	Reichweite = 60,
-	Hoeren = 45, -- Rennen
-	HoerenGehen = 16, -- normales Gehen, Schleichen ist lautlos
-	Gedaechtnis = 8, -- so lange sucht es weiter
+	Reichweite = 45, -- so weit sieht er
+	Hoeren = 32, -- Rennen
+	HoerenGehen = 10, -- normales Gehen, Schleichen ist lautlos
+	Gedaechtnis = 5, -- so lange sucht es weiter
 	Greifen = 5,
 	Starren = 0.7, -- wie oft er erst starrt, statt gleich zu jagen
-	Anschleichen = 26, -- Tempo beim Starren, sobald man wegsieht
-	Rohrpause = 30, -- Sekunden zwischen zwei Sprüngen durch die Rohre
+	Schrecksekunde = 1.8, -- so lange steht er da, nachdem er jemanden entdeckt hat, und kann nicht fangen
+	Gesehen = 1, -- wer sich so viele Sekunden nach dem letzten Blick versteckt, wird herausgezogen
+	Naehe = 0.5, -- wie oft er dort streift, wo die Spieler sind (1 = immer)
+	Anschleichen = 13, -- Tempo beim Starren, sobald man wegsieht
+	Rohrpause = 60, -- Sekunden zwischen zwei Sprüngen durch die Rohre
 	Leben = 2,
 	-- Batterie der Taschenlampe
 	Batterie = {
@@ -114,10 +117,10 @@ return {
 	},
 	-- Der Regisseur, alle Zeiten in Sekunden
 	Regie = {
-		Ruhe = { 24, 38 }, -- Pause nach einem Höhepunkt
-		Aufbau = { 16, 28 }, -- Pause zwischen Vorbote und Höhepunkt
-		NachJagd = { 14, 24 }, -- Pause nach einer Jagd
-		Vorlauf = { Stille = 2.5, Kontrolle = 5, Rohrbruch = 4 }, -- Vorwarnung
+		Ruhe = { 45, 70 }, -- Pause nach einem Höhepunkt
+		Aufbau = { 25, 40 }, -- Pause zwischen Vorbote und Höhepunkt
+		NachJagd = { 30, 45 }, -- Pause nach einer Jagd
+		Vorlauf = { Stille = 2.5, Kontrolle = 8, Rohrbruch = 4 }, -- Vorwarnung
 		ErstesMal = 1.6, -- beim ersten Mal in der Runde ist die Vorwarnung so viel länger
 		Stille = 5, -- so lange lauscht er
 		ZuSchnell = 7.5, -- ab diesem Tempo hört er euch in der Stille (Gehen ist 12)
@@ -138,14 +141,14 @@ return {
 		Tor = "Durchs offene Tor auf den Vorplatz!",
 	},
 	Tempo = {
-		Strom = { 10, 17 },
-		Rezept = { 12, 18.5 },
-		Kuehlen = { 13, 19 },
-		Schluessel = { 13, 19.5 },
-		Flucht = { 16, 20 },
+		Strom = { 9, 14.5 },
+		Rezept = { 10, 15.5 },
+		Kuehlen = { 11, 16 },
+		Schluessel = { 11, 16.5 },
+		Flucht = { 14, 18 },
 		Tor = {
-			16,
-			20.5,
+			14,
+			18.5,
 		},
 	},
 	Verloren = "Alle sind zu Schokolade geworden.",
