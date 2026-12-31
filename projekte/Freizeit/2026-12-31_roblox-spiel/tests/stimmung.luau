@@ -1,5 +1,21 @@
 local logic = require("../src/client/Grusel")
 local cfg = require("../src/shared/Level/Fabrik")
+local player = { attributes = {} }
+function player:GetAttribute(name)
+	return self.attributes[name]
+end
+function player:SetAttribute(name, val)
+	self.attributes[name] = val
+end
+local remote = { calls = 0 }
+function remote:FireServer(name, val)
+	self.calls += 1
+	assert(name == "WenigerGrusel" and type(val) == "boolean" and player:GetAttribute(name) == val)
+end
+logic.schalten(player, remote)
+assert(player:GetAttribute("WenigerGrusel") == true)
+logic.schalten(player, remote)
+assert(player:GetAttribute("WenigerGrusel") == false and remote.calls == 2)
 local a = logic.neu(cfg.Stimmung.Abstand)
 local b = logic.neu(1)
 a.ruhig = true
@@ -24,9 +40,28 @@ local fs = require("@lune/fs")
 local r = require("@lune/roblox")
 local game = r.deserializePlace(fs.readFile("spiel.rbxlx"))
 local client = game.StarterPlayer.StarterPlayerScripts.Client
-for _, module in { "Schreck", "Stimmung", "Grusel", "Bewegung", "Ton" } do
+for _, module in { "Schreck", "Stimmung", "Grusel", "Ton" } do
 	assert(client[module]:IsA("ModuleScript"))
 end
+assert(not client:FindFirstChild("Bewegung"))
+assert(
+	client.Monster:IsA("LocalScript")
+		and client.Monster.Figur:IsA("ModuleScript")
+		and client.Monster.Jumpscare:IsA("ModuleScript")
+)
+local poses = require("../src/shared/MonsterPosen")
+local rig = game.ServerStorage.Monster.ChocoAlan
+for _, name in poses.GELENKE do
+	local motor = rig:FindFirstChild(name, true)
+	assert(motor and motor:IsA("Motor6D") and motor.Part0 and motor.Part1, name)
+	local a0 = motor.Part0.CFrame * motor.C0
+	local a1 = motor.Part1.CFrame * motor.C1
+	assert((a0.Position - a1.Position).Magnitude < 0.001, name)
+end
+local shared = logic.lokal(60)
+assert(logic.beginnen(shared, 10))
+assert(not logic.beginnen(logic.lokal(60), 69.99))
+assert(logic.beginnen(logic.lokal(60), 70))
 local known = {
 	["action_jump_land.mp3"] = true,
 	["action_footsteps_plastic.mp3"] = true,

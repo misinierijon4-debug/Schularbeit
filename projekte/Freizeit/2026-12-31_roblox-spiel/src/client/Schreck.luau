@@ -54,33 +54,13 @@ local function visible(tag, camera, char, minimum, maximum)
 	end
 	return found
 end
-function M.neu(screen, map, me, status, audio)
+function M.neu(map, me, status, audio)
 	local source = storage:WaitForChild("Erscheinung")
 	local api = {}
 	local event
 	local used = {}
 	local lastRound
 	local nextCheck = os.clock() + 10
-	local view = Instance.new("ViewportFrame")
-	view.Name = "Fang"
-	view.Size = UDim2.fromScale(1, 1)
-	view.BackgroundColor3 = Color3.fromRGB(19, 10, 8)
-	view.BackgroundTransparency = 0.18
-	view.Ambient = Color3.fromRGB(155, 101, 82)
-	view.LightColor = Color3.fromRGB(255, 189, 119)
-	view.LightDirection = Vector3.new(0.3, -0.2, 1)
-	view.Visible = false
-	view.ZIndex = 6
-	view.Parent = screen
-	local lens = Instance.new("Camera")
-	lens.FieldOfView = 57
-	lens.Parent = view
-	view.CurrentCamera = lens
-	local face = source:Clone()
-	face.Parent = view
-	face:PivotTo(CFrame.new())
-	local head = face:FindFirstChild("Head") or face:FindFirstChild("Head_GlutL")
-	local aim = head and head.Position or Vector3.new(0, 2, 0)
 	local function stop()
 		if event then
 			if event.turn and event.item.Parent then
@@ -91,18 +71,8 @@ function M.neu(screen, map, me, status, audio)
 			end
 			event = nil
 		end
-		view.Visible = false
 	end
 	api.stop = stop
-	function api.fang()
-		stop()
-		local now = os.clock()
-		if not logic.beginnen(status, now) then
-			return
-		end
-		event = { kind = "Fang", start = now }
-		audio.schreck()
-	end
 	local function spooky(now, camera, char)
 		if now < nextCheck or now < status.fruehestens or status.ruhig then
 			return
@@ -127,7 +97,10 @@ function M.neu(screen, map, me, status, audio)
 				local pos = item.Position
 				local look = camera.CFrame.Position
 				ghost:PivotTo(CFrame.lookAt(pos, Vector3.new(look.X, pos.Y, look.Z)))
-				for _, p in ghost:GetChildren() do
+				for _, p in ghost:GetDescendants() do
+					if not p:IsA("BasePart") then
+						continue
+					end
 					if p.Material ~= Enum.Material.Neon then
 						p.Color = Color3.fromRGB(14, 9, 7)
 					end
@@ -157,11 +130,9 @@ function M.neu(screen, map, me, status, audio)
 			stop()
 			return 0
 		end
-		if not event or event.kind ~= "Fang" then
-			if not playing or me:GetAttribute("Statue") or me:GetAttribute("Versteckt") or near > 0.64 then
-				stop()
-				return 0
-			end
+		if not playing or me:GetAttribute("Statue") or me:GetAttribute("Versteckt") or near > 0.64 then
+			stop()
+			return 0
 		end
 		if not event then
 			spooky(now, camera, char)
@@ -170,15 +141,7 @@ function M.neu(screen, map, me, status, audio)
 			return 0
 		end
 		local elapsed = now - event.start
-		if event.kind == "Fang" then
-			if elapsed > 0.78 then
-				stop()
-				return 0
-			end
-			local d = 1.77 + 6.6 * (1 - math.min(elapsed / 0.28, 1)) ^ 3
-			lens.CFrame = CFrame.lookAt(aim + Vector3.new(0.12, -0.16, -d), aim) * CFrame.Angles(0, 0, -0.065)
-			view.Visible = true
-		elseif not event.item.Parent or elapsed > 2.6 then
+		if not event.item.Parent or elapsed > 2.6 then
 			stop()
 		elseif event.kind == "Schatten" then
 			if elapsed > 0.97 then

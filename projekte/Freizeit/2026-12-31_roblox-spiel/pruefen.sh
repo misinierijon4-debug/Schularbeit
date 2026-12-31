@@ -7,6 +7,7 @@ selene src
 lune run karte/bauen
 rojo build --output spiel.rbxlx
 lune run tests/positionen
+lune run tests/monsterposen
 lune run tests/spieldatei
 lune run tests/ablauf
 lune run tests/stimmung

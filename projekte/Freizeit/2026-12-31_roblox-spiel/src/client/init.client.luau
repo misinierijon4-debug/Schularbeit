@@ -56,7 +56,6 @@ beam.Color = Color3.fromRGB(255, 230, 194)
 beam.Shadows = true
 beam.Enabled = false
 beam.Parent = target
-require(script:WaitForChild("Bewegung")).start(cfg.Monster)
 local mood = require(script:WaitForChild("Stimmung")).neu(screen, map, me, cfg.Stimmung)
 local on = true
 local function action(key, state)

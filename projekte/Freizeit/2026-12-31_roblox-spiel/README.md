@@ -9,7 +9,7 @@ Drücke **G** oder tippe oben rechts auf **Weniger Grusel**. Das gilt für dich 
 1. Beginnt mit zwei Clients. Schaltet den ruhigen Modus in einem Fenster ein. Dort sollen Blutspuren im Lager und Formenraum verschwinden, das Licht heller werden und die Spielgeräusche leiser sein. Prüft, ob der andere weiter die normale Ansicht hat.
 2. Vergleicht den blauen Dunst im Kühlraum mit dem warmen Licht am Kessel. Bei Strom soll eine nahe Leuchte gelegentlich abdunkeln. Im ruhigen Modus bleiben Leuchte und Taschenlampe stabil.
 3. Schaut aus ein paar Schritten Abstand auf die Vorderseite eines freien Spinds oder eine Statue im Kühlraum. Für den Schatten schaut weit in einen freien Gang. Schreckmomente brauchen freie Sicht, mindestens 60 Sekunden Abstand und einen gewissen Abstand zum echten Gegner. Pro Runde kann jede der drei Szenen einmal auftreten. Der Schatten kann niemanden fangen.
-4. Achtet bei der Jagd auf schnellere Schritte, die Arme und den Puls. Für die Nahaufnahme beim Fangen wartet mindestens 60 Sekunden nach dem letzten Schreckmoment. Schaltet zum Vergleich „Weniger Grusel“ ein. In beiden Modi bleiben die Regeln für Rettung und Leben gleich.
+4. Achtet bei der Jagd auf schnellere Schritte, die Arme und den Puls. Für die Nahaufnahme beim Fangen wartet mindestens 60 Sekunden nach dem letzten Schreckmoment. Schaltet zum Vergleich „Weniger Grusel“ ein. Beim Einschalten setzt der Schalter das Spielerattribut `WenigerGrusel` auf `true`, beim Ausschalten auf `false`. Mit aktivem Schalter oder innerhalb der 60 Sekunden läuft beim Fang nur Schokolade über das Bild. In beiden Modi bleiben die Regeln für Rettung und Leben gleich.
 5. Achtet auf die Ausgabe in Studio. Prüft die Lautstärke zuerst leise und vergleicht Handy und PC. Echte Bewegung, Tonwiedergabe und Kamerawirkung sind in der Cloud nicht überprüfbar.
 
 ## Probiert diese Runde aus
@@ -30,7 +30,7 @@ Drücke **G** oder tippe oben rechts auf **Weniger Grusel**. Das gilt für dich 
 `./pruefen.sh` prüft die Formatierung und den Code, erzeugt die Karte samt Platzhalter, baut die Spieldatei und prüft ihren Aufbau. Der Wegtest sucht auf einem Raster mit drei Studs Platz für die Spielfigur nach erreichbaren Punkten, jeweils vor Möbeln. Bewegung, Kamera, Beleuchtung und Monsterverhalten brauchen einen Test in Studio.
 
 - Karte und provisorische Figur entstehen in `karte/bauen.luau`. Für das fertige Modell später nur den Pfad unter ServerStorage → Monster → ChocoAlan in `default.project.json` austauschen.
-- In `src/shared/Level/Fabrik.luau` stehen Tempo, Zeiten und Aufgaben. Der Server verwaltet Funde, Spinde, Monster und Rettungen. Die Anzeige und das Licht liegen in `src/client/`.
+- In `src/shared/Level/Fabrik.luau` stehen Tempo, Zeiten und Aufgaben. Der Server verwaltet Funde, Spinde, Monster und Rettungen. Die Anzeige und das Licht liegen in `src/client/`. Die Monsterbewegungen und der Fang kommen aus `src/client/Monster/` und `src/shared/MonsterPosen.luau`. Der Platzhalter nutzt dieselben sechs Gelenknamen wie das vorgesehene Modell.
 - 14 Spinde, davon sechs in der Umkleide. Das Monster startet in der Kesselhalle. Im Lager und im Formenraum ist je eine Spur mit dem Tag `Blut` markiert.
 
 ## Tonquellen

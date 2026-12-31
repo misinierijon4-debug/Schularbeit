@@ -637,23 +637,49 @@ hum.RigType = E.HumanoidRigType.R15
 hum.RequiresNeck = false
 hum.HipHeight = 1.75
 hum.DisplayDistanceType = E.HumanoidDisplayDistanceType.None
-local function limb(n, x, y, z, w, h, d, c, parent)
+local function limb(n, x, y, z, w, h, d, c, parent, motorName, pivot)
 	local p = part(n, x, y, z, w, h, d, c, "SmoothPlastic", true)
 	p.Anchored = false
 	p.Massless = true
-	local joint = new("Motor6D", n .. "Joint", parent or root)
+	local joint = new("Motor6D", motorName or n .. "Joint", parent or root)
 	joint.Part0 = parent or root
 	joint.Part1 = p
-	joint.C0 = joint.Part0.CFrame:ToObjectSpace(p.CFrame)
+	local origin = pivot or p.CFrame
+	joint.C0 = joint.Part0.CFrame:ToObjectSpace(origin)
+	joint.C1 = p.CFrame:ToObjectSpace(origin)
 	return p
 end
-local torso = limb("Torso", 0, 2.85, 0, 1.7, 2.1, 1, rgb(27, 35, 49))
-local head = limb("Head", 0, 4.7, 0, 1.6, 1.6, 1.5, brown, torso)
+local torso = limb("Torso", 0, 2.85, 0, 1.7, 2.1, 1, rgb(27, 35, 49), root, "RootJoint", C.new(0, 2, 0))
+local head = limb("Head", 0, 4.7, 0, 1.6, 1.6, 1.5, brown, torso, "Neck", C.new(0, 3.9, 0))
 head.CanCollide = true
 torso.CanCollide = true
 for _, i in { -1, 1 } do
 	limb("Auge" .. i, i * 0.35, 4.8, -0.76, 0.22, 0.22, 0.09, cream, head).Material = E.Material.Neon
-	limb("Arm" .. i, i * 1.08, 2.25, 0, 0.45, 3, 0.6, brown, torso)
-	limb("Bein" .. i, i * 0.46, 0.9, 0, 0.7, 1.8, 0.85, brown, torso)
+	limb(
+		"Arm" .. i,
+		i * 1.08,
+		2.25,
+		0,
+		0.45,
+		3,
+		0.6,
+		brown,
+		torso,
+		i < 0 and "Left Shoulder" or "Right Shoulder",
+		C.new(i * 0.92, 3.65, 0)
+	)
+	limb(
+		"Bein" .. i,
+		i * 0.46,
+		0.9,
+		0,
+		0.7,
+		1.8,
+		0.85,
+		brown,
+		torso,
+		i < 0 and "Left Hip" or "Right Hip",
+		C.new(i * 0.46, 1.8, 0)
+	)
 end
 fs.writeFile("karte/Platzhalter.rbxm", r.serializeModel({ room }))

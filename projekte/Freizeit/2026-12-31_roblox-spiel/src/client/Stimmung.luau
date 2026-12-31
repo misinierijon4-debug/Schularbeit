@@ -36,40 +36,12 @@ local function option(screen)
 	button.Parent = screen
 	return button
 end
-local function chocolate(screen)
-	local drops = {}
-	for i = 1, 17 do
-		local bar = Instance.new("Frame")
-		bar.Name = "Schokolade"
-		bar.BorderSizePixel = 0
-		bar.BackgroundColor3 = Color3.fromRGB(75, 36, 19)
-		bar.BackgroundTransparency = 0.14
-		bar.Position = UDim2.fromScale((i - 1) / 17 - 0.004, -0.15)
-		bar.ZIndex = 5
-		bar.Visible = false
-		local round = Instance.new("UICorner")
-		round.CornerRadius = UDim.new(0.5, 0)
-		round.Parent = bar
-		bar.Parent = screen
-		table.insert(drops, bar)
-	end
-	return function(t)
-		for i, bar in drops do
-			bar.Visible = t >= 0 and t < 2.1
-			if bar.Visible then
-				local reach = 0.47 + 0.33 * math.sin(i * 23.4) ^ 2
-				bar.Size = UDim2.fromScale(1 / 17 + 0.008, 0.15 + reach * math.min(1, t / 0.85) ^ 2)
-				bar.BackgroundTransparency = 0.12 + 0.88 * math.clamp((t - 1.15) / 0.95, 0, 1)
-			end
-		end
-	end
-end
 function M.neu(screen, map, me, cfg)
-	local state = logic.neu(cfg.Abstand)
+	local state = logic.lokal(cfg.Abstand)
 	local audio = require(script.Parent:WaitForChild("Ton")).neu(map, me)
-	local effects = require(script.Parent:WaitForChild("Schreck")).neu(screen, map, me, state, audio)
+	local effects = require(script.Parent:WaitForChild("Schreck")).neu(map, me, state, audio)
 	local toggle = option(screen)
-	local cover = chocolate(screen)
+	local inputEvent = game:GetService("ReplicatedStorage"):WaitForChild("Steuerung")
 	local atmosphere = lighting:WaitForChild("Dunst")
 	local tone = Instance.new("ColorCorrectionEffect")
 	tone.Name = "Nachtlicht"
@@ -81,7 +53,7 @@ function M.neu(screen, map, me, cfg)
 	glow.Parent = lighting
 	local base = lighting.Ambient
 	local climate = "Normal"
-	local nextCheck, drip = 0, nil
+	local nextCheck = 0
 	local flicker
 	local function blood(obj)
 		if obj:IsA("BasePart") then
@@ -100,8 +72,7 @@ function M.neu(screen, map, me, cfg)
 		audio.ruhig(quiet)
 		if quiet then
 			effects.stop()
-			drip = nil
-			cover(-1)
+
 			restoreLight()
 		end
 		toggle.Text = "Weniger Grusel\n" .. (quiet and "AN" or "AUS") .. (input.KeyboardEnabled and "  [G]" or "")
@@ -117,26 +88,24 @@ function M.neu(screen, map, me, cfg)
 			l.Brightness = quiet and 1 or 2.5
 		end
 	end
-	mode(false)
-	toggle.Activated:Connect(function()
-		mode(not state.ruhig)
-	end)
+	local function readMode()
+		mode(me:GetAttribute("WenigerGrusel") == true)
+	end
+	local function switch()
+		logic.schalten(me, inputEvent)
+	end
+	me:GetAttributeChangedSignal("WenigerGrusel"):Connect(readMode)
+	readMode()
+	toggle.Activated:Connect(switch)
 	input.InputBegan:Connect(function(key, handled)
 		if not handled and key.KeyCode == Enum.KeyCode.G then
-			mode(not state.ruhig)
+			switch()
 		end
 	end)
 	me:GetAttributeChangedSignal("Statue"):Connect(function()
+		effects.stop()
 		if me:GetAttribute("Statue") then
 			audio.fang()
-			if not state.ruhig then
-				drip = os.clock()
-				effects.fang()
-			end
-		else
-			drip = nil
-			cover(-1)
-			effects.stop()
 		end
 	end)
 	local api = { klick = audio.klick }
@@ -175,12 +144,6 @@ function M.neu(screen, map, me, cfg)
 		end
 		local fade = effects.step(t, cam, char, playing, near)
 		audio.update(t, climate, monster, near, playing)
-		if drip then
-			cover(t - drip)
-			if t - drip >= 2.1 then
-				drip = nil
-			end
-		end
 		local profile = cfg.Licht[climate] or cfg.Licht.Normal
 		local blend = 1 - math.exp(-dt * 2.7)
 		local density = state.ruhig and 0.19 or profile.Dunst

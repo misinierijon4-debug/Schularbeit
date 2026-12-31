@@ -5,27 +5,20 @@ local cfg = require(shared.Shared.Config)
 local hide = require(script.Parent.Versteck)
 local monster = require(script.Parent.Monster)
 local map = workspace:WaitForChild(cfg.Karte)
--- Nur die sichtbaren Teile für den lokalen Schatten und die Fangansicht.
-local monsterRig = game:GetService("ServerStorage").Monster[cfg.Monster]
-local portrait = Instance.new("Model")
+-- Die lokale Kopie bleibt auch beim letzten Fang verfügbar, wenn das echte Monster verschwindet.
+local portrait = game:GetService("ServerStorage").Monster[cfg.Monster]:Clone()
 portrait.Name = "Erscheinung"
-for _, v in monsterRig:GetDescendants() do
-	if v:IsA("BasePart") and (v.Transparency < 1 or v == monsterRig.PrimaryPart) then
-		local part = v:Clone()
-		for _, child in part:GetChildren() do
-			if not (child:IsA("DataModelMesh") or child:IsA("SurfaceAppearance") or child:IsA("Decal")) then
-				child:Destroy()
-			end
-		end
-		part.Anchored = true
-		part.CanCollide = false
-		part.CanTouch = false
-		part.CanQuery = false
-		part.CastShadow = false
-		part.Parent = portrait
+for _, v in portrait:GetDescendants() do
+	if v:IsA("Humanoid") or v:IsA("BaseScript") or v:IsA("Sound") then
+		v:Destroy()
+	elseif v:IsA("BasePart") then
+		v.Anchored = v == portrait.PrimaryPart
+		v.CanCollide = false
+		v.CanTouch = false
+		v.CanQuery = false
+		v.CastShadow = false
 	end
 end
-portrait.PrimaryPart = portrait:FindFirstChild("HumanoidRootPart")
 portrait.Parent = shared
 local input = Instance.new("RemoteEvent")
 input.Name = "Steuerung"
@@ -381,6 +374,9 @@ local function begin()
 	end)
 end
 local function join(p)
+	if p:GetAttribute("WenigerGrusel") == nil then
+		p:SetAttribute("WenigerGrusel", false)
+	end
 	local occupied = {}
 	for _, point in spawnAt do
 		occupied[point] = true
@@ -524,8 +520,12 @@ function M.start()
 			publish()
 		end
 	end)
-	input.OnServerEvent:Connect(function(p, command)
-		if command == "Raus" then
+	input.OnServerEvent:Connect(function(p, command, value)
+		if command == "WenigerGrusel" then
+			if typeof(value) == "boolean" then
+				p:SetAttribute("WenigerGrusel", value)
+			end
+		elseif command == "Raus" then
 			hide.exit(p)
 		elseif command == "Schritt" or command == "Schleichen" or (command == "Rennen" and (energy[p] or 0) > 1) then
 			p:SetAttribute("Tempo", command)

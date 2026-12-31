@@ -15,3 +15,11 @@ Neu erzeugen (Python mit `bpy`, `scikit-image`, `scipy`):
 
     ALAN_SPIEL=1 python choco_alan.py <Ordner>
     python fuer_roblox.py <Ordner> ChocoAlan.glb
+
+## Bewegungen
+
+`src/client/Monster/` bewegt jedes Modell im Workspace, das das Attribut `Zustand` hat
+(`Ruhe`, `Streife`, `Horchen`, `Suche`, `Jagd`). Die Haltungen stehen in `src/shared/MonsterPosen.luau`.
+Wird ein Spieler zur Statue (Spieler-Attribut `Statue`), startet der Jumpscare. Mit dem
+Spieler-Attribut `WenigerGrusel` läuft nur Schokolade über den Bildschirm.
+Animationen müssen nicht zu Roblox hochgeladen werden.
