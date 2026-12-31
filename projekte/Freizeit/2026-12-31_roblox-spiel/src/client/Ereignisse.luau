@@ -281,9 +281,23 @@ function M.neu(k)
 		end
 	end
 
+	-- Alan hat dich entdeckt: sofort warnen, solange er noch steht
+	local entdecktBis = 0
+	local function entdeckt()
+		warne("Alan hat dich gesehen! Lauf!", math.max(0.5, entdecktBis - os.clock()), true)
+	end
+	me:GetAttributeChangedSignal("Entdeckt"):Connect(function()
+		entdecktBis = os.clock() + 3
+		entdeckt()
+		Geraeusch.spiele("Schreck", nil, 0.6)
+	end)
+
 	k.ereignis.OnClientEvent:Connect(function(name, d)
 		if name == "Ende" then
 			ende()
+			if os.clock() < entdecktBis then
+				entdeckt() -- das abgebrochene Ereignis darf die Warnung nicht löschen
+			end
 		elseif name == "Gehoert" then
 			ende()
 			warne("Er hat dich gehört!", 2.5, true)

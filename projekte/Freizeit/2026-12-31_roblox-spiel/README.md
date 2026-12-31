@@ -1,12 +1,27 @@
 # Nachtschicht in der Schokoladenfabrik
 
-Schritt 3 • Private Testversion für 1 bis 4 Personen. Öffne `spiel.rbxlx` auf einem PC oder Mac in Roblox Studio. Mit F5 startest du allein. Für zwei Fenster wähle im Testmenü „Server & Clients“, stelle zwei Spieler ein und starte den Test.
+Schritt 3 • Private Testversion für 1 bis 4 Personen. Öffne `spiel.rbxlx` auf einem PC oder Mac in Roblox Studio. Mit F5 startest du allein in der Lobby (siehe „Lobby“). Für zwei Fenster wähle im Testmenü „Server & Clients“, stelle zwei Spieler ein und starte den Test.
+
+## Lobby
+
+Das Spiel beginnt auf dem Hof vor Werk 13. Dort wählt jeder Deutsch oder Französisch, die Runde läuft noch nicht. Vier Lastenaufzüge führen ins Spiel, in jeden passen vier Personen. Allein fährt ein Aufzug nach 30 Sekunden los, zu zweit oder dritt nach 10, zu viert nach 5. Wer aussteigt, startet die Zeit für die anderen neu. Jede Gruppe spielt auf einem eigenen Server. Nach der Runde wählt jeder „Nochmal“ oder „Zur Lobby“, ohne Wahl geht es nach 22 Sekunden weiter.
+
+In Studio gibt es keinen Wechsel auf einen anderen Server: Der Aufzug startet die Runde dort auf demselben Server. Wer die Lobby in Studio überspringen will, stellt in `src/server/Betriebsart.luau` den Schalter `STUDIO` auf `"Spiel"`. Im echten Spiel hat er keine Wirkung.
+
+Am Handy testen (nur im privat veröffentlichten Spiel möglich):
+
+1. Allein: Sprache wählen, in einen Aufzug gehen, nach zehn Sekunden wieder heraus. Die Anzeige muss auf „FREI“ springen. Danach 30 Sekunden drin bleiben. Es wird schwarz, dann beginnt der Vorspann in der gewählten Sprache, ohne neues Sprachfenster.
+2. Zu zweit, einer auf Deutsch, einer auf Französisch: beide in denselben Aufzug. Nach 10 Sekunden müsst ihr zusammen im Spiel sein, jeder in seiner Sprache.
+3. Nach der Runde tippt einer „Nochmal“, der andere „Zur Lobby“.
+4. Einer schließt das Spiel, sobald es schwarz wird. Der andere darf höchstens 25 Sekunden warten, dann geht es allein los.
+
+Die Regeln stehen in `src/shared/Portalregeln.luau`, der Hof in `karte/lobby.luau`, der Wechsel in `src/server/Reise.luau`.
 
 ## Neue Gefahren in Studio testen
 
 1. Startet zwei Runden. Bis zu zwei Rolltore versperren andere Wege. Prüft, ob beide Spieler an die Sicherungen und alle Zutaten kommen.
 2. Bleib im Spind, wenn Alan weit weg ist. Nach 15 Sekunden tropft Schokolade ins Bild. Nach 20 Sekunden kommst du raus. Der Spind bleibt dann zehn Sekunden gesperrt.
-3. Warte mit Lampe in einem dunklen Gang, während Alan streift. Beim hohen Kichern umdrehen und den Geist eine Sekunde anleuchten. Beim nächsten Mal abwarten. Die Lampe soll acht Sekunden ausfallen und Alan hört dich. Beim ersten Mal hast du acht Sekunden, danach sechs. Zwischen zwei Geistern liegen für dich mindestens 75 Sekunden.
+3. Warte mit Lampe in einem dunklen Gang, während Alan streift. Beim hohen Kichern umdrehen und den Geist eine Sekunde anleuchten. Beim nächsten Mal abwarten. Die Lampe soll acht Sekunden ausfallen und Alan hört dich. Beim ersten Mal hast du acht Sekunden, danach sechs. Zwischen zwei Geistern liegen für dich mindestens 130 Sekunden.
 4. Nach dem Einschalten des Stroms warnt das Licht vor der ersten Welle zwölf Sekunden lang, danach acht. Bleib im Spind oder oben auf dem Steg. Der Empfang ist sicher. Während Warnung und Welle pausiert die Spindzeit.
 5. Lasst einen Spieler im Gang von der Welle treffen. Prüft den Tipp in der gewählten Sprache und befreit die Statue. Beim nächsten Fang durch Alan sollte ein anderer Tipp erscheinen.
 6. Nehmt den goldenen Schlüssel. Die Rolltore öffnen sich, Alan jagt und die roten Pfeile führen zum Haupttor. Prüft, ob ihr an der brechenden Wand, dem undichten Rohr und den Kisten vorbeikommt. In der nächsten Runde müssen die Pfeile und die Hindernisse weg sein.
@@ -38,17 +53,30 @@ Alle Räume sind jetzt im realistischen Stil der Kesselhalle. In `bestandsaufnah
 
 ## Neu in Paket 1 testen
 
-1. **Regisseur:** Etwa alle 30 bis 40 Sekunden passiert etwas. Erst ein Vorbote (Schläge in den Rohren, Schritte, rüttelnde Spinde, sterbende Lampen), dann eine Gefahr:
+1. **Regisseur:** Etwa jede Minute passiert etwas. Erst ein Vorbote (Schläge in den Rohren, Schritte, rüttelnde Spinde, sterbende Lampen), dann eine Gefahr:
    - „Er lauscht. Beweg dich nicht!“: stehen bleiben oder schleichen, bis der Ton zurückkommt.
    - „Er kommt. Versteck dich!“: ab in den Spind oder weit weg schleichen.
    - „Das Rohr platzt gleich. Weg hier!“: weggehen, der Knall lockt Alan an.
 2. **Luft anhalten:** Steht Alan vor deinem Spind, drück sofort den großen Knopf und halt ihn, bis Alan weitergeht (am PC die Leertaste).
-3. **Dose:** Aufheben, dorthin schauen, wo Alan hin soll, „Werfen“ antippen (am PC G).
-4. **Batterie:** Hält 3 Minuten Licht. Aus und im Spind spart sie Strom. Die Anzeige kommt erst, wenn sie schwach wird.
+3. **Alan entkommen:** Entdeckt er dich, steht sofort „Alan hat dich gesehen! Lauf!“ im Bild, und er bleibt knapp zwei Sekunden stehen. Renn um eine Ecke und versteck dich erst, wenn er dich nicht mehr sieht.
+4. **Dose:** Aufheben, dorthin schauen, wo Alan hin soll, „Werfen“ antippen (am PC G).
+5. **Batterie:** Hält 3 Minuten Licht. Aus und im Spind spart sie Strom. Die Anzeige kommt erst, wenn sie schwach wird.
 
 Ist es zu schwer, zu leicht, zu oft oder zu selten? Alle Zahlen stehen in `src/shared/Level/Fabrik.luau` unter `Regie`, `Luft`, `Dosen` und `Batterie`.
 
-Zwischen zwei Gefahren liegen immer mindestens 14 Sekunden, auch bei Welle und Geist (`Gefahren.AbstandEreignisse`).
+Zwischen zwei Gefahren liegen immer mindestens 25 Sekunden, auch bei Welle und Geist (`Gefahren.AbstandEreignisse`).
+
+## Zusammenspielen testen
+
+Am besten zu zweit, einer auf Deutsch, einer auf Französisch. Danach jeden Punkt einmal allein.
+
+1. **Rufe:** Tippt oben rechts auf die Namen eurer Freunde (am PC T, dann 1 bis 4). Der andere liest den Ruf in seiner Sprache und sieht 5 Sekunden lang einen Pfeil zu euch. „Komm her!“ und „Hilfe!“ hört auch Alan.
+2. **Rolltor im Treppenhaus** (Schild „ERSATZTEILE“, unter dem Büro): Einer hält die Kette, der andere läuft darunter durch, holt die Sicherung und legt innen den Hebel um. Lasst einmal los, während jemand darunter steht: Das Tor darf niemanden einklemmen. Allein rastet die Kette nach 9 Sekunden ein, dann bleiben 12 Sekunden.
+3. **Tresor im Büro:** Sobald der Strom läuft, liegt eine Zutat im Tresor. Die vier Bilder stehen auf der Tafel im Labor. Wer davorsteht, kann Bilder statt Worte rufen. Allein liegt die Zutat zusätzlich an ihrem normalen Platz. Prüft, ob die Bilder auf dem Handy gut zu erkennen sind.
+4. **Kurbeln am Haupttor:** Nach dem Aufschließen kreischt das Tor und Alan hält sich kurz die Ohren zu. Dreht links und rechts gleichzeitig. Lasst einmal los und macht weiter, der Stand muss bleiben.
+5. **Mehr Spieler:** Zu zweit braucht ihr 4 Sicherungen, zu dritt 5, zu viert 6. Einer verlässt mitten in der Runde das Spiel, auch einmal, während der andere eine Statue ist. Es muss immer weitergehen.
+
+Die Zahlen dazu stehen in `src/shared/Level/Fabrik.luau` unter `Duo` und `Gruppe`. Gebaut ist alles in `karte/duo.luau`.
 
 ## Den alten Flügel testen
 
@@ -64,12 +92,12 @@ Zwischen zwei Gefahren liegen immer mindestens 14 Sekunden, auch bei Welle und G
 2. Folge den grünen Schildern im Kreis über Stromraum, Umkleide und Fließband zurück zum Empfang. Von der Produktion führen weitere Durchgänge zur Presse und in die Kesselhalle. Nur das Haupttor ist verriegelt. Prüfe, ob du bei ausgeschalteter Lampe noch zurückfindest.
 3. Nach der ersten Lampe bleiben 6 Sekunden bis zur Streife. Eine Sicherung weckt das Monster sofort, sonst spätestens nach 45 Sekunden. Shift schaltet Rennen ein und aus, C schaltet Schleichen um. Renn hinter einem Generator entlang und wechsle dann die Richtung. Prüfe, ob das Monster dich durch die Wand sieht oder am letzten Ort sucht. Es hört auch normales Gehen in der Nähe, nur Schleichen ist lautlos.
 4. Geh von vorn an einen Spind. E versteckt dich, F bringt dich heraus. Testet zu zweit, ob derselbe Spind für den anderen besetzt bleibt. Wer sich vor Alans Augen versteckt, wird herausgezogen.
-5. Lass dich fangen. Allein hast du zwei Leben. Zu zweit muss der andere sechs Sekunden direkt neben der Schokoladenstatue bleiben. Geh nach zwei Sekunden weg und prüfe, ob der Fortschritt wieder bei null beginnt. Wenn alle gefangen sind, startet die Runde nach 16 Sekunden neu.
-6. Sucht drei gelbe Sicherungen. Sie gehören dem ganzen Team. Setzt sie mit je einmal E am Kasten an der Ostwand im Stromraum ein. Prüft, ob Licht und beide Bänder anspringen. Mit der dritten Sicherung erscheinen die Zutaten.
+5. Lass dich fangen. Allein hast du zwei Leben. Zu zweit muss der andere sechs Sekunden direkt neben der Schokoladenstatue bleiben. Geh nach zwei Sekunden weg und prüfe, ob der Fortschritt wieder bei null beginnt. Wenn alle gefangen sind, startet die Runde nach höchstens 22 Sekunden neu.
+6. Sucht die gelben Sicherungen (allein 3, zu zweit 4, zu dritt 5, zu viert 6). Sie gehören dem ganzen Team. Setzt sie mit je einmal E am Kasten an der Ostwand im Stromraum ein. Prüft, ob Licht und beide Bänder anspringen. Mit der letzten Sicherung erscheinen die Zutaten.
 7. Teilt euch die Suche auf. Kakao liegt im Lager oder in der Packhalle, Milch im Kühlraum oder im Keller, Zucker im Formenraum oder im Labor. Jede Zutat hat fünf mögliche Plätze. Die Anzeige nennt noch fehlende Zutaten. Ein Fang löscht keine Funde.
 8. Geht durch die Produktion in die Kesselhalle. Nehmt eine der beiden Treppen und füllt auf dem Steg die Zutaten mit E ein. Testet auch den Rückweg über die andere Treppe. Prüft, ob das Monster auf die Treppe kommt.
 9. Nach 25 Sekunden ist der Schlüssel an der Presse im Formenraum bereit. Das Monster bewacht jetzt die Gegend um die Presse. Beim Aufnehmen beginnt die Jagd unter rotem Alarmlicht.
-10. Lauft durch die Produktion zum Empfang. Öffnet mit E das Haupttor. Sobald die erste freie Person auf den Vorplatz läuft, gewinnt das Team. Nach 16 Sekunden müssen Tor, Licht und Fortschritt zurückgesetzt sein. Stoppt einmal die Zeit bis zur Flucht, damit wir die Schwierigkeit auf 10 bis 15 Minuten abstimmen können.
+10. Lauft durch die Produktion zum Empfang. Schließt mit E das Haupttor auf und dreht es mit den Kurbeln daneben hoch. Sobald die erste freie Person auf den Vorplatz läuft, gewinnt das Team. Nach höchstens 22 Sekunden müssen Tor, Licht und Fortschritt zurückgesetzt sein. Stoppt einmal die Zeit bis zur Flucht, damit wir die Schwierigkeit auf 10 bis 15 Minuten abstimmen können.
 
 ## Anzeige
 

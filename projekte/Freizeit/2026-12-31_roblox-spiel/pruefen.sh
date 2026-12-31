@@ -6,6 +6,7 @@ stylua --check src tests karte
 selene src
 lune run karte/bauen
 lune run karte/intro
+lune run karte/lobby
 rojo build --output spiel.rbxlx
 lune run tests/positionen
 lune run tests/monsterposen
@@ -16,8 +17,11 @@ lune run tests/ausstattung
 lune run tests/riese
 lune run tests/anbau
 lune run tests/sprache
+lune run tests/lobby
+lune run tests/lobbybild
 lune run tests/regisseur
 lune run tests/luft
+lune run tests/verfolgung
 lune run tests/dosen
 lune run tests/batterie
 lune run tests/bildschirm

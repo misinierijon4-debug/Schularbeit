@@ -36,6 +36,7 @@ local held = {}
 local flow = require(script.Parent.Ablauf)
 local vorspann = require(script.Parent.Vorspann)
 local gruppe = require(shared.Shared.Gruppe)
+local nachrunde = require(script.Parent.Nachrunde)
 local state = flow.neu(cfg)
 flow.aktion(state, "Verloren") -- vor der ersten Runde (Vorspann) ist noch nichts benutzbar
 local round, beast = 0, nil
@@ -771,7 +772,7 @@ function M.start()
 				finish("Verloren")
 			end
 		end
-		task.wait(cfg.Pause)
+		nachrunde.warten(cfg.Pause)
 	end
 end
 return M

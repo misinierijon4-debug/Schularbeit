@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+require(script.Parent:WaitForChild("Betriebsart")).bisSpiel() -- in der Lobby gibt es kein Monster
 local Posen = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MonsterPosen"))
 local Grusel = require(script.Parent:WaitForChild("Grusel"))
 local config = require(ReplicatedStorage.Shared:WaitForChild("Config"))

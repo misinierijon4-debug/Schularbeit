@@ -82,7 +82,7 @@ wurzel.CFrame = r.CFrame.new(5, 3, 14)
 assert(benutze("Taschenlampe") and p:GetAttribute("Lampe") and p:GetAttribute("Batterie") == 100)
 steuerung.feuere(p, "LampeAn", true)
 local zaehler = { gelauscht = 0, wuerfe = 0, batterien = 0, gefangen = 0, runden = 1 }
--- Nie zwei Dinge zugleich, und nach jeder Gefahr mindestens 14 Sekunden Ruhe
+-- Nie zwei Dinge zugleich, und nach jeder Gefahr mindestens 25 Sekunden Ruhe
 local gefahren = { Welle = 0, Geist = 0, Ereignis = 0, dunkel = 0 }
 local offen, geschickt, letzteGefahr, letztesEnde = nil, 0, nil, -100
 local function pruefeAbstand()
@@ -115,7 +115,7 @@ local function pruefeAbstand()
 		if jetzige then
 			gefahren[jetzige] += 1
 			local ruhe = welt.zeit - letztesEnde
-			assert(ruhe >= 13.8, `Nur {ruhe} Sekunden Ruhe vor {jetzige}`)
+			assert(ruhe >= cfg.Gefahren.AbstandEreignisse - 0.2, `Nur {ruhe} Sekunden Ruhe vor {jetzige}`)
 		end
 		letzteGefahr = jetzige
 	end
@@ -237,5 +237,5 @@ assert(cfg.Leben == 2)
 print(
 	`50 Minuten: {ereignisse} Ereignisse, {zaehler.gelauscht} mal gelauscht, {zaehler.wuerfe} Würfe,`
 		.. ` {zaehler.batterien} Batterien, {zaehler.gefangen} mal gefangen, {zaehler.runden} Runden,`
-		.. ` {gefahren.Welle} Wellen, {gefahren.Geist} Geister, nie zwei zugleich, immer 14 Sekunden Ruhe.`
+		.. ` {gefahren.Welle} Wellen, {gefahren.Geist} Geister, nie zwei zugleich, immer {cfg.Gefahren.AbstandEreignisse} Sekunden Ruhe.`
 )

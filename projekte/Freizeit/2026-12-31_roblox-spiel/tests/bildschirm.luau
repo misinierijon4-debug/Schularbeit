@@ -68,6 +68,8 @@ local function spiele(touch, sprache)
 			}
 		end,
 	})
+	welt.shared:SetAttribute("Betriebsart", "Spiel")
+	ich:SetAttribute("Angekommen", true)
 	welt.lade("src/client/init.client")
 
 	local function laufe(dauer, jeder)
@@ -138,6 +140,19 @@ local function spiele(touch, sprache)
 	assert(#befehle("Schreck") == 0, "Ereignisse melden sich fälschlich als kleiner Schreck")
 	ereignis.OnClientEvent.feuere("Gehoert")
 	laufe(4)
+
+	-- Alan entdeckt dich mitten in einem Ereignis: Die Warnung kommt sofort und bleibt
+	ereignis.OnClientEvent.feuere("Stille", daten.Stille)
+	laufe(1)
+	ich:SetAttribute("Entdeckt", welt.zeit)
+	laufe(0.1)
+	local rufe = { ["de-de"] = "Alan hat dich gesehen! Lauf!", ["fr-fr"] = "Alan t'a vu ! Cours !" }
+	assert(warnung.Text == rufe[sprache] and warnung.TextTransparency == 0, warnung.Text)
+	ereignis.OnClientEvent.feuere("Ende", { name = "Stille" })
+	laufe(1)
+	assert(warnung.Text == rufe[sprache] and warnung.TextTransparency == 0, "Warnung zu früh weg")
+	laufe(5)
+	nichtsImBild()
 
 	-- Luft anhalten
 	ich:SetAttribute("Versteckt", true)

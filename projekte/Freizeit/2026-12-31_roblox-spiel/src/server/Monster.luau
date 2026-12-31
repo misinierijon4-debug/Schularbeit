@@ -143,6 +143,8 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 		laut = nil
 		lauscht, sprungfrei, betaeubt = 0, 0, 0
 		local heard = {}
+		local erstarrt = 0 -- bis dahin steht er nach dem Entdecken still
+		local entdeckt, darf = {}, {} -- wen er wann gesehen hat und ab wann er ihn fangen darf
 		local seen, found = {}, {} -- wen es zuletzt gesehen hat und wessen Spind es kennt
 		while model.Parent and active() do
 			local now = os.clock()
@@ -177,7 +179,7 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 					found[p] = nil
 				else
 					-- Wer sich vor seinen Augen versteckt, wird herausgezogen
-					if not found[p] and now - (seen[p] or -math.huge) < 1.5 then
+					if not found[p] and now - (seen[p] or -math.huge) < cfg.Gesehen then
 						found[p] = now + 14
 					end
 					if found[p] and now < found[p] then
@@ -222,12 +224,25 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 			local state
 			local angesehen, steht = false, false
 			local tempo
+			if not nearest then
+				erstarrt = 0
+			end
 			if nearest or spind or target or noise or laut then
 				pruefen, warten = nil, nil
 			end
 			if nearest then
+				-- Neu entdeckt: Der Spieler bekommt eine Warnung und einen Vorsprung
+				if now - (entdeckt[nearest] or -math.huge) > cfg.Gedaechtnis then
+					nearest:SetAttribute("Entdeckt", workspace:GetServerTimeNow())
+					darf[nearest] = now + (alarm and 0 or cfg.Schrecksekunde)
+					-- Jagt er schon jemand anderen, läuft er weiter
+					if model:GetAttribute("Zustand") ~= "Jagd" then
+						erstarrt = darf[nearest]
+					end
+				end
+				entdeckt[nearest] = now
 				-- Manchmal rennt er nicht sofort los. Er bleibt stehen und starrt.
-				-- Wer ihn ansieht, hält ihn fest. Wer wegsieht, hat ihn plötzlich vor sich.
+				-- Wer ihn ansieht, hält ihn fest. Wer wegsieht, dem schleicht er nach.
 				if not jagt and not alarm and dist > 14 and now > naechstesStarren then
 					naechstesStarren = now + 25
 					if math.random() < cfg.Starren then
@@ -245,11 +260,16 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 					angesehen = teil.CFrame.LookVector:Dot(richtung.Unit) > 0.5
 					tempo = cfg.Anschleichen
 				end
+				if now < erstarrt then
+					state = "Starren"
+					angesehen = true
+				end
 				last = nearest.Character.PrimaryPart.Position
 				untilTime = now + werte.Gedaechtnis
 				seen[nearest] = now
 				goal = last
-				if dist < cfg.Greifen then
+				if dist < cfg.Greifen and now >= darf[nearest] then
+					entdeckt[nearest] = nil
 					catch(nearest, now - (heard[nearest] or -math.huge) < 9 and "Laut" or "Sicht")
 					if not active() then
 						return
@@ -344,7 +364,7 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 				if last or not goal or (goal - origin).Magnitude < 3 or now > patrolUntil then
 					local pool = guarding and #guard > 0 and guard or nodes
 					-- Meistens streift er dort herum, wo ihr gerade seid
-					if not guarding and math.random() < 0.8 then
+					if not guarding and math.random() < cfg.Naehe then
 						local nah = nahePunkte(nodes, orte, 8, 45, false, model)
 						pool = #nah > 0 and nah or pool
 					end

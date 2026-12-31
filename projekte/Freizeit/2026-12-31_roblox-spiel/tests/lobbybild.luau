@@ -1,0 +1,150 @@
+-- Startet den echten Lobby-Code des Clients in der nachgebauten Welt: Anzeigen, Schwarzbild, Fenster nach der Runde.
+-- Prüft nicht, wie es aussieht. Start: lune run tests/lobbybild
+local r = require("@lune/roblox")
+local fs = require("@lune/fs")
+local welt = require("./attrappe").neu()
+local neu = welt.neu
+local echt = r.deserializeModel(fs.readFile("karte/Lobby.rbxm"))[1]
+local lobby = neu("Model", { Name = "Lobby" })
+lobby.DescendantAdded = { Connect = function() end }
+lobby.Parent = welt.workspace
+local teil = {}
+for _, o in echt:GetDescendants() do
+	local rolle = o:GetAttribute("Rolle")
+	if rolle then
+		local nr = o:GetAttribute("Nr")
+		local p = neu("Part", { Name = o.Name, Color = o.Color })
+		p:SetAttribute("Rolle", rolle)
+		p:SetAttribute("Nr", nr)
+		if o:FindFirstChild("Hoflicht") then
+			neu("PointLight", { Name = "Hoflicht", Brightness = 1 }).Parent = p
+		end
+		if o:FindFirstChild("Aufschrift") then
+			local g = neu("SurfaceGui", { Name = "Aufschrift" })
+			g.Parent = p
+			neu("TextLabel", { Name = "Text", Text = "FREI" }).Parent = g
+		end
+		p.Parent = lobby
+		teil[rolle .. (nr or "")] = p
+	end
+end
+local licht = welt.dienste.Lighting
+licht.Ambient, licht.OutdoorAmbient = r.Color3.fromRGB(1, 1, 1), r.Color3.fromRGB(2, 2, 2)
+neu("Atmosphere", { Name = "Dunst", Density = 0.46, Color = r.Color3.new(), Decay = r.Color3.new() }).Parent = licht
+neu("RemoteEvent", { Name = "Sprachwahl" }).Parent = welt.shared
+neu("RemoteEvent", { Name = "Rundenwahl" }).Parent = welt.shared
+local ich = welt.spieler("A", 0, 0)
+local gui = neu("PlayerGui")
+gui.Parent = ich
+ich.PlayerGui = gui
+ich.LocaleId = "fr-fr"
+ich.CameraMode = r.Enum.CameraMode.LockFirstPerson
+welt.dienste.Players.LocalPlayer = ich
+local B = welt.lade("src/client/Betriebsart")
+-- Vorab laden: Das Lesen der Dateien würde sonst die künstliche Uhr anhalten
+for _, m in { "Reisebild", "Lobby", "Sprachwahl", "Nachrunde" } do
+	welt.lade("src/client/" .. m)
+end
+local fertig = false
+welt.task.spawn(function()
+	B.start()
+	fertig = true
+end)
+local function laufe(s)
+	welt.laufe(s, function()
+		welt.dienste.RunService.Heartbeat.feuere(0.03)
+	end)
+end
+laufe(1)
+assert(not gui.Lobby, "erst Betriebsart")
+welt.shared:SetAttribute("Betriebsart", "Lobby")
+ich:SetAttribute("Angekommen", true)
+laufe(2)
+assert(gui.Lobby and ich.CameraMode == r.Enum.CameraMode.Classic and licht.Ambient.R > 0.2)
+assert(gui.Lobby:FindFirstChild("SpracheFenster") ~= nil)
+-- Sprache wählen
+local k
+for _, o in gui.Lobby:GetDescendants() do
+	if o.ClassName == "TextButton" and string.find(o.Text, "Fran") then
+		k = o
+	end
+end
+k.Activated.feuere()
+assert(welt.befehle[#welt.befehle].name == "fr")
+ich:SetAttribute("Sprache", "fr")
+laufe(1)
+local h = gui.Lobby.Hinweis
+assert(not gui.Lobby:FindFirstChild("SpracheFenster"))
+assert(h.Text == "Entrez ensemble dans un ascenseur")
+laufe(11)
+assert(h.Text == "", "Bildschirm wieder frei")
+assert(teil.Anzeige2.Aufschrift.Text.Text == "LIBRE")
+lobby:SetAttribute("Zahl2", 2)
+lobby:SetAttribute("Ende2", welt.zeit + 10)
+ich:SetAttribute("Portal", 2)
+laufe(0.5)
+assert(string.find(h.Text, "Vous êtes 2") and string.find(teil.Anzeige2.Aufschrift.Text.Text, "2/4 · ", 1, true) == 1)
+assert(teil.Platz22.Color == teil.Rand2.Color and teil.Platz32.Color ~= teil.Rand2.Color)
+ich:SetAttribute("Portal", nil)
+ich:SetAttribute("PortalVoll", 2)
+laufe(0.3)
+assert(string.find(h.Text, "plein"))
+ich:SetAttribute("PortalVoll", nil)
+lobby:SetAttribute("Zahl2", 0)
+lobby:SetAttribute("Ende2", nil)
+laufe(0.3)
+assert(h.Text == "")
+-- Reise
+local s = gui.Reisebild.Schwarz
+local function bild(z)
+	ich:SetAttribute("Reise", z)
+	laufe(1)
+end
+bild("los")
+assert(s.Active and s.BackgroundTransparency == 0 and welt.reisebild)
+bild("nochmal")
+bild("fehler")
+assert(not s.Active and s.BackgroundTransparency == 1 and gui.Reisebild.Meldung.Visible)
+bild(nil)
+assert(not gui.Reisebild.Enabled)
+bild("los")
+laufe(60)
+assert(not s.Active and s.BackgroundTransparency == 1, "gibt von selbst frei")
+bild(nil)
+-- Studio: die Runde beginnt hier
+welt.shared:SetAttribute("GruppeSoll", 2)
+welt.shared:SetAttribute("GruppeDa", 1)
+bild("wartet")
+assert(s.Active)
+welt.shared:SetAttribute("GruppeDa", 2)
+assert(s.Unter.Text == "")
+welt.shared:SetAttribute("Betriebsart", "Spiel")
+laufe(1)
+assert(fertig and not gui.Lobby and ich.CameraMode == r.Enum.CameraMode.LockFirstPerson and licht.Ambient.R < 0.01)
+bild(nil)
+-- Nach der Runde
+local map = neu("Model", { Name = "Fabrik" })
+map.Parent = welt.workspace
+local filmt = true
+welt.lade("src/client/Nachrunde").neu(map, ich, {
+	laeuft = function()
+		return filmt
+	end,
+})
+map:SetAttribute("Phase", "Sieg")
+laufe(5)
+assert(not gui.Nachrunde, "erst das Schlussbild")
+filmt = false
+laufe(1)
+assert(gui.Nachrunde)
+gui.Nachrunde.Flaeche.Lobby.Activated.feuere()
+assert(not gui.Nachrunde and welt.befehle[#welt.befehle].name == "Lobby")
+map:SetAttribute("Phase", "Strom")
+laufe(1)
+map:SetAttribute("Phase", "Verloren")
+laufe(5)
+assert(gui.Nachrunde)
+map:SetAttribute("Phase", "Strom")
+laufe(1)
+assert(not gui.Nachrunde, "schließt mit der neuen Runde")
+print("Lobby am Bildschirm: Sprachwahl, Anzeigen, Schwarzbild, Kamera und Fenster nach der Runde geprüft.")

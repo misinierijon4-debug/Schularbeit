@@ -40,10 +40,15 @@ function M.neu()
 		local s = { hoerer = {} }
 		function s.Connect(_, f)
 			table.insert(s.hoerer, f)
-			return { Disconnect = function() end }
+			return {
+				Disconnect = function()
+					table.remove(s.hoerer, table.find(s.hoerer, f))
+				end,
+			}
 		end
+		s.Once = s.Connect
 		function s.feuere(...)
-			for _, f in s.hoerer do
+			for _, f in table.clone(s.hoerer) do
 				task.spawn(f, ...)
 			end
 		end
@@ -148,7 +153,7 @@ function M.neu()
 		end
 		if art == "TextButton" then
 			o.werte.InputBegan = signal()
-			o.werte.Activated = { Once = function() end }
+			o.werte.Activated = signal()
 		end
 		return o
 	end
@@ -339,7 +344,15 @@ function M.neu()
 				welt.tasten[name] = nil
 			end,
 		},
-		RunService = { RenderStepped = signal() },
+		RunService = { RenderStepped = signal(), Heartbeat = signal() },
+		TeleportService = {
+			GetArrivingTeleportGui = function()
+				return nil
+			end,
+			SetTeleportGui = function(_, gui)
+				welt.reisebild = gui
+			end,
+		},
 		PathfindingService = {
 			CreatePath = function()
 				local weg = { Status = "ok" }

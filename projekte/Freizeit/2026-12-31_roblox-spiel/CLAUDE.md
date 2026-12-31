@@ -15,7 +15,7 @@ ist der Standard für alles Weitere, also auch für neue Monster, Level, Räume 
   Schilder, Untertitel) steht in beiden Sprachen in `src/shared/Sprache.luau`, `tests/sprache.luau` prüft das.
   Es wird immer nur die gewählte Sprache gezeigt. Gewählt wird beim Spielstart.
 - **Freier Bildschirm.** Nur anzeigen, was man gerade braucht. Keine zusätzlichen Dauerknöpfe.
-- **Immer Ich-Perspektive** und **sehr dunkel**: Licht kommt fast nur von der Taschenlampe.
+- **Immer Ich-Perspektive** (nur in der Lobby ist die Kamera frei) und **sehr dunkel**: Licht kommt fast nur von der Taschenlampe.
 - **Alan ist ein Riese** (8,5 Studs). Türen, Decken und Wege brauchen mindestens 9 Studs Höhe.
 - Es gibt keinen ruhigen Modus mehr („Weniger Grusel“ wurde auf Wunsch des Nutzers entfernt).
 - **Prüfen vor dem Zeigen:** `./pruefen.sh`, Bilder oder Hörprobe ansehen bzw. messen und dem Nutzer
