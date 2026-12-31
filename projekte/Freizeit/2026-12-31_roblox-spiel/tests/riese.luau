@@ -19,11 +19,19 @@ for _, p in map:GetDescendants() do
 		return math.abs(v.X) * s.X + math.abs(v.Y) * s.Y + math.abs(v.Z) * s.Z
 	end
 	local hx, hy, hz = halb(r.Vector3.xAxis), halb(r.Vector3.yAxis), halb(r.Vector3.zAxis)
-	if p:HasTag("MonsterWeg") or p:HasTag("MonsterStart") then
+	-- Ziele im Anbau liegen auf mehreren Stockwerken, die prüft tests/anbau.luau
+	local raum = p
+	while raum.Parent ~= map do
+		raum = raum.Parent
+	end
+	local alt = not raum:GetAttribute("Anbau")
+	if not alt then
+		-- nur als Hindernis merken
+	elseif p:HasTag("MonsterWeg") or p:HasTag("MonsterStart") then
 		table.insert(ziele, pos)
 		start = p:HasTag("MonsterStart") and pos or start
 	end
-	if p:HasTag("Versteck") then -- hier stellt sich Alan vor den Spind
+	if alt and p:HasTag("Versteck") then -- hier stellt sich Alan vor den Spind
 		table.insert(ziele, pos + r.Vector3.new(0, 0, 4.5))
 	end
 	local lo, hi = pos.Y - hy, pos.Y + hy
