@@ -46,7 +46,7 @@ Sicherungen und Zutaten liegen jede Runde woanders.
 
 Fast jeder Raum hat zwei Ausgänge, damit man bei einer Jagd nicht feststeckt.
 
-## Das Monster: Alan
+## Das Monster: Choco-Alan
 
 **Aussehen:** Kind aus tropfender Schokolade, hoher Lockenzopf, dunkelblaue Jacke mit beiger
 Kapuze, viel zu lange Arme, leuchtende Augen, breites Grinsen. Ein erfundenes Gesicht.
@@ -81,7 +81,7 @@ Angezeigt werden nur die aktuelle Aufgabe, Ausdauer und Mitspieler. Texte auf De
 
 ## In welcher Reihenfolge wir bauen
 
-1. **Testversion:** Eingangshalle, Stromraum und Umkleide, Sicherungen suchen, Taschenlampe,
+1. **Testversion:** Eingangshalle, Stromraum, Umkleide und Fließband (bilden einen Rundweg), Sicherungen suchen, Taschenlampe,
    einfaches Monster, das jagt und fängt. Danach spielen und prüfen, ob es Spaß macht.
 2. **Figur:** Monster fertig gestalten, Lauf- und Jagdanimation, Jumpscare.
 3. **Ganze Fabrik:** alle Räume und Aufgaben, Retten von Mitspielern, Flucht.
@@ -91,7 +91,7 @@ Angezeigt werden nur die aktuelle Aufgabe, Ausdauer und Mitspieler. Texte auf De
 ## Spätere Level
 
 Jedes Level bekommt einen eigenen Ort, eigene Aufgaben und ein eigenes Monster. Level 1 ist die
-Schokoladenfabrik mit Alan. Damit neue Level leicht dazukommen, programmieren wir von Anfang an getrennt:
+Schokoladenfabrik mit Choco-Alan. Damit neue Level leicht dazukommen, programmieren wir von Anfang an getrennt:
 
 - **Gemeinsam für alle Level:** Taschenlampe, Ausdauer, Verstecken, Retten, Verfolgung, Jumpscare.
 - **Pro Level einstellbar:** Karte, Aufgaben, Monsterfigur, Tempo, Geräusche.
