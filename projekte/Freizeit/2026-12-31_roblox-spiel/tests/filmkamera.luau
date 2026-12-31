@@ -4,6 +4,19 @@
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local r = require("@lune/roblox")
+-- Gibt es die Eigenschaft in Roblox, und darf ein Skript sie ändern?
+local datenbank = r.getReflectionDatabase()
+local function erlaubt(klasse, name)
+	local k = datenbank:GetClass(klasse)
+	while k do
+		local e = k.Properties[name]
+		if e then
+			return e.Scriptability == "ReadWrite" or e.Scriptability == "Write"
+		end
+		k = k.Superclass and datenbank:GetClass(k.Superclass)
+	end
+	return false
+end
 local module = {}
 for _, name in { "Drehbuch", "MonsterPosen", "Toene", "ToeneZeiten", "FilmZeiten", "Sprache" } do
 	module[name] = require("../src/shared/" .. name)
@@ -38,6 +51,7 @@ local function handy(o)
 		end
 	end
 	local ART = { BasePart = { Part = true, MeshPart = true }, GuiObject = {} }
+	local aufbau = true -- solange das Handy selbst entsteht, wird nicht geprüft
 	local neu
 	local methoden = {}
 	function methoden:IsA(art)
@@ -77,7 +91,7 @@ local function handy(o)
 	function methoden:Clone()
 		local k = neu(self.ClassName, self.Name)
 		for name, wert in rawget(self, "_werte") do
-			if name ~= "Parent" then
+			if name ~= "Parent" and name ~= "ClassName" then
 				k[name] = wert
 			end
 		end
@@ -132,6 +146,9 @@ local function handy(o)
 				return w
 			end,
 			__newindex = function(self, k, v)
+				if rawget(self, "_fertig") and k ~= "IsLoaded" and k ~= "IsPlaying" then
+					assert(erlaubt(self.ClassName, k), `{self.ClassName}.{k} gibt es nicht oder ist gesperrt`)
+				end
 				if k == "Parent" then
 					local alt = rawget(self, "_werte").Parent
 					if alt and alt ~= v then
@@ -147,6 +164,7 @@ local function handy(o)
 			end,
 		})
 		x.ClassName, x.Name = art, name or art
+		rawset(x, "_fertig", not aufbau)
 		for k, v in werte or {} do
 			x[k] = v
 		end
@@ -350,6 +368,7 @@ local function handy(o)
 		end,
 		kamera = echteBuehne.kamera,
 	}
+	aufbau = false
 	local film = luau.load(fs.readFile("src/client/Film/init.luau"), { debugName = "Film", environment = umgebung })()
 	welt.film = film.neu(map, me, remote, { screen, flaeche })
 	welt.me, welt.map, welt.kamera, welt.screen = me, map, kamera, screen
@@ -425,6 +444,7 @@ for _, mitTon in { false, true } do
 	assert(w.me.PlayerGui.FilmBlende.Enabled, "Nach der Sprachwahl darf man die Fabrik nicht sehen")
 	w.me:SetAttribute("Film", "lang")
 	w.vor(20)
+	assert(#w.warnungen == 0, w.warnungen[1])
 	assert(w.film.laeuft() and w.kamera.CameraType == "CameraType.Scriptable" and not w.screen.Enabled)
 	assert(w.kamera.CFrame.Position.Z > 2900, "Die Kamera ist nicht in der Kulisse")
 	w.vor(35)

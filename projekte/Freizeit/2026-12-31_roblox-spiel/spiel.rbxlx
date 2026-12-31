@@ -42654,7 +42654,6 @@ function M.neu(map, me, remote, guis)
 		Position = UDim2.new(0.5, 0, 0, 62),
 		Size = UDim2.new(0.6, 0, 0, 40),
 		BackgroundTransparency = 1,
-
 		TextWrapped = true,
 		TextYAlignment = Enum.TextYAlignment.Top,
 		TextSize = 15,
