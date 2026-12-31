@@ -32,6 +32,7 @@ for _, p in map:GetDescendants() do
 		groesse = { p.Size.X, p.Size.Y, p.Size.Z },
 		lage = { cf:GetComponents() },
 		bauteil = gruppe:GetAttribute("Bauteil"),
+		haut = p:GetAttribute("Bauteil"),
 		lichter = {},
 		schilder = {},
 		flecken = {},

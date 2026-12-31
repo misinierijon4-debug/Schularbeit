@@ -15,6 +15,20 @@ keine Bilder aus Roblox Studio.
 | Kühlraum | Schokoladenstatuen aus Würfeln (fällt am stärksten auf), kein Eis und kein Reif |
 | Lager | Kisten als Farbflächen, Regale ohne Tiefe, keine Säcke |
 
-## Musterraum Kesselhalle
+## Umbau (alle Räume, 31.12.2026)
 
-Umgebaut, wartet auf das Okay des Nutzers. Die anderen sieben Räume folgen erst danach.
+Der Nutzer hat den Musterraum Kesselhalle freigegeben. Danach kamen die anderen sieben Räume dran. Grundriss,
+Türen, Wege und Spielpunkte sind gleich geblieben. Jeder Raum hat einen eigenen Hingucker:
+
+| Raum | Hingucker |
+|---|---|
+| Eingang | Hinter dem Tresen steht der Empfangschef aus Schokolade, daneben hängen Suchplakate |
+| Stromraum | Ein riesiges Gesicht drückt sich aus der Wand, Kabel hängen aus Augen und Mund |
+| Umkleide | Aus dem Abfluss der Dusche greifen Hände, auf dem Spiegel steht „Er hört dich“ |
+| Fließband | Ein Greifarm hält eine Figur am Kopf, aus den Schokoladentafeln kommen Gesichter |
+| Formenraum | Gussformen in Kindergröße an der Wand, Hände im Bottich |
+| Kühlraum | Acht erstarrte Menschen schauen zur Tür, überall Eiszapfen |
+| Lager | Große Säcke hängen über den Gängen, unter einem ragen Hände heraus |
+| Kesselhalle | Kessel 13 mit Handabdrücken und Kinderspuren |
+
+Die Karte hat jetzt 4.967 Teile, die Prüfung erlaubt weniger als 5.000.

@@ -3,21 +3,31 @@
 `Fabrikteile.glb` enthält zehn Teile, die in der Karte mehrfach vorkommen: Bodenplatte, Kesselplatte,
 Kesselguss, Guss, Pfuetze, Ventilrad, Flansch, Kette, Fass und Schutt. Kein Teil hat mehr als 9.000 Dreiecke.
 
+`Raumteile.glb` enthält siebzehn Teile für die anderen Räume: Statuenkopf, Statueangst, Statuegreift, Gesicht,
+Tafel, Haende, Sack, Haengesack, Kiste, Stuhl, Spindblatt, Generator, Greifer, Kinderform, Formblech,
+Fliesenwand und Eiszapfen. Kein Teil hat mehr als 18.300 Dreiecke, die meisten unter 10.000.
+
 **Ohne Import läuft das Spiel genauso**, dann stehen an diesen Stellen einfachere Teile aus Roblox-Bausteinen.
 
 ## Im Spiel
 
-Die Teile liegen als Modell 92884062319673 im Roblox-Konto. `src/server/Ausstattung.luau` holt sie beim Start
-und tauscht sie aus. Größe und Lage kommen aus der Karte. Ob Vorder- und Rückseite stimmen, sieht man erst im Spiel.
+`Fabrikteile.glb` liegt als Modell 92884062319673 im Roblox-Konto. `Raumteile.glb` ist noch nicht hochgeladen.
+`src/server/Ausstattung.luau` holt die Modelle aus der Liste `MODELLE` beim Start und tauscht die Teile aus.
+Größe und Lage kommen aus der Karte. Ob Vorder- und Rückseite stimmen, sieht man erst im Spiel.
 
-Neue Fassung: `Fabrikteile.glb` wieder hochladen, die neue Nummer bei `MODELL` eintragen, `./pruefen.sh` ausführen.
+Neue Fassung: Datei hochladen, die neue Nummer in ihre Zeile bei `MODELLE` eintragen, `./pruefen.sh` ausführen.
+Eine weitere GLB-Datei bekommt eine eigene Zeile. Die Namen der Teile müssen in allen Dateien verschieden sein.
 
 ## Technik
 
-Gruppen mit dem Attribut `Bauteil` enthalten die Ersatzteile und den unsichtbaren `Platz`, der Größe und Lage
-vorgibt. `src/server/Ausstattung.luau` tauscht sie aus. Feste Hindernisse bleiben dabei unsichtbar stehen.
+Das Attribut `Bauteil` nennt das 3D-Teil. Es gibt zwei Arten:
 
-Neu erzeugen (Python mit `bpy`): `python fabrikteile.py <Texturordner> Fabrikteile.glb`
+- **Gruppe:** einfache Ersatzteile und ein unsichtbarer `Platz`, der Größe und Lage vorgibt.
+- **Einzelteil:** Das 3D-Teil hat genau Größe und Lage dieses Teils. Hindernisse und Teile mit Spielpunkten
+  bleiben unsichtbar stehen, zum Beispiel die Köpfe, die sich drehen, und die Tafeln auf dem Band.
+
+Neu erzeugen (Python mit `bpy`): `python fabrikteile.py <Texturordner> Fabrikteile.glb`, ebenso `raumteile.py`.
+Gemeinsames steht in `werkstatt.py`. Mit `TEILE=<Ordner>` bleiben schon gebackene Teile erhalten.
 
 ## Quellen der Texturen
 
@@ -25,6 +35,7 @@ Alle von ambientCG.com, Lizenz CC0 1.0, abgerufen am 31.12.2026, in den Farben v
 
 - Rust 009: <https://ambientcg.com/a/Rust009>
 - Rust 004: <https://ambientcg.com/a/Rust004>
+- Wood 035: <https://ambientcg.com/a/Wood035>
 - Concrete 044 D: <https://ambientcg.com/a/Concrete044D>
 
-Formen, Schokolade, Risse und Lackreste sind selbst berechnet (`fabrikteile.py`).
+Formen, Schokolade, Stoff, Kacheln, Eis, Risse und Lackreste sind selbst berechnet (`werkstatt.py`).
