@@ -20,7 +20,6 @@ erneut hochladen und dort die neue Nummer eintragen.
 | Schreck | wenn der Schatten auftaucht |
 | Alarm, Presse, Tropfen | Flucht, fertiger Schlüssel, Marke `Tropfen` |
 
-„Weniger Grusel“ macht alles leiser und schaltet Schrei, Kichern und Jagdmusik ab.
 Puls und Monsterschritte aus `Ton.luau` werden stumm geschaltet, sobald die neuen laufen.
 Lautstärken stehen in `src/shared/Toene.luau`.
 

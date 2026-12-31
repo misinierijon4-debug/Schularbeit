@@ -74,7 +74,7 @@ function M.neu(map, me, status, audio)
 	end
 	api.stop = stop
 	local function spooky(now, camera, char)
-		if now < nextCheck or now < status.fruehestens or status.ruhig then
+		if now < nextCheck or now < status.fruehestens then
 			return
 		end
 		nextCheck = now + 0.38
@@ -103,6 +103,10 @@ function M.neu(map, me, status, audio)
 					end
 					if p.Material ~= Enum.Material.Neon then
 						p.Color = Color3.fromRGB(14, 9, 7)
+						local haut = p:FindFirstChildOfClass("SurfaceAppearance")
+						if haut then
+							haut.Color = Color3.fromRGB(45, 38, 35)
+						end
 					end
 				end
 				ghost.Parent = workspace
@@ -125,10 +129,6 @@ function M.neu(map, me, status, audio)
 			table.clear(used)
 			nextCheck = now + 12
 			stop()
-		end
-		if status.ruhig then
-			stop()
-			return 0
 		end
 		if not playing or me:GetAttribute("Statue") or me:GetAttribute("Versteckt") or near > 0.64 then
 			stop()

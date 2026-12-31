@@ -8,14 +8,19 @@ Stand: Entwurf, noch nichts gebaut. Zahlen sind Startwerte und werden nach dem T
 - Nie zwei Gefahren gleichzeitig. Keine neue Gefahr, während Choco-Alan jagt.
 - Jede Gefahr kommt beim ersten Mal langsam, damit man sie lernt.
 - Wer gefangen wird und wer sicher ist, entscheidet der Server.
-- „Weniger Grusel“: leiser, kein Erschrecken, längere Vorwarnung. Die Regeln bleiben gleich.
 - Alle Zahlen stehen im Level (`Level/Fabrik.luau`), damit spätere Level eigene Gefahren haben können.
 
 ## Schritt 0: Rückmeldung vom ersten Test
 
 Kommt zuerst, noch vor allem Neuen.
 
-- [ ] (wird nach der Nachricht des Nutzers ausgefüllt)
+- [x] „Weniger Grusel“ komplett entfernt
+- [x] Alan größer (8,5 statt 5,6 Studs) und gruseliger: gebückt, lange Arme, dunkel verschmiert, ruckartig
+- [x] Schwerer: schneller, hört mehr, sucht länger, zieht gesehene Spieler aus dem Spind, weniger Leben und Kraft
+- [x] Ich-Perspektive
+- [x] Viel dunkler
+- [ ] Fehler in der Karte (Map-Agent)
+- [ ] Vom Nutzer am Handy bestätigt
 
 ## Schritt 1: Schokoladenwelle
 
@@ -77,5 +82,5 @@ Hindernis kündigt sich an und lässt immer einen Weg frei. Dieser Schritt kommt
 
 ## Fertig ist ein Schritt, wenn
 
-Prüfungen laufen durch, er auf einem echten Roblox-Server ohne Fehlermeldung startet, „Weniger Grusel“ geprüft ist, die
+Prüfungen laufen durch, er auf einem echten Roblox-Server ohne Fehlermeldung startet, die
 neue Version privat veröffentlicht ist und der Nutzer sie am Handy gespielt hat. Erst dann kommt der nächste Schritt.

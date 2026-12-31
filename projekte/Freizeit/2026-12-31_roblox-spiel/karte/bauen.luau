@@ -132,7 +132,8 @@ local function wall(x, z, w, h, side, door, label, closed, wide)
 		return
 	end
 	local width = wide and 14 or 8
-	local len = (w - width) / 2
+	-- Die Mauer endet kurz hinter der Zarge, sonst flimmern die beiden Flächen
+	local len = (w - width) / 2 - 0.1
 	for _, i in { -1, 1 } do
 		run(i * (w - len) / 2, len)
 		block("Zarge", i * (width / 2 + 0.25), 5, 0.5, 10, 1.4, rust)
@@ -215,7 +216,7 @@ local function locker(x, z)
 	room = oldRoom
 end
 local function leak(x, z)
-	pipe(x, 5, z, 2, 1, "y")
+	pipe(x, 5, z, 2, 1, "y").CanCollide = true
 	pipe(x, 2, z, 4, 0.35, "y", brown).Material = E.Material.SmoothPlastic
 	for i = 0, 3 do
 		pipe(x + i * 0.63, 0.035, z + math.sin(i), 0.06, 2.4 - i * 0.32, "y", brown).Material = E.Material.SmoothPlastic
@@ -314,7 +315,7 @@ points("SicherungPlatz", { { 70, -12, 1 }, { 38, 12, 1 } })
 points("MonsterWeg", { { 37, 5 }, { 69, 5 }, { 55, 5 }, { 55, -15 } })
 hall("Umkleide", 55, -45, 50, 12)
 wall(80, -45, 50, 12, true)
-wall(55, -70, 50, 12, false, true, "07  /  LAGER")
+wall(55, -70, 50, 20, false, true, "07  /  LAGER")
 wall(30, -45, 50, 16, true, true, "01  /  BAND")
 for _, z in { -65, -52, -36 } do
 	for _, x in { 42, 46 } do
@@ -374,7 +375,7 @@ for _, z in { -65, -37 } do
 end
 -- Rohrleitungen speisen die beiden Lecks von oben.
 for _, pos in { { -24, -29 }, { 15, -67 } } do
-	pipe(pos[1], 10.9, pos[2], 9.8, 0.98, "y")
+	pipe(pos[1], 10.9, pos[2], 9.8, 0.98, "y").CanCollide = true
 	for _, y in { 6, 11, 15 } do
 		pipe(pos[1], y, pos[2], 0.2, 1.4, "y", iron)
 	end
@@ -504,11 +505,11 @@ for i, v in { { 42, -123, 22 }, { 42, -88, 18 }, { 55, -109, 36 }, { 69, -126, 1
 	part("Regal", x, 7.5, z, 5, 15, d, black, "WoodPlanks")
 	for _, a in { -1, 1 } do
 		for _, k in { -1, 1 } do
-			part("Holm", x + a * 2.54, 8, z + k * (d / 2 - 0.2), 0.36, 16, 0.4, rust, nil, true)
+			part("Holm", x + a * 2.54, 8, z + k * (d / 2 - 0.13), 0.36, 16, 0.4, rust, nil, true)
 		end
 	end
 	for h = 1, 14, 4 do
-		part("Traverse", x, h, z, 5.6, 0.35, d, iron, nil, true)
+		part("Traverse", x, h, z, 5.6, 0.35, d + 0.04, iron, nil, true)
 		for k = 1, math.floor(d / 5) do
 			part(
 				"Kiste",

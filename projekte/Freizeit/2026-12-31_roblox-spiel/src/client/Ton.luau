@@ -40,9 +40,6 @@ function M.neu(map, me)
 	local nextBeat, secondBeat = 0, math.huge
 	local oldPhase = map:GetAttribute("Phase")
 	local api = {}
-	function api.ruhig(on)
-		group.Volume = logic.staerke(on)
-	end
 	function api.klick()
 		lock:Play()
 	end

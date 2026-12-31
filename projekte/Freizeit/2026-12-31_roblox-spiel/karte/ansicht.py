@@ -269,12 +269,19 @@ if OPT.get("glb"):
 auge, blick = B @ AUGE, B @ BLICK
 haufen = {}
 licht_liste = []
+lampen_nr = 0
 for p in teile:
     if OBEN and (p["name"] in ("Decke",) or p["lage"][1] - p["groesse"][1] / 2 > OBEN):
         continue
     m = lage(p)
+    if any(q["name"] in ("Licht", "Strahler") and not q["an"] for q in p["lichter"]):
+        # wie Runde.luau: Mit dem Strom gehen nur etwa 35 % der Lampen an, alle gleich hell
+        lampen_nr += 1
+        geht = STROM and lampen_nr * 7 % 20 < 7
+        for q in p["lichter"]:
+            q["hell"], q["an"], q["defekt"] = 0.7, geht, not geht
     for q in p["lichter"]:
-        strahlt = q["an"] or (STROM and q["name"] in ("Licht", "Strahler", "Mond"))
+        strahlt = q["an"]
         if strahlt and q["name"] != "Alarm" and (m.translation - auge).length < 90:
             licht_liste.append((m, q))
     if p["durch"] >= 1:
@@ -295,8 +302,7 @@ for p in teile:
         fleck(p, p["flecken"][0], len(p["flecken"]))
     if p["durch"] >= 1:
         continue
-    lampe = any(q["name"] in ("Licht", "Strahler") for q in p["lichter"])
-    if lampe and STROM:  # wie Runde.luau: Mit dem Strom leuchtet auch das Teil selbst
+    if any("defekt" in q and not q["defekt"] for q in p["lichter"]):  # wie Runde.luau: Mit dem Strom leuchtet auch das Teil selbst
         p["material"] = "Neon"
     form = "Wedge" if p["klasse"] == "WedgePart" else p["form"]
     v, f, u = koerper(form, *p["groesse"], KACHEL.get(p["material"], 8))
@@ -342,7 +348,7 @@ for m, q in licht_liste:
 if LAMPE and not OBEN:
     r = (blick - auge).normalized()
     seite = r.cross(Vector((0, 0, 1)))
-    leuchte(auge + seite * 0.7 - Vector((0, 0, 0.8)), (1, 0.9, 0.76), 4, 58, 67, r)
+    leuchte(auge + seite * 0.7 - Vector((0, 0, 0.8)), (1, 0.9, 0.76), 2.6, 44, 46, r)
 
 s = bpy.context.scene
 cam = bpy.data.objects.new("Kamera", bpy.data.cameras.new("Kamera"))
@@ -361,7 +367,7 @@ if OBEN:
     cam.rotation_euler = (0, 0, 0)
 s.world = s.world or bpy.data.worlds.new("Nacht")
 s.world.use_nodes = True
-grund = 0.7 if OBEN else 0.011 * opt("hell", 1.0)
+grund = 0.7 if OBEN else 0.0013 * opt("hell", 1.0)
 s.world.node_tree.nodes["Background"].inputs[0].default_value = (grund, grund * 0.86, grund * 0.83, 1)
 s.render.engine = "CYCLES"
 s.cycles.samples = opt("proben", 48)
@@ -400,7 +406,7 @@ if not OBEN:
         l.new(umkehr.outputs[0], nur.inputs[0])
         l.new(weg.outputs["Is Camera Ray"], nur.inputs[1])
         nebel, mix = n.new("ShaderNodeEmission"), n.new("ShaderNodeMixShader")
-        nebel.inputs[0].default_value = (0.034, 0.025, 0.018, 1)
+        nebel.inputs[0].default_value = (0.0024, 0.002, 0.002, 1)
         l.new(nur.outputs[0], mix.inputs[0])
         l.new(alt, mix.inputs[1])
         l.new(nebel.outputs[0], mix.inputs[2])

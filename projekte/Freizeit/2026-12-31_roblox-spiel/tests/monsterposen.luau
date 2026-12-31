@@ -2,7 +2,7 @@
 local Posen = require("../src/shared/MonsterPosen")
 
 local TEMPO = { Ruhe = 0, Streife = 7, Horchen = 0, Suche = 5, Jagd = 15, Fang = 0 }
-local GRENZE = { RootJoint = 35, Neck = 85, ["Left Hip"] = 50, ["Right Hip"] = 50 }
+local GRENZE = { RootJoint = 45, Neck = 85, ["Left Hip"] = 80, ["Right Hip"] = 80 }
 
 for _, zustand in Posen.ZUSTAENDE do
 	local phase, dt = 0, 1 / 60
@@ -24,7 +24,7 @@ end
 
 -- Füße rutschen nicht: Weg eines ganzen Schrittzyklus passt zur Beinbewegung
 local zyklus = 2 * math.pi / Posen.schrittphase("Jagd", 1)
-assert(math.abs(zyklus - 8 * math.sin(math.rad(42))) < 1e-6, "Schrittlänge passt nicht")
+assert(math.abs(zyklus - 4 * 3.6 * math.sin(math.rad(38))) < 1e-6, "Schrittlänge passt nicht")
 
 local a, b = Posen.berechne("Ruhe", 0, 0, 0), Posen.berechne("Jagd", 0, 1, 15)
 assert(Posen.mische(a, b, 0).Neck.x == a.Neck.x and Posen.mische(a, b, 1).Neck.x == b.Neck.x, "Übergang falsch")

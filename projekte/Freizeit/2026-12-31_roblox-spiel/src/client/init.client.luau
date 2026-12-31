@@ -49,15 +49,71 @@ target.CanQuery = false
 target.Transparency = 1
 target.Parent = workspace
 local beam = Instance.new("SpotLight")
-beam.Angle = 67
-beam.Range = 58
-beam.Brightness = 4
+beam.Angle = 46
+beam.Range = 44
+beam.Brightness = 2.6
 beam.Color = Color3.fromRGB(255, 230, 194)
 beam.Shadows = true
 beam.Enabled = false
 beam.Parent = target
-local mood = require(script:WaitForChild("Stimmung")).neu(screen, map, me, cfg.Stimmung)
+local mood = require(script:WaitForChild("Stimmung")).neu(map, me, cfg.Stimmung)
 local on = true
+
+-- Im Spind sieht man nur durch die Lüftungsschlitze der Tür
+local schlitze = Instance.new("Frame")
+schlitze.Name = "Schlitze"
+schlitze.Size = UDim2.fromScale(1, 1)
+schlitze.BackgroundTransparency = 1
+schlitze.ZIndex = 0
+schlitze.Visible = false
+schlitze.Parent = screen
+for i = 0, 5 do
+	local blech = Instance.new("Frame")
+	blech.BorderSizePixel = 0
+	blech.BackgroundColor3 = Color3.fromRGB(6, 7, 6)
+	blech.Position = UDim2.fromScale(0, i == 0 and -0.3 or i * 0.18 - 0.06)
+	blech.Size = UDim2.fromScale(1, i == 0 and 0.36 or i == 5 and 0.6 or 0.11)
+	blech.ZIndex = 0
+	blech.Parent = schlitze
+end
+local offeneTuer
+local function spindblick(drin)
+	if offeneTuer then
+		for _, teil in offeneTuer:GetDescendants() do
+			if teil:IsA("BasePart") then
+				teil.LocalTransparencyModifier = 0
+			elseif teil:IsA("SurfaceGui") then
+				teil.Enabled = true
+			end
+		end
+		offeneTuer = nil
+	end
+	schlitze.Visible = drin
+	local c = me.Character
+	if not drin or not c or not c.PrimaryPart then
+		return
+	end
+	local naechster, abstand = nil, math.huge
+	for _, spind in tags:GetTagged("Versteck") do
+		-- Die Figur wird erst kurz nach dem Attribut versetzt, steht aber schon direkt davor
+		local d = (spind.Position - c.PrimaryPart.Position).Magnitude
+		if d < abstand then
+			naechster, abstand = spind, d
+		end
+	end
+	if naechster then
+		offeneTuer = naechster
+		for _, teil in naechster:GetDescendants() do
+			if teil:IsA("BasePart") then
+				teil.LocalTransparencyModifier = 1
+			elseif teil:IsA("SurfaceGui") then
+				teil.Enabled = false
+			end
+		end
+		local kamera = workspace.CurrentCamera
+		kamera.CFrame = CFrame.lookAt(kamera.CFrame.Position, kamera.CFrame.Position + Vector3.zAxis)
+	end
+end
 local function action(key, state)
 	if state ~= Enum.UserInputState.Begin then
 		return Enum.ContextActionResult.Pass
@@ -86,6 +142,7 @@ me:GetAttributeChangedSignal("Lampe"):Connect(function()
 end)
 me:GetAttributeChangedSignal("Versteckt"):Connect(function()
 	binding:SetTitle("Lampe", me:GetAttribute("Versteckt") and "Raus" or "Lampe")
+	spindblick(me:GetAttribute("Versteckt") == true)
 end)
 local bars = {}
 local drops = {}
@@ -111,8 +168,8 @@ local function update()
 	taskText.BackgroundColor3 = alarm and Color3.fromRGB(123, 32, 16) or Color3.fromRGB(24, 18, 16)
 	taskText.Text = objective
 	stamina.Size = UDim2.new((me:GetAttribute("Kraft") or 100) / 200, 0, 0, 4)
-	shade.Visible = caught or hidden or false
-	shade.BackgroundTransparency = hidden and 0.52 or 0.28
+	shade.Visible = caught == true
+	shade.BackgroundTransparency = 0.28
 	local info = {}
 	for _, p in players:GetPlayers() do
 		if p:GetAttribute("Statue") then
@@ -121,14 +178,14 @@ local function update()
 			table.insert(info, p:GetAttribute("Versteckt") and "Versteckt" or "Frei")
 		end
 	end
-	team.Text = map:GetAttribute("Solo") and ("Leben  " .. (me:GetAttribute("Leben") or 3))
+	team.Text = map:GetAttribute("Solo") and ("Leben  " .. (me:GetAttribute("Leben") or cfg.Leben))
 		or table.concat(info, "   /   ")
 	if not playing then
 		hint.Text = "Neue Runde in Kürze"
 	elseif hidden then
 		hint.Text = input.TouchEnabled and "Im Spind • Raus antippen" or "Im Spind • F zum Verlassen"
 	elseif table.find(info, "Frei") and #info > 1 and string.find(team.Text, "Statue") then
-		hint.Text = "Rettung • 4 Sekunden neben der Statue bleiben"
+		hint.Text = "Rettung • " .. cfg.Rettung .. " Sekunden neben der Statue bleiben"
 	elseif caught then
 		hint.Text = "Zu Schokolade geworden"
 	elseif input.TouchEnabled then
@@ -179,8 +236,9 @@ game:GetService("RunService").RenderStepped:Connect(function(dt)
 		update()
 		elapsed = 0
 	end
-	local pos = c.PrimaryPart.Position + Vector3.new(0, 1.35, 0)
-	target.CFrame = CFrame.lookAt(pos, pos + camera.CFrame.LookVector)
+	-- Erste Person: Das Licht kommt aus der rechten Hand und folgt dem Blick leicht verzögert
+	local ziel = camera.CFrame * CFrame.new(0.7, -0.5, -0.4)
+	target.CFrame = CFrame.new(ziel.Position) * target.CFrame.Rotation:Lerp(ziel.Rotation, 1 - math.exp(-14 * dt))
 	beam.Enabled = on
 		and me:GetAttribute("Lampe") == true
 		and not me:GetAttribute("Versteckt")

@@ -12,3 +12,4 @@ lune run tests/spieldatei
 lune run tests/ablauf
 lune run tests/stimmung
 lune run tests/ausstattung
+lune run tests/riese

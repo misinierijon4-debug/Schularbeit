@@ -9,8 +9,11 @@ export type Pose = { [string]: Gelenk }
 Posen.GELENKE = { "RootJoint", "Neck", "Left Shoulder", "Right Shoulder", "Left Hip", "Right Hip" }
 Posen.ZUSTAENDE = { "Ruhe", "Streife", "Horchen", "Suche", "Jagd", "Fang" }
 
-local BEINLAENGE = 2
-local SCHRITT = { Ruhe = 18, Streife = 24, Horchen = 18, Suche = 22, Jagd = 42, Fang = 30 } -- Grad
+local BEINLAENGE = 3.6
+local SCHRITT = { Ruhe = 18, Streife = 24, Horchen = 18, Suche = 22, Jagd = 38, Fang = 30 } -- Grad
+
+Posen.FANG_RUMPF = -20
+Posen.FANG_KOPF = 20
 
 local function zufall(n: number): number
 	local s = math.sin(n * 127.1 + 11.7) * 43758.5453
@@ -61,53 +64,56 @@ function Posen.berechne(zustand: string, t: number, phase: number, tempo: number
 
 	if zustand == "Jagd" then
 		-- vorgebeugt, beide Arme greifen nach vorn, der Kopf bebt
-		rumpf.x = -16 * laufen - 4
+		rumpf.x = -26 * laufen - 8
 		rumpf.z = 5 * welle * laufen
 		rumpf.y = 6 * welle * laufen
-		links.x = 88 + 13 * math.sin(phase * 2 + 1)
+		links.x = 112 + 13 * math.sin(phase * 2 + 1)
 		links.z = 6
-		rechts.x = 26 + 13 * math.sin(phase * 2)
-		kopf.x = 18 + 4 * math.sin(t * 31)
-		kopf.z = 7 * math.sin(t * 23) + 10 * zucken(t, 0.9, 0.16, 3)
+		rechts.x = 52 + 13 * math.sin(phase * 2)
+		kopf.x = 32 + 5 * math.sin(t * 31)
+		kopf.z = 9 * math.sin(t * 23) + 22 * zucken(t, 0.9, 0.16, 3)
 		kopf.y = 5 * math.sin(t * 19)
 	elseif zustand == "Horchen" then
 		-- erstarrt; nur der Kopf ruckt und legt sich schief
-		rumpf.x = -5
-		links.x = 12
-		rechts.x = -22
+		rumpf.x = -14
+		links.x = 20
+		rechts.x = -12
 		kopf.y = 48 * blick(t, 1.1, 5)
-		kopf.z = 16 * blick(t, 1.1, 9)
-		kopf.x = 5
+		kopf.z = 34 * blick(t, 1.1, 9)
+		kopf.x = 14
 	elseif zustand == "Suche" then
 		-- gebückt, Kopf schwenkt ruckartig, Arme tasten
-		rumpf.x = -13
+		rumpf.x = -30
 		rumpf.y = 14 * math.sin(t * 0.9)
 		kopf.y = 58 * blick(t, 0.65, 2)
-		kopf.x = 14 + 7 * math.sin(t * 2.3)
+		kopf.x = 26 + 7 * math.sin(t * 2.3)
 		kopf.z = 18 * zucken(t, 1.6, 0.2, 7)
-		links.x = 42 + 16 * math.sin(t * 2.1)
+		links.x = 58 + 16 * math.sin(t * 2.1)
 		links.y = 12 * math.sin(t * 1.4)
-		rechts.x = -4 + 16 * math.sin(t * 2.1 + 2)
+		rechts.x = 12 + 16 * math.sin(t * 2.1 + 2)
 		rechts.y = 12 * math.sin(t * 1.4 + 1)
 	elseif zustand == "Fang" then
 		-- Sprung ins Gesicht: Arme hoch, alles zittert
-		rumpf.x = -20
+		rumpf.x = Posen.FANG_RUMPF
 		links.x = 118 + 7 * math.sin(t * 47)
 		links.z = -14
 		rechts.x = 48 + 7 * math.sin(t * 43)
 		rechts.z = 14
-		kopf.x = 20 + 6 * math.sin(t * 53)
-		kopf.z = 15 * math.sin(t * 37)
+		kopf.x = Posen.FANG_KOPF + 5 * math.sin(t * 53)
+		kopf.z = 9 * math.sin(t * 37)
 	else
 		-- Ruhe und Streife: schlurft, wankt, Arme baumeln, ab und zu ein Zucken
-		rumpf.x = -5 * laufen + 1.2 * atmen
+		rumpf.x = -20 - 4 * laufen + 1.5 * atmen
 		rumpf.z = 6 * welle * laufen
-		links.x = -14 * welle * laufen + 2 * atmen
-		rechts.x = -46 + 10 * welle * laufen + 2 * atmen
-		kopf.x = 4 + 2 * atmen
+		links.x = 22 - 10 * welle * laufen + 2 * atmen
+		rechts.x = -24 + 8 * welle * laufen + 2 * atmen
+		kopf.x = 20 + 2 * atmen
 		kopf.y = 14 * math.sin(t * 0.6) + 28 * zucken(t, 3.1, 0.22, 1)
-		kopf.z = -5 * welle * laufen + 24 * zucken(t, 2.3, 0.18, 4)
+		kopf.z = 14 - 5 * welle * laufen + 26 * zucken(t, 2.3, 0.18, 4)
 	end
+	-- Beine hängen am Rumpf: Neigung ausgleichen, damit die Füße unter dem Körper bleiben
+	p["Left Hip"].x -= rumpf.x
+	p["Right Hip"].x -= rumpf.x
 	return p
 end
 

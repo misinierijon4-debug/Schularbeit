@@ -24,7 +24,7 @@ Räume, Bilder oder Töne aus DOORS.
 5. **Jede Runde anders:** Manche Türen sind verschlossen und die Lampen gehen woanders kaputt. Fluchtwege bleiben immer.
 6. **Große Flucht:** Am Ende verfolgt Choco-Alan alle durch die Produktion, Kisten fallen um, Rohre platzen.
 
-„Weniger Grusel“ und die Pause zwischen Schreckmomenten gelten für alles.
+Die Pause zwischen Schreckmomenten gilt für alles.
 
 Der Bauplan dazu steht in `plan-neue-gefahren.md`.
 

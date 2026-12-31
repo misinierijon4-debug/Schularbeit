@@ -94,7 +94,7 @@ return function(b)
 		-- Doppel-T aus Steg und zwei Flanschen
 		for _, t in { { 0, hoch, 0.16 }, { hoch / 2, 0.14, hoch * 0.7 }, { -hoch / 2, 0.14, hoch * 0.7 } } do
 			if achse == "x" then
-				part(name, x, y + t[1], z, lang, t[2], t[3], farbe, "CorrodedMetal", true)
+				part(name, x, y + t[1], z, lang - 0.08, t[2], t[3], farbe, "CorrodedMetal", true)
 			elseif achse == "z" then
 				part(name, x, y + t[1], z, t[3], t[2], lang, farbe, "CorrodedMetal", true)
 			else
@@ -327,7 +327,9 @@ return function(b)
 	local kern = pipe(MITTE_X, 5.6, MITTE_Z, 11.2, 23, "y", ROST)
 	kern.CanCollide = true
 	kern.CanQuery = true
-	pipe(MITTE_X, 0.3, MITTE_Z, 0.6, 25.4, "y", BETON).Material = E.Material.Concrete
+	local sockel = pipe(MITTE_X, 0.3, MITTE_Z, 0.6, 25.4, "y", BETON)
+	sockel.Material = E.Material.Concrete
+	sockel.CanCollide = true
 	local function amKessel(w, y, abstand)
 		return C.new(MITTE_X + sin(w) * abstand, y, MITTE_Z + cos(w) * abstand) * C.Angles(0, w, 0)
 	end
@@ -579,14 +581,18 @@ return function(b)
 			for _, h in { 1.7, 3.1 } do
 				strecke("Handlauf", s, h, -79, s, 14 + h, -107, h > 2 and 0.26 or 0.16, ROST, "CorrodedMetal", true)
 			end
+			-- Unsichtbare Sperre, damit niemand durchs Geländer fällt
+			local sperre = strecke("Handlauf", s, 1.75, -79, s, 15.75, -107, 0.2, STAHL, "Metal", false, false)
+			sperre.Size = V(0.2, 2.6, sperre.Size.Z)
+			sperre.Transparency = 1
 			for _, z in { -93, -104 } do
 				local hoch = (-78.5 - z) * 0.5 - 0.6
-				pipe(s, hoch / 2, z, hoch, 0.4, "y", STAHL)
+				pipe(s, hoch / 2, z, hoch, 0.4, "y", STAHL).CanCollide = true
 				part("Fußplatte", s, 0.2, z, 1.1, 0.16, 1.1, STAHL, "CorrodedMetal", true)
 			end
 		end
-		strecke("Strebe", x - 4, 0.4, -104, x + 4, 11.5, -104, 0.22, ROST, "CorrodedMetal", true)
-		strecke("Strebe", x + 4, 0.4, -104, x - 4, 11.5, -104, 0.22, ROST, "CorrodedMetal", true)
+		strecke("Strebe", x - 4, 0.4, -104, x + 4, 11.5, -104, 0.22, ROST, "CorrodedMetal", true, false)
+		strecke("Strebe", x + 4, 0.4, -104, x - 4, 11.5, -104, 0.22, ROST, "CorrodedMetal", true, false)
 		schmutz(x, 0.15, -92, 11, 26, "Top", rgb(10, 8, 7), 0)
 		local tafelchen = part("Aufstieg", x, 10.2, -84, 6, 1.1, 0.16, rgb(44, 66, 56), "CorrodedMetal", true)
 		b.sign(tafelchen, "↑  KESSEL 13")
@@ -699,14 +705,23 @@ return function(b)
 		for i = -0.5, 0.5 do
 			for j = 0, 2 do
 				if zufall(0, 1) > 0.2 then
-					local glas =
-						setze("Scheibe", i * 4, 26.8 + j * 3.2, 0.12, 3.8, 3, 0.06, ton(rgb(38, 52, 68), 0.35), "Neon")
+					local glas = setze(
+						"Scheibe",
+						i * 4,
+						26.8 + j * 3.2,
+						0.12,
+						3.8,
+						3,
+						0.06,
+						ton(rgb(30, 40, 52), 0.35),
+						"SmoothPlastic"
+					)
 					glas.CastShadow = false
 				end
 			end
 		end
 		for i = -1, 1 do
-			setze("Sprosse", i * 4, 30, 0.2, 0.24, 9.8, 0.24, STAHL, "CorrodedMetal")
+			setze("Sprosse", i * 4, 30, 0.2, 0.24, 9.9, 0.27, STAHL, "CorrodedMetal")
 		end
 		for j = 0, 3 do
 			setze("Sprosse", 0, 25.2 + j * 3.2, 0.2, 8, 0.2, 0.22, STAHL, "CorrodedMetal")
@@ -732,13 +747,15 @@ return function(b)
 	schein.Face = E.NormalId.Front
 	schein.Angle = 38
 	schein.Range = 60
-	schein.Brightness = 0.9
+	schein.Brightness = 0.25
 	schein.Color = rgb(120, 156, 205)
 
 	-- Wandpfeiler, Ruß und Rostfahnen
 	for _, i in { -1, 1 } do
 		for _, z in { -72, -95, -112, -138.5 } do
 			traeger("Wandpfeiler", i * 29, 20, z, 40, 0.9, "y", STAHL)
+			local kern = part("Wandpfeiler", i * 29, 6, z, 0.9, 12, 0.9, STAHL)
+			kern.Transparency = 1
 			part("Fußplatte", i * 29, 0.6, z, 1, 1.2, 1.6, BETON, "Concrete", true)
 		end
 		for k = 0, 6 do
