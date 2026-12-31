@@ -21,6 +21,8 @@ function M.neu(k)
 			return tor and tor:GetAttribute("Zustand") ~= "offen" and ort.Z < ding.Position.Z + 1.2, "Umlegen"
 		end,
 	}
+	-- Andere Dateien dürfen eigene Dinge dazutragen
+	k.benutzen = REGELN
 	local function knoepfe()
 		local phase = map:GetAttribute("Phase")
 		local wurzel = me.Character and me.Character.PrimaryPart

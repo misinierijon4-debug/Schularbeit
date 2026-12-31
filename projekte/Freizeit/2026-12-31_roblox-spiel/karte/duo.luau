@@ -169,5 +169,78 @@ return function(b)
 	part("Palette", -112, 0.2, -9, 3.4, 0.36, 3.4, BETON, "WoodPlanks", true)
 	b.mark("Kammerplatz", -112, -9, 1)
 
+	------------------------------------------------------------------ Tresor im Büro des Direktors
+	b.raum(map["Büro"])
+	local tx, ty = -110, 12
+	local STAHLGRUEN, INNEN = rgb(44, 54, 48), rgb(26, 28, 26)
+	kasten("Tresorwand", tx - 2.5, tx - 2.1, ty, ty + 6, 2.7, 5.5, STAHLGRUEN, "Metal")
+	kasten("Tresorwand", tx + 2.1, tx + 2.5, ty, ty + 6, 2.7, 5.5, STAHLGRUEN, "Metal")
+	kasten("Tresorwand", tx - 2.1, tx + 2.1, ty + 5.6, ty + 6, 2.7, 5.5, STAHLGRUEN, "Metal")
+	kasten("Tresorwand", tx - 2.1, tx + 2.1, ty, ty + 0.5, 2.7, 5.5, STAHLGRUEN, "Metal")
+	kasten("Tresorwand", tx - 2.1, tx + 2.1, ty + 0.5, ty + 5.6, 5.2, 5.5, INNEN, "Metal")
+	kasten("Tresorfach", tx - 2.1, tx + 2.1, ty + 1.55, ty + 1.75, 2.9, 5.2, STAHL, "Metal")
+	for i = 0, 2 do -- alte Papiere unten im Fach
+		local p = part(
+			"Akte",
+			tx - 1 + i,
+			ty + 0.62 + i * 0.05,
+			4.1,
+			1.2,
+			0.16,
+			1.5,
+			w.ton(rgb(134, 121, 94), 0.2),
+			"Fabric",
+			true
+		)
+		p.CFrame *= C.Angles(0, w.zufall(-0.4, 0.4), 0)
+	end
+	local tuer = neu("Model", "Tresortuer", b.raum())
+	b.raum(tuer)
+	tuer.PrimaryPart = kasten("Tresorplatte", tx - 2.5, tx + 2.5, ty + 0.05, ty + 5.95, 2.25, 2.68, STAHLGRUEN, "Metal")
+	tuer:AddTag("Tresortuer")
+	kasten(
+		"Tresorrahmen",
+		tx - 2.1,
+		tx + 2.1,
+		ty + 0.5,
+		ty + 5.5,
+		2.17,
+		2.26,
+		w.ton(STAHLGRUEN, 0.3),
+		"CorrodedMetal",
+		true
+	)
+	pipe(tx, ty + 2.3, 2.05, 0.3, 1.7, "z", w.MESSING)
+	pipe(tx, ty + 2.3, 1.9, 0.3, 0.5, "z", DUNKEL)
+	for i = 0, 2 do
+		local p = part("Speiche", tx, ty + 2.3, 1.82, 0.16, 2.1, 0.16, w.MESSING, "Metal", true)
+		p.CFrame *= C.Angles(0, 0, i * math.pi / 3)
+	end
+	for i = 0, 3 do -- vier Räder für die vier Bilder
+		pipe(tx - 1.35 + i * 0.9, ty + 4.5, 2.08, 0.24, 0.72, "z", rgb(120, 108, 82))
+		pipe(tx - 1.35 + i * 0.9, ty + 4.5, 1.98, 0.1, 0.4, "z", DUNKEL)
+	end
+	for _, y in { 1.1, 4.9 } do
+		pipe(tx - 2.5, ty + y, 2.3, 0.9, 0.34, "y", ROST)
+	end
+	b.raum(map["Büro"])
+	tag(w.sperre(part("Tresorpunkt", tx, ty + 3, 2, 0.3, 0.3, 0.3, STAHL, nil, true)), "Tresor")
+	-- Das Bild hing davor, jetzt lehnt es daneben an der Wand
+	local rahmen = part("Bilderrahmen", tx + 5.2, ty + 1.9, 5, 3.4, 3.8, 0.2, w.MESSING, "Wood", true)
+	rahmen.CFrame *= C.Angles(-0.13, 0, 0)
+	local bild = part("Porträt", tx + 5.2, ty + 1.9, 4.88, 2.9, 3.3, 0.08, rgb(38, 28, 22), "Fabric", true)
+	bild.CFrame *= C.Angles(-0.13, 0, 0)
+	w.schmutz(tx + 5.2, ty + 2.2, 4.72, 1.7, 2.2, "Front", rgb(150, 120, 90), 0.35)
+
+	------------------------------------------------------------------ Tafel im Labor
+	-- Ohne Bilder: Die zeichnet nur der Bildschirm dessen, der davorsteht (client/Tresor.luau)
+	b.raum(map.Labor)
+	part("Tafelrahmen", -96, 5.6, -90.85, 11.4, 5.4, 0.2, HOLZ, "Wood", true)
+	tag(part("Kreidetafel", -96, 5.6, -91, 10.8, 4.8, 0.14, rgb(28, 38, 33), "Slate", true), "Zeichentafel")
+	part("Ablage", -96, 3.05, -91.25, 10.8, 0.14, 0.5, HOLZ, "Wood", true)
+	for i = 0, 4 do
+		pipe(-99 + i * 1.3, 3.2, -91.25, w.zufall(0.3, 0.7), 0.14, "x", rgb(196, 190, 176))
+	end
+
 	b.raum(vorher)
 end

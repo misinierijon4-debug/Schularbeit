@@ -144,6 +144,13 @@ return {
 			Hoerweite = 90,
 			Zuflucht = 20, -- so lange ist man hinter dem geschlossenen Tor sicher, dann springt es auf
 		},
+		-- Tresor im Büro, die Bilder dazu stehen auf der Tafel im Labor
+		Tresor = {
+			Sperre = 5, -- so lange geht nach einem falschen Code nichts
+			Hoerweite = 120, -- so weit weg hört Alan das Schrillen
+			Breite = 5, -- Maße aus karte/duo.luau: Tür und Tiefe des Fachs
+			Fach = 2,
+		},
 		TafelWeite = 24, -- so nah muss man an der Tafel stehen, um die Bilder zu sehen
 	},
 	Rettung = 6,
@@ -154,6 +161,7 @@ return {
 	Ende = "Geschafft! Ihr seid aus der Fabrik entkommen.",
 	Zutaten = { "Kakao", "Milch", "Zucker" },
 	Orte = { Kakao = "Lager / Packhalle", Milch = "Kühlraum / Keller", Zucker = "Formenraum / Labor" },
+	Tresorort = "Tresor im Büro",
 	Farben = { Kakao = { 150, 80, 40 }, Milch = { 174, 222, 255 }, Zucker = { 255, 238, 170 } },
 	Kuehlzeit = 25,
 	Ziele = {

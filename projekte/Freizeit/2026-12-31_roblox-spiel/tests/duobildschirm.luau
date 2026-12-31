@@ -147,6 +147,61 @@ local function spiele(touch, sprache)
 		laufe(1)
 	end
 	assert(not knopf(hebel).Enabled and not knopf(kette).Enabled)
+
+	-- Tafel und Tresor
+	local tafel, tresor = ding("Zeichentafel", 0, 5, -60), ding("Tresor", 0, 3, -20)
+	ich.Character.PrimaryPart.CFrame = r.CFrame.new(0, 3, -50)
+	laufe(0.5)
+	duo.feuere("Tafel", { 3, 1, 6, 2 })
+	assert(tafel.Kreide.Bild1 and tafel.Kreide.Bild4 and not tafel.Kreide.Bild5)
+	oeffne()
+	assert(auswahl.Bild6.Visible and not auswahl.Ruf1.Visible, "Vor der Tafel ruft man Bilder")
+	if touch then
+		auswahl.Bild3.InputBegan.feuere(finger)
+	else
+		drueckeTaste("Rufwahl", r.Enum.KeyCode.Three)
+	end
+	assert(letzter("Ruf").wert == #cfg.Duo.Rufe + 3)
+	duo.feuere("Tafel", nil)
+	assert(not tafel:FindFirstChild("Kreide"), "Die Bilder bleiben stehen")
+	ich.Character.PrimaryPart.CFrame = r.CFrame.new(0, 3, -16)
+	laufe(0.6)
+	assert(not knopf(tresor).Enabled, "Ohne Strom geht der Tresor nicht")
+	karte:SetAttribute("Phase", "Rezept")
+	laufe(0.6)
+	assert(knopf(tresor).Enabled and knopf(tresor).ActionText == "Code eingeben")
+	local feld = schirm.Tresorfeld
+	assert(not feld.Visible)
+	duo.feuere("Tresor", nil)
+	laufe(0.6)
+	assert(feld.Visible and feld.Tipp.Text == t("Die Bilder stehen auf der Tafel im Labor."))
+	assert(not knopf(tresor).Enabled and feld.Zu.Modal == not touch)
+	laufe(12)
+	for i, nr in { 3, 1, 6, 2 } do
+		duo.feuere("Ruf", { nr = #cfg.Duo.Rufe + nr, von = freund, ort = r.Vector3.zero })
+		assert(feld["Zuruf" .. i].Visible)
+		for _ = 2, nr do
+			feld["Rad" .. i].InputBegan.feuere(finger)
+		end
+	end
+	feld.Hebel.InputBegan.feuere(finger)
+	assert(table.concat(letzter("Tresor").wert, "") == "3162", "Falsche Nummern abgeschickt")
+	tresor:SetAttribute("GesperrtBis", welt.zeit + 2)
+	laufe(0.5)
+	assert(feld.Visible and schirm.Warnung.Text == t("Falsch! Das hat Alan gehört!"))
+	ich.Character.PrimaryPart.CFrame = r.CFrame.new(0, 3, 0)
+	laufe(0.3)
+	assert(not feld.Visible, "Wer wegläuft, sieht das Feld nicht mehr")
+	ich.Character.PrimaryPart.CFrame = r.CFrame.new(0, 3, -16)
+	duo.feuere("Tresor", nil)
+	feld.Zu.InputBegan.feuere(finger)
+	assert(not feld.Visible)
+	duo.feuere("Tresor", nil)
+	tresor:SetAttribute("Offen", true)
+	laufe(0.6)
+	assert(not feld.Visible and not knopf(tresor).Enabled)
+	laufe(50)
+	assert(not feld.Zuruf1.Visible)
 	freund.Parent = nil
 	laufe(6)
 	assert(schirm.Warnung.TextTransparency == 1)

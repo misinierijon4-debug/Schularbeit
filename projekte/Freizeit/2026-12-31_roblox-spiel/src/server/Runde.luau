@@ -5,6 +5,7 @@ local cfg = require(shared.Shared.Config)
 local hide = require(script.Parent.Versteck)
 local monster = require(script.Parent.Monster)
 local zusatz = require(script.Parent.Zusatz)
+local tresor = require(script.Parent.Tresor)
 local map = workspace:WaitForChild(cfg.Karte)
 -- Die lokale Kopie bleibt auch beim letzten Fang verfügbar, wenn das echte Monster verschwindet.
 local portrait = game:GetService("ServerStorage").Monster[cfg.Monster]:Clone()
@@ -64,6 +65,7 @@ local function showKey(visible)
 	key.Transparency = visible and 0 or 1
 end
 local solo = false
+local imTresor -- diese Zutat gibt es nur im Tresor
 local kammerfund -- die Sicherung hinter dem Rolltor
 local energy, statues, rescue, spawnAt = {}, {}, {}, {}
 local function running()
@@ -83,7 +85,7 @@ local function publish()
 		local missing = {}
 		for _, name in cfg.Zutaten do
 			if not state.vorrat[name] then
-				table.insert(missing, name .. " (" .. cfg.Orte[name] .. ")")
+				table.insert(missing, name .. " (" .. (name == imTresor and cfg.Tresorort or cfg.Orte[name]) .. ")")
 			end
 		end
 		taskText = #missing > 0 and table.concat(missing, " • ")
@@ -204,6 +206,54 @@ local function finish(outcome)
 	end
 	publish()
 end
+local function legeZutat(name, lage)
+	if state.vorrat[name] then
+		return
+	end
+	local item = Instance.new("Part")
+	item.Name = name
+	item.Size = Vector3.new(2, 2.4, 1.6)
+	item.CFrame = lage
+	item.Anchored = true
+	item.CanCollide = false
+	item.Color = Color3.fromRGB(table.unpack(cfg.Farben[name]))
+	item:AddTag("Fund")
+	local label = Instance.new("SurfaceGui")
+	label.Face = Enum.NormalId.Back
+	label.CanvasSize = Vector2.new(300, 360)
+	local text = Instance.new("TextLabel")
+	text.Size = UDim2.fromScale(1, 0.38)
+	text.Position = UDim2.fromScale(0, 0.31)
+	text.Font = Enum.Font.GothamBold
+	text.TextScaled = true
+	text.BackgroundColor3 = Color3.fromRGB(45, 29, 20)
+	text.TextColor3 = Color3.fromRGB(255, 238, 190)
+	text.Text = string.upper(name)
+	text.Parent = label
+	label.Parent = item
+	local back = label:Clone()
+	back.Face = Enum.NormalId.Front
+	back.Parent = item
+	local border = Instance.new("Highlight")
+	border.FillTransparency = 0.87
+	border.OutlineColor = item.Color
+	border.DepthMode = Enum.HighlightDepthMode.Occluded
+	border.Parent = item
+	item.Parent = map
+	prompt(item, name, "Einpacken", function(_, use)
+		if not flow.aktion(state, "Zutat", name) then
+			return
+		end
+		use.Enabled = false
+		-- Allein liegt eine Zutat doppelt: am normalen Platz und im Tresor
+		for _, rest in tagged("Fund") do
+			if rest.Name == name then
+				rest:Destroy()
+			end
+		end
+		publish()
+	end)
+end
 local function power()
 	map:SetAttribute("Strom", true)
 	for _, l in tagged("Lampe") do
@@ -217,51 +267,19 @@ local function power()
 	for _, b in tagged("Band") do
 		b.AssemblyLinearVelocity = Vector3.new(6, 0, 0)
 	end
+	local fach = tresor.fuelle(cfg.Zutaten, legeZutat)
+	imTresor = not solo and fach or nil
 	for _, name in cfg.Zutaten do
+		if name == imTresor then
+			continue
+		end
 		local locations = {}
 		for _, v in tagged("ZutatPlatz") do
 			if v:GetAttribute("Zutat") == name then
 				table.insert(locations, v)
 			end
 		end
-		local item = Instance.new("Part")
-		item.Name = name
-		item.Size = Vector3.new(2, 2.4, 1.6)
-		item.CFrame = locations[math.random(#locations)].CFrame
-		item.Anchored = true
-		item.CanCollide = false
-		item.Color = Color3.fromRGB(table.unpack(cfg.Farben[name]))
-		item:AddTag("Fund")
-		local label = Instance.new("SurfaceGui")
-		label.Face = Enum.NormalId.Back
-		label.CanvasSize = Vector2.new(300, 360)
-		local text = Instance.new("TextLabel")
-		text.Size = UDim2.fromScale(1, 0.38)
-		text.Position = UDim2.fromScale(0, 0.31)
-		text.Font = Enum.Font.GothamBold
-		text.TextScaled = true
-		text.BackgroundColor3 = Color3.fromRGB(45, 29, 20)
-		text.TextColor3 = Color3.fromRGB(255, 238, 190)
-		text.Text = string.upper(name)
-		text.Parent = label
-		label.Parent = item
-		local back = label:Clone()
-		back.Face = Enum.NormalId.Front
-		back.Parent = item
-		local border = Instance.new("Highlight")
-		border.FillTransparency = 0.87
-		border.OutlineColor = item.Color
-		border.DepthMode = Enum.HighlightDepthMode.Occluded
-		border.Parent = item
-		item.Parent = map
-		prompt(item, name, "Einpacken", function(_, use)
-			if not flow.aktion(state, "Zutat", name) then
-				return
-			end
-			use.Enabled = false
-			item:Destroy()
-			publish()
-		end)
+		legeZutat(name, locations[math.random(#locations)].CFrame)
 	end
 end
 local function checkLoss()
@@ -526,7 +544,7 @@ local function tickPlayer(p, dt)
 end
 local M = {}
 function M.start()
-	zusatz.start({ map = map, prompt = prompt, bereit = ready })
+	zusatz.start({ map = map, prompt = prompt, bereit = ready, nah = near })
 	for _, v in lamps do
 		-- Ein schwacher Schein, damit man sie im Dunkeln findet
 		local schimmer = Instance.new("PointLight")
