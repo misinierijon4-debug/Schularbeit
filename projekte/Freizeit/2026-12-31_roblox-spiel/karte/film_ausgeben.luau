@@ -89,7 +89,11 @@ local function sammle(wurzel, raum)
 			local fest = {
 				raum = raum,
 				name = p.Name,
-				form = p:FindFirstChildOfClass("SpecialMesh") and "Ei" or p.Shape.Name,
+				form = if p:FindFirstChildOfClass("SpecialMesh")
+					then "Ei"
+					elseif p:IsA("WedgePart") then "Keil"
+					elseif p:IsA("Part") then p.Shape.Name
+					else "Block",
 				material = p.Material.Name,
 				durch = rund(p.Transparency),
 				spiegel = rund(p.Reflectance),

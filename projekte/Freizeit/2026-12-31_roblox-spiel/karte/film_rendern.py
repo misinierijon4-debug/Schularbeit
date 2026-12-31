@@ -126,7 +126,11 @@ def netz(art):
     o = bpy.context.object
     bpy.ops.object.transform_apply(rotation=True)
     me = o.data; bpy.data.objects.remove(o)
-    if art != "Block":
+    if art == "Keil":  # wie WedgePart: hinten (+Z) hoch, nach vorn schräg bis auf den Boden
+        for v in me.vertices:
+            if v.co.y > 0 and v.co.z < 0:
+                v.co.y = -0.5
+    elif art != "Block":
         me.shade_smooth(); me.set_sharp_from_angle(angle=math.radians(40))
     return me
 
