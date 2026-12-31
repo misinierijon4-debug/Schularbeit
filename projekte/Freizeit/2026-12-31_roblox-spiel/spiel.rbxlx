@@ -1067,7 +1067,7 @@ function M.neu(map, c)
 		index, bis = nil, nil
 		map:SetAttribute("Warnung", nil)
 	end
-	local punkte = { { "Wand", V(-55, 4, -39) }, { "Rohr", V(-18, 5, -43) }, { "Kisten", V(-10, 3, -22) } }
+	local punkte = { { "Wand", V(-55, 4, -39) }, { "Rohr", V(-18, 5, -43) }, { "Kisten", V(-12.2, 3, -22) } }
 	function api.start()
 		index = 1
 		for i = 1, #c.Fluchtweg - 1 do
@@ -1102,7 +1102,7 @@ function M.neu(map, c)
 		rohr.Shape = Enum.PartType.Cylinder
 		kisten = {}
 		for i = 0, 1 do
-			local cf = C(-10, 1.5 + i * 3, -22)
+			local cf = C(-12.2, 1.5 + i * 3, -22)
 			table.insert(kisten, teil("Kiste", cf, V(3, 3, 3), Enum.Material.WoodPlanks, rost))
 			for _, dx in { -1, 1 } do
 				table.insert(
@@ -1139,7 +1139,7 @@ function M.neu(map, c)
 		fluss.CFrame *= CFrame.Angles(0, 0, math.pi / 2)
 	end
 	local function kippen()
-		local pivot = C(-11.5, 0, -22)
+		local pivot = C(-13.7, 0, -22)
 		local stapel = kisten
 		for _, p in kisten do
 			local ziel = pivot * CFrame.Angles(0, 0, math.pi / 2) * pivot:ToObjectSpace(p.CFrame)

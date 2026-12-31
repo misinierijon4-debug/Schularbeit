@@ -13,7 +13,7 @@ for i, tuer in c.Tueren do
 	end
 end
 print(n, "sichere Türpaare")
-local frei, seen = valid({}, { { -14.5, -22, 6, 3 } })
+local frei, seen = valid({}, { { -16.7, -22, 6, 3 } })
 assert(frei)
 assert(n >= 20, "Zu wenige sichere Türpaare")
 assert(not valid({ c.Tueren[1], c.Tueren[2] }))
