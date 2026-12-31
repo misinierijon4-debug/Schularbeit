@@ -93,11 +93,25 @@ Am besten zu zweit, einer auf Deutsch, einer auf Französisch. Danach jeden Punk
 
 1. **Rufe:** Tippt oben rechts auf die Namen eurer Freunde (am PC T, dann 1 bis 4). Der andere liest den Ruf in seiner Sprache und sieht 5 Sekunden lang einen Pfeil zu euch. „Komm her!“ und „Hilfe!“ hört auch Alan.
 2. **Rolltor im Treppenhaus** (Schild „ERSATZTEILE“, unter dem Büro): Einer hält die Kette, der andere läuft darunter durch, holt die Sicherung und legt innen den Hebel um. Lasst einmal los, während jemand darunter steht: Das Tor darf niemanden einklemmen. Allein rastet die Kette nach 9 Sekunden ein, dann bleiben 12 Sekunden.
-3. **Tresor im Büro:** Sobald der Strom läuft, liegt eine Zutat im Tresor. Die vier Bilder stehen auf der Tafel im Labor. Wer davorsteht, kann Bilder statt Worte rufen. Allein liegt die Zutat zusätzlich an ihrem normalen Platz. Prüft, ob die Bilder auf dem Handy gut zu erkennen sind.
+3. **Tresor im Büro:** Sobald der Strom läuft, liegt eine Zutat im Tresor. Die vier Bilder stehen auf der Tafel im Labor. Wer davorsteht, tippt einmal auf die Namen und dann die vier Bilder an. Erst die ganze Reihe geht an die Freunde. Allein liegt die Zutat zusätzlich an ihrem normalen Platz. Prüft, ob die Bilder auf dem Handy gut zu erkennen sind.
 4. **Kurbeln am Haupttor:** Nach dem Aufschließen kreischt das Tor und Alan hält sich kurz die Ohren zu. Dreht links und rechts gleichzeitig. Lasst einmal los und macht weiter, der Stand muss bleiben.
 5. **Mehr Spieler:** Zu zweit braucht ihr 4 Sicherungen, zu dritt 5, zu viert 6. Einer verlässt mitten in der Runde das Spiel, auch einmal, während der andere eine Statue ist. Es muss immer weitergehen.
 
 Die Zahlen dazu stehen in `src/shared/Level/Fabrik.luau` unter `Duo` und `Gruppe`. Gebaut ist alles in `karte/duo.luau`.
+
+## Neu in Paket 2 testen
+
+Am besten zu zweit und vier Nächte hintereinander mit „Nochmal“, dann kommen alle drei Besonderheiten dran.
+
+1. **Eine Besonderheit pro Nacht:** Die erste Nacht ist normal. Ab der zweiten steht am Anfang acht Sekunden lang oben, was heute anders ist:
+   - *Echo im Blech:* Werft eine Dose. Drei Sekunden später klingt sie am selben Ort noch einmal.
+   - *Expressguss:* Nach dem Füllen des Kessels zählt die Zeit von 12 statt von 25 herunter.
+   - *Offene Lieferung:* Alle drei Zutaten liegen auch außerhalb des Tresors. Der Lieferschein nennt oben den genauen Raum einer Zutat.
+2. **Vier Bilder in einem Zug:** Stell dich im Labor vor die Tafel, tipp oben rechts auf die Namen und dann die vier Bilder an. Ein Tipp auf die untere Reihe nimmt das letzte Bild zurück. Der andere sieht alle vier auf einmal, am Tresor stehen sie 45 Sekunden über den Rädern. Geh einmal mittendrin weg: Die Auswahl muss verschwinden.
+3. **Allein am Tresor:** Schau erst auf die Tafel, dann öffne das Feld am Tresor. Deine Bilder stehen 45 Sekunden darüber.
+4. **Schichtzettel:** Nach der Runde steht über den Knöpfen eine Zeile. Sie muss stimmen: Eine gemeinsame Rettung geht vor, danach drei oder mehr geworfene Dosen, sonst wie weit ihr gekommen seid.
+
+Die Zahlen stehen in `src/shared/Level/Fabrik.luau` unter `Besonderheit`, `Schichtzettel` und `Duo.Reihe`, die Regeln in `src/server/Besonderheit.luau`, `src/server/Schichtzettel.luau` und `src/server/Tresor.luau`.
 
 ## Den alten Flügel testen
 
@@ -115,9 +129,9 @@ Die Zahlen dazu stehen in `src/shared/Level/Fabrik.luau` unter `Duo` und `Gruppe
 4. Geh von vorn an einen Spind. E versteckt dich, F bringt dich heraus. Testet zu zweit, ob derselbe Spind für den anderen besetzt bleibt. Wer sich vor Alans Augen versteckt, wird herausgezogen.
 5. Lass dich fangen. Jeder hat drei Leben, allein und in der Gruppe. Zu zweit muss der andere drei Sekunden direkt neben der Schokoladenstatue bleiben, das kostet kein Leben. Kommt niemand, wirst du nach 18 Sekunden von selbst frei und verlierst eins. Seid ihr alle gefangen, geht es nach 4 Sekunden am Eingang weiter, solange jemand noch Leben hat. Klopf als Statue einmal. Der Hilferuf sichert eine von drei Sekunden, ab der Hälfte bleibt die Hälfte erhalten. Unterbrecht die Rettung einmal davor und einmal danach. Wenn alle ohne Leben gefangen sind, startet die Runde nach höchstens 22 Sekunden neu.
 6. Sucht die gelben Sicherungen (allein 3, zu zweit 4, zu dritt 5, zu viert 6). Sie gehören dem ganzen Team. Wartet ohne Gefahr und ohne neuen Fund 35 Sekunden. Fünf Sekunden lang sollte ein Raum als Tipp erscheinen. Setzt sie mit je einmal E am Kasten an der Ostwand im Stromraum ein. Prüft, ob Licht und beide Bänder anspringen. Mit der letzten Sicherung erscheinen die Zutaten.
-7. Teilt euch die Suche auf. Kakao liegt im Lager oder in der Packhalle, Milch im Kühlraum oder im Keller, Zucker im Formenraum oder im Labor. Jede Zutat hat fünf mögliche Plätze. Im Team liegt eine Zutat im Tresor. Einer ruft die vier Bilder im Labor, der andere stellt sie im Büro ein. Allein ist dieser Umweg freiwillig. Ein Fang löscht keine Funde.
+7. Teilt euch die Suche auf. Kakao liegt im Lager oder in der Packhalle, Milch im Kühlraum oder im Keller, Zucker im Formenraum oder im Labor. Jede Zutat hat fünf mögliche Plätze. Im Team liegt eine Zutat im Tresor. Einer schickt die vier Bilder aus dem Labor, der andere stellt sie im Büro ein. Allein ist dieser Umweg freiwillig. Ein Fang löscht keine Funde.
 8. Geht durch die Produktion in die Kesselhalle. Nehmt eine der beiden Treppen und füllt auf dem Steg die Zutaten mit E ein. Testet auch den Rückweg über die andere Treppe. Prüft, ob das Monster auf die Treppe kommt.
-9. Nach 25 Sekunden ist der Schlüssel an der Presse im Formenraum bereit. Das Monster bewacht jetzt die Gegend um die Presse. Beim Aufnehmen beginnt die Jagd unter rotem Alarmlicht.
+9. Nach 25 Sekunden (beim Expressguss nach 12) ist der Schlüssel an der Presse im Formenraum bereit. Das Monster bewacht jetzt die Gegend um die Presse. Beim Aufnehmen beginnt die Jagd unter rotem Alarmlicht.
 10. Lauft durch die Produktion zum Empfang. Schließt das Haupttor auf. Die freien Kurbeln leuchten kurz auf. Dreht zusammen und prüft, ob beim Wechsel der Stand erhalten bleibt. Ist nur noch einer frei, braucht er für einen vollen Hub 3,2 Sekunden. Sobald die erste freie Person auf den Vorplatz läuft, gewinnt das Team. Nach höchstens 22 Sekunden müssen Tor, Licht und Fortschritt zurückgesetzt sein. Stoppt einmal die Zeit bis zur Flucht, damit wir die Schwierigkeit auf 10 bis 15 Minuten abstimmen können.
 
 ## Anzeige

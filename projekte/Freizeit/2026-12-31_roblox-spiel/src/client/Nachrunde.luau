@@ -16,7 +16,8 @@ local function neu(klasse, name, eltern, werte)
 	return o
 end
 
-local function fenster(me, gewaehlt)
+-- schicht: die eine Zeile über diese Runde (server/Schichtzettel.luau)
+local function fenster(me, schicht, gewaehlt)
 	local gui = neu("ScreenGui", "Nachrunde", me:WaitForChild("PlayerGui"), {
 		ResetOnSpawn = false,
 		IgnoreGuiInset = true,
@@ -31,7 +32,7 @@ local function fenster(me, gewaehlt)
 		Active = true,
 	})
 	local function zeile(name, text, y, groesse, farbe)
-		neu("TextLabel", name, flaeche, {
+		local l = neu("TextLabel", name, flaeche, {
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.new(0.5, 0, 0.5, y),
 			Size = UDim2.new(0.9, 0, 0, groesse + 8),
@@ -40,9 +41,14 @@ local function fenster(me, gewaehlt)
 			Font = Enum.Font.GothamBold,
 			TextSize = groesse,
 			TextColor3 = farbe,
+			TextScaled = true, -- auf schmalen Handys lieber kleiner als abgeschnitten
 		})
+		neu("UITextSizeConstraint", "Schrift", l, { MaxTextSize = groesse, MinTextSize = 9 })
 	end
-	zeile("Titel", "Noch eine Nacht?", -72, 22, CREME)
+	zeile("Titel", "Noch eine Nacht?", schicht and -98 or -72, 22, CREME)
+	if schicht then
+		zeile("Schicht", schicht, -62, 16, BERNSTEIN)
+	end
 	zeile("Unter", "Ohne Wahl geht es gleich weiter", 72, 13, BERNSTEIN)
 	for i, w in { { "Nochmal", "Nochmal" }, { "Lobby", "Zur Lobby" } } do
 		local k = neu("TextButton", w[1], flaeche, {
@@ -95,7 +101,7 @@ function M.neu(map, me, film)
 		if nr ~= jetzt or not remote then
 			return
 		end
-		offen = fenster(me, function(wahl)
+		offen = fenster(me, map:GetAttribute("Schichtzettel"), function(wahl)
 			schliessen()
 			remote:FireServer(wahl)
 		end)

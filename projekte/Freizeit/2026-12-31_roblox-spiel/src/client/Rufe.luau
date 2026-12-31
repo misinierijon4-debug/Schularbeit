@@ -1,7 +1,9 @@
 -- Rufe an die Freunde: Auf die Namen oben rechts tippen (am PC T), dann einen Ruf wählen.
--- Vor der Tafel und am Tresor stehen dort statt der Worte die Bilder.
+-- Vor der Tafel im Labor stehen dort statt der Worte die Bilder. Die Auswahl bleibt für alle vier offen,
+-- und erst die ganze Reihe geht an die Freunde.
 -- Wer gerufen hat, wird kurz mit einem Pfeil gezeigt, auch durch Wände und am Bildrand.
 local binding = game:GetService("ContextActionService")
+local tags = game:GetService("CollectionService")
 local players = game:GetService("Players")
 local Geraeusch = require(script.Parent:WaitForChild("Geraeusch"))
 local Zeichen = require(script.Parent:WaitForChild("Zeichen"))
@@ -12,6 +14,8 @@ local ROT = Color3.fromRGB(232, 84, 56)
 local OFFEN, SICHTBAR = 6, 5 -- Sekunden für die Auswahl und für den Pfeil
 local TASTEN =
 	{ Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three, Enum.KeyCode.Four, Enum.KeyCode.Five, Enum.KeyCode.Six }
+local GEFAHR = { Stille = true, Kontrolle = true, Rohrbruch = true, Gehoert = true } -- Ereignisse des Regisseurs
+local REIHE = 4 -- so viele Bilder hat der Code
 local M = {}
 -- Wohin auf dem Schirm? x nach rechts, y nach oben, tiefe nach vorn, alles von der Kamera aus.
 -- Liefert die Stelle von 0 bis 1 und ob sie am Rand klebt
@@ -36,6 +40,7 @@ function M.neu(k)
 	local me, rufe = k.me, k.cfg.Duo.Rufe
 	local neu = k.bau.neu
 	local bis, bilder, erklaert = nil, false, false
+	local getippt, felder = {}, {} -- die schon getippten Bilder und ihre Plätze
 
 	-- Die Tippfläche liegt unsichtbar über den Namen, es kommt kein Knopf dazu
 	local flaeche = neu("TextButton", "Rufen", k.gui, {
@@ -50,21 +55,23 @@ function M.neu(k)
 	local auswahl = neu("Frame", "Rufauswahl", k.gui, {
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, -14, 0, 78),
-		Size = UDim2.fromOffset(330, 100),
+		Size = UDim2.fromOffset(330, 102),
 		BackgroundTransparency = 1,
 		Visible = false,
 		ZIndex = 5,
 	})
+	-- Halb getippte Reihen verfallen, es geht nichts davon hinaus
 	local function schliesse()
 		bis = nil
 		auswahl.Visible = false
+		table.clear(getippt)
 	end
 	local function rufe_(nr)
 		schliesse()
 		k.remote:FireServer("Ruf", nr)
 		Geraeusch.spiele("Schalter", nil, 0.35, 2.1)
 	end
-	local function knopf(name, lage, groesse, nr)
+	local function knopf(name, lage, groesse, druck, farbe)
 		local b = neu("TextButton", name, auswahl, {
 			Position = lage,
 			Size = groesse,
@@ -80,7 +87,7 @@ function M.neu(k)
 		})
 		neu("UICorner", "Rund", b, { CornerRadius = UDim.new(0, 14) })
 		neu("UIStroke", "Rand", b, {
-			Color = rufe[nr] and rufe[nr].laut and ROT or BERNSTEIN,
+			Color = farbe or BERNSTEIN,
 			Thickness = 1.5,
 			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 		})
@@ -89,7 +96,7 @@ function M.neu(k)
 				eingabe.UserInputType == Enum.UserInputType.Touch
 				or eingabe.UserInputType == Enum.UserInputType.MouseButton1
 			then
-				rufe_(nr)
+				druck()
 			end
 		end)
 		return b
@@ -100,13 +107,89 @@ function M.neu(k)
 			"Ruf" .. i,
 			UDim2.fromOffset((i - 1) % 2 * 168, math.floor((i - 1) / 2) * 52),
 			UDim2.fromOffset(162, 46),
-			i
+			function()
+				rufe_(i)
+			end,
+			rufe[i].laut and ROT or nil
 		)
 	end
+	local function zeigeReihe()
+		for i, feld in felder do
+			feld.knopf.Visible = bilder
+			feld.bild.Visible = getippt[i] ~= nil
+			if getippt[i] then
+				Zeichen.wechsle(feld.bild, getippt[i])
+			end
+		end
+		for i, b in zeichen do
+			b.Visible = bilder
+			b.BackgroundTransparency = table.find(getippt, i) and 0.75 or 0.2
+		end
+	end
+	local function tippe(nr)
+		-- Auf der Tafel kommt kein Bild doppelt vor. Das fängt auch zittrige Daumen ab
+		if table.find(getippt, nr) then
+			return
+		end
+		table.insert(getippt, nr)
+		Geraeusch.spiele("Schalter", nil, 0.35, 2.1)
+		if #getippt < REIHE then
+			zeigeReihe()
+			return
+		end
+		k.remote:FireServer("Reihe", { runde = k.map:GetAttribute("Runde"), bilder = table.clone(getippt) })
+		schliesse()
+	end
 	for i = 1, #k.cfg.Duo.Zeichen do
-		zeichen[i] = knopf("Bild" .. i, UDim2.fromOffset((i - 1) * 55, 0), UDim2.fromOffset(50, 50), #rufe + i)
+		zeichen[i] = knopf("Bild" .. i, UDim2.fromOffset((i - 1) * 55, 0), UDim2.fromOffset(50, 50), function()
+			tippe(i)
+		end)
 		Zeichen.bild(k.bau, zeichen[i], i, 0.74).ZIndex = 7
 	end
+	-- Darunter die Reihe selbst. Antippen nimmt das letzte Bild wieder weg
+	for i = 1, REIHE do
+		local b = knopf("Platz" .. i, UDim2.fromOffset(55 + (i - 1) * 55, 57), UDim2.fromOffset(50, 44), function()
+			table.remove(getippt)
+			zeigeReihe()
+		end, CREME)
+		local bild = Zeichen.bild(k.bau, b, 1, 0.74)
+		bild.ZIndex = 7
+		felder[i] = { knopf = b, bild = bild }
+	end
+	-- Sieht man gerade die Bilder auf der Tafel? Das entscheidet der Server (server/Tresor.luau)
+	local function anDerTafel()
+		local tafel = tags:GetTagged("Zeichentafel")[1]
+		local tresor = tags:GetTagged("Tresor")[1]
+		return tafel ~= nil and tafel:FindFirstChild("Kreide") ~= nil and not (tresor and tresor:GetAttribute("Offen"))
+	end
+	-- Dann braucht man freie Sicht und Daumen
+	local function gefahr()
+		if
+			me:GetAttribute("Statue")
+			or me:GetAttribute("Versteckt")
+			or me:GetAttribute("Griff")
+			or me:GetAttribute("GeistOrt")
+			or k.map:GetAttribute("Welle")
+			or k.map:GetAttribute("Warnung")
+		then
+			return true
+		end
+		local alan = workspace:FindFirstChild(k.cfg.Monster)
+		local da, ich = alan and alan.PrimaryPart, me.Character and me.Character.PrimaryPart
+		if not da or not ich then
+			return false
+		end
+		local art = alan:GetAttribute("Zustand")
+		local weite = (art == "Jagd" or art == "Starren") and k.cfg.Warnung.Herzweite or k.cfg.Warnung.Ringweite
+		return math.abs(da.Position.Y - ich.Position.Y) < k.cfg.Warnung.Stockwerk
+			and (da.Position - ich.Position).Magnitude < weite
+	end
+	k.map:GetAttributeChangedSignal("Runde"):Connect(schliesse)
+	k.ereignis.OnClientEvent:Connect(function(name)
+		if bis and bilder and GEFAHR[name] then
+			schliesse()
+		end
+	end)
 	local function mehrere()
 		return #players:GetPlayers() > 1
 	end
@@ -117,16 +200,15 @@ function M.neu(k)
 		elseif not mehrere() then
 			return
 		end
-		bilder = Zeichen.nah(me, k.cfg.Duo)
+		table.clear(getippt)
+		bilder = anDerTafel() and not gefahr()
 		for i, b in worte do
 			b.Visible = not bilder
 			b.Text = (k.touch and "" or i .. "  ") .. k.t(rufe[i].text)
 		end
-		for _, b in zeichen do
-			b.Visible = bilder
-		end
+		zeigeReihe()
 		auswahl.Visible = true
-		bis = os.clock() + OFFEN
+		bis = bilder and math.huge or os.clock() + OFFEN
 	end
 	flaeche.InputBegan:Connect(function(eingabe)
 		if
@@ -145,7 +227,11 @@ function M.neu(k)
 	binding:BindAction("Rufwahl", function(_, zustand, eingabe)
 		local i = eingabe and table.find(TASTEN, eingabe.KeyCode)
 		if bis and i and zustand == Enum.UserInputState.Begin and (bilder and zeichen or worte)[i] then
-			rufe_(bilder and #rufe + i or i)
+			if bilder then
+				tippe(i)
+			else
+				rufe_(i)
+			end
 		end
 		return Enum.ContextActionResult.Pass
 	end, false, table.unpack(TASTEN))
@@ -177,37 +263,48 @@ function M.neu(k)
 			spitze = zeile("Spitze", 42, 18, BERNSTEIN),
 			bilder = {},
 		}
-		for i = 1, #k.cfg.Duo.Zeichen do
-			local platz = neu("Frame", "Bild", rahmen, {
+		-- Die ganze Bildreihe nebeneinander
+		for i = 1, REIHE do
+			local platz = neu("Frame", "Bild" .. i, rahmen, {
 				AnchorPoint = Vector2.new(0.5, 1),
-				Position = UDim2.new(0.5, 0, 0, 44),
-				Size = UDim2.fromOffset(44, 44),
+				Position = UDim2.new(0.5, (i - 2.5) * 40, 0, 42),
+				Size = UDim2.fromOffset(36, 36),
 				BackgroundColor3 = DUNKEL,
 				BackgroundTransparency = 0.3,
 				Visible = false,
 				ZIndex = 4,
 			})
 			neu("UICorner", "Rund", platz, { CornerRadius = UDim.new(0, 12) })
-			Zeichen.bild(k.bau, platz, i, 0.8).ZIndex = 5
-			e.bilder[i] = platz
+			local bild = Zeichen.bild(k.bau, platz, 1, 0.8)
+			bild.ZIndex = 5
+			e.bilder[i] = { platz = platz, bild = bild }
 		end
 		pfeile[von] = e
 		return e
 	end
 	k.duo.OnClientEvent:Connect(function(name, d)
-		if name ~= "Ruf" then
+		if name == "ReiheDa" then
+			k.anzeige.warne(
+				k.t(d and "Bilder sind unterwegs!" or "Nicht angekommen. Tipp die Bilder noch einmal."),
+				2.5
+			)
+			return
+		elseif name ~= "Ruf" and name ~= "Reihe" then
 			return
 		end
 		local e = pfeil(d.von)
-		local ruf = rufe[d.nr]
+		local ruf = d.nr and rufe[d.nr]
 		e.bis = os.clock() + SICHTBAR
 		e.ort = d.ort
 		e.name.Text = d.von.Name
 		e.wort.Text = ruf and k.t(ruf.text) or ""
 		e.wort.TextColor3 = ruf and ruf.laut and ROT or BERNSTEIN
 		e.name.Visible = ruf ~= nil
-		for i, platz in e.bilder do
-			platz.Visible = i == d.nr - #rufe
+		for i, b in e.bilder do
+			b.platz.Visible = d.bilder ~= nil
+			if d.bilder then
+				Zeichen.wechsle(b.bild, d.bilder[i])
+			end
 		end
 		e.rahmen.Visible = true
 		Geraeusch.spiele("Schalter", nil, 0.5, ruf and 1.5 or 2.4)
@@ -216,7 +313,7 @@ function M.neu(k)
 		local jetzt = os.clock()
 		local da = mehrere()
 		flaeche.Visible = da and k.map:GetAttribute("Solo") ~= true
-		if bis and (jetzt > bis or not da) then
+		if bis and (jetzt > bis or not da or bilder and (not anDerTafel() or gefahr())) then
 			schliesse()
 		end
 		if da and not erklaert and me:GetAttribute("Lampe") then

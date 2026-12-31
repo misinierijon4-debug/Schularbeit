@@ -1,6 +1,6 @@
 -- Der Tresor im Büro und die Tafel im Labor. Die vier Bilder werden jede Runde neu ausgelost.
 -- Sie stehen nie in der Karte: Der Server schickt sie nur an Spieler, die gerade vor der Tafel stehen.
--- Allein merkt man sie sich und läuft. Zu zweit sagt oder ruft einer die Bilder, der andere dreht.
+-- Allein merkt man sie sich und läuft. Zu zweit schickt einer die vier Bilder als Ganzes, der andere dreht.
 local tags = game:GetService("CollectionService")
 local cfg = require(game:GetService("ReplicatedStorage").Shared.Config).Duo
 local Duo = require(script.Parent.Duo)
@@ -12,6 +12,7 @@ local umgebung, tresor, tafel, tuer, tuerlage, alan, phase
 local code, sieht = {}, {}
 local inhalt, lege -- was im Fach liegt und wie man es hinlegt
 local runde = 0
+local zuletzt = {} -- wann jemand seine letzte Bildreihe geschickt hat
 
 local function losen()
 	local topf = {}
@@ -70,9 +71,10 @@ end
 function M.runde()
 	runde += 1
 	inhalt, phase = nil, nil
+	table.clear(zuletzt)
 	losen()
 	for p in table.clone(sieht) do
-		M.weg(p)
+		M.gefangen(p)
 	end
 	if tresor then
 		tresor:SetAttribute("Offen", false)
@@ -92,7 +94,7 @@ function M.schritt(_, beast, jetzige)
 			sieht[p] = true
 			Duo.an(p, "Tafel", table.clone(code))
 		elseif sieht[p] and not da then
-			M.weg(p)
+			M.gefangen(p)
 		end
 	end
 end
@@ -108,8 +110,49 @@ local function gueltig(wert)
 	end
 	return true
 end
+-- Vier verschiedene Bilder, so wie sie auch auf der Tafel stehen
+local function reihe(wert)
+	if type(wert) ~= "table" or wert.runde ~= umgebung.map:GetAttribute("Runde") or not gueltig(wert.bilder) then
+		return nil
+	end
+	local bilder = {}
+	for i = 1, LAENGE do
+		local nr = wert.bilder[i]
+		if not cfg.Zeichen[nr] or table.find(bilder, nr) then
+			return nil
+		end
+		bilder[i] = nr
+	end
+	return bilder
+end
+-- Eine Bildreihe geht als Ganzes an die Freunde. So können sich zwei Sender nie vermischen,
+-- und der Vorrat an normalen Rufen (Rufe.luau) bleibt unberührt.
+local function schicke(p, wert)
+	local bilder = reihe(wert)
+	local jetzt = os.clock()
+	local andere = players:GetPlayers()
+	local ok = bilder ~= nil
+		and tresor ~= nil
+		and phase ~= nil
+		and #andere > 1
+		and jetzt - (zuletzt[p] or -math.huge) >= cfg.Reihe.Pause
+		and umgebung.bereit(p)
+		and umgebung.nah(p.Character.PrimaryPart, tafel, cfg.TafelWeite)
+	if ok then
+		zuletzt[p] = jetzt
+		for _, q in andere do
+			if q ~= p then
+				Duo.an(q, "Reihe", { bilder = bilder, von = p, ort = p.Character.PrimaryPart.Position })
+			end
+		end
+	end
+	Duo.an(p, "ReiheDa", ok)
+end
 function M.befehl(p, name, wert)
-	if name ~= "Tresor" then
+	if name == "Reihe" then
+		schicke(p, wert)
+		return true
+	elseif name ~= "Tresor" then
 		return false
 	end
 	local jetzt = workspace:GetServerTimeNow()
@@ -138,7 +181,7 @@ function M.befehl(p, name, wert)
 	oeffne()
 	return true
 end
-function M.weg(p)
+local function verdecke(p)
 	if sieht[p] then
 		sieht[p] = nil
 		if p.Parent then
@@ -146,5 +189,16 @@ function M.weg(p)
 		end
 	end
 end
-M.gefangen = M.weg
+function M.weg(p)
+	verdecke(p)
+	zuletzt[p] = nil
+end
+M.gefangen = verdecke
+-- Die Runde ist zu Ende: Tafel leer, und es geht keine Bildreihe mehr hinaus
+function M.schluss()
+	phase = nil
+	for p in table.clone(sieht) do
+		verdecke(p)
+	end
+end
 return M

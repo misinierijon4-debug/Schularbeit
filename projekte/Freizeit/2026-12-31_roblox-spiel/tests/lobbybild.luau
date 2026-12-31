@@ -141,9 +141,21 @@ gui.Nachrunde.Flaeche.Lobby.Activated.feuere()
 assert(not gui.Nachrunde and welt.befehle[#welt.befehle].name == "Lobby")
 map:SetAttribute("Phase", "Strom")
 laufe(1)
+-- Der Schichtzettel steht als einzige Zeile dabei, in der gewählten Sprache und ohne zusätzliche Wartezeit
+assert(not gui.Nachrunde)
+map:SetAttribute("Schichtzettel", "3 Dosen. Wer räumt das auf?")
 map:SetAttribute("Phase", "Verloren")
-laufe(5)
-assert(gui.Nachrunde)
+laufe(3.7)
+assert(gui.Nachrunde and gui.Nachrunde.Flaeche.Schicht.Text == "3 boîtes. Qui va ranger tout ça ?")
+do
+	local f = gui.Nachrunde.Flaeche
+	-- Titel, Zeile und Knöpfe überlappen nicht und passen auch auf ein flaches Handy (320 Punkte hoch)
+	local function kante(l, seite)
+		return l.Position.Y.Offset + seite * l.Size.Y.Offset / 2
+	end
+	assert(kante(f.Titel, -1) > -160 and kante(f.Titel, 1) <= kante(f.Schicht, -1))
+	assert(kante(f.Schicht, 1) <= kante(f.Nochmal, -1))
+end
 map:SetAttribute("Phase", "Strom")
 laufe(1)
 assert(not gui.Nachrunde, "schließt mit der neuen Runde")
