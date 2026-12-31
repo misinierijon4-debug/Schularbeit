@@ -136,7 +136,7 @@ function M.neu(map, c, ready)
 				if ready(p) then
 					local pos = p.Character.PrimaryPart.Position
 					local diff = pos.Z - z
-					if not g.sicher(c, pos.X, pos.Y, pos.Z) and g.treffer(c, alt[p] or pos.Z - alt.front, diff) then
+					if not g.wellenfrei(c, pos.X, pos.Y, pos.Z) and g.treffer(c, alt[p] or pos.Z - alt.front, diff) then
 						catch(p, "Welle")
 						if not wave then
 							return

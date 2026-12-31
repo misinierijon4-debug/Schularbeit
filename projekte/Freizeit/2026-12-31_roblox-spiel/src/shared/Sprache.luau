@@ -9,6 +9,7 @@ local FR = {
 	["Versteck dich erst, wenn Alan dich nicht mehr sieht."] = "Attends qu'Alan te perde de vue avant de te cacher.",
 	["Lauf um eine Ecke und versteck dich."] = "Tourne au coin et cache-toi.",
 	["Welle! Bleib im Spind."] = "Vague ! Reste dans le casier.",
+	["Welle! Hier bist du sicher."] = "Vague ! Ici, tu es en sécurité.",
 	["Welle! Spind oder Steg!"] = "Vague ! Casier ou passerelle !",
 	["Spind schmilzt!"] = "Le casier fond !",
 	["Dreh dich um! Leuchte den Geist an!"] = "Retourne-toi et éclaire le fantôme !",

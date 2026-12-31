@@ -129,6 +129,10 @@ function M.neu(map, me, c, remote)
 			if me:GetAttribute("Versteckt") then
 				return t("Welle! Bleib im Spind.")
 			end
+			local wurzel = me.Character and me.Character.PrimaryPart
+			if wurzel and g.wellenfrei(c, wurzel.Position.X, wurzel.Position.Y, wurzel.Position.Z) then
+				return t("Welle! Hier bist du sicher.")
+			end
 			return t("Welle! Spind oder Steg!") .. (n > 0 and "  " .. n .. " s" or "")
 		end
 		if rest then

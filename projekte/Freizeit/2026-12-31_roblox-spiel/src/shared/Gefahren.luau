@@ -6,6 +6,13 @@ end
 function M.sicher(c, x, y, z)
 	return (x >= -30 and x <= 30 and z >= -20) or (y >= c.Steghoehe and math.abs(x) <= 24 and z >= -116 and z <= -100)
 end
+-- Museum, Keller und die anderen Räume im Westen. Dorthin kommt die Welle nicht.
+function M.imAnbau(x, z)
+	return x < -80 or (x < -30 and z > -20)
+end
+function M.wellenfrei(c, x, y, z)
+	return M.imAnbau(x, z) or M.sicher(c, x, y, z)
+end
 function M.treffer(c, vorher, jetzt)
 	-- Relativbewegung zur Wellenfront. Auch ein langsamer Server überspringt keinen Treffer.
 	return math.min(vorher, jetzt) <= 0 and math.max(vorher, jetzt) >= -c.Breite

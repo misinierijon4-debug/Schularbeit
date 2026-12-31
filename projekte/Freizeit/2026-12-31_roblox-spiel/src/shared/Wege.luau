@@ -3,6 +3,14 @@ local M = {}
 local function key(x, z)
 	return math.round(x) * 1000 + math.round(z)
 end
+-- Der Anbau hat mehrere Stockwerke und hängt am Empfang, den kein Rolltor versperrt.
+-- Er bleibt also immer erreichbar, geprüft werden nur die alten Räume.
+local function imAnbau(p, map)
+	while p.Parent ~= map do
+		p = p.Parent
+	end
+	return p:GetAttribute("Anbau") == true
+end
 local function box(set, x, z, w, d)
 	for a = math.ceil(x - w / 2 - 1.49), math.floor(x + w / 2 + 1.49) do
 		for b = math.ceil(z - d / 2 - 1.49), math.floor(z + d / 2 + 1.49) do
@@ -14,7 +22,7 @@ function M.raster(map)
 	local walls, goals = {}, {}
 	local start
 	for _, p in map:GetDescendants() do
-		if not p:IsA("BasePart") then
+		if not p:IsA("BasePart") or imAnbau(p, map) then
 			continue
 		end
 		local cf = p.CFrame
