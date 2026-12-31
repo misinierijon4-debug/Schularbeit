@@ -31,6 +31,7 @@ function M.neu(k)
 			and phase ~= "Verloren"
 			and not me:GetAttribute("Versteckt")
 			and not me:GetAttribute("Statue")
+			and not me:GetAttribute("Griff")
 		for tag, regel in REGELN do
 			for _, ding in tags:GetTagged(tag) do
 				local knopf = ding:FindFirstChildOfClass("ProximityPrompt")

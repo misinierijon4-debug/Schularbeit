@@ -295,6 +295,23 @@ do
 	senden(p, "Fliegen")
 	assert(p:GetAttribute("Tempo") == "Schritt", "Unbekannte Befehle zählen nicht")
 end
+-- Losreißen in der echten Runde: volle Kraft zurück, Leben behalten. Beim zweiten Mal ist es ernst
+do
+	local s = neuesSpiel(1)
+	local p, senden = s.leute[1], s.welt.shared.Steuerung.OnServerEvent.feuere
+	local leben = p:GetAttribute("Leben")
+	s.benutze(s.funde("Sicherung")[1]) -- weckt Alan
+	s.laufe(1)
+	s.fange(p, "Sicht")
+	assert(p:GetAttribute("Griff") and p.Character.PrimaryPart.Anchored and not p:GetAttribute("Statue"))
+	senden(p, "Rennen")
+	s.laufe(0.3)
+	assert(not p:GetAttribute("Griff") and not p.Character.PrimaryPart.Anchored)
+	assert(p:GetAttribute("Tempo") == "Rennen" and p.Character.Humanoid.WalkSpeed == cfg.Rennen)
+	assert(p:GetAttribute("Leben") == leben and not p:GetAttribute("Statue"))
+	s.fange(p, "Sicht")
+	assert(p:GetAttribute("Statue") and not p:GetAttribute("Griff") and p:GetAttribute("Leben") == leben - 1)
+end
 -- Zu jedem Zeitpunkt gehen alle bis auf einen, der gerade frei oder eine Statue ist
 for n = 2, 4 do
 	for gefunden = 0, G.Sicherungen[n] do
@@ -313,7 +330,7 @@ for n = 2, 4 do
 					for _, p in s.leute do
 						p.Character.PrimaryPart.CFrame = r.CFrame.new(60 * table.find(s.leute, p), 3, -120)
 					end
-					s.fange(rest)
+					s.fange(rest, "Welle") -- sofort, das Losreißen prüft tests/flucht.luau
 					assert(rest:GetAttribute("Statue"))
 				end
 				while #s.leute > 1 do
@@ -337,7 +354,7 @@ s.gehe(s.leute[3])
 assert(not s.karte:GetAttribute("Solo") and s.sichtbar() == G.Sicherungen[2])
 for i, p in s.leute do
 	p.Character.PrimaryPart.CFrame = r.CFrame.new(60 * i, 3, -120)
-	s.fange(p)
+	s.fange(p, "Welle")
 end
 assert(s.phase() == "Verloren")
 print(`1 bis 4 Spieler: {runden} ganze Runden gewonnen, egal wer wann geht.`)

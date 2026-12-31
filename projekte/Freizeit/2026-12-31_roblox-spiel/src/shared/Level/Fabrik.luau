@@ -123,12 +123,40 @@ return {
 	},
 	-- Blechdosen zum Ablenken
 	Dosen = {
-		Anzahl = 10, -- so viele liegen gleichzeitig herum
+		Anzahl = 14, -- so viele liegen gleichzeitig herum
 		Nachschub = 45, -- Sekunden, bis eine neue auftaucht
 		Wurf = 62, -- Tempo beim Werfen
 		Bogen = 13, -- wie steil sie nach oben fliegt
 		Schwere = 60, -- je kleiner, desto weiter (Roblox normal: 196)
 		Hoerweite = 110, -- so weit weg hört Alan den Aufprall
+		Treffer = 3.4, -- so nah an ihm vorbei zählt als Treffer
+		Betaeubung = 4, -- so lange ist er dann benommen
+	},
+	-- Alan entkommen (server/Flucht.luau), alle Zeiten in Sekunden, alle Weiten in Studs
+	Flucht = {
+		Gitter = {
+			Unten = 7, -- so lange hält es ihn auf
+			Pause = 20, -- danach klemmt der Hebel so lange
+			Luecke = 6.4, -- so hoch bleibt es offen: Spieler passen durch, Alan nicht
+			Weite = 16, -- so nah muss man am Hebel sein
+			Kopf = 3, -- steht Alan so nah darunter, kracht es ihm auf den Kopf
+			Betaeubung = 4.5,
+		},
+		Dampf = {
+			Dauer = 7,
+			Pause = 25,
+			Radius = 11,
+			Weite = 12,
+			Betaeubung = 4,
+		},
+		Griff = {
+			Zeit = 3, -- so lange kann man sich losreißen, einmal in jedem Leben
+			Kulanz = 0.4, -- für langsames Internet
+			Betaeubung = 5,
+			Schutz = 2.5, -- so lange kann er einen danach nicht sehen
+		},
+		Zaeh = 3, -- so lange nach dem Aufwachen haut ihn nichts wieder um
+		Zeigen = 60, -- die Hebel haben nur einen Knopf, wenn Alan so nah ist
 	},
 	-- Luft anhalten im Spind, alle Zeiten in Sekunden
 	Luft = {

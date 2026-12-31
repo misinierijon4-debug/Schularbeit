@@ -7,7 +7,7 @@ export type Gelenk = { x: number, y: number, z: number, hoch: number }
 export type Pose = { [string]: Gelenk }
 
 Posen.GELENKE = { "RootJoint", "Neck", "Left Shoulder", "Right Shoulder", "Left Hip", "Right Hip" }
-Posen.ZUSTAENDE = { "Ruhe", "Streife", "Horchen", "Suche", "Jagd", "Fang", "Starren", "Sockel", "Erwachen" }
+Posen.ZUSTAENDE = { "Ruhe", "Streife", "Horchen", "Suche", "Jagd", "Fang", "Starren", "Sockel", "Erwachen", "Benommen" }
 
 local BEINLAENGE = 3.6
 local SCHRITT = {
@@ -20,6 +20,7 @@ local SCHRITT = {
 	Starren = 38,
 	Sockel = 18,
 	Erwachen = 18,
+	Benommen = 18,
 } -- Grad
 
 Posen.FANG_RUMPF = -20
@@ -91,6 +92,15 @@ function Posen.berechne(zustand: string, t: number, phase: number, tempo: number
 		kopf.y = 48 * blick(t, 1.1, 5)
 		kopf.z = 34 * blick(t, 1.1, 9)
 		kopf.x = 14
+	elseif zustand == "Benommen" then
+		-- taumelt auf der Stelle: Oberkörper hängt vor, der Kopf kreist, eine Hand am Schädel
+		rumpf.x = -34 + 5 * math.sin(t * 2.2)
+		rumpf.z = 12 * math.sin(t * 1.7)
+		links.x = 26 + 10 * math.sin(t * 1.7 + 1)
+		rechts.x = 128 + 4 * math.sin(t * 6)
+		rechts.z = -16
+		kopf.x = 14 + 14 * math.sin(t * 2.6)
+		kopf.z = 26 * math.cos(t * 2.6)
 	elseif zustand == "Starren" then
 		-- steht unnatürlich still, Kopf weit zur Seite gekippt, nur ein seltener harter Ruck
 		rumpf.x = -6

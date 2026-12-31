@@ -72,6 +72,9 @@ end
 assert(n + neu < 9000 and neu <= 4000)
 local counts = {
 	Alarm = 29,
+	Fallgitter = 19,
+	Fallhebel = 38,
+	Dampfventil = 14,
 	Raum = 15,
 	Spindtuer = 30,
 	Kaltluft = 2,
@@ -181,6 +184,12 @@ for tag, items in groups do
 			z -= 2.4 -- dort steht, wer sie dreht (server/Kurbeln.luau)
 		elseif tag == "Kurbelrad" then
 			continue
+		elseif tag == "Fallhebel" or tag == "Dampfventil" then
+			-- Man steht davor im Raum, nicht in der Wand
+			-- (ein Pult davor stört nicht, der Hebel reicht 16 Studs weit)
+			local l = p.CFrame.LookVector
+			local weit = seen[key(math.round(x + l.X * 2.4), math.round(z + l.Z * 2.4))] and 2.4 or 3.8
+			x, z = x + l.X * weit, z + l.Z * weit
 		elseif tag == "Lampe" or tag == "Band" or tag == "Tafel" or tag == "Tropfen" then
 			continue
 		end

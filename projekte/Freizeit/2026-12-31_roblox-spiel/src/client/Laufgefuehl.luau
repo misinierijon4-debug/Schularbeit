@@ -30,6 +30,7 @@ function M.neu(k)
 		return not me:GetAttribute("Versteckt")
 			and not me:GetAttribute("Statue")
 			and not me:GetAttribute("Haelt")
+			and not me:GetAttribute("Griff")
 			and kamera.CameraType ~= Enum.CameraType.Scriptable
 	end
 	-- Kippen kann nur, wer nach der Roblox-Kamera an der Reihe ist. Sie rechnet jedes Bild neu, es bleibt nichts stehen

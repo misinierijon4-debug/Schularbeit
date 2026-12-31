@@ -90,7 +90,7 @@ local function pruefeAbstand()
 		local name = welt.gesendet[i].name
 		if name == "Ende" then
 			offen = nil
-		elseif name ~= "Gehoert" and name ~= "Dosenwurf" then
+		elseif name ~= "Gehoert" and name ~= "Dosenwurf" and name ~= "Dosentreffer" then
 			offen = name
 		end
 	end
@@ -155,7 +155,8 @@ welt.laufe(3000, function()
 		steuerung.feuere(p, "Luft", false)
 	end
 	haelt = lauscht
-	if statue or not alan then
+	-- Wen Alan gepackt hat, der kann nichts tun. Hier reißt sich absichtlich niemand los
+	if statue or not alan or p:GetAttribute("Griff") then
 		return false
 	end
 	local nah = (alan.PrimaryPart.Position - wurzel.Position).Magnitude
@@ -208,7 +209,12 @@ welt.laufe(3000, function()
 	if p:GetAttribute("Batterie") < 80 and benutze("Batterie") then
 		zaehler.batterien += 1
 	end
-	if p:GetAttribute("Dose") and not p:GetAttribute("Versteckt") and wuerfel() < 0.002 then
+	if
+		p:GetAttribute("Dose")
+		and not p:GetAttribute("Versteckt")
+		and not p:GetAttribute("Griff")
+		and wuerfel() < 0.002
+	then
 		zaehler.wuerfe += 1
 		steuerung.feuere(p, "Werfen", r.Vector3.new(0, 0, -1))
 	end
@@ -220,7 +226,7 @@ for _, e in welt.gesendet do
 end
 local ereignisse = 0
 for name, anzahl in arten do
-	if name ~= "Ende" and name ~= "Gehoert" and name ~= "Dosenwurf" then
+	if name ~= "Ende" and name ~= "Gehoert" and name ~= "Dosenwurf" and name ~= "Dosentreffer" then
 		ereignisse += anzahl
 	end
 end
@@ -228,7 +234,10 @@ assert(ereignisse > 10, "Zu wenige Ereignisse: " .. ereignisse)
 assert(zaehler.gelauscht > 0, "Alan hat nie am Spind gelauscht")
 assert(zaehler.wuerfe > 0 and arten.Dosenwurf == zaehler.wuerfe)
 assert(zaehler.batterien > 0)
-assert(gefahren.Welle > 3 and gefahren.Geist > 3 and gefahren.dunkel > 5, "Welle oder Geist kommen nicht mehr dran")
+assert(
+	gefahren.Welle > 3 and gefahren.Geist > 3 and gefahren.dunkel > 5,
+	`Welle oder Geist kommen nicht mehr dran: {gefahren.Welle}, {gefahren.Geist}, {gefahren.dunkel}`
+)
 -- Wer das Spiel verlässt, hinterlässt nichts
 for _, f in gegangen do
 	f(p)

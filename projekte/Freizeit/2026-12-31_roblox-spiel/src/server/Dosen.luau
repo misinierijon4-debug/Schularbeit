@@ -3,6 +3,7 @@ local shared = game:GetService("ReplicatedStorage")
 local players = game:GetService("Players")
 local debris = game:GetService("Debris")
 local alles = require(shared.Shared.Config)
+local Regeln = require(shared.Shared.Fluchtregeln)
 local Monster = require(script.Parent.Monster)
 local Fundstuecke = require(script.Parent.Fundstuecke)
 local Ereignisse = require(script.Parent.Ereignisse)
@@ -151,8 +152,39 @@ local function wirf(p, richtung)
 	Ereignisse.sende("Dosenwurf", { ort = ziel, zeit = zeit })
 
 	local runde = lager.runde
+	-- Trifft sie Alan selbst? Er bewegt sich, deshalb wird im Flug immer wieder nachgesehen
+	local getroffen = false
+	task.spawn(function()
+		local seit = os.clock()
+		while true do
+			local flug = math.min(os.clock() - seit, zeit)
+			local wurzel = alan and alan.Parent and alan.PrimaryPart
+			if runde ~= lager.runde or not wurzel then
+				return
+			end
+			-- Auch der Weg seit dem letzten Mal zählt, damit sie nicht durch ihn hindurchfliegt
+			for i = 0, 3 do
+				local ort = Regeln.flug(von, tempo, cfg.Schwere, math.max(0, flug - i * 0.015))
+				if Regeln.trifft(ort, wurzel.Position, cfg.Treffer) and Monster.benommen(cfg.Betaeubung) then
+					getroffen = true
+					Ereignisse.sende("Dosentreffer", { ort = ort, wer = p.Name })
+					if dose.Parent then
+						dose.AssemblyLinearVelocity = -tempo * 0.12
+					end
+					return
+				end
+			end
+			if flug >= zeit then
+				return
+			end
+			task.wait(0.05)
+		end
+	end)
 	task.delay(zeit, function()
 		auftrieb:Destroy()
+		if getroffen then
+			return
+		end
 		local wurzel = alan and alan.Parent and alan.PrimaryPart
 		if runde == lager.runde and wurzel and (wurzel.Position - ziel).Magnitude < cfg.Hoerweite then
 			Monster.laerm(ziel)

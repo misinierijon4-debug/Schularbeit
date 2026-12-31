@@ -104,6 +104,17 @@ local FR = {
 	["Einlegen"] = "Mettre",
 	["Batterie leer. Such eine neue!"] = "Pile vide. Trouves-en une autre !",
 	["Die Batterie wird schwach."] = "La pile faiblit.",
+	-- Alan entkommen
+	["Alan passt nicht durch"] = "Alan ne passe pas dessous",
+	["Gitter runter!"] = "Baisse la grille !",
+	["Macht Alan benommen"] = "Ça assomme Alan",
+	["Dampf ablassen!"] = "Lâche la vapeur !",
+	["Losreißen!"] = "Libère-toi !",
+	["Schnell, drück!"] = "Vite, appuie !",
+	["Alan hat dich! Reiß dich los!"] = "Alan te tient ! Libère-toi !",
+	["Losgerissen! Lauf!"] = "Tu es libre ! Cours !",
+	["Er ist benommen. Lauf!"] = "Il est sonné. Cours !",
+	["Rote Hebel an den Türen halten ihn auf!"] = "Les leviers rouges près des portes l'arrêtent !",
 	-- Dosen
 	["Blechdose"] = "Boîte de conserve",
 	["Werfen"] = "Lancer",

@@ -98,6 +98,8 @@ local function kichere(m)
 	m.naechstesKichern = os.clock() + zufall:NextNumber(12, 26)
 end
 
+-- Dabei kichert er nicht
+local STILL = { Horchen = true, Jagd = true, Starren = true, Benommen = true }
 local function bewege(m, modell: Model, wurzel: BasePart, dt: number)
 	local zustand = modell:GetAttribute("Zustand") :: any
 	if not table.find(Posen.ZUSTAENDE, zustand) then
@@ -110,7 +112,7 @@ local function bewege(m, modell: Model, wurzel: BasePart, dt: number)
 		m.zustand = zustand
 	end
 	-- Beim Horchen ist es still. Genau das macht nervös.
-	if zustand ~= "Horchen" and zustand ~= "Jagd" and zustand ~= "Starren" and os.clock() > m.naechstesKichern then
+	if not STILL[zustand] and os.clock() > m.naechstesKichern then
 		kichere(m)
 	end
 	-- Er kam gerade irgendwo in der Nähe aus den Rohren

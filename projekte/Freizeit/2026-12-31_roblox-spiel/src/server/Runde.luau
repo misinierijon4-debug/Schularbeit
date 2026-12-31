@@ -143,19 +143,26 @@ local function ready(p)
 		and c.Humanoid.Health > 0
 		and not p:GetAttribute("Statue")
 		and not p:GetAttribute("Versteckt")
+		and not p:GetAttribute("Griff")
 end
 local regie = require(script.Parent.Regie).neu(map, cfg.Gefahren, ready)
-local function prompt(part, name, action, fn)
+-- weite: nur für Hebel, die man im Vorbeirennen zieht. Sie gehen sofort und von weiter weg
+local function prompt(part, name, action, fn, weite)
 	local use = Instance.new("ProximityPrompt")
 	use.ObjectText = name
 	use.ActionText = action
-	use.MaxActivationDistance = 8
+	use.MaxActivationDistance = weite or 8
 	use.RequiresLineOfSight = false
-	use.HoldDuration = 0.18
+	use.HoldDuration = weite and 0 or 0.18
 	use.Style = Enum.ProximityPromptStyle.Custom -- gezeichnet von client/Anzeige.luau
 	use.Parent = part
 	use.Triggered:Connect(function(p)
-		if running() and use.Enabled and ready(p) and near(p.Character.PrimaryPart, part, 8.5) then
+		if not running() or not use.Enabled or not ready(p) then
+			return
+		end
+		local wurzel = p.Character.PrimaryPart
+		-- Wer rennt, ist beim Server schon ein Stück weiter
+		if weite and (wurzel.Position - part.Position).Magnitude < weite + 7 or near(wurzel, part, 8.5) then
 			fn(p, use)
 		end
 	end)
@@ -364,8 +371,16 @@ local function weniger()
 	end
 	publish()
 end
-local function catch(p, cause)
+local catch
+-- sofort: ohne die Chance, sich loszureißen
+function catch(p, cause, sofort)
 	if not ready(p) or not running() then
+		return
+	end
+	-- Beim ersten Mal kann man sich noch losreißen
+	if not sofort and zusatz.faengt(p, cause, function()
+		catch(p, cause, true)
+	end) then
 		return
 	end
 	zusatz.gefangen(p)
@@ -560,7 +575,7 @@ local function join(p)
 			if solo then
 				p:SetAttribute("Leben", lives + 1)
 			end
-			catch(p)
+			catch(p, nil, true)
 		end
 	end
 	p.CharacterAdded:Connect(spawned)
@@ -605,7 +620,18 @@ local function tickPlayer(p, dt)
 end
 local M = {}
 function M.start()
-	zusatz.start({ map = map, prompt = prompt, bereit = ready, nah = near })
+	zusatz.start({
+		map = map,
+		prompt = prompt,
+		bereit = ready,
+		nah = near,
+		-- Losgerissen: Der Schreck gibt volle Kraft
+		renne = function(p)
+			energy[p] = cfg.Ausdauer
+			p:SetAttribute("Rennwunsch", true)
+			p:SetAttribute("Tempo", "Rennen")
+		end,
+	})
 	for _, v in lamps do
 		-- Ein schwacher Schein, damit man sie im Dunkeln findet
 		local schimmer = Instance.new("PointLight")

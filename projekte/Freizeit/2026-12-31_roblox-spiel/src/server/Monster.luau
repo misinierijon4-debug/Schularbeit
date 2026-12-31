@@ -5,11 +5,14 @@ local tags = game:GetService("CollectionService")
 local cfg = require(game.ReplicatedStorage.Shared.Config)
 local luft = require(script.Parent.Luft)
 local Gruppe = require(game.ReplicatedStorage.Shared.Gruppe)
+local Regeln = require(game.ReplicatedStorage.Shared.Fluchtregeln)
 local M = {}
 local FLACH = Vector3.new(1, 0, 1)
 local laut -- Ort des letzten lauten Geräuschs aus der Runde
 local lauscht, sprungfrei = 0, 0 -- Zeiten, gesetzt vom Regisseur
-local betaeubt = 0 -- bis dahin hält er sich die Ohren zu
+local betaeubt, haltung = 0, "Horchen" -- bis dahin steht er still und fängt niemanden, und so sieht er dabei aus
+local zaehBis = 0 -- gleich nach dem Aufwachen haut ihn nichts wieder um, sonst stünde er ewig da
+local tore, wegwechsel = {}, 0 -- Fallgitter, die ihn aufhalten (Flucht.luau)
 -- Als Funktion, damit Tests eigene Spieler einsetzen können
 function M.spieler()
 	return players:GetPlayers()
@@ -33,7 +36,32 @@ function M.anpassen(anzahl)
 end
 -- Ein Kreischen wie am Haupttor: Bis dahin steht er still und fängt niemanden
 function M.betaeube(bis)
-	betaeubt = bis
+	betaeubt, haltung = bis, "Horchen"
+end
+-- Er hält jemanden fest
+function M.halte(bis)
+	betaeubt, haltung = bis, "Fang"
+end
+-- Etwas hat ihn getroffen. sicher: wirkt immer, auch wenn er gerade erst aufgewacht ist.
+-- Liefert false, wenn es ihm nichts ausmacht
+function M.benommen(dauer, sicher)
+	local jetzt = os.clock()
+	if not sicher and jetzt < zaehBis then
+		return false
+	end
+	betaeubt, haltung = math.max(haltung == "Benommen" and betaeubt or 0, jetzt + dauer), "Benommen"
+	zaehBis = betaeubt + cfg.Flucht.Zaeh
+	if M.beiBenommen then
+		M.beiBenommen()
+	end
+	return true
+end
+function M.tore(liste)
+	tore = liste
+end
+-- Ein Gitter ist gefallen oder wieder oben: neu überlegen, wo es langgeht
+function M.neuerWeg()
+	wegwechsel += 1
 end
 local function clear(model, origin, pos, char)
 	local filter = RaycastParams.new()
@@ -46,7 +74,9 @@ end
 -- Darf er geradeaus laufen? Nur wenn auch in Kniehöhe nichts im Weg steht und überall Boden ist.
 -- Sonst nimmt er die Wegsuche, damit er nicht an niedrigen Möbeln hängen bleibt.
 local function geradeaus(model, origin, ziel, char)
-	if ((ziel - origin) * Vector3.new(1, 0, 1)).Magnitude < 4 then
+	if Regeln.halt(tore, origin, ziel) then
+		return false
+	elseif ((ziel - origin) * Vector3.new(1, 0, 1)).Magnitude < 4 then
 		return true
 	end
 	local filter = RaycastParams.new()
@@ -141,7 +171,14 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 		local horcht = nil -- wer gerade im Spind vor ihm die Luft anhalten muss
 		local fern, naechsterSprung = nil, os.clock() + werte.Rohrpause
 		laut = nil
-		lauscht, sprungfrei, betaeubt = 0, 0, 0
+		lauscht, sprungfrei, betaeubt, zaehBis = 0, 0, 0, 0
+		local wechsel = wegwechsel
+		-- Alle Schritte gehen hier durch: Vor einem Gitter bleibt er stehen, statt hindurchzulaufen
+		local function geh(ziel)
+			local halt = Regeln.halt(tore, root.Position, ziel)
+			model:SetAttribute("Haengt", halt ~= nil)
+			hum:MoveTo(halt or ziel)
+		end
 		local heard = {}
 		local erstarrt = 0 -- bis dahin steht er nach dem Entdecken still
 		local entdeckt, darf = {}, {} -- wen er wann gesehen hat und ab wann er ihn fangen darf
@@ -149,7 +186,13 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 		while model.Parent and active() do
 			local now = os.clock()
 			if now < betaeubt then
-				model:SetAttribute("Zustand", "Horchen")
+				-- Wer gerade im Spind die Luft anhält, darf wieder atmen
+				if horcht then
+					luft.ende(horcht)
+				end
+				horcht, warten, pruefen = nil, nil, nil
+				model:SetAttribute("Zustand", haltung)
+				model:SetAttribute("Haengt", false)
 				hum:MoveTo(root.Position)
 				task.wait(0.12)
 				continue
@@ -158,6 +201,10 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 			local speed = werte.Tempo[stage]
 			local alarm = stage == "Flucht" or stage == "Tor"
 			local guarding = stage == "Schluessel" or stage == "Kuehlen"
+			if wechsel ~= wegwechsel then
+				wechsel = wegwechsel
+				repath = 0
+			end
 			if prior ~= stage then
 				patrolUntil = 0
 				repath = 0
@@ -268,7 +315,7 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 				untilTime = now + werte.Gedaechtnis
 				seen[nearest] = now
 				goal = last
-				if dist < cfg.Greifen and now >= darf[nearest] then
+				if dist < cfg.Greifen and now >= darf[nearest] and not Regeln.getrennt(tore, origin, last) then
 					entdeckt[nearest] = nil
 					catch(nearest, now - (heard[nearest] or -math.huge) < 9 and "Laut" or "Sicht")
 					if not active() then
@@ -393,7 +440,7 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 				and math.abs(goal.Y - origin.Y) < 2.5
 				and geradeaus(model, origin, goal, nearest.Character)
 			then
-				hum:MoveTo(goal)
+				geh(goal)
 				repath = 0
 			else
 				if now >= repath or not previous or (goal - previous).Magnitude > 4 then
@@ -420,7 +467,7 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 				while route[index] and ((route[index].Position - origin) * Vector3.new(1, 0, 1)).Magnitude < 2 do
 					index += 1
 				end
-				hum:MoveTo(route[index] and route[index].Position or goal)
+				geh(route[index] and route[index].Position or goal)
 			end
 			task.wait(0.12)
 		end

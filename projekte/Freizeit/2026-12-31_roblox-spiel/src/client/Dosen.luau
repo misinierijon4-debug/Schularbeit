@@ -13,6 +13,7 @@ function M.neu(k)
 			and me:GetAttribute("Dose")
 			and not me:GetAttribute("Versteckt")
 			and not me:GetAttribute("Statue")
+			and not me:GetAttribute("Griff")
 		then
 			k.remote:FireServer("Werfen", kamera.CFrame.LookVector)
 		end

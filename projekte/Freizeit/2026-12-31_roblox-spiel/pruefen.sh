@@ -23,6 +23,7 @@ lune run tests/regisseur
 lune run tests/luft
 lune run tests/lauf
 lune run tests/verfolgung
+lune run tests/flucht
 lune run tests/dosen
 lune run tests/batterie
 lune run tests/bildschirm

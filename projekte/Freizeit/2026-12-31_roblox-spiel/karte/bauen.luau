@@ -362,6 +362,8 @@ local anbau = {
 require("./anbau")(anbau)
 -- Rolltor, Tresor und Kurbeln für mehrere Spieler
 require("./duo")(anbau)
+-- Fallgitter und Dampfventile gegen Alan
+require("./flucht")(anbau)
 
 -- Freie Sichtachsen für kurze Erscheinungen, keine echten Gegner.
 for _, spot in

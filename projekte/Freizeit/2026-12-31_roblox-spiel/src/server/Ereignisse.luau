@@ -220,6 +220,8 @@ function M.schluss()
 	end
 	regie = nil
 end
+-- Dann hat Alan schon mit jemandem zu tun
+local BESCHAEFTIGT = { "Jagd", "Starren", "Fang", "Benommen" }
 function M.schritt(_, beast, phase)
 	if not regie then
 		return
@@ -234,7 +236,7 @@ function M.schritt(_, beast, phase)
 	local leute = lebende()
 	local ziel = #leute > 0 and leute[math.random(#leute)].Character.PrimaryPart.Position or nil
 	local lage = {
-		jagd = zustand == "Jagd" or zustand == "Starren" or phase == "Flucht" or phase == "Tor" or #leute == 0,
+		jagd = table.find(BESCHAEFTIGT, zustand) ~= nil or phase == "Flucht" or phase == "Tor" or #leute == 0,
 		-- Kam er gerade aus den Rohren, ist das schon Schreck genug
 		frei = not gefahr and zustand == "Streife" and jetzt - (beast:GetAttribute("Sprung") or -100) > 8,
 		moeglich = function(name)

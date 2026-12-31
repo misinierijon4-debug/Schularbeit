@@ -393,7 +393,7 @@ return function(b)
 		end
 	end
 	for i, text in { "REZEPT 12\nzu weich", "REZEPT 13\nEr hat sich bewegt." } do
-		local x = -146 + i * 16
+		local x = i == 1 and -132.5 or -108 -- links und rechts neben der Tür zur Packhalle
 		part("Tafelrahmen", x, 5.6, -90.85, 11.4, 5.4, 0.2, HOLZ, "Wood", true)
 		local p = part("Kreidetafel", x, 5.6, -91, 10.8, 4.8, 0.14, rgb(28, 38, 33), "Slate", true)
 		b.sign(p, text, "Front")
