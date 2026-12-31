@@ -23,7 +23,7 @@ und wie eine echte alte Fabrik aussehen, nicht wie leere Kisten.
 Regeln:
 - Die Monsterfigur baut ein anderer Agent. Ändere nichts in modelle/. Nimm bis dahin den
   Platzhalter, wie in map-plan.md unter „Schnittstelle zur Monsterfigur“ beschrieben.
-- Kein Blut. Wer gefangen wird, wird zur Schokoladenstatue und kann befreit werden.
+- Blut nur sparsam als Spuren, keine Körperteile und keine Verletzungen an Spielern. Wer gefangen wird, wird zur Schokoladenstatue und kann befreit werden.
 - Keine echten Fotos und keine Nachnamen ins Projekt.
 - Benutze keine Asset-IDs für Töne oder Bilder, die du nicht geprüft hast. Fehlende Töne
   listest du mir auf.

@@ -62,7 +62,10 @@ Kapuze, viel zu lange Arme, leuchtende Augen, breites Grinsen. Ein erfundenes Ge
 wenige Sekunden. Schleichen ist lautlos. Am Start gibt es eine Schonzeit.
 
 **Gefangen:** Der Bildschirm läuft mit Schokolade zu und man wird zur Statue. Ein Mitspieler
-kann einen befreien, indem er 4 Sekunden daneben stehen bleibt. Allein hat man 3 Leben. Kein Blut.
+kann einen befreien, indem er 4 Sekunden daneben stehen bleibt. Allein hat man 3 Leben.
+
+**Blut:** sparsam als Spuren (Handabdrücke, Schleifspuren, an Zähnen und Krallen des Monsters). Keine
+abgetrennten Körperteile, keine Verletzungen an Spielern. „Weniger Grusel“ blendet es aus.
 
 ## Grusel und Jumpscares
 
