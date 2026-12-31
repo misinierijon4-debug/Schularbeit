@@ -146,6 +146,31 @@ do
 	s.kurble(2, 1)
 	assert(s.bisOffen() < cfg.Zeit[2] * 0.7, name .. ": Der Anfang war umsonst")
 end
+-- Einziger freier Spieler, auch während eines begonnenen Hubs. Wer im
+-- Spind steckt, zählt dagegen weiterhin zum freien Team.
+for n, pause in { 4.5, 5.5, 6.5, 7 } do
+	local t = neueWelt(n)
+	assert(t.beginne() and t.betaeubt == pause)
+	t.betaeubt = 0
+	t.beginne()
+	assert(t.betaeubt == 0)
+	t.kurble(1)
+	for i = 2, n do
+		t.leute[i]:SetAttribute("Versteckt", true)
+	end
+	t.welt.laufe(1)
+	local anteil = t.karte:GetAttribute("TorStand")
+	assert(math.abs(anteil - 1 / cfg.Zeit[n]) < 0.07)
+	for i = 2, n do
+		t.leute[i]:SetAttribute("Versteckt", false)
+		t.leute[i]:SetAttribute("Statue", true)
+	end
+	assert(math.abs(t.bisOffen() - (1 - anteil) * 3.2) < 0.3)
+	t.beginne()
+	t.kurble(1)
+	t.welt.laufe(4)
+	assert(t.offen == 1 and t.betaeubt == 0)
+end
 -- Neue Runde: alles auf Anfang
 local s = neueWelt(1)
 s.beginne()

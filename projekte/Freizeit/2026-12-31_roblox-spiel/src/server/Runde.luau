@@ -2,6 +2,8 @@ local players = game:GetService("Players")
 local tags = game:GetService("CollectionService")
 local shared = game:GetService("ReplicatedStorage")
 local cfg = require(shared.Shared.Config)
+local rettung = require(script.Parent.Rettung)
+local fundorte = require(script.Parent.Fundorte)
 local hide = require(script.Parent.Versteck)
 local monster = require(script.Parent.Monster)
 local zusatz = require(script.Parent.Zusatz)
@@ -71,20 +73,27 @@ end
 local solo = false
 local imTresor -- diese Zutat gibt es nur im Tresor
 local kammerfund -- die Sicherung hinter dem Rolltor
+local letzterEingang, weckenAb
 local energy, statues, rescue, spawnAt = {}, {}, {}, {}
 local seit, alleSeit = {}, nil -- seit wann ist jemand eine Statue, und seit wann sind es alle
 -- So viele Sicherungen braucht diese Runde. Hängt von der Zahl der Spieler ab
 local function ziel()
 	return state.config.Ziel
 end
--- Liegt nur noch die Sicherung hinter dem Rolltor?
-local function nurKammer()
-	for _, rest in tagged("Fund") do
-		if rest.Name == "Sicherung" and rest ~= kammerfund then
-			return false
+-- Beim Fortschritt die noch offenen Funde erfassen. Kein Suchlauf pro Bild.
+local function suchraum(gesucht)
+	local raum
+	for _, fund in tagged("Fund") do
+		local name = fund:GetAttribute("Raum")
+		if gesucht and fund.Name ~= gesucht then
+			continue
+		elseif name == "Eingang" then
+			return name
+		elseif fund ~= kammerfund then
+			raum = raum or name
 		end
 	end
-	return kammerfund ~= nil and kammerfund.Parent ~= nil
+	return raum or (kammerfund and kammerfund.Parent and "Treppenhaus" or nil)
 end
 local function running()
 	return flow.aktiv(state)
@@ -92,23 +101,32 @@ end
 local function publish()
 	local p = state.phase
 	local taskText = cfg.Ziele[p] or cfg.Start
-	if p == "Strom" then
-		taskText = (state.anzahl == ziel() and cfg.Auftrag or cfg.Suche .. "  " .. state.anzahl .. "/" .. ziel())
-			.. " • Eingesetzt "
-			.. state.eingesetzt
-		if state.anzahl < ziel() and nurKammer() then
-			taskText = cfg.Suche .. "  " .. state.anzahl .. "/" .. ziel() .. " • " .. cfg.Kammer
-		end
+	local raum
+	local zutaten = 0
+	if p == "Ankommen" or p == "Strom" then
+		raum = suchraum("Sicherung")
+		taskText = state.anzahl == ziel() and "Zum Kasten im Stromraum"
+			or raum == "Eingang" and "Gelbe Sicherung am Empfang"
+			or "Gelbe Sicherungen suchen"
 	elseif p == "Rezept" then
-		local missing = {}
+		local naechste
 		for _, name in cfg.Zutaten do
-			if not state.vorrat[name] then
-				table.insert(missing, name .. " (" .. (name == imTresor and cfg.Tresorort or cfg.Orte[name]) .. ")")
+			if state.vorrat[name] then
+				zutaten += 1
+			elseif name ~= imTresor then
+				naechste = naechste or name
 			end
 		end
-		taskText = #missing > 0 and table.concat(missing, " • ")
-			or "Zum Kessel 13 • Treppe hoch und Zutaten einfüllen"
-		kettle:SetAttribute("Bereit", #missing == 0)
+		if imTresor and not state.vorrat[imTresor] then
+			taskText = "Bilder im Labor → Tresor im Büro"
+			raum = suchraum(imTresor) or suchraum(naechste)
+		elseif naechste then
+			raum = suchraum(naechste)
+			taskText = naechste .. " (" .. cfg.Orte[naechste] .. ")"
+		else
+			taskText = "Oben in Kessel 13 füllen"
+		end
+		kettle:SetAttribute("Bereit", zutaten == #cfg.Zutaten)
 	elseif p == "Flucht" and map:GetAttribute("TorStand") then
 		taskText = cfg.Kurbeltext
 	elseif p == "Sieg" then
@@ -116,6 +134,12 @@ local function publish()
 	elseif p == "Verloren" then
 		taskText = cfg.Verloren
 	end
+	map:SetAttribute("TresorZiel", p == "Rezept" and imTresor ~= nil and not state.vorrat[imTresor])
+	map:SetAttribute("Suchraum", raum)
+	map:SetAttribute("Kammerfund", kammerfund ~= nil and kammerfund.Parent ~= nil)
+	map:SetAttribute("Ziel", ziel())
+	map:SetAttribute("Gefunden", state.anzahl)
+	map:SetAttribute("Zutaten", zutaten)
 	map:SetAttribute("Sicherungen", state.eingesetzt)
 	map:SetAttribute("Einsetzbar", state.anzahl > state.eingesetzt)
 	for _, l in tagged("Alarm") do
@@ -189,7 +213,7 @@ local function restore(p)
 	statues[p], rescue[p], seit[p] = nil, nil, nil
 	p:SetAttribute("FreiUm", nil)
 	p:SetAttribute("Statue", false)
-	p:SetAttribute("Rettung", 0)
+	rettung.ende(p)
 	p:SetAttribute("Schutz", workspace:GetServerTimeNow() + cfg.Freischutz)
 end
 local function place(p)
@@ -237,7 +261,7 @@ local function finish(outcome)
 	end
 	publish()
 end
-local function legeZutat(name, lage)
+local function legeZutat(name, lage, raum)
 	if state.vorrat[name] then
 		return
 	end
@@ -248,6 +272,7 @@ local function legeZutat(name, lage)
 	item.Anchored = true
 	item.CanCollide = false
 	item.Color = Color3.fromRGB(table.unpack(cfg.Farben[name]))
+	item:SetAttribute("Raum", raum)
 	item:AddTag("Fund")
 	local label = Instance.new("SurfaceGui")
 	label.Face = Enum.NormalId.Back
@@ -298,7 +323,10 @@ local function power()
 	for _, b in tagged("Band") do
 		b.AssemblyLinearVelocity = Vector3.new(6, 0, 0)
 	end
-	local fach = tresor.fuelle(cfg.Zutaten, legeZutat)
+	local fach = tresor.fuelle(cfg.Zutaten, function(name, lage)
+		legeZutat(name, lage, "Büro")
+		publish()
+	end)
 	imTresor = not solo and fach or nil
 	for _, name in cfg.Zutaten do
 		if name == imTresor then
@@ -310,7 +338,8 @@ local function power()
 				table.insert(locations, v)
 			end
 		end
-		legeZutat(name, locations[math.random(#locations)].CFrame)
+		local platz = locations[math.random(#locations)]
+		legeZutat(name, platz.CFrame, fundorte.raum(map, platz))
 	end
 end
 -- Verloren ist erst, wenn alle Statuen sind und niemand mehr ein Leben übrig hat
@@ -394,6 +423,8 @@ local function weniger()
 		map:SetAttribute("Solo", true)
 		local p = liste[1]
 		if statues[p] then
+			rettung.ende(p)
+			rescue[p] = nil
 			p:SetAttribute("Leben", math.max(2, p:GetAttribute("Leben"))) -- niemand kann mehr helfen
 		end
 	end
@@ -441,6 +472,7 @@ function catch(p, cause, sofort)
 	end
 	p:SetAttribute("Grund", cause or "Sicht")
 	p:SetAttribute("TippBis", workspace:GetServerTimeNow() + cfg.Gefahren.Tippdauer)
+	rettung.neu(p)
 	p:SetAttribute("Statue", true)
 	seit[p] = seit[p] or os.clock()
 	-- Alan geht erst einmal weg, damit Freunde helfen können
@@ -470,11 +502,14 @@ local function spawnMonster(start)
 	)
 end
 local function wake()
-	if beast or state.phase ~= "Ankommen" then
+	-- Nach dem ersten Fund ist die Suche schon aktiv. Während der Welle
+	-- bleibt die alte Modellreferenz gesetzt, die Rückkehr gehört der Regie.
+	if beast or not running() then
 		return
 	end
-	flow.aktion(state, "Wecken")
-	publish()
+	if flow.aktion(state, "Wecken") then
+		publish()
+	end
 	spawnMonster()
 	-- Er streift zuerst weit weg vom Eingang
 	monster.geh(tagged("SpielerStart")[1].Position, cfg.Anlauf)
@@ -495,6 +530,8 @@ end
 local function begin()
 	table.clear(held)
 	round += 1
+	weckenAb = os.clock() + cfg.Ruhe
+	map:SetAttribute("ErsterFund", nil)
 	regie.begin()
 	map:SetAttribute("Runde", round)
 	map:SetAttribute("Strom", false)
@@ -502,7 +539,7 @@ local function begin()
 	local anzahl = #players:GetPlayers()
 	-- Eigene Kopie der Regeln: Das Ziel kann sich in der Runde ändern
 	local regeln = table.clone(cfg)
-	regeln.Ziel = math.min(gruppe.fuer(cfg, anzahl).Ziel, #spots)
+	regeln.Ziel = math.min(gruppe.fuer(cfg, anzahl).Ziel, #spots + (kammer and 1 or 0))
 	state = flow.neu(regeln)
 	monster.anpassen(anzahl)
 	openGate(false)
@@ -534,15 +571,10 @@ local function begin()
 	for _, v in tagged("Fund") do
 		v:Destroy()
 	end
-	local points = {}
-	for _ = 1, ziel() do
-		table.insert(points, table.remove(spots, math.random(#spots)))
-	end
-	-- Eine liegt hinter dem schweren Rolltor. Allein ist sie nur eine zusätzliche Wahl
+	local points
+	points, letzterEingang = fundorte.sicherungen(map, spots, kammer, ziel(), solo, letzterEingang)
 	kammerfund = nil
-	if kammer then
-		points[solo and ziel() + 1 or ziel()] = kammer
-	end
+	local id = round
 	for _, point in points do
 		local fuse = Instance.new("Part")
 		fuse.Name = "Sicherung"
@@ -552,25 +584,35 @@ local function begin()
 		fuse.Color = Color3.fromRGB(255, 187, 62)
 		fuse.Anchored = true
 		fuse.CanCollide = false
+		fuse:SetAttribute("Raum", fundorte.raum(map, point))
 		fuse:AddTag("Fund")
 		fuse.Parent = map
 		kammerfund = point == kammer and fuse or kammerfund
 		prompt(fuse, "Sicherung", "Mitnehmen", function(_, use)
+			if round ~= id or not fuse.Parent or not flow.aktion(state, "Finden") then
+				return
+			end
+			local ort = fuse.Position
 			use.Enabled = false
 			fuse:Destroy()
-			wake()
-			flow.aktion(state, "Finden")
+			if state.anzahl == 1 then
+				map:SetAttribute("ErsterFund", workspace:GetServerTimeNow())
+			end
+			if state.anzahl >= cfg.Weckfund or os.clock() >= weckenAb then
+				wake()
+			end
 			if state.anzahl == ziel() then
 				raeumeSicherungen()
 			end
-			monster.laerm(fuse.Position)
+			if beast and beast.Parent then
+				monster.laerm(ort)
+			end
 			publish()
 		end)
 	end
 	zusatz.runde()
 	publish()
-	local id = round
-	task.delay(cfg.Ruhe, function()
+	task.delay(math.max(0, weckenAb - os.clock()), function()
 		if id == round then
 			wake()
 		end
@@ -625,16 +667,9 @@ local function tickPlayer(p, dt)
 				break
 			end
 		end
-		if rescue[p] ~= helper then
-			rescue[p] = helper
-			p:SetAttribute("Rettung", 0)
-		end
-		if helper then
-			local t = p:GetAttribute("Rettung") + dt
-			p:SetAttribute("Rettung", t)
-			if t >= cfg.Rettung then
-				restore(p)
-			end
+		rescue[p] = helper
+		if rettung.schritt(p, dt, helper ~= nil) then
+			restore(p)
 		end
 	end
 	local flucht = state.phase == "Flucht" or state.phase == "Tor"
@@ -678,15 +713,6 @@ function M.start()
 			use.Enabled = false
 			v.Transparency = 1
 			v.Schimmer.Enabled = false
-			if state.phase == "Ankommen" then
-				local id = round
-				task.delay(cfg.Weckzeit, function()
-					if id == round then
-						wake()
-					end
-				end)
-				map:SetAttribute("Aufgabe", `Sucht {ziel()} Sicherungen • Bleibt zusammen`)
-			end
 		end)
 	end
 	for _, v in tagged("Versteck") do
@@ -700,6 +726,7 @@ function M.start()
 		if not flow.aktion(state, "Einsetzen") then
 			return
 		end
+		wake()
 		local socket = box.Parent["Sockel" .. state.eingesetzt]
 		socket.Color = Color3.fromRGB(227, 171, 80)
 		socket.Material = Enum.Material.Neon
@@ -754,7 +781,12 @@ function M.start()
 		end
 	end)
 	input.OnServerEvent:Connect(function(p, command, value)
-		if zusatz.befehl(p, command, value) then
+		if command == "Klopfen" then
+			if running() and not solo and statues[p] then
+				rettung.klopfen(p, value)
+			end
+			return
+		elseif zusatz.befehl(p, command, value) then
 			return
 		elseif command == "Licht" then
 			regie.ziel(p, value)

@@ -1,5 +1,6 @@
 -- Alles, was auf dem Bildschirm steht: Aufgabe, Leben, Kraft, Hinweise und Knöpfe.
 -- Zeigt nur, was man gerade braucht. Aussehen und Maße stehen hier, die Spielregeln nicht.
+local binding = game:GetService("ContextActionService")
 local TweenService = game:GetService("TweenService")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local t = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Sprache")).t
@@ -256,14 +257,31 @@ function M.neu(gui, touch, druecke, maxLeben)
 	local tat, ding = zeile("Tat", 15, Enum.Font.GothamBold, 1), zeile("Ding", 11, Enum.Font.GothamMedium, 18)
 	ding.TextTransparency = 0.3
 
-	local aktiv, finger
+	local aktiv, finger, fang, gesendet
 	local function loslassen()
 		if finger and aktiv then
 			aktiv:InputHoldEnd()
 		end
 		finger = nil
 	end
+	-- Dieselbe Fläche gehört während des Fangs der Statue, auch am Tresor.
+	local function klopfen()
+		if fang and fang ~= gesendet then
+			gesendet = fang
+			benutzen.Visible = false
+			druecke("Klopfen", fang)
+		end
+	end
 	benutzen.InputBegan:Connect(function(eingabe)
+		if fang then
+			if
+				eingabe.UserInputType == Enum.UserInputType.Touch
+				or eingabe.UserInputType == Enum.UserInputType.MouseButton1
+			then
+				klopfen()
+			end
+			return
+		end
 		if
 			aktiv
 			and not finger
@@ -280,7 +298,7 @@ function M.neu(gui, touch, druecke, maxLeben)
 	end)
 	M_.verbindungen = {
 		ProximityPromptService.PromptShown:Connect(function(prompt)
-			if prompt.Style ~= Enum.ProximityPromptStyle.Custom then
+			if fang or prompt.Style ~= Enum.ProximityPromptStyle.Custom then
 				return
 			end
 			loslassen()
@@ -302,6 +320,26 @@ function M.neu(gui, touch, druecke, maxLeben)
 	-- d: aufgabe, alarm, solo, leben, team, kraft, hinweis, versteckt, gefangen, tempo, hatLampe, lampeAn, lauscht
 	function M_.zeige(d)
 		local jetzt = os.clock()
+		local id = d.klopfen or nil
+		if fang ~= id then
+			loslassen()
+			aktiv, fang = nil, id
+			benutzen.Parent = fang and d.fangGui or gui
+			benutzen.Visible = fang ~= nil and fang ~= gesendet
+			if fang then
+				tat.Text = t("Klopfen")
+				ding.Text = t("Klopf von innen!")
+				binding:BindAction("Klopfen", function(_, state)
+					if state == Enum.UserInputState.Begin then
+						klopfen()
+					end
+					return Enum.ContextActionResult.Sink
+				end, false, Enum.KeyCode.E)
+			else
+				binding:UnbindAction("Klopfen")
+			end
+		end
+		aufgabe.Visible = not d.ausblenden
 		if d.aufgabe ~= letzteAufgabe then
 			-- Nur bei einer wirklich neuen Aufgabe aufleuchten, nicht bei jeder Sekunde im Countdown
 			local alt, neuer = string.gsub(letzteAufgabe or "", "%d", ""), string.gsub(d.aufgabe, "%d", "")
@@ -318,7 +356,7 @@ function M.neu(gui, touch, druecke, maxLeben)
 			sichtbarBis = nil
 			sanft(aufgabe, 1.2, { GroupTransparency = 0.4 })
 		end
-		kopf.Text = d.alarm and t("ALARM") or t("AUFGABE")
+		kopf.Text = d.kopf or (d.alarm and t("ALARM") or t("AUFGABE"))
 		kopf.TextColor3 = d.alarm and ROT or BERNSTEIN
 		aufgabe.BackgroundColor3 = d.alarm and Color3.fromRGB(70, 12, 6) or Color3.fromRGB(12, 7, 5)
 

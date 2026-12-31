@@ -120,7 +120,7 @@ function M.neu(map, c, ready)
 			finale.tick(now, beast)
 			return
 		end
-		if phase == "Ankommen" then
+		if phase == "Ankommen" or (not beast and not wave) then
 			return
 		end
 		geisterzeit = geisterzeit or now + c.ErsteGeistzeit

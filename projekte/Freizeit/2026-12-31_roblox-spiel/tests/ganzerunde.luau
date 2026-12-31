@@ -77,7 +77,7 @@ local function benutze(tag, name)
 	end
 	return false
 end
--- Lampe holen, das weckt Alan
+-- Lampe holen. Ohne Fund weckt erst die Frist Alan.
 wurzel.CFrame = r.CFrame.new(5, 3, 14)
 assert(benutze("Taschenlampe") and p:GetAttribute("Lampe") and p:GetAttribute("Batterie") == 100)
 steuerung.feuere(p, "LampeAn", true)

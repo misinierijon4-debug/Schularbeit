@@ -34,6 +34,24 @@ for _, name in cfg.Zutaten do
 	pruefe(`{name} ({(cfg.Orte :: any)[name]})`, "Zutat")
 	pruefe(`{name} ({cfg.Tresorort})`, "Zutat")
 end
+local welt = require("./attrappe").neu()
+for _, text in welt.lade("src/client/Aufgaben").raeume do
+	pruefe(text, "Raumtipp")
+end
+for _, text in
+	{
+		"Gelbe Sicherung am Empfang",
+		"Gelbe Sicherungen suchen",
+		"Zum Kasten im Stromraum",
+		"Bilder im Labor → Tresor im Büro",
+		"Oben in Kessel 13 füllen",
+		"Sicherungen 1/4",
+		"Eingesetzt 3/6",
+		"Zutaten 1/3",
+	}
+do
+	pruefe(text, "Kurzaufgabe")
+end
 -- Texte im Code: prompt(..., "Ding", "Tat"), Sprache.t("...") und feste Aufgaben
 local runde = fs.readFile("src/server/Runde.luau")
 for ding, tat in string.gmatch(runde, 'prompt%([^,\n]+, "([^"]+)", "([^"]+)"') do
