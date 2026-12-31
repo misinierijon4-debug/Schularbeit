@@ -5,7 +5,8 @@ local M = {}
 
 M.ORT = { 0, 0, 3000 }
 M.GRENZE = 75 -- spätestens nach so vielen Sekunden beginnt die Runde
-M.NACHZUEGLER = 12 -- so lange darf man noch in den laufenden Vorspann einsteigen
+M.NACHZUEGLER = 16 -- so lange darf man noch in den laufenden Vorspann einsteigen
+M.SPRACHWAHL = 60 -- so lange wartet der Server, bis der Erste eine Sprache gewählt hat
 M.AUGENHOEHE = 1.5 -- Augen über der Mitte der Spielfigur
 M.FERNE = 34 -- so weit weg steht Alan höchstens, wenn am Ende des Flurs seine Augen angehen
 
@@ -265,54 +266,45 @@ M.Filme.lang = {
 		{ von = 53, bis = 57, fern = true, zustand = "Starren", null = 53 },
 	},
 	texte = {
-		{ von = 0.2, bis = 2.7, titel = true, de = "Werk 13", fr = "Vor vielen Jahren  /  Il y a longtemps" },
-		{ von = 5, bis = 9, de = "Morgen sollte Eröffnung sein.", fr = "Demain, c’était l’ouverture." },
+		{ von = 0.2, bis = 2.7, titel = true, text = "Werk 13", unter = "Vor vielen Jahren" },
+		{ von = 5, bis = 9, text = "Morgen sollte Eröffnung sein." },
 		{
 			von = 10,
 			bis = 14.2,
-			de = "Choco-Alan war das Maskottchen. Ganz aus Schokolade.",
-			fr = "Choco-Alan était la mascotte. Tout en chocolat.",
+			text = "Choco-Alan war das Maskottchen. Ganz aus Schokolade.",
 		},
 		{
 			von = 15,
 			bis = 19.4,
-			de = "Rezept 13: Schokolade, die niemals schmilzt.",
-			fr = "Recette 13 : un chocolat qui ne fond jamais.",
+			text = "Rezept 13: Schokolade, die niemals schmilzt.",
 		},
-		{ von = 21.2, bis = 24.6, de = "Dann lief Kessel 13 über.", fr = "Puis la cuve 13 a débordé." },
-		{ von = 31.6, bis = 34.9, de = "Und Alan machte die Augen auf.", fr = "Et Alan a ouvert les yeux." },
+		{ von = 21.2, bis = 24.6, text = "Dann lief Kessel 13 über." },
+		{ von = 31.6, bis = 34.9, text = "Und Alan machte die Augen auf." },
 		{
 			von = 37.6,
 			bis = 41.2,
-			de = "Er will nie wieder allein sein. Wen er fängt, der bleibt.",
-			fr = "Il ne veut plus être seul. Qui il attrape reste ici.",
+			text = "Er will nie wieder allein sein. Wen er fängt, der bleibt.",
 		},
-		{ von = 41.6, bis = 43.2, titel = true, de = "Heute Nacht", fr = "Cette nuit" },
-		{
-			von = 43.8,
-			bis = 47,
-			de = "", -- steht groß auf dem Zettel
-			fr = "Cherche veilleur de nuit. Une nuit. Bien payé. Pas de questions sur la cuve 13.",
-		},
-		{ von = 49.4, bis = 51.2, de = "Der Sockel ist leer.", fr = "Le socle est vide." },
-		{ von = 54.6, bis = 56.9, de = "Er weiß, dass du da bist.", fr = "Il sait que tu es là." },
+		{ von = 41.6, bis = 43.2, titel = true, text = "Heute Nacht" },
+		{ von = 49.4, bis = 51.2, text = "Der Sockel ist leer." },
+		{ von = 54.6, bis = 56.9, text = "Er weiß, dass du da bist." },
 	},
 	-- Ersatz, solange die Tonspur toene/FilmToene.ogg noch nicht hochgeladen ist: Geräusche aus ToeneZeiten
 	toene = {
-		{ 0, "Fabriknacht", bis = 30, laut = 0.3 },
-		{ 14.5, "Tropfen", bis = 20 },
-		{ 21, "Alarm", bis = 29 },
-		{ 24, "Statue" },
-		{ 32.9, "Herzschlag" },
-		{ 34, "Herzschlag" },
-		{ 34.7, "Schreck", laut = 0.8 }, -- der Schlag darin kommt nach 0,9 Sekunden, also genau bei 35,6
-		{ 38, "Schritt1" },
-		{ 39, "Schritt2" },
-		{ 40, "Schritt3" },
-		{ 39.2, "Kichern2" },
-		{ 41.5, "Fabriknacht", bis = 57, laut = 0.5 },
-		{ 50.95, "Presse" }, -- Aufprall nach 0,9 bis 1,1 Sekunden: das Tor
-		{ 54.8, "Kichern3", laut = 0.5 },
+		{ von = 0, name = "Fabriknacht", bis = 30, laut = 0.3 },
+		{ von = 14.5, name = "Tropfen", bis = 20 },
+		{ von = 21, name = "Alarm", bis = 29 },
+		{ von = 24, name = "Statue" },
+		{ von = 32.9, name = "Herzschlag" },
+		{ von = 34, name = "Herzschlag" },
+		{ von = 34.7, name = "Schreck", laut = 0.8 }, -- der Schlag darin kommt nach 0,9 Sekunden, also genau bei 35,6
+		{ von = 38, name = "Schritt1" },
+		{ von = 39, name = "Schritt2" },
+		{ von = 40, name = "Schritt3" },
+		{ von = 39.2, name = "Kichern2" },
+		{ von = 41.5, name = "Fabriknacht", bis = 57, laut = 0.5 },
+		{ von = 50.95, name = "Presse" }, -- Aufprall nach 0,9 bis 1,1 Sekunden: das Tor
+		{ von = 54.8, name = "Kichern3", laut = 0.5 },
 	},
 }
 
@@ -341,8 +333,12 @@ M.Filme.kurz = {
 		taschenlampe = { { 0, 0.25 }, { 1.3, 0.25 }, { 1.3, 0 } },
 	},
 	alan = { { von = 1.5, bis = 4.6, ort = { 2.2, 0, 26 }, dreh = 36, zustand = "Starren" } },
-	texte = { { von = 1.7, bis = 4.2, de = "Noch eine Nacht.", fr = "Encore une nuit." } },
-	toene = { { 0, "Fabriknacht", bis = 4.6, laut = 0.4 }, { 0.25, "Presse" }, { 2.6, "Kichern2", laut = 0.5 } },
+	texte = { { von = 1.7, bis = 4.2, text = "Noch eine Nacht." } },
+	toene = {
+		{ von = 0, name = "Fabriknacht", bis = 4.6, laut = 0.4 },
+		{ von = 0.25, name = "Presse" },
+		{ von = 2.6, name = "Kichern2", laut = 0.5 },
+	},
 }
 
 M.Filme.schluss = {
@@ -393,34 +389,27 @@ M.Filme.schluss = {
 	},
 	alan = {},
 	texte = {
-		{ von = 0.6, bis = 3, de = "Du bist draußen.", fr = "Tu es dehors." },
-		{ von = 3.6, bis = 6, de = "Der Sockel ist leer.", fr = "Le socle est vide." },
+		{ von = 0.6, bis = 3, text = "Du bist draußen." },
+		{ von = 3.6, bis = 6, text = "Der Sockel ist leer." },
 		{
 			von = 6.3,
 			bis = 9,
-			de = "Das Tor war für ihn zu. Du hast es geöffnet.",
-			fr = "La porte était fermée pour lui. Tu l’as ouverte.",
+			text = "Das Tor war für ihn zu. Du hast es geöffnet.",
 		},
 	},
 	toene = {
-		{ 0, "Fabriknacht", bis = 9, laut = 0.4 },
-		{ 0, "Alarm", bis = 6, laut = 0.12 },
-		{ 6.6, "Kichern1", laut = 0.9 },
+		{ von = 0, name = "Fabriknacht", bis = 9, laut = 0.4 },
+		{ von = 0, name = "Alarm", bis = 6, laut = 0.12 },
+		{ von = 6.6, name = "Kichern1", laut = 0.9 },
 	},
 }
 
--- Kurze Sätze im Spiel, die erklären, warum man die Aufgabe macht (Schlüssel = Phase der Karte)
+-- Alle Texte auf Deutsch, Französisch steht in Sprache.luau. Kurze Sätze im Spiel, die erklären, warum man die Aufgabe macht (Schlüssel = Phase der Karte)
 M.Saetze = {
-	Strom = { de = "Ohne Strom bleibt das Tor zu.", fr = "Sans courant, la porte reste fermée." },
-	Rezept = {
-		de = "Der Schlüssel steckt in einer Form. Nur Rezept 13 löst sie.",
-		fr = "La clé est dans un moule. Seule la recette 13 l’ouvre.",
-	},
-	Schluessel = {
-		de = "Der Direktor hat den Schlüssel vor Alan versteckt.",
-		fr = "Le directeur a caché la clé pour qu’Alan ne la trouve pas.",
-	},
-	Flucht = { de = "Er weiß, dass du gehen willst.", fr = "Il sait que tu veux partir." },
+	Strom = "Ohne Strom bleibt das Tor zu.",
+	Rezept = "Der Schlüssel steckt in einer Form. Nur Rezept 13 löst sie.",
+	Schluessel = "Der Direktor hat den Schlüssel vor Alan versteckt.",
+	Flucht = "Er weiß, dass du gehen willst.",
 }
 
 ------------------------------------------------------------------ Rechnen

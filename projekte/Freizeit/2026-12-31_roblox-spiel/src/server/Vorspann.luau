@@ -2,10 +2,11 @@
 -- (src/client/Film), sie melden nur „FilmFertig“. Oben die Regeln (ohne Studio testbar), unten die Verbindung zum Spiel.
 local M = {}
 
-function M.neu(grenze, nachzuegler)
+function M.neu(grenze, nachzuegler, sprachwahl)
 	return {
 		grenze = grenze,
 		nachzuegler = nachzuegler,
+		sprachwahl = sprachwahl,
 		gesehen = setmetatable({}, { __mode = "k" }), -- wer in dieser Sitzung schon einen Vorspann hatte
 		offen = {}, -- wer gerade noch schaut
 		beginn = -math.huge,
@@ -30,7 +31,12 @@ function M.beginne(s, jetzt, spieler)
 	return s.art
 end
 
--- Jemand kommt während des Films dazu. Ergebnis: Film oder "aus"
+-- Solange noch niemand eine Sprache gewählt hat, beginnt nichts. Aber nicht ewig.
+function M.wartet(s, seit, jetzt, spieler, gewaehlt)
+	return #spieler > 0 and #gewaehlt == 0 and jetzt - seit < s.sprachwahl
+end
+
+-- Jemand kommt während des Films dazu oder wählt erst jetzt seine Sprache. Ergebnis: Film oder "aus"
 function M.dazu(s, jetzt, p)
 	if s.art == "lang" and jetzt - s.beginn <= s.nachzuegler then
 		s.offen[p] = true
@@ -50,11 +56,22 @@ end
 
 ------------------------------------------------------------------ Verbindung zum Spiel
 local stand
+local laeuft = false
 local function halte(p, fest)
 	local c = p.Character
 	if c and c.PrimaryPart then
 		c.PrimaryPart.Anchored = fest
 	end
+end
+
+local function gewaehlt(liste)
+	local aus = {}
+	for _, p in liste do
+		if p:GetAttribute("Sprache") then
+			table.insert(aus, p)
+		end
+	end
+	return aus
 end
 
 -- Zeigt allen den Vorspann und kehrt zurück, sobald die Runde beginnen darf. Kehrt immer zurück.
@@ -63,10 +80,16 @@ function M.zeigen(remote, vorbereiten)
 	local players = game:GetService("Players")
 	if not stand then
 		local drehbuch = require(game:GetService("ReplicatedStorage").Shared.Drehbuch)
-		stand = M.neu(drehbuch.GRENZE, drehbuch.NACHZUEGLER)
+		stand = M.neu(drehbuch.GRENZE, drehbuch.NACHZUEGLER, drehbuch.SPRACHWAHL)
 		remote.OnServerEvent:Connect(function(p, befehl)
 			if befehl == "FilmFertig" then
 				M.fertig(stand, p)
+			end
+		end)
+		-- Wer mitten in einer Runde kommt, ist sofort im Spiel
+		players.PlayerAdded:Connect(function(p)
+			if not laeuft then
+				p:SetAttribute("Film", "aus")
 			end
 		end)
 		-- Schönere 3D-Teile für die Kulisse, sobald es die Ausstattung aus dem Karten-Zweig gibt
@@ -78,9 +101,14 @@ function M.zeigen(remote, vorbereiten)
 			end)
 		end
 	end
+	laeuft = true
 	local dabei = {}
 	local ok, fehler = pcall(function()
-		local spieler = players:GetPlayers()
+		local seit = os.clock()
+		while M.wartet(stand, seit, os.clock(), players:GetPlayers(), gewaehlt(players:GetPlayers())) do
+			task.wait(0.1)
+		end
+		local spieler = gewaehlt(players:GetPlayers())
 		local art = M.beginne(stand, os.clock(), spieler)
 		for _, p in spieler do
 			dabei[p] = true
@@ -89,10 +117,13 @@ function M.zeigen(remote, vorbereiten)
 		end
 		while not M.vorbei(stand, os.clock()) do
 			for _, p in players:GetPlayers() do
-				if dabei[p] == nil then
+				if dabei[p] == nil and p:GetAttribute("Sprache") then
 					local film = M.dazu(stand, os.clock(), p)
 					dabei[p] = film ~= "aus"
 					p:SetAttribute("Film", film)
+					if dabei[p] then
+						vorbereiten(p)
+					end
 				end
 				if dabei[p] then
 					halte(p, true) -- auch nach einem Neustart der Figur
@@ -109,6 +140,7 @@ function M.zeigen(remote, vorbereiten)
 	if not ok then
 		warn("Vorspann übersprungen: " .. tostring(fehler))
 	end
+	laeuft = false
 	for _, p in players:GetPlayers() do
 		if dabei[p] then
 			halte(p, false)

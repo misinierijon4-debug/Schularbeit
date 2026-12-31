@@ -16,6 +16,7 @@ local shared = ReplicatedStorage:WaitForChild("Shared")
 local Drehbuch = require(shared:WaitForChild("Drehbuch"))
 local Posen = require(shared:WaitForChild("MonsterPosen"))
 local Toene = require(shared:WaitForChild("Toene"))
+local Sprache = require(shared:WaitForChild("Sprache"))
 local Zeiten = require(shared:WaitForChild("ToeneZeiten")) :: { [string]: any }
 local FilmZeiten = require(shared:WaitForChild("FilmZeiten"))
 local Buehne = require(script:WaitForChild("Buehne"))
@@ -71,12 +72,10 @@ local function leinwand(gui, breit, ueberspringen)
 		neu("UITextSizeConstraint", "Schrift", l, { MaxTextSize = gross, MinTextSize = 8 })
 		return l
 	end
-	local titel, titelFr =
+	local titel, unter =
 		zeile("Titel", 0.44, 0.15, 54, Enum.Font.Oswald, CREME),
-		zeile("TitelFr", 0.56, 0.06, 20, Enum.Font.GothamMedium, SAND)
-	local de, fr =
-		zeile("Text", 0.8, 0.075, 26, Enum.Font.GothamBold, CREME),
-		zeile("TextFr", 0.867, 0.05, 15, Enum.Font.GothamMedium, SAND)
+		zeile("Untertitel", 0.56, 0.06, 20, Enum.Font.GothamMedium, SAND)
+	local satz = zeile("Text", 0.82, 0.085, 28, Enum.Font.GothamBold, CREME)
 
 	-- Groß genug für den Daumen, unten rechts. Modal gibt am PC die Maus frei.
 	local knopf = neu("TextButton", "Ueberspringen", gui, {
@@ -87,7 +86,7 @@ local function leinwand(gui, breit, ueberspringen)
 		BackgroundTransparency = 0.35,
 		AutoButtonColor = false,
 		Modal = true,
-		Text = "Überspringen  »",
+		Text = Sprache.t("Überspringen  »"),
 		TextSize = 16,
 		Font = Enum.Font.GothamBold,
 		TextColor3 = CREME,
@@ -107,12 +106,12 @@ local function leinwand(gui, breit, ueberspringen)
 		local gross = text and text.titel
 		for l, inhalt in
 			{
-				[titel] = gross and text.de or "",
-				[titelFr] = gross and text.fr or "",
-				[de] = text and not gross and text.de or "",
-				[fr] = text and not gross and text.fr or "",
+				[titel] = gross and text.text or "",
+				[unter] = gross and text.unter or "",
+				[satz] = text and not gross and text.text or "",
 			}
 		do
+			inhalt = Sprache.t(inhalt)
 			if l.Text ~= inhalt then
 				l.Text = inhalt
 			end
@@ -257,12 +256,12 @@ local function tonspur(art, ordner)
 	end
 	if Toene.Nummer ~= 0 then
 		for _, e in film.toene do
-			local zeit = Zeiten[e[2]]
-			local laut = (Toene.Laut :: any)[(string.gsub(e[2], "%d", ""))] or 0.6
+			local zeit = Zeiten[e.name]
+			local laut = (Toene.Laut :: any)[(string.gsub(e.name, "%d", ""))] or 0.6
 			table.insert(stuecke, {
-				von = e[1],
+				von = e.von,
 				bis = e.bis,
-				ton = neu("Sound", e[2], ordner, {
+				ton = neu("Sound", e.name, ordner, {
 					SoundId = "rbxassetid://" .. Toene.Nummer,
 					PlaybackRegionsEnabled = true,
 					PlaybackRegion = NumberRange.new(zeit.von, zeit.bis),
@@ -291,6 +290,7 @@ local function tonspur(art, ordner)
 end
 
 ------------------------------------------------------------------ Alles, was der Film verstellt, und der Weg zurück
+local lautstaerke = {}
 local function merken(guis)
 	local zurueck = {}
 	local function setze(o, werte)
@@ -322,7 +322,8 @@ local function merken(guis)
 	for _, name in { "ChocoAlan", "Nachtschicht" } do
 		local g = SoundService:FindFirstChild(name)
 		if g and g:IsA("SoundGroup") then
-			local alt = g.Volume
+			lautstaerke[g] = lautstaerke[g] or g.Volume -- einmal merken, sonst bliebe es nach zwei Filmen stumm
+			local alt = lautstaerke[g]
 			g.Volume = 0
 			table.insert(zurueck, function()
 				TweenService:Create(g, TweenInfo.new(1.5), { Volume = alt }):Play()
@@ -442,6 +443,11 @@ function M.neu(map, me, remote, guis)
 		end
 		local kulisse = ReplicatedStorage:WaitForChild("Kulisse", 10):Clone()
 		table.insert(l.muell, kulisse)
+		for _, o in kulisse:GetDescendants() do
+			if o:IsA("TextLabel") then
+				o.Text = Sprache.t(o.Text)
+			end
+		end
 		local buehne = Buehne.neu(kulisse, URSPRUNG)
 		kulisse.Parent = ordner
 		if figur then
@@ -626,7 +632,7 @@ function M.neu(map, me, remote, guis)
 			local seit = os.clock()
 			while lauf == l and not l.frei() and art ~= "schluss" do
 				if os.clock() - seit > 0.8 then
-					l.bild.text({ de = "Gleich geht es los …", fr = "On attend les autres …" }, 1)
+					l.bild.text({ text = Sprache.t("Gleich geht es los …") }, 1)
 				end
 				task.wait(0.05)
 			end
@@ -647,7 +653,7 @@ function M.neu(map, me, remote, guis)
 		Position = UDim2.new(0.5, 0, 0, 62),
 		Size = UDim2.new(0.6, 0, 0, 40),
 		BackgroundTransparency = 1,
-		RichText = true,
+
 		TextWrapped = true,
 		TextYAlignment = Enum.TextYAlignment.Top,
 		TextSize = 15,
@@ -665,7 +671,7 @@ function M.neu(map, me, remote, guis)
 			satz.TextTransparency, satz.TextStrokeTransparency = 1, 1
 			return
 		end
-		satz.Text = s.de .. '\n<font size="12" color="#c4b092">' .. s.fr .. "</font>"
+		satz.Text = Sprache.t(s)
 		TweenService:Create(satz, TweenInfo.new(0.6), { TextTransparency = 0, TextStrokeTransparency = 0.6 }):Play()
 		task.delay(6.5, function()
 			if nr == satzNr then
@@ -696,17 +702,18 @@ function M.neu(map, me, remote, guis)
 	end
 	me:GetAttributeChangedSignal("Film"):Connect(pruefe)
 
-	-- Beim Betreten: schwarz, bis der Server sagt, ob es einen Film gibt. Höchstens 8 Sekunden.
-	if me:GetAttribute("Film") == nil then
-		zudecken()
-		task.delay(8, function()
-			if not lauf then
-				aufdecken(0.5)
-			end
-		end)
-	else
-		pruefe()
-	end
+	-- Nach der Sprachwahl: schwarz, bis der Server sagt, ob es einen Film gibt. Höchstens 8 Sekunden.
+	guis[1].ChildRemoved:Connect(function(o)
+		if o.Name == "SpracheFenster" and me:GetAttribute("Film") == nil then
+			zudecken()
+			task.delay(8, function()
+				if not lauf then
+					aufdecken(0.5)
+				end
+			end)
+		end
+	end)
+	pruefe()
 	return api
 end
 

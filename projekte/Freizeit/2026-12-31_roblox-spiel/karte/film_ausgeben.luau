@@ -159,7 +159,7 @@ for _, t in zeiten do
 		grund = z.kamera.ich and { 0.018, 0.015, 0.016 } or z.grund,
 		dunst = z.dunst,
 		alan = alan,
-		text = z.text and { z.text.de, z.text.fr, z.text.titel == true, z.textSicht } or nil,
+		text = z.text and { z.text.text, z.text.unter or "", z.text.titel == true, z.textSicht } or nil,
 	})
 end
 fs.writeFile(ziel, serde.encode("json", { teile = teile, bilder = bilder }))

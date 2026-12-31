@@ -26,10 +26,10 @@ draußen. Du hast das Tor geöffnet, aber nicht nur für dich.
 |---|---|---|
 | Strom an | Ohne Strom laufen Kessel und Presse nicht | „Ohne Strom bleibt das Tor zu.“ |
 | Rezept 13 | Nur damit löst sich die Form mit dem Schlüssel | „Der Schlüssel steckt in einer Form. Nur Rezept 13 löst sie.“ |
-| Schlüssel | Der Direktor hat ihn vor Alan versteckt | „Der Direktor hat ihn hier versteckt. Vor Alan.“ |
+| Schlüssel | Der Direktor hat ihn vor Alan versteckt | „Der Direktor hat den Schlüssel vor Alan versteckt.“ |
 | Flucht | Alan merkt, dass du gehen willst | „Er weiß, dass du gehen willst.“ |
 
-Die Sätze erscheinen beim Wechsel der Aufgabe kurz unter der Aufgabe, mit Französisch in kleiner Zeile.
+Die Sätze erscheinen beim Wechsel der Aufgabe etwa sechs Sekunden unter der Aufgabe, in der gewählten Sprache.
 
 ## Der Vorspann (57 Sekunden)
 
@@ -39,19 +39,20 @@ Das Tor kündigt sich dagegen mit rasselnden Ketten an.
 
 | Nr. | Sekunden | Bild | Kamera | Ton | Text (Deutsch) |
 |---|---|---|---|---|---|
-| 1 | 0–4 | Schwarz | steht | Regen, dann von fern eine Spieluhr | Werk 13. Vor vielen Jahren. |
-| 2 | 4–9,5 | Halle in warmem Licht, Bänder laufen, Banner „Morgen Eröffnung“ | fährt langsam durch die Halle nach vorn | Spieluhr, Maschinen | Alles war bereit für den großen Tag. |
-| 3 | 9,5–14,5 | Alan lacht auf seinem Sockel und winkt | von unten, zieht einen kleinen Bogen | Spieluhr | Choco-Alan war das Maskottchen. |
+| 1 | 0–2,2 | Schwarz mit Titel | steht | Regen, Donner, jemand zieht eine Spieluhr auf | Werk 13. Vor vielen Jahren. |
+| 2 | 2,2–9,5 | Werk 13 im Regen, das Tor steht offen, dahinter warmes Licht, laufende Bänder und das Banner „Morgen Eröffnung!“ | fährt in einem Zug von draußen durch das Tor in die Halle | Regen bleibt draußen, Spieluhr und Maschinen kommen näher | Morgen sollte Eröffnung sein. |
+| 3 | 9,5–14,5 | Alan lacht auf seinem Sockel | von unten, zieht einen kleinen Bogen | Spieluhr | Choco-Alan war das Maskottchen. Ganz aus Schokolade. |
 | 4 | 14,5–20 | Kessel 13 brodelt, der Zeiger zittert | steigt am Kessel hoch | Blubbern, Spieluhr leiert | Rezept 13: Schokolade, die niemals schmilzt. |
-| 5 | 20–25 | Schokolade quillt über den Rand, rotes Alarmlicht | weicht zurück, wackelt | Alarm, Schwall, Stampfen | Dann lief Kessel 13 über. |
-| 6 | 25–30 | Schokolade kriecht über den Boden zum Sockel und daran hinauf. Eine Lampe nach der anderen geht aus | dicht am Boden, gleitet vor der Schokolade her | zähes Fließen, Schalter knallen | kein Text |
-| 7 | 30–37 | Alans Gesicht im Dunkeln. 33,0: Augen glimmen rot. **35,6: Der Kopf ruckt zur Kamera** | ganz langsam näher | fast still, ein Tropfen, Herzschlag, **Schlag** | Er machte die Augen auf. |
-| 8 | 37–41,5 | Statuen im Gegenlicht, dahinter geht Alan vorbei | gleitet seitlich an den Statuen entlang | schwere Schritte, Kichern | Er will nie wieder allein sein. |
-| 9 | 41,5–47 | Schwarz „Heute Nacht“, dann die Stellenanzeige im Regen, Lichtkegel der Taschenlampe | aus der Hand, atmet | Regen, Donner fern | Heute Nacht. |
-| 10 | 47–53 | Durch das Tor in die dunkle Halle, der Lichtkegel findet den leeren Sockel. 51,2: Ketten rasseln, 52: Tor kracht zu | geht, sieht zum Sockel, dreht sich zum Tor um | Schritte, Ketten, Aufprall mit Nachhall | Der Sockel ist leer. |
-| 11 | 53–57 | Echte Eingangshalle. Hinten gehen zwei Augen an und verlöschen | steht auf und wird zur Ich-Perspektive | tiefes Brummen, leises Kichern | Bleib nicht stehen. |
+| 5 | 20–25 | Schokolade quillt über den Rand, rotes Alarmlicht | weicht zurück, wackelt | Alarm, Schwall, die Spieluhr bleibt stehen | Dann lief Kessel 13 über. |
+| 6 | 25–30 | Schokolade kriecht über den Boden zum Sockel und daran hinauf. Eine Lampe nach der anderen geht aus | dicht am Boden, gleitet vor der Schokolade her | zähes Fließen, bei jeder Lampe knallt ein Schalter | kein Text |
+| 7 | 30–37 | Alans Gesicht im Dunkeln. 33,0: Augen glimmen rot. **35,6: Der Kopf ruckt zur Kamera** | ganz langsam näher | fast still, Tropfen, drei Herzschläge, **Schlag** | Und Alan machte die Augen auf. |
+| 8 | 37–41,5 | Statuen im Gegenlicht, dahinter geht Alan vorbei | gleitet seitlich an den Statuen entlang | schwere Schritte zu seinen Füßen, Kichern | Er will nie wieder allein sein. Wen er fängt, der bleibt. |
+| 9 | 41,5–47 | Schwarz „Heute Nacht“, dann die Stellenanzeige im Regen, Lichtkegel der Taschenlampe | aus der Hand, atmet | Regen, Donner fern, Klick der Taschenlampe | steht auf dem Zettel |
+| 10 | 47–53 | Durch das Tor in die dunkle Halle, der Lichtkegel findet den leeren Sockel. 51,2: Ketten rasseln, 52: Tor kracht zu | geht, sieht zum Sockel, dreht sich zum Tor um | eigene Schritte, Ketten, Aufprall mit Nachhall | Der Sockel ist leer. |
+| 11 | 53–57 | Die echte Eingangshalle. Hinten gehen zwei Augen an und verlöschen | steht auf und wird zur Ich-Perspektive | tiefes Brummen, leises Kichern | Er weiß, dass du da bist. |
 
-Französische Zeilen und genaue Zeiten stehen in `src/shared/Drehbuch.luau`.
+Genaue Zeiten stehen in `src/shared/Drehbuch.luau`, alle Texte auf Französisch in `src/shared/Sprache.luau`.
+Gezeigt wird immer nur die gewählte Sprache, auch auf Zettel, Banner und Schildern.
 
 **Kurze Fassung (4,6 Sekunden, ab der zweiten Runde):** Halle von innen, das Tor fällt zu, zwei Augen im Dunkeln,
 Text „Noch eine Nacht.“
@@ -62,12 +63,16 @@ Text „Noch eine Nacht.“
 |---|---|---|---|
 | 0–3,2 | Draußen im Regen, du läufst vom Tor weg | Regen, Atem | Du bist draußen. |
 | 3,2–6 | Blick zurück durch das offene Tor: Der Sockel ist leer | Regen, die Spieluhr von damals | Der Sockel ist leer. |
-| 6–9 | Der Blick sinkt: Fußspuren aus Schokolade führen vom Sockel an dir vorbei nach draußen | Kichern, ganz nah, dann Schwarz | Das Tor war für ihn zu. Nicht für dich. |
+| 6–9 | Der Blick sinkt: Fußspuren aus Schokolade führen vom Sockel an dir vorbei nach draußen | Kichern, ganz nah, dann Schwarz | Das Tor war für ihn zu. Du hast es geöffnet. |
 
 ## Regeln beim Abspielen
 
+- Zuerst wählt jeder seine Sprache, dann beginnt der Film. Der Server wartet höchstens 60 Sekunden auf die erste Wahl.
 - **Überspringen:** großer Knopf unten rechts, am PC auch Leertaste.
 - Die lange Fassung läuft, wenn noch niemand in der Gruppe den Film gesehen hat. Danach kommt die kurze.
 - Der Server hält alle fest, bis jeder fertig ist oder übersprungen hat, höchstens 75 Sekunden. Vorher gibt es kein
   Monster und keine Schonzeit.
-- Wer in den ersten 12 Sekunden dazukommt, sieht den Film mit. Wer später kommt, landet gleich in der Fabrik.
+- Wer in den ersten 16 Sekunden dazukommt, sieht den Film mit. Wer später kommt, landet gleich in der Fabrik und sieht
+  in der nächsten Runde die kurze Fassung.
+- Kamera, Licht, Ton und Steuerung kommen nach jedem Ausgang zurück, auch bei einem Fehler oder wenn der Server
+  schweigt. Das prüfen `tests/film.luau` und `tests/filmkamera.luau`.
