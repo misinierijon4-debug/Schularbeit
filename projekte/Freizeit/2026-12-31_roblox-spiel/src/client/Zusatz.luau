@@ -10,6 +10,7 @@ local TEILE = {
 	"Halten",
 	"Flucht",
 	"Herz",
+	"Warnring",
 	"Tresor",
 	"Kurbeln",
 	"Zettel",
