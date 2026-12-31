@@ -4,6 +4,7 @@ Start: python choco_alan.py <Ausgabeordner>
 Vorne ist -Y, oben ist +Z, 1 Einheit = 1 Stud. Das Gesicht ist frei erfunden.
 """
 import math
+import os
 import sys
 
 import bpy
@@ -13,6 +14,7 @@ from scipy.ndimage import map_coordinates
 from scipy.spatial import cKDTree
 from skimage.measure import marching_cubes
 
+SPIEL = os.environ.get("ALAN_SPIEL") == "1"  # Haare mit weniger Dreiecken für Roblox
 rng = np.random.default_rng(13)
 GITTER = rng.random((32, 32, 32)).astype(np.float32)
 
@@ -351,7 +353,10 @@ hv, hf, hc = [], [], []
 
 def straehne(bahn, radius, farbe, seiten=6):
     """Röhre entlang einer Bahn (n x 3), radius je Punkt."""
-    bahn = np.asarray(bahn, float)
+    bahn, radius = np.asarray(bahn, float), np.asarray(radius, float)
+    if SPIEL and len(bahn) > 3 and radius.max() < 0.02:
+        w = np.unique(np.linspace(0, len(bahn) - 1, 30 if len(bahn) > 50 else 6).round().astype(int))
+        bahn, radius, seiten = bahn[w], radius[w] * 1.15, 3
     tan = np.gradient(bahn, axis=0); tan /= np.linalg.norm(tan, axis=1, keepdims=True) + 1e-9
     n = np.cross(tan[0], (0.3, 0.9, 0.2)); n /= np.linalg.norm(n)
     start = sum(len(k) for k in hv)
