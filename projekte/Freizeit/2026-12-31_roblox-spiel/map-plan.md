@@ -44,7 +44,9 @@ Jeder Raum hat damit mindestens zwei Ausgänge. Einrichtung darf keinen Weg vers
 
 - Alte Fabrik: Backstein, rostiges Metall, gesprungene Fliesen, dunkle Holztüren.
 - Farben: Dunkelbraun, schmutziges Beige, Rostrot. Warmes Licht nur an wichtigen Stellen.
-- Schokolade läuft aus Rohren und Wänden, dazu Pfützen und kleine Handabdrücke. Kein Blut.
+- Schokolade läuft aus Rohren und Wänden, dazu Pfützen und kleine Handabdrücke.
+- Sparsam Blutspuren (Schleifspuren, Handabdrücke), je Raum höchstens eine auffällige Stelle. Tag
+  `Blut` setzen, damit „Weniger Grusel“ sie ausblenden kann.
 - `Lighting`: Nacht, fast kein Umgebungslicht, `Atmosphere` mit Dunst. Vor dem Strom leuchten nur
   Notausgangsschilder, danach flackern einzelne Lampen.
 - Höchstens etwa 5000 Teile, damit es auf dem Handy läuft. Alles Feste ist `Anchored`.
