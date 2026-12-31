@@ -18,3 +18,5 @@ lune run tests/regie
 lune run tests/luft
 lune run tests/dosen
 lune run tests/batterie
+lune run tests/bildschirm
+lune run tests/ganzerunde

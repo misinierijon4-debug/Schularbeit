@@ -27,6 +27,18 @@ Alle Räume sind jetzt im realistischen Stil der Kesselhalle. In `bestandsaufnah
 4. Schau im Kühlraum die Statuen länger an und warte vor den Spinden: Köpfe und Türen sollen sich sauber bewegen.
 5. Teste auf dem Handy, ob es flüssig läuft, vor allem im Lager.
 
+## Neu in Paket 1 testen
+
+1. **Regisseur:** Etwa alle 30 bis 40 Sekunden passiert etwas. Erst ein Vorbote (Schläge in den Rohren, Schritte, rüttelnde Spinde, sterbende Lampen), dann eine Gefahr:
+   - „Er lauscht. Beweg dich nicht!“: stehen bleiben oder schleichen, bis der Ton zurückkommt.
+   - „Er kommt. Versteck dich!“: ab in den Spind oder weit weg schleichen.
+   - „Das Rohr platzt gleich. Weg hier!“: weggehen, der Knall lockt Alan an.
+2. **Luft anhalten:** Steht Alan vor deinem Spind, drück sofort den großen Knopf und halt ihn, bis Alan weitergeht (am PC die Leertaste).
+3. **Dose:** Aufheben, dorthin schauen, wo Alan hin soll, „Werfen“ antippen (am PC G).
+4. **Batterie:** Hält 3 Minuten Licht. Aus und im Spind spart sie Strom. Die Anzeige kommt erst, wenn sie schwach wird.
+
+Ist es zu schwer, zu leicht, zu oft oder zu selten? Alle Zahlen stehen in `src/shared/Level/Fabrik.luau` unter `Regie`, `Luft`, `Dosen` und `Batterie`.
+
 ## Probiert diese Runde aus
 
 1. Geh vom Haupttor geradeaus zum Empfang links. Halte E für eine Lampe. F schaltet sie um. Auf dem Touchscreen kannst du die Hinweise antippen.
@@ -52,6 +64,8 @@ Alle Räume sind jetzt im realistischen Stil der Kesselhalle. In `bestandsaufnah
 - Die Kesselhalle steht in `karte/kesselhalle.luau`. Die weichen Schmutzflecken nutzen eine Textur, die Roblox mitbringt (`rbxasset://textures/particles/explosion01_smoke_main.dds`).
 - Kontrollbilder: `lune run karte/ausgeben teile.json`, danach `karte/ansicht.py` (Python mit `bpy`). Sie sind eine Näherung an das Aussehen im Spiel.
 - Karte und provisorische Figur entstehen in `karte/bauen.luau`. Für das fertige Modell später nur den Pfad unter ServerStorage → Monster → ChocoAlan in `default.project.json` austauschen.
+- Zusatzregeln sind eigene Dateien. `src/server/Zusatz.luau` und `src/client/Zusatz.luau` verbinden sie mit der Runde und dem Bildschirm. Fundorte setzt `karte/fundplaetze.luau`, neue Räume nutzen dieselben Tags `DosenPlatz` und `BatteriePlatz`.
+- `tests/attrappe.luau` baut eine kleine Roblox-Welt nach. Damit laufen Server- und Bildschirm-Code im Test, zum Beispiel 25 Spielminuten in `tests/ganzerunde.luau`. Physik, echte Wände, Aussehen und Klang prüft sie nicht.
 - In `src/shared/Level/Fabrik.luau` stehen Tempo, Zeiten und Aufgaben. Der Server verwaltet Funde, Spinde, Monster und Rettungen. Die Anzeige und das Licht liegen in `src/client/`. Die Monsterbewegungen und der Fang kommen aus `src/client/Monster/` und `src/shared/MonsterPosen.luau`. Der Platzhalter nutzt dieselben sechs Gelenknamen wie das vorgesehene Modell.
 - 14 Spinde, davon sechs in der Umkleide. Das Monster startet in der Kesselhalle. Im Lager und im Formenraum ist je eine Spur mit dem Tag `Blut` markiert.
 

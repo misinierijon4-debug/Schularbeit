@@ -12,7 +12,7 @@ Rückmeldung des Nutzers: Alan läuft nur herum, das Spiel ist etwas langweilig 
 - **Gehör:** Sicherungen und Kessel machen Lärm, dann kommt er nachsehen.
 - **Dunkelheit:** Lampen sterben in seiner Nähe, der Boden bebt bei seinen Schritten.
 
-## Paket 1: Spannung in jeder Minute
+## Paket 1: Spannung in jeder Minute (gebaut, wartet auf den Test am Handy)
 
 1. **Regisseur** (`server/Regie.luau`): wechselt zwischen Ruhe, Aufbau und Höhepunkt. Er entscheidet, welches Ereignis
    wann kommt. Nie zwei gleichzeitig, nie dasselbe zweimal hintereinander, keins mitten in einer Jagd.

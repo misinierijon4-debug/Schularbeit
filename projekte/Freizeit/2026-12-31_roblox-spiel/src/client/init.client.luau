@@ -292,7 +292,8 @@ game:GetService("RunService").RenderStepped:Connect(function(dt)
 		beben = math.max(beben, zusatz.beben())
 		mensch.CameraOffset = Vector3.new(math.noise(zeit * 14, 1) * beben, math.noise(zeit * 14, 9) * beben, 0) * 2
 	end
-	beam.Brightness = mood.step(zeit, dt, camera, c, monster, powered) * zusatz.schritt(dt, camera, on)
+	local hell = mood.step(zeit, dt, camera, c, monster, powered) * zusatz.schritt(dt, camera, on)
+	beam.Brightness = math.max(0.15, hell) -- nie ganz blind
 	for v, cf in drops do
 		v.CFrame = cf - Vector3.new(0, 6.7 * (zeit % 1) ^ 2, 0)
 	end

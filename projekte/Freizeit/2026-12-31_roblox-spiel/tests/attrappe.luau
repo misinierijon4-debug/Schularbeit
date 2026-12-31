@@ -5,11 +5,13 @@ local luau = require("@lune/luau")
 local r = require("@lune/roblox")
 local M = {}
 function M.neu()
-	local welt = { zeit = 0, blockiert = nil, gesendet = {} }
+	local welt = { zeit = 0, blockiert = nil, gesendet = {}, befehle = {}, toene = {} }
 	local warteliste = {}
 	local function starte(faden, ...)
 		local ok, fehler = coroutine.resume(faden, ...)
-		assert(ok, tostring(fehler) .. "\n" .. debug.traceback(faden))
+		if not ok then
+			error(tostring(fehler) .. "\n" .. debug.traceback(faden), 0)
+		end
 	end
 	local task = {}
 	function task.wait(dauer)
@@ -66,9 +68,35 @@ function M.neu()
 				return kind
 			end
 		end
+		-- Nie gesetzt: der Startwert, den Roblox vorgibt
+		local echt = rawget(o, "echt")
+		if echt and name ~= "PrimaryPart" then
+			local ok, wert = pcall(function()
+				return echt[name]
+			end)
+			return ok and wert or nil
+		end
 		return nil
 	end
+	-- Von Skripten erzeugte Objekte prüfen ihre Eigenschaften an einem echten Roblox-Objekt:
+	-- Tippfehler und falsche Werte fallen so auf. Diese hier kennt die Prüfung nicht:
+	local UNGEPRUEFT = {
+		Parent = true,
+		CFrame = true,
+		WorldPosition = true,
+		AssemblyLinearVelocity = true,
+		AssemblyAngularVelocity = true,
+		PrimaryPart = true,
+		LocalTransparencyModifier = true,
+	}
 	klasse.__newindex = function(o, name, wert)
+		local echt = rawget(o, "echt")
+		if echt and not UNGEPRUEFT[name] and type(wert) ~= "table" then
+			local ok, fehler = pcall(function()
+				echt[name] = wert
+			end)
+			assert(ok, `{o.ClassName}.{name} = {wert}: {fehler}`)
+		end
 		if name == "Parent" then
 			local alt = rawget(o, "eltern")
 			if alt then
@@ -78,23 +106,29 @@ function M.neu()
 			if wert then
 				table.insert(wert.kinder, o)
 			end
-		elseif name == "Position" then
+		elseif name == "Position" and typeof(wert) == "Vector3" then
 			o.werte.CFrame = r.CFrame.new(wert)
 		else
 			o.werte[name] = wert
 		end
 	end
 	function welt.neu(art, werte, tags)
-		local o =
-			setmetatable({ werte = { ClassName = art, Name = art }, attribute = {}, tags = {}, kinder = {} }, klasse)
+		local o = setmetatable(
+			{ werte = { ClassName = art, Name = art }, attribute = {}, tags = {}, kinder = {}, signale = {} },
+			klasse
+		)
 		for k, v in werte or {} do
 			o[k] = v
 		end
 		for _, tag in tags or {} do
 			o.tags[tag] = true
 		end
+		if art == "Part" and o.werte.Transparency == nil then
+			o.werte.Transparency, o.werte.Anchored = 0, false
+		end
 		if art == "RemoteEvent" then
 			o.OnServerEvent = signal()
+			o.OnClientEvent = signal()
 		elseif art == "ProximityPrompt" then
 			o.Triggered = signal()
 			o.Enabled = true
@@ -102,11 +136,27 @@ function M.neu()
 		alle[o] = true
 		return o
 	end
+	local function erzeuge(art)
+		local o = welt.neu(art)
+		rawset(o, "echt", r.Instance.new(art))
+		if art == "Part" then
+			o.CFrame = r.CFrame.identity or r.CFrame.new()
+		end
+		if art == "TextButton" then
+			o.werte.InputBegan = signal()
+			o.werte.Activated = { Once = function() end }
+		end
+		return o
+	end
 	function METHODEN.GetAttribute(o, name)
 		return o.attribute[name]
 	end
 	function METHODEN.SetAttribute(o, name, wert)
+		local alt = o.attribute[name]
 		o.attribute[name] = wert
+		if alt ~= wert and o.signale[name] then
+			o.signale[name].feuere()
+		end
 	end
 	function METHODEN.AddTag(o, tag)
 		o.tags[tag] = true
@@ -144,7 +194,46 @@ function M.neu()
 		end
 		return nil
 	end
-	METHODEN.WaitForChild = METHODEN.FindFirstChild
+	function METHODEN.WaitForChild(o, name)
+		return o[name] or error(`{o.Name} hat kein {name}`)
+	end
+	function METHODEN.GetAttributeChangedSignal(o, name)
+		o.signale[name] = o.signale[name] or signal()
+		return o.signale[name]
+	end
+	function METHODEN.GetTags(o)
+		local liste = {}
+		for tag in o.tags do
+			table.insert(liste, tag)
+		end
+		return liste
+	end
+	function METHODEN.GetPivot(o)
+		return (o.PrimaryPart or o).CFrame
+	end
+	function METHODEN.IsDescendantOf(o, ahne)
+		while o do
+			if o == ahne then
+				return true
+			end
+			o = o.Parent
+		end
+		return false
+	end
+	function METHODEN.Emit() end
+	function METHODEN.Play(o)
+		o.werte.IsPlaying = true
+		table.insert(welt.toene, o.SoundId)
+	end
+	function METHODEN.Stop(o)
+		o.werte.IsPlaying = false
+	end
+	function METHODEN.WorldToViewportPoint()
+		return r.Vector3.zero, false
+	end
+	function METHODEN.FireServer(_, name, wert)
+		table.insert(welt.befehle, { zeit = welt.zeit, name = name, wert = wert })
+	end
 	function METHODEN.Destroy(o)
 		for _, kind in table.clone(o.kinder) do
 			kind:Destroy()
@@ -158,7 +247,7 @@ function M.neu()
 	function METHODEN.Clone(o)
 		local neu = welt.neu(o.ClassName, table.clone(o.werte))
 		for _, kind in o.kinder do
-			local k = kind:Clone()
+			local k: any = kind:Clone()
 			k.Parent = neu
 			if o.werte.PrimaryPart == kind then
 				neu.PrimaryPart = k
@@ -202,7 +291,37 @@ function M.neu()
 				return liste
 			end,
 		},
-		Debris = { AddItem = function() end },
+		Debris = {
+			AddItem = function(_, ding, dauer)
+				task.delay(dauer, function()
+					ding:Destroy()
+				end)
+			end,
+		},
+		SoundService = welt.neu("SoundService"),
+		Lighting = welt.neu("Lighting"),
+		TweenService = {
+			Create = function(_, ding, _, ziel)
+				return {
+					Play = function()
+						for name, wert in ziel do
+							ding[name] = wert
+						end
+					end,
+				}
+			end,
+		},
+		UserInputService = { TouchEnabled = true, MouseEnabled = false, InputEnded = signal() },
+		ProximityPromptService = { PromptShown = signal(), PromptHidden = signal() },
+		ContextActionService = {
+			BindAction = function(_, name, f)
+				welt.tasten[name] = f
+			end,
+			UnbindAction = function(_, name)
+				welt.tasten[name] = nil
+			end,
+		},
+		RunService = { RenderStepped = signal() },
 		PathfindingService = {
 			CreatePath = function()
 				local weg = { Status = "ok" }
@@ -216,6 +335,7 @@ function M.neu()
 			end,
 		},
 	}
+	welt.dienste, welt.tasten = dienste, {}
 	local workspace = welt.neu("Workspace")
 	workspace.werte.Raycast = nil
 	METHODEN.Raycast = function(_, von, richtung)
@@ -232,7 +352,11 @@ function M.neu()
 	local function pfad(ort)
 		return setmetatable({}, {
 			__index = function(_, name)
-				if name == "Parent" then
+				if name == "WaitForChild" then
+					return function(_, kind)
+						return pfad(ort .. "/" .. kind)
+					end
+				elseif name == "Parent" then
 					return pfad(string.match(ort, "^(.*)/[^/]+$"))
 				end
 				return pfad(ort .. "/" .. name)
@@ -250,7 +374,7 @@ function M.neu()
 		end
 		if geladen[ort] == nil then
 			local env = table.clone(umgebung)
-			env.script = pfad(ort)
+			env.script = pfad((string.gsub(ort, "/init%.client$", "")))
 			geladen[ort] = luau.load(fs.readFile(ort .. ".luau"), { debugName = ort, environment = env })()
 		end
 		return geladen[ort]
@@ -271,11 +395,18 @@ function M.neu()
 		require = function(ort)
 			return lade(ort())
 		end,
-		Instance = { new = welt.neu },
+		Instance = { new = erzeuge },
 		Vector3 = r.Vector3,
 		Vector2 = r.Vector2,
 		CFrame = r.CFrame,
 		Color3 = r.Color3,
+		UDim = r.UDim,
+		UDim2 = r.UDim2,
+		ColorSequence = r.ColorSequence,
+		NumberSequence = r.NumberSequence,
+		NumberSequenceKeypoint = r.NumberSequenceKeypoint,
+		NumberRange = r.NumberRange,
+		TweenInfo = { new = function() end },
 		PhysicalProperties = r.PhysicalProperties,
 		RaycastParams = {
 			new = function()
