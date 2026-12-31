@@ -123,6 +123,7 @@ local function prompt(part, name, action, fn)
 	use.MaxActivationDistance = 8
 	use.RequiresLineOfSight = false
 	use.HoldDuration = 0.18
+	use.Style = Enum.ProximityPromptStyle.Custom -- gezeichnet von client/Anzeige.luau
 	use.Parent = part
 	use.Triggered:Connect(function(p)
 		if running() and use.Enabled and ready(p) and near(p.Character.PrimaryPart, part, 8.5) then

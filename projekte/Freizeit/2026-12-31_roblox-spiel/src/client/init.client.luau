@@ -10,35 +10,25 @@ local me = players.LocalPlayer
 local screen = Instance.new("ScreenGui")
 screen.Name = "Nachtschicht"
 screen.ResetOnSpawn = false
+screen.IgnoreGuiInset = true
+screen.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets -- neben der Roblox-Leiste, aber nicht unter der Kamerakerbe
 screen.Parent = me:WaitForChild("PlayerGui")
-local function label(y, w, h)
-	local l = Instance.new("TextLabel")
-	l.AnchorPoint = Vector2.new(0.5, 0)
-	l.Position = UDim2.new(0.5, 0, 0, y)
-	l.Size = UDim2.new(w, 0, 0, h)
-	l.BackgroundColor3 = Color3.fromRGB(24, 18, 16)
-	l.BackgroundTransparency = 0.23
-	l.BorderSizePixel = 0
-	l.TextColor3 = Color3.fromRGB(255, 223, 174)
-	l.TextScaled = true
-	l.Font = Enum.Font.GothamMedium
-	l.Text = ""
-	l.Parent = screen
-	local cap = Instance.new("UITextSizeConstraint")
-	cap.MaxTextSize = 18
-	cap.Parent = l
-	return l
-end
-local taskText = label(5, 0.72, 32)
-local stamina = label(38, 0.5, 4)
-stamina.BackgroundColor3 = Color3.fromRGB(230, 170, 73)
-local team = label(46, 0.55, 22)
-local hint = label(72, 0.6, 23)
-local shade = label(0, 1, 1)
+-- Vollflächige Bilder hinter der Anzeige, auch unter Kamerakerbe und Roblox-Leiste
+local flaeche = Instance.new("ScreenGui")
+flaeche.Name = "Bild"
+flaeche.ResetOnSpawn = false
+flaeche.DisplayOrder = -1
+flaeche.IgnoreGuiInset = true
+flaeche.ScreenInsets = Enum.ScreenInsets.None
+flaeche.Parent = me.PlayerGui
+local shade = Instance.new("Frame")
+shade.Name = "Schokolade"
 shade.Size = UDim2.fromScale(1, 1)
 shade.BackgroundColor3 = Color3.fromRGB(70, 32, 16)
-shade.ZIndex = 0
+shade.BackgroundTransparency = 0.28
+shade.BorderSizePixel = 0
 shade.Visible = false
+shade.Parent = flaeche
 local target = Instance.new("Part")
 target.Name = "Lichtkegel"
 target.Size = Vector3.one * 0.1
@@ -66,7 +56,7 @@ schlitze.Size = UDim2.fromScale(1, 1)
 schlitze.BackgroundTransparency = 1
 schlitze.ZIndex = 0
 schlitze.Visible = false
-schlitze.Parent = screen
+schlitze.Parent = flaeche
 for i = 0, 5 do
 	local blech = Instance.new("Frame")
 	blech.BorderSizePixel = 0
@@ -132,16 +122,17 @@ local function action(key, state)
 	end
 	return Enum.ContextActionResult.Sink
 end
-for i, v in { { "Lampe", Enum.KeyCode.F }, { "Rennen", Enum.KeyCode.LeftShift }, { "Schleichen", Enum.KeyCode.C } } do
-	binding:BindAction(v[1], action, true, v[2])
-	binding:SetTitle(v[1], v[1])
-	binding:SetPosition(v[1], UDim2.new(1, -75 - (i - 1) * 75, 1, -160))
+for _, v in { { "Lampe", Enum.KeyCode.F }, { "Rennen", Enum.KeyCode.LeftShift }, { "Schleichen", Enum.KeyCode.C } } do
+	binding:BindAction(v[1], action, false, v[2])
 end
+local touch = input.TouchEnabled and not input.MouseEnabled
+local anzeige = require(script:WaitForChild("Anzeige")).neu(screen, touch, function(name)
+	action(name, Enum.UserInputState.Begin)
+end, cfg.Leben)
 me:GetAttributeChangedSignal("Lampe"):Connect(function()
 	on = true
 end)
 me:GetAttributeChangedSignal("Versteckt"):Connect(function()
-	binding:SetTitle("Lampe", me:GetAttribute("Versteckt") and "Raus" or "Lampe")
 	spindblick(me:GetAttribute("Versteckt") == true)
 end)
 local bars = {}
@@ -165,34 +156,50 @@ local function update()
 		objective ..= "  " .. math.max(0, math.ceil((map:GetAttribute("GussBis") or 0) - workspace:GetServerTimeNow())) .. " s"
 	end
 	local alarm = phase == "Tor" or phase == "Flucht"
-	taskText.BackgroundColor3 = alarm and Color3.fromRGB(123, 32, 16) or Color3.fromRGB(24, 18, 16)
-	taskText.Text = objective
-	stamina.Size = UDim2.new((me:GetAttribute("Kraft") or 100) / 200, 0, 0, 4)
 	shade.Visible = caught == true
-	shade.BackgroundTransparency = 0.28
-	local info = {}
+	local info, gefangene = {}, false
 	for _, p in players:GetPlayers() do
-		if p:GetAttribute("Statue") then
-			table.insert(info, "Statue • " .. math.floor(100 * (p:GetAttribute("Rettung") or 0) / cfg.Rettung) .. "%")
-		else
-			table.insert(info, p:GetAttribute("Versteckt") and "Versteckt" or "Frei")
+		if p ~= me then
+			local zustand, farbe = "frei", "f3e3c8"
+			if p:GetAttribute("Statue") then
+				local fortschritt = math.floor(100 * (p:GetAttribute("Rettung") or 0) / cfg.Rettung)
+				zustand = fortschritt > 0 and "wird befreit " .. fortschritt .. "%" or "braucht Hilfe"
+				farbe = "e8603c"
+				gefangene = true
+			elseif p:GetAttribute("Versteckt") then
+				zustand = "versteckt"
+				farbe = "a89a88"
+			end
+			table.insert(info, `{p.Name}  <font color="#{farbe}">{zustand}</font>`)
 		end
 	end
-	team.Text = map:GetAttribute("Solo") and ("Leben  " .. (me:GetAttribute("Leben") or cfg.Leben))
-		or table.concat(info, "   /   ")
+	local hinweis = ""
 	if not playing then
-		hint.Text = "Neue Runde in Kürze"
-	elseif hidden then
-		hint.Text = input.TouchEnabled and "Im Spind • Raus antippen" or "Im Spind • F zum Verlassen"
-	elseif table.find(info, "Frei") and #info > 1 and string.find(team.Text, "Statue") then
-		hint.Text = "Rettung • " .. cfg.Rettung .. " Sekunden neben der Statue bleiben"
+		hinweis = "Neue Runde in Kürze"
 	elseif caught then
-		hint.Text = "Zu Schokolade geworden"
-	elseif input.TouchEnabled then
-		hint.Text = me:GetAttribute("Tempo") or ""
-	else
-		hint.Text = "F Licht    •    Shift Rennen    •    C Schleichen    •    E Benutzen"
+		hinweis = map:GetAttribute("Solo") and "Zu Schokolade geworden"
+			or "Zu Schokolade geworden. Ein Freund kann dich retten."
+	elseif hidden then
+		hinweis = touch and "Im Spind. Bleib still." or "Im Spind. F zum Verlassen."
+	elseif gefangene then
+		hinweis = "Stell dich " .. cfg.Rettung .. " Sekunden neben die Statue"
+	elseif not touch and phase == "Ankommen" then
+		hinweis = "F Licht    Shift Rennen    C Schleichen    E Benutzen"
 	end
+	anzeige.zeige({
+		aufgabe = objective,
+		alarm = alarm,
+		solo = map:GetAttribute("Solo") == true,
+		leben = me:GetAttribute("Leben") or cfg.Leben,
+		team = table.concat(info, "\n"),
+		kraft = me:GetAttribute("Kraft") or 100,
+		hinweis = hinweis,
+		versteckt = hidden == true,
+		gefangen = caught == true,
+		tempo = me:GetAttribute("Tempo"),
+		hatLampe = me:GetAttribute("Lampe") == true,
+		lampeAn = on,
+	})
 	for _, tag in { "Versteck", "Taschenlampe", "Fund", "Sicherungskasten", "Schluessel", "Kessel", "Ausgang" } do
 		for _, v in tags:GetTagged(tag) do
 			local use = v:FindFirstChildOfClass("ProximityPrompt")

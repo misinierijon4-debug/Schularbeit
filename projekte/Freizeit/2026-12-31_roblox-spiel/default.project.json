@@ -5,7 +5,7 @@
     "ReplicatedStorage": {"Shared":{"$path":"src/shared"}},
     "ServerScriptService": {"Server":{"$path":"src/server"}},
     "ServerStorage": {"Monster":{"$className":"Folder","ChocoAlan":{"$path":"karte/Platzhalter.rbxm"}}},
-    "StarterPlayer": {"$properties":{"CameraMode":"LockFirstPerson"},"StarterPlayerScripts":{"Client":{"$path":"src/client"}}},
+    "StarterPlayer": {"$properties":{"CameraMode":"LockFirstPerson","CharacterUseJumpPower":false,"CharacterJumpHeight":0},"StarterPlayerScripts":{"Client":{"$path":"src/client"}}},
     "Lighting": {
       "$properties":{"ClockTime":0.4,"Brightness":0,"GlobalShadows":true,"Technology":"Future","EnvironmentDiffuseScale":0,"EnvironmentSpecularScale":0.2,"Ambient":[0.018,0.015,0.016],"OutdoorAmbient":[0.012,0.013,0.02]},
       "Dunst":{"$className":"Atmosphere","$properties":{"Density":0.42,"Haze":1.2,"Glare":0,"Color":[0.03,0.026,0.026],"Decay":[0.02,0.016,0.016]}}

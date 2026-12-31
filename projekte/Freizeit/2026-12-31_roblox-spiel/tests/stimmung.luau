@@ -17,7 +17,7 @@ local fs = require("@lune/fs")
 local r = require("@lune/roblox")
 local game = r.deserializePlace(fs.readFile("spiel.rbxlx"))
 local client = game.StarterPlayer.StarterPlayerScripts.Client
-for _, module in { "Schreck", "Stimmung", "Grusel", "Ton" } do
+for _, module in { "Schreck", "Stimmung", "Grusel", "Ton", "Anzeige" } do
 	assert(client[module]:IsA("ModuleScript"))
 end
 assert(not client:FindFirstChild("Bewegung"))
