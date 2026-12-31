@@ -10,6 +10,7 @@ local zusatz = require(script.Parent.Zusatz)
 local tresor = require(script.Parent.Tresor)
 local kurbeln = require(script.Parent.Kurbeln)
 local besonderheit = require(script.Parent.Besonderheit)
+local spieluhr = require(script.Parent.Spieluhr)
 local schichtzettel = require(script.Parent.Schichtzettel)
 local map = workspace:WaitForChild(cfg.Karte)
 -- Die lokale Kopie bleibt auch beim letzten Fang verfügbar, wenn das echte Monster verschwindet.
@@ -710,6 +711,7 @@ function M.start()
 		map = map,
 		prompt = prompt,
 		bereit = ready,
+		kessel = kettle,
 		nah = near,
 		-- Losgerissen: Der Schreck gibt volle Kraft
 		renne = function(p)
@@ -759,9 +761,13 @@ function M.start()
 		publish()
 	end)
 	prompt(kettle, "Kessel 13", "Zutaten einfüllen", function(p)
-		if p.Character.PrimaryPart.Position.Y < 14 or not flow.aktion(state, "Giessen") then
+		if p.Character.PrimaryPart.Position.Y < 14 then
+			return
+		elseif not flow.aktion(state, "Giessen") then
+			spieluhr.ziehe(p, state.phase)
 			return
 		end
+		spieluhr.gegossen()
 		local id = round
 		monster.laerm(kettle.Position)
 		local dauer = besonderheit.ist("Guss") and cfg.Besonderheit.Kuehlzeit or cfg.Kuehlzeit

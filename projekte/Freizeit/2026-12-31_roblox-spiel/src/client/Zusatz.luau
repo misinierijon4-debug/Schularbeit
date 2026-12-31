@@ -6,6 +6,7 @@ local TEILE = {
 	"Rohrruf",
 	"Luft",
 	"Dosen",
+	"Spieluhr",
 	"Batterie",
 	"Rufe",
 	"Halten",

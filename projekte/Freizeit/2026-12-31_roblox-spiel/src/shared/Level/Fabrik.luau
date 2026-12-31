@@ -161,6 +161,12 @@ return {
 		Treffer = 3.4, -- so nah an ihm vorbei zählt als Treffer
 		Betaeubung = 4, -- so lange ist er dann benommen
 	},
+	-- Nach dem Guss einmal pro Runde am Kessel aufziehen (server/Spieluhr.luau)
+	Spieluhr = {
+		Nach = 1.5, -- so lange nach dem Guss bleibt der Griff weg
+		Zeit = 5, -- Sekunden, bis sie klappert
+		Hoerweite = 150, -- so weit weg hört Alan sie, etwas weiter als eine Dose
+	},
 	-- Alan entkommen (server/Flucht.luau), alle Zeiten in Sekunden, alle Weiten in Studs
 	Flucht = {
 		Gitter = {
