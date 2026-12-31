@@ -47,6 +47,18 @@ local function platz(ort)
 	punkt.WorldPosition = ort
 	return punkt, punkt
 end
+-- Ein Ton, der bleibt und immer wieder gespielt wird. Für alles, was oft hintereinander klingt
+function M.fest(name, eltern)
+	local s = Instance.new("Sound")
+	s.Name = name
+	if DATEI[name] then
+		s.SoundId = "rbxasset://sounds/" .. DATEI[name]
+	else
+		M.abschnitt(s, name)
+	end
+	s.Parent = eltern
+	return s
+end
 -- name: Datei von oben oder Abschnitt aus toene/ChocoAlanToene.ogg. ort: Stelle, Teil oder nil
 function M.spiele(name, ort, laut, tempo, weite, dauer)
 	local eltern, punkt = platz(ort)

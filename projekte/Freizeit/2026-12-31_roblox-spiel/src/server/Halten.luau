@@ -16,6 +16,7 @@ function M.fasse(p, was, ding, lage, los)
 	p:SetAttribute("Haelt", was)
 	-- Sonst schaltet der Druck auf „Rennen“ nur auf Gehen um, statt loszulassen
 	p:SetAttribute("Tempo", "Schritt")
+	p:SetAttribute("Rennwunsch", false)
 	return true
 end
 function M.lass(p)

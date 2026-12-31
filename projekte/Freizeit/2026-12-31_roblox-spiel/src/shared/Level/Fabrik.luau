@@ -68,8 +68,18 @@ return {
 	},
 	Ruhe = 45, -- spätestens dann wacht das Monster auf
 	Weckzeit = 6, -- Sekunden nach der ersten Taschenlampe
-	Ausdauer = 7, -- Sekunden Rennen am Stück
-	Erholung = 0.6,
+	Ausdauer = 12, -- Sekunden Rennen am Stück, auf der Flucht doppelt so lange
+	Erholung = 1.2, -- so viele Sekunden Kraft kommen je Sekunde zurück
+	Weiterrennen = 0.3, -- außer Atem: Ab diesem Anteil rennt man von selbst weiter
+	Doppeltipp = 0.8, -- so lange nach dem Losrennen schaltet ein zweiter Druck es nicht wieder aus
+	-- Kamera beim Rennen, Längen in Studs
+	Wippen = {
+		Hoch = 0.15,
+		Seite = 0.11,
+		Kippen = 1, -- Grad
+		Sichtfeld = 8, -- so viele Grad geht der Blick auf
+		Schrittlaenge = 8.5,
+	},
 	Lampen = 0.35, -- Anteil, der nach dem Strom noch leuchtet
 	Stimmung = {
 		Abstand = 60,
@@ -85,8 +95,8 @@ return {
 		},
 	},
 	Pause = 22, -- so lange kann man nach der Runde „Nochmal“ oder „Zur Lobby“ wählen
-	Schritt = 12,
-	Rennen = 21,
+	Schritt = 13,
+	Rennen = 26,
 	Schleichen = 7,
 	Reichweite = 45, -- so weit sieht er
 	Hoeren = 32, -- Rennen
@@ -132,7 +142,7 @@ return {
 		Vorlauf = { Stille = 2.5, Kontrolle = 8, Rohrbruch = 4 }, -- Vorwarnung
 		ErstesMal = 1.6, -- beim ersten Mal in der Runde ist die Vorwarnung so viel länger
 		Stille = 5, -- so lange lauscht er
-		ZuSchnell = 7.5, -- ab diesem Tempo hört er euch in der Stille (Gehen ist 12)
+		ZuSchnell = 7.5, -- ab diesem Tempo hört er euch in der Stille (Gehen ist 13)
 	},
 	-- Zusammenspielen, alle Zeiten in Sekunden, alle Weiten in Studs
 	Duo = {

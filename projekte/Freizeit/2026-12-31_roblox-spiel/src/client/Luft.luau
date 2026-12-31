@@ -9,7 +9,7 @@ function M.neu(k)
 	local me, anzeige = k.me, k.anzeige
 	local vorrat = k.cfg.Luft.Vorrat
 	local lauscht, haelt, luft = false, false, vorrat
-	local finger, blick, naechsterSchlag = nil, nil, 0
+	local finger, naechsterSchlag = nil, 0
 	local filter = {}
 
 	local function halte(an)
@@ -76,7 +76,7 @@ function M.neu(k)
 	end
 	me:GetAttributeChangedSignal("Lauscht"):Connect(wechsel)
 
-	function api.schritt(dt, kamera)
+	function api.schritt(dt)
 		if haelt then
 			luft = math.max(0, luft - dt)
 			if luft == 0 then
@@ -93,15 +93,7 @@ function M.neu(k)
 			Geraeusch.spiele("Herzschlag", nil, 0.5 + 0.5 * leer, 1.1 + 0.3 * leer)
 		end
 		-- Der Blick verengt sich
-		if haelt or blick then
-			blick = blick or kamera.FieldOfView
-			local ziel = haelt and blick - 6 - 8 * leer or blick
-			kamera.FieldOfView += (ziel - kamera.FieldOfView) * (1 - math.exp(-6 * dt))
-			if not haelt and math.abs(kamera.FieldOfView - blick) < 0.1 then
-				kamera.FieldOfView = blick
-				blick = nil
-			end
-		end
+		k.sicht.wunsch("Luft", haelt and -6 - 8 * leer or 0)
 	end
 	return api
 end

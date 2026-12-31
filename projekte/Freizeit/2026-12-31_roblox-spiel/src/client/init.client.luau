@@ -7,6 +7,7 @@ local binding = game:GetService("ContextActionService")
 require(script:WaitForChild("Betriebsart")).start()
 local cfg = require(shared:WaitForChild("Shared"):WaitForChild("Config"))
 local t = require(shared.Shared:WaitForChild("Sprache")).t
+local Lauf = require(shared.Shared:WaitForChild("Lauf"))
 local remote = shared:WaitForChild("Steuerung")
 local map = workspace:WaitForChild(cfg.Karte)
 local me = players.LocalPlayer
@@ -113,6 +114,10 @@ local function spindblick(drin)
 		kamera.CFrame = CFrame.lookAt(kamera.CFrame.Position, kamera.CFrame.Position + Vector3.zAxis)
 	end
 end
+local renntSeit = 0
+me:GetAttributeChangedSignal("Tempo"):Connect(function()
+	renntSeit = os.clock()
+end)
 local function action(key, state)
 	if state ~= Enum.UserInputState.Begin then
 		return Enum.ContextActionResult.Pass
@@ -126,6 +131,8 @@ local function action(key, state)
 				on = not on
 			end
 		end
+	elseif key == "Rennen" then
+		remote:FireServer(Lauf.druck(cfg, me:GetAttribute("Tempo"), os.clock() - renntSeit))
 	else
 		remote:FireServer(me:GetAttribute("Tempo") == key and "Schritt" or key)
 	end
@@ -224,7 +231,7 @@ local function update()
 		hinweis = bild.hinweis(hinweis),
 		versteckt = hidden == true,
 		gefangen = caught == true,
-		tempo = me:GetAttribute("Tempo"),
+		tempo = me:GetAttribute("Rennwunsch") and "Rennen" or me:GetAttribute("Tempo"),
 		hatLampe = me:GetAttribute("Lampe") == true,
 		lampeAn = on and (me:GetAttribute("DunkelBis") or 0) <= workspace:GetServerTimeNow(),
 		lauscht = me:GetAttribute("Lauscht") == true,
@@ -308,7 +315,9 @@ game:GetService("RunService").RenderStepped:Connect(function(dt)
 			beben = 0.16 * math.clamp(1 - (alan.Position - pos).Magnitude / 32, 0, 1) ^ 2
 		end
 		beben = math.max(beben, zusatz.beben())
-		mensch.CameraOffset = Vector3.new(math.noise(zeit * 14, 1) * beben, math.noise(zeit * 14, 9) * beben, 0) * 2
+		local x, y = zusatz.versatz()
+		mensch.CameraOffset =
+			Vector3.new(x + math.noise(zeit * 14, 1) * beben * 2, y + math.noise(zeit * 14, 9) * beben * 2, 0)
 	end
 	local hell = mood.step(zeit, dt, camera, c, monster, powered) * zusatz.schritt(dt, camera, on)
 	beam.Brightness = math.max(0.15, hell) -- nie ganz blind

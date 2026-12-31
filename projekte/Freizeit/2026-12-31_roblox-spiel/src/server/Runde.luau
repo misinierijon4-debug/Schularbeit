@@ -36,6 +36,7 @@ local held = {}
 local flow = require(script.Parent.Ablauf)
 local vorspann = require(script.Parent.Vorspann)
 local gruppe = require(shared.Shared.Gruppe)
+local Lauf = require(shared.Shared.Lauf)
 local nachrunde = require(script.Parent.Nachrunde)
 local state = flow.neu(cfg)
 flow.aktion(state, "Verloren") -- vor der ersten Runde (Vorspann) ist noch nichts benutzbar
@@ -440,6 +441,7 @@ local function reset(p)
 	p:SetAttribute("Leben", cfg.Leben)
 	p:SetAttribute("Lampe", false)
 	p:SetAttribute("Tempo", "Schritt")
+	p:SetAttribute("Rennwunsch", false)
 	zusatz.zurueck(p)
 end
 local function begin()
@@ -591,18 +593,13 @@ local function tickPlayer(p, dt)
 			end
 		end
 	end
-	local mode = p:GetAttribute("Tempo")
-	if mode == "Rennen" and ready(p) and c.PrimaryPart.AssemblyLinearVelocity.Magnitude > 3 then
-		-- Auf der Flucht hilft Adrenalin: Die Kraft hält doppelt so lange
-		local flucht = state.phase == "Flucht" or state.phase == "Tor"
-		energy[p] = math.max(0, energy[p] - (flucht and dt / 2 or dt))
-		if energy[p] == 0 then
-			mode = "Schritt"
-			p:SetAttribute("Tempo", mode)
-		end
-	else
-		energy[p] = math.min(cfg.Ausdauer, energy[p] + dt * cfg.Erholung)
-	end
+	local flucht = state.phase == "Flucht" or state.phase == "Tor"
+	local rennt = p:GetAttribute("Tempo") == "Rennen"
+		and ready(p)
+		and c.PrimaryPart.AssemblyLinearVelocity.Magnitude > 3
+	energy[p] = Lauf.kraft(cfg, energy[p], dt, rennt, flucht)
+	local mode = Lauf.tempo(cfg, p:GetAttribute("Tempo"), p:GetAttribute("Rennwunsch"), energy[p])
+	p:SetAttribute("Tempo", mode)
 	c.Humanoid.WalkSpeed = cfg[mode]
 	p:SetAttribute("Kraft", math.floor(energy[p] / cfg.Ausdauer * 100))
 end
@@ -708,8 +705,18 @@ function M.start()
 			regie.ziel(p, value)
 		elseif command == "Raus" then
 			hide.exit(p)
-		elseif command == "Schritt" or command == "Schleichen" or (command == "Rennen" and (energy[p] or 0) > 1) then
+		elseif command == "Schritt" or command == "Schleichen" or command == "Rennen" then
+			-- Der Wunsch bleibt, auch wenn die Puste gerade fehlt: Dann geht es gleich von selbst weiter
+			p:SetAttribute("Rennwunsch", command == "Rennen")
+			if command == "Rennen" and (energy[p] or 0) <= 1 then
+				command = "Schritt"
+			end
 			p:SetAttribute("Tempo", command)
+			-- Sofort und nicht erst beim nächsten Takt der Runde
+			local mensch = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+			if mensch and energy[p] then
+				mensch.WalkSpeed = cfg[command]
+			end
 		end
 	end)
 	players.PlayerAdded:Connect(join)

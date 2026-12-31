@@ -279,6 +279,27 @@ for n = 1, 4 do
 	gewinne(s, n .. " Spieler, zweite Runde")
 	runden += 1
 end
+-- Rennen auf dem Server: sofort schnell, außer Atem kurz langsamer, dann von selbst weiter
+do
+	local s = neuesSpiel(1)
+	local p, senden = s.leute[1], s.welt.shared.Steuerung.OnServerEvent.feuere
+	local mensch, wurzel = p.Character.Humanoid, p.Character.PrimaryPart
+	senden(p, "Rennen")
+	assert(mensch.WalkSpeed == cfg.Rennen, "Der Knopf wirkt nicht sofort")
+	wurzel.AssemblyLinearVelocity = V(0, 0, -20)
+	s.laufe(cfg.Ausdauer - 0.5)
+	assert(mensch.WalkSpeed == cfg.Rennen)
+	s.laufe(1)
+	assert(mensch.WalkSpeed == cfg.Schritt and p:GetAttribute("Rennwunsch"), "Außer Atem wird gegangen")
+	senden(p, "Rennen") -- drückt in Panik noch einmal
+	s.laufe(3.5)
+	assert(mensch.WalkSpeed == cfg.Rennen, "Nach dem Verschnaufen geht es von selbst weiter")
+	senden(p, "Schritt")
+	s.laufe(5)
+	assert(mensch.WalkSpeed == cfg.Schritt and not p:GetAttribute("Rennwunsch"))
+	senden(p, "Fliegen")
+	assert(p:GetAttribute("Tempo") == "Schritt", "Unbekannte Befehle zählen nicht")
+end
 -- Zu jedem Zeitpunkt gehen alle bis auf einen, der gerade frei oder eine Statue ist
 for n = 2, 4 do
 	for gefunden = 0, G.Sicherungen[n] do

@@ -5,7 +5,7 @@ local luau = require("@lune/luau")
 local r = require("@lune/roblox")
 local M = {}
 function M.neu()
-	local welt = { zeit = 0, blockiert = nil, gesendet = {}, befehle = {}, toene = {} }
+	local welt = { zeit = 0, blockiert = nil, gesendet = {}, befehle = {}, toene = {}, bildschritte = {} }
 	local warteliste = {}
 	local function starte(faden, ...)
 		local ok, fehler = coroutine.resume(faden, ...)
@@ -344,7 +344,13 @@ function M.neu()
 				welt.tasten[name] = nil
 			end,
 		},
-		RunService = { RenderStepped = signal(), Heartbeat = signal() },
+		RunService = {
+			RenderStepped = signal(),
+			Heartbeat = signal(),
+			BindToRenderStep = function(_, name, _, f)
+				welt.bildschritte[name] = f
+			end,
+		},
 		TeleportService = {
 			GetArrivingTeleportGui = function()
 				return nil
