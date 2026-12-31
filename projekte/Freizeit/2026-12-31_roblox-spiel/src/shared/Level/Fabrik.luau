@@ -158,6 +158,19 @@ return {
 		Zaeh = 3, -- so lange nach dem Aufwachen haut ihn nichts wieder um
 		Zeigen = 60, -- die Hebel haben nur einen Knopf, wenn Alan so nah ist
 	},
+	-- Herzklopfen und roter Pfeil, wenn Alan nah ist, alle Weiten in Studs
+	Warnung = {
+		Herzweite = 62, -- ab hier klopft das Herz
+		Ringweite = 36, -- ab hier zeigt der Pfeil, woher er kommt
+		Ganznah = 7,
+		Eben = 5, -- so viel Höhe zählt noch als dieselbe Ebene
+		Stockwerk = 9, -- ab hier ist er in einem anderen Stockwerk und der Ring bleibt weg
+		Decke = 0.35, -- so stark klopft das Herz noch, wenn er im anderen Stockwerk ist
+		Pause = { 1.15, 0.42 }, -- Sekunden zwischen zwei Schlägen, weit weg und ganz nah
+		Laut = { 0.7, 1.6 },
+		Verzerrt = 0.9, -- macht den Schlag am Handylautsprecher hörbar
+		Rand = 0.55, -- so kräftig leuchtet der Bildrand höchstens
+	},
 	-- Luft anhalten im Spind, alle Zeiten in Sekunden
 	Luft = {
 		Vorrat = 4, -- so lange reicht die Luft

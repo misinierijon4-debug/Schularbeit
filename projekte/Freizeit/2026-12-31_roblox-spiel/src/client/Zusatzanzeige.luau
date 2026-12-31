@@ -191,31 +191,44 @@ function M.neu(bau, gui, flaeche)
 		pol.BackgroundColor3 = farbe
 	end
 
-	-- Dunkler Rand: zieht sich zu, wenn es ernst wird
-	local rand = neu("Frame", "Rand", flaeche, {
-		Size = UDim2.fromScale(1, 1),
-		BackgroundTransparency = 1,
-		ZIndex = 1,
-	})
-	local seiten = {}
-	for i, drehung in { 0, 90 } do
-		local f = neu("Frame", "Seite", rand, {
+	-- Zwei Verläufe übereinander färben den Bildrand und lassen die Mitte frei
+	local function rahmen(name, farbe, breite)
+		local halter = neu("Frame", name, flaeche, {
 			Size = UDim2.fromScale(1, 1),
-			BackgroundColor3 = Color3.new(0, 0, 0),
 			BackgroundTransparency = 1,
-			BorderSizePixel = 0,
+			ZIndex = 1,
 		})
-		neu("UIGradient", "Verlauf", f, {
-			Rotation = drehung,
-			Transparency = NumberSequence.new({
-				NumberSequenceKeypoint.new(0, 0),
-				NumberSequenceKeypoint.new(0.3, 1),
-				NumberSequenceKeypoint.new(0.7, 1),
-				NumberSequenceKeypoint.new(1, 0),
-			}),
-		})
-		seiten[i] = f
+		local seiten = {}
+		for i, drehung in { 0, 90 } do
+			local f = neu("Frame", "Seite", halter, {
+				Size = UDim2.fromScale(1, 1),
+				BackgroundColor3 = farbe,
+				BackgroundTransparency = 1,
+				BorderSizePixel = 0,
+				Visible = false,
+			})
+			neu("UIGradient", "Verlauf", f, {
+				Rotation = drehung,
+				Transparency = NumberSequence.new({
+					NumberSequenceKeypoint.new(0, 0),
+					NumberSequenceKeypoint.new(breite, 1),
+					NumberSequenceKeypoint.new(1 - breite, 1),
+					NumberSequenceKeypoint.new(1, 0),
+				}),
+			})
+			seiten[i] = f
+		end
+		return function(staerke)
+			for _, f in seiten do
+				f.BackgroundTransparency = 1 - staerke
+				f.Visible = staerke > 0.01
+			end
+		end
 	end
+	-- Dunkler Rand: zieht sich zu, wenn es ernst wird
+	local faerbe = rahmen("Rand", Color3.new(0, 0, 0), 0.3)
+	-- Roter Schein im Takt des Herzens (client/Herz.luau), 0 bis 1
+	api.puls = rahmen("Puls", Color3.fromRGB(150, 14, 8), 0.2)
 	local wuensche, dunkel = {}, 0
 	-- Jede Regel darf sich einen Rand wünschen (0 bis 1), der stärkste gewinnt
 	function api.rand(wer, staerke)
@@ -230,10 +243,7 @@ function M.neu(bau, gui, flaeche)
 			ziel = math.max(ziel, w)
 		end
 		dunkel += (ziel - dunkel) * (1 - math.exp(-4 * dt))
-		for _, f in seiten do
-			f.BackgroundTransparency = 1 - dunkel
-			f.Visible = dunkel > 0.01
-		end
+		faerbe(dunkel)
 	end
 	return api
 end

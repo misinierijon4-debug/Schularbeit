@@ -65,8 +65,7 @@ end
 
 local nacht, musik, alarm = ton("Fabriknacht"), ton("Jagdmusik"), ton("Alarm")
 nacht.Volume, musik.Volume, alarm.Volume = 0, 0, 0
-local herz, schrei, statue, befreit, schreck =
-	ton("Herzschlag"), ton("Schrei"), ton("Statue"), ton("Befreit"), ton("Schreck")
+local schrei, statue, befreit, schreck = ton("Schrei"), ton("Statue"), ton("Befreit"), ton("Schreck")
 
 -- Monster: Atem, Schritte passend zur Beinbewegung, Kichern
 local monster = {}
@@ -206,7 +205,6 @@ end)
 
 spieler:GetAttributeChangedSignal("Statue"):Connect(function()
 	if spieler:GetAttribute("Statue") then
-		herz:Stop()
 		if spieler:GetAttribute("Grund") ~= "Welle" then
 			schrei:Play()
 			task.wait(1)
@@ -243,7 +241,7 @@ spieler:GetAttributeChangedSignal("GeistOrt"):Connect(function()
 		kichern:Stop()
 	end
 end)
-local naechsteSuche, naechsterSchlag = 0, 0
+local naechsteSuche = 0
 
 RunService.Heartbeat:Connect(function(dt)
 	local jetzt = os.clock()
@@ -262,7 +260,7 @@ RunService.Heartbeat:Connect(function(dt)
 
 	local figur = spieler.Character
 	local ich = figur and figur.PrimaryPart
-	local abstand, jagdAbstand = math.huge, math.huge
+	local jagdAbstand = math.huge
 	for modell, m in monster do
 		local wurzel = modell.PrimaryPart
 		if not modell.Parent or not wurzel then
@@ -270,12 +268,8 @@ RunService.Heartbeat:Connect(function(dt)
 			continue
 		end
 		bewege(m, modell, wurzel, dt)
-		if ich then
-			local d = (wurzel.Position - ich.Position).Magnitude
-			abstand = math.min(abstand, d)
-			if m.zustand == "Jagd" then
-				jagdAbstand = math.min(jagdAbstand, d)
-			end
+		if ich and m.zustand == "Jagd" then
+			jagdAbstand = math.min(jagdAbstand, (wurzel.Position - ich.Position).Magnitude)
 		end
 	end
 
@@ -284,13 +278,4 @@ RunService.Heartbeat:Connect(function(dt)
 	-- Musik.client.luau spielt die neue Jagdmusik, sobald sie geladen ist
 	blende(musik, if jagd and not Geraeusch.hat("Jagd") then Toene.Laut.Jagdmusik else 0, dt)
 	blende(alarm, if phase == "Tor" or phase == "Flucht" then Toene.Laut.Alarm else 0, dt)
-
-	-- Je näher das Monster, desto schneller und lauter das Herz
-	local naehe = math.clamp(1 - (abstand - 6) / 44, 0, 1)
-	if spielt and not gefangen and naehe > 0 and jetzt > naechsterSchlag then
-		herz.Volume = Toene.Laut.Herzschlag * (0.25 + 0.75 * naehe)
-		herz.PlaybackSpeed = 1 + 0.35 * naehe
-		herz:Play()
-		naechsterSchlag = jetzt + 1.15 - 0.7 * naehe
-	end
 end)
