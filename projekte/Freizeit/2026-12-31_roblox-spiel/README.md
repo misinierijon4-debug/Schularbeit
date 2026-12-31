@@ -40,6 +40,11 @@ Alle Räume sind jetzt im realistischen Stil der Kesselhalle. In `bestandsaufnah
 9. Nach 25 Sekunden ist der Schlüssel an der Presse im Formenraum bereit. Das Monster bewacht jetzt die Gegend um die Presse. Beim Aufnehmen beginnt die Jagd unter rotem Alarmlicht.
 10. Lauft durch die Produktion zum Empfang. Öffnet mit E das Haupttor. Sobald die erste freie Person auf den Vorplatz läuft, gewinnt das Team. Nach 16 Sekunden müssen Tor, Licht und Fortschritt zurückgesetzt sein. Stoppt einmal die Zeit bis zur Flucht, damit wir die Schwierigkeit auf 10 bis 15 Minuten abstimmen können.
 
+## Anzeige
+
+`src/client/Anzeige.luau` zeichnet Aufgabe, Leben, Kraft, Hinweise und alle Knöpfe. Die selbst gezeichneten Symbole liegen in
+`symbole/symbole.png` (Bildnummer 72876607774501 bei Roblox). Springen ist ausgeschaltet, an der Stelle liegt „Rennen“.
+
 ## Weiterbauen
 
 `./pruefen.sh` prüft die Formatierung und den Code, erzeugt die Karte samt Platzhalter, baut die Spieldatei und prüft ihren Aufbau. Der Wegtest sucht auf einem Raster mit drei Studs Platz für die Spielfigur nach erreichbaren Punkten, jeweils vor Möbeln. Bewegung, Kamera, Beleuchtung und Monsterverhalten brauchen einen Test in Studio.

@@ -239,6 +239,15 @@ mark("Flucht", 0, 36)
 einrichten("eingang", 101)
 for i = 1, 4 do
 	mark("SpielerStart", i * 5 - 12.5, 21)
+	-- Ohne echten Startpunkt setzt Roblox die Spieler hoch über der Fabrik ab
+	local spawn = new("SpawnLocation", "Startpunkt", room)
+	spawn.Size = r.Vector3.new(4, 0.2, 4)
+	spawn.CFrame = C.new(i * 5 - 12.5, 0.1, 21)
+	spawn.Transparency = 1
+	spawn.Anchored = true
+	spawn.CanCollide = false
+	spawn.Neutral = true
+	spawn.Duration = 0
 	local x = i * 4 - 19
 	local p = pipe(x, 4.1, 5, 2, 0.72, "z", black)
 	p:AddTag("Taschenlampe")
