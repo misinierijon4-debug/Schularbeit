@@ -20,6 +20,7 @@ lune run tests/sprache
 lune run tests/lobby
 lune run tests/lobbybild
 lune run tests/regisseur
+lune run tests/rohrruf
 lune run tests/luft
 lune run tests/lauf
 lune run tests/verfolgung

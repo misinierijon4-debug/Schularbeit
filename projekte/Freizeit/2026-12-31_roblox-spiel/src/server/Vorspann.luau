@@ -9,6 +9,7 @@ function M.neu(grenze, nachzuegler, sprachwahl)
 		sprachwahl = sprachwahl,
 		gesehen = setmetatable({}, { __mode = "k" }), -- wer in dieser Sitzung schon einen Vorspann hatte
 		offen = {}, -- wer gerade noch schaut
+		seit = {}, -- wann sein Film begonnen hat
 		beginn = -math.huge,
 		art = "lang",
 	}
@@ -24,8 +25,10 @@ function M.beginne(s, jetzt, spieler)
 	end
 	s.beginn = jetzt
 	table.clear(s.offen)
+	table.clear(s.seit)
 	for _, p in spieler do
 		s.offen[p] = true
+		s.seit[p] = jetzt
 		s.gesehen[p] = true
 	end
 	return s.art
@@ -40,6 +43,7 @@ end
 function M.dazu(s, jetzt, p)
 	if s.art == "lang" and jetzt - s.beginn <= s.nachzuegler then
 		s.offen[p] = true
+		s.seit[p] = jetzt
 		s.gesehen[p] = true
 		return s.art
 	end
@@ -48,6 +52,11 @@ end
 
 function M.fertig(s, p)
 	s.offen[p] = nil
+end
+
+-- Lief sein langer Film bis hinter diese Sekunde? Dann hat er die Stellenanzeige gelesen
+function M.gelesen(s, p, jetzt, sekunde)
+	return s.art == "lang" and s.offen[p] == true and jetzt - s.seit[p] >= sekunde
 end
 
 function M.vorbei(s, jetzt)
@@ -74,6 +83,14 @@ local function gewaehlt(liste)
 	return aus
 end
 
+-- Allein ahmt Alan später einen Satz aus der Anzeige nach (Ereignisse.luau). Dafür muss man sie gesehen haben
+local anzeigeEnde
+local function merke(p)
+	if M.gelesen(stand, p, os.clock(), anzeigeEnde) then
+		p:SetAttribute("AnzeigeGelesen", true)
+	end
+end
+
 -- Zeigt allen den Vorspann und kehrt zurück, sobald die Runde beginnen darf. Kehrt immer zurück.
 -- vorbereiten(p) stellt einen Spieler an seinen Startpunkt.
 function M.zeigen(remote, vorbereiten)
@@ -81,8 +98,13 @@ function M.zeigen(remote, vorbereiten)
 	if not stand then
 		local drehbuch = require(game:GetService("ReplicatedStorage").Shared.Drehbuch)
 		stand = M.neu(drehbuch.GRENZE, drehbuch.NACHZUEGLER, drehbuch.SPRACHWAHL)
+		for _, e in drehbuch.Filme.lang.einstellungen do
+			-- Zwei Sekunden Reserve, weil der Film beim Spieler etwas später beginnt
+			anzeigeEnde = e.name == "Anzeige" and e.bis + 2 or anzeigeEnde
+		end
 		remote.OnServerEvent:Connect(function(p, befehl)
 			if befehl == "FilmFertig" then
+				merke(p)
 				M.fertig(stand, p)
 			end
 		end)

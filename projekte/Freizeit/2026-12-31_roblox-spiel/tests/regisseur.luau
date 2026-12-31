@@ -35,6 +35,7 @@ for saat = 1, 60 do
 		})
 		if was == "Start" then
 			assert(not laeuft, "Zwei Ereignisse gleichzeitig")
+			assert(name ~= "Rohrruf" or regie.mal.Rohrruf == 1, "Der falsche Ruf kommt zweimal")
 			assert(name ~= letztes, "Zweimal hintereinander: " .. name)
 			assert(not jagd, "Ereignis mitten in der Jagd")
 			assert(name ~= "Lampen" or jetzt > 200)
@@ -136,9 +137,10 @@ welt.laufe(3000, function()
 	return false
 end)
 for _, name in Regie.NAMEN do
-	assert(name == "Lampen" or arten[name], name .. " lief in der Welt nie")
+	assert(name == "Lampen" or name == "Rohrruf" or arten[name], name .. " lief in der Welt nie")
 end
 assert(not arten.Lampen, "Lampen gehen aus, obwohl kein Strom da ist")
+assert(not arten.Rohrruf, "Der falsche Ruf kommt ohne Strom")
 local vorher = #welt.gesendet
 alan:SetAttribute("Zustand", "Jagd")
 welt.laufe(300)

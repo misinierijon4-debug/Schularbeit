@@ -215,6 +215,16 @@ return {
 		ErstesMal = 1.6, -- beim ersten Mal in der Runde ist die Vorwarnung so viel länger
 		Stille = 5, -- so lange lauscht er
 		ZuSchnell = 7.5, -- ab diesem Tempo hört er euch in der Stille (Gehen ist 13)
+		-- Alan antwortet falsch: Ein schon gezeigter Satz kommt abgebrochen aus einem Rohr zurück
+		Rohrruf = {
+			Ruf = 1, -- nur dieser Ruf aus Duo.Rufe, nie Hilfe oder eine Warnung
+			Solo = "Eine Nacht. Gutes Geld.", -- allein, sobald man die Stellenanzeige im Vorspann gelesen hat
+			Pause = 8, -- so lange nach dem echten Ruf kommt frühestens der falsche
+			Dauer = 6,
+			Sichtbar = 4, -- so lange steht der Untertitel da
+			Anteil = 0.7, -- so viel vom Satz ist zu lesen, dann bricht er ab
+			Weite = 14, -- so weit neben euch steckt das Rohr in der Decke
+		},
 	},
 	-- Zusammenspielen, alle Zeiten in Sekunden, alle Weiten in Studs
 	Duo = {

@@ -104,6 +104,7 @@ local function spiele(touch, sprache)
 		Klopfen = { ort = ort, von = r.Vector3.new(42, 3, 0), gesamt = 6 },
 		Schritte = { ort = ort, von = r.Vector3.new(0, 3, 42), gesamt = 5 },
 		Spinde = { ort = ort, gesamt = 5 },
+		Rohrruf = { ort = ort, gesamt = 6, wer = { ich } },
 		Lampen = { ort = ort, gesamt = 9 },
 		Stille = { vorlauf = 2.5, dauer = 5, gesamt = 7.5 },
 		Kontrolle = { ort = ort, vorlauf = 5, gesamt = 17 },

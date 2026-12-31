@@ -7,12 +7,15 @@ M.ART = {
 	Schritte = "Aufbau",
 	Spinde = "Aufbau",
 	Lampen = "Aufbau",
+	Rohrruf = "Aufbau",
 	Stille = "Hoehepunkt",
 	Kontrolle = "Hoehepunkt",
 	Rohrbruch = "Hoehepunkt",
 }
 -- Feste Reihenfolge, damit der Zufall nachspielbar bleibt
-M.NAMEN = { "Klopfen", "Schritte", "Spinde", "Lampen", "Stille", "Kontrolle", "Rohrbruch" }
+M.NAMEN = { "Klopfen", "Schritte", "Spinde", "Lampen", "Rohrruf", "Stille", "Kontrolle", "Rohrbruch" }
+-- Höchstens einmal pro Runde. Geht es, nimmt es den Platz des nächsten Vorboten ein
+M.EINMAL = { Rohrruf = true }
 
 local function zwischen(r, spanne)
 	return spanne[1] + (spanne[2] - spanne[1]) * r.zufall()
@@ -33,7 +36,10 @@ end
 local function auswahl(r, art, moeglich)
 	local liste = {}
 	for _, name in M.NAMEN do
-		if M.ART[name] == art and name ~= r.letztes and moeglich(name) then
+		if M.ART[name] == art and name ~= r.letztes and not (M.EINMAL[name] and r.mal[name]) and moeglich(name) then
+			if M.EINMAL[name] then
+				return { name }
+			end
 			table.insert(liste, name)
 		end
 	end

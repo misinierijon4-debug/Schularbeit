@@ -3,6 +3,7 @@
 -- schritt(dt, kamera, an), beben() in Studs, versatz() der Kamera, licht() als Faktor, erlaubt(tag) für Knöpfe an Gegenständen
 local TEILE = {
 	"Ereignisse",
+	"Rohrruf",
 	"Luft",
 	"Dosen",
 	"Batterie",

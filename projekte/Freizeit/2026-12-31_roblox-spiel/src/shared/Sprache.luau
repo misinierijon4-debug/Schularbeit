@@ -54,6 +54,9 @@ local FR = {
 	["Den Schlüssel hattet ihr schon. Fast Feierabend!"] = "La clé était déjà à vous. Presque fini !",
 	["Das Tor stand schon offen. Alan mag keinen Durchzug."] = "Le portail était ouvert. Alan déteste les courants d'air.",
 	["Feierabend! Alan putzt heute allein."] = "Fini pour ce soir ! Alan nettoie tout seul.",
+	-- Alans falsche Antwort aus dem Rohr
+	["Eine Nacht. Gutes Geld."] = "Une nuit. Bien payé.",
+	["Hihihi …"] = "Hi hi hi…",
 	-- Bildreihe
 	["Bilder sind unterwegs!"] = "Images envoyées !",
 	["Nicht angekommen. Tipp die Bilder noch einmal."] = "Pas reçu. Touche encore les images.",

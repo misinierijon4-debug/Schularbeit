@@ -7,6 +7,7 @@ local shared = game:GetService("ReplicatedStorage")
 local cfg = require(shared.Shared.Config)
 local Regie = require(script.Parent.Regisseur)
 local Monster = require(script.Parent.Monster)
+local Rufe = require(script.Parent.Rufe)
 local M = {}
 local FLACH = Vector3.new(1, 0, 1)
 local zahlen = cfg.Regie
@@ -118,6 +119,27 @@ EREIGNISSE.Lampen = {
 	end,
 	start = function(ort)
 		return 9, { ort = ort }
+	end,
+}
+-- Alan ahmt einen Satz nach, den man schon kennt. Nur Bild und Ton: Er hört nichts, geht nirgendwohin und tut nichts.
+-- Liefert die Rufnummer (nil bei der Anzeige) und wer den echten Satz gesehen hat. Nur die sehen auch den falschen
+local function bekannterSatz()
+	if map:GetAttribute("Solo") then
+		local p = players:GetPlayers()[1]
+		return nil, p and p:GetAttribute("AnzeigeGelesen") and { p } or {}
+	end
+	return zahlen.Rohrruf.Ruf, Rufe.kennen(zahlen.Rohrruf.Pause)
+end
+EREIGNISSE.Rohrruf = {
+	moeglich = function()
+		local _, wer = bekannterSatz()
+		return map:GetAttribute("Strom") == true and #wer > 0
+	end,
+	start = function(ort)
+		local nr, wer = bekannterSatz()
+		local winkel = math.random() * 2 * math.pi
+		local rohr = ort + Vector3.new(math.cos(winkel), 0, math.sin(winkel)) * zahlen.Rohrruf.Weite
+		return zahlen.Rohrruf.Dauer, { ort = rohr, nr = nr, wer = wer }
 	end,
 }
 EREIGNISSE.Stille = {
