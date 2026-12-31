@@ -23,6 +23,9 @@ for _, p in map:GetDescendants() do
 		table.insert(ziele, pos)
 		start = p:HasTag("MonsterStart") and pos or start
 	end
+	if p:HasTag("Versteck") then -- hier stellt sich Alan vor den Spind
+		table.insert(ziele, pos + r.Vector3.new(0, 0, 4.5))
+	end
 	local lo, hi = pos.Y - hy, pos.Y + hy
 	if p.Name == "Decke" then
 		table.insert(decken, { pos.X - hx, pos.X + hx, pos.Z - hz, pos.Z + hz, lo })

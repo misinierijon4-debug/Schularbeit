@@ -403,7 +403,7 @@ return M
           <string name="Name">Ausstattung</string>
           <string name="Source"><![CDATA[-- Holt die 3D-Teile der Karte aus dem Roblox-Konto und tauscht sie gegen die einfachen Ersatzteile.
 -- Klappt das nicht oder fehlt ein Teil, bleibt an der Stelle das Ersatzteil stehen.
-local MODELL = 0 -- Nummer nach dem Hochladen von modelle_fabrik/Fabrikteile.glb eintragen, 0 = noch keine
+local MODELL = 92884062319673 -- hochgeladen aus modelle_fabrik/Fabrikteile.glb, 0 = keine
 local M = {}
 function M.einrichten(karte, vorlagen)
 	local teile = {}
