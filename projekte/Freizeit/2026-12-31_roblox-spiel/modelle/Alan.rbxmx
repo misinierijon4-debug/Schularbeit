@@ -1,7 +1,7 @@
 <roblox version="4">
   <Item class="Model" referent="0">
     <Properties>
-      <string name="Name">SchokoMonster</string>
+      <string name="Name">Alan</string>
       <Ref name="PrimaryPart">1</Ref>
     </Properties>
     <Item class="Part" referent="1">

@@ -1,4 +1,4 @@
-# Spielplan: Nachtschicht in der Schokoladenfabrik
+# Spielplan: Nachtschicht in der Schokoladenfabrik (Level 1)
 
 Arbeitstitel, 1 bis 4 Spieler, eine Runde dauert etwa 10 bis 15 Minuten.
 
@@ -46,7 +46,7 @@ Sicherungen und Zutaten liegen jede Runde woanders.
 
 Fast jeder Raum hat zwei Ausgänge, damit man bei einer Jagd nicht feststeckt.
 
-## Das Monster
+## Das Monster: Alan
 
 **Aussehen:** Kind aus tropfender Schokolade, hoher Lockenzopf, dunkelblaue Jacke mit beiger
 Kapuze, viel zu lange Arme, leuchtende Augen, breites Grinsen. Ein erfundenes Gesicht.
@@ -88,6 +88,16 @@ Angezeigt werden nur die aktuelle Aufgabe, Ausdauer und Mitspieler. Texte auf De
 4. **Stimmung:** Licht, Nebel, Geräusche, Musik, kleine Schreckmomente.
 5. **Feinschliff:** Schwierigkeit, zwei Sprachen, „Weniger Grusel“, Handysteuerung.
 
+## Spätere Level
+
+Jedes Level bekommt einen eigenen Ort, eigene Aufgaben und ein eigenes Monster. Level 1 ist die
+Schokoladenfabrik mit Alan. Damit neue Level leicht dazukommen, programmieren wir von Anfang an getrennt:
+
+- **Gemeinsam für alle Level:** Taschenlampe, Ausdauer, Verstecken, Retten, Verfolgung, Jumpscare.
+- **Pro Level einstellbar:** Karte, Aufgaben, Monsterfigur, Tempo, Geräusche.
+
+Später wählt man das Level in einer Lobby aus. Welche Orte und Monster kommen, ist noch offen.
+
 ## Regeln für uns
 
 - Kein echter Name und kein echtes Gesicht im Spiel, Fotos kommen nicht ins Projekt.
@@ -96,5 +106,4 @@ Angezeigt werden nur die aktuelle Aufgabe, Ausdauer und Mitspieler. Texte auf De
 
 ## Noch zu entscheiden
 
-- Wie heißt das Monster?
 - Soll ein Spieler das Monster selbst steuern dürfen (zusätzlicher Spielmodus)?

@@ -1,4 +1,4 @@
--- Baut die Horrorfigur. Start: lune run modelle/monster
+-- Baut die Horrorfigur. Start: lune run modelle/alan
 -- Vorne ist -Z, der Boden liegt bei Y = 0.
 local fs = require("@lune/fs")
 local roblox = require("@lune/roblox")
@@ -20,7 +20,7 @@ local FARBEN = {
 }
 
 local modell = Instance.new("Model")
-modell.Name = "SchokoMonster"
+modell.Name = "Alan"
 local vorschau = {}
 
 type Angaben = { form: string?, material: string?, dreh: { number }?, name: string? }
@@ -221,9 +221,9 @@ mensch.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 mensch.Parent = modell
 modell.PrimaryPart = wurzel
 
-fs.writeFile("modelle/SchokoMonster.rbxmx", roblox.serializeModel({ modell }, true))
+fs.writeFile("modelle/Alan.rbxmx", roblox.serializeModel({ modell }, true))
 if not fs.isDir("vorschau") then
 	fs.writeDir("vorschau")
 end
-fs.writeFile("vorschau/monster.json", serde.encode("json", vorschau))
-print(`Monster gebaut: {#vorschau + 1} Teile`)
+fs.writeFile("vorschau/alan.json", serde.encode("json", vorschau))
+print(`Alan gebaut: {#vorschau + 1} Teile`)
