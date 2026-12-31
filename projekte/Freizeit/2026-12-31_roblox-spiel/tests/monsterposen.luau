@@ -1,7 +1,8 @@
 -- Start: lune run tests/monsterposen
 local Posen = require("../src/shared/MonsterPosen")
 
-local TEMPO = { Ruhe = 0, Streife = 7, Horchen = 0, Suche = 5, Jagd = 15, Fang = 0, Starren = 26 }
+local TEMPO =
+	{ Ruhe = 0, Streife = 7, Horchen = 0, Suche = 5, Jagd = 15, Fang = 0, Starren = 26, Sockel = 0, Erwachen = 0 }
 local GRENZE = { RootJoint = 45, Neck = 85, ["Left Hip"] = 80, ["Right Hip"] = 80 }
 
 for _, zustand in Posen.ZUSTAENDE do

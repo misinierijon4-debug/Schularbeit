@@ -2,6 +2,9 @@
 return {
 	Nummer = 96493876260261,
 
+	-- Nummer von toene/FilmToene.ogg (Vorspann und Schlussbild). Bei 0 nimmt der Film Geräusche aus der Datei oben.
+	Film = 0,
+
 	-- Lautstärke je Geräusch
 	Laut = {
 		Fabriknacht = 0.5,

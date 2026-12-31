@@ -29,6 +29,7 @@ shade.BackgroundTransparency = 0.28
 shade.BorderSizePixel = 0
 shade.Visible = false
 shade.Parent = flaeche
+local film = require(script:WaitForChild("Film")).neu(map, me, remote, { screen, flaeche })
 local target = Instance.new("Part")
 target.Name = "Lichtkegel"
 target.Size = Vector3.one * 0.1
@@ -234,6 +235,10 @@ local elapsed = 0
 game:GetService("RunService").RenderStepped:Connect(function(dt)
 	local camera = workspace.CurrentCamera
 	local c = me.Character
+	if film.laeuft() then
+		beam.Enabled = false
+		return
+	end
 	if not camera or not c or not c.PrimaryPart then
 		return
 	end
