@@ -1,30 +1,23 @@
-# Roblox-Spiel
+# Nachtschicht in der Schokoladenfabrik
 
-Startprojekt: Münzen sammeln, mit Rangliste für alle Mitspieler.
+Private Testversion für 1 bis 4 Personen. Öffne `spiel.rbxlx` auf einem PC oder Mac in Roblox Studio. Mit F5 startest du allein. Für zwei Fenster wähle im Testmenü „Server & Clients“, stelle zwei Spieler ein und starte den Test.
 
-## Spielen und testen
+## Probiert diese Runde aus
 
-1. [Roblox Studio](https://create.roblox.com/) auf einem Windows-PC oder Mac installieren und anmelden.
-2. `spiel.rbxlx` herunterladen und in Studio öffnen.
-3. Auf **Play** klicken (oder F5).
+1. Geh vom Haupttor geradeaus zum Empfang links. Halte E für eine Lampe. F schaltet sie um. Auf dem Touchscreen kannst du die Hinweise antippen.
+2. Folge den grünen Schildern im Kreis über Stromraum, Umkleide und Fließband zurück zum Empfang. Die vier anderen Tore bleiben zu. Prüfe, ob du bei ausgeschalteter Lampe noch zurückfindest.
+3. Nach der ersten Lampe bleiben 12 Sekunden bis zur Streife. Eine Sicherung weckt das Monster sofort, sonst spätestens nach zwei Minuten. Shift schaltet Rennen ein und aus, C schaltet Schleichen um. Renn hinter einem Generator entlang und wechsle dann die Richtung. Prüfe, ob das Monster dich durch die Wand sieht oder am letzten Ort sucht.
+4. Geh von vorn an einen Spind. E versteckt dich, F bringt dich heraus. Testet zu zweit, ob derselbe Spind für den anderen besetzt bleibt.
+5. Lass dich fangen. Allein hast du drei Leben. Zu zweit muss der andere vier Sekunden direkt neben der Schokoladenstatue bleiben. Geh nach zwei Sekunden weg und prüfe, ob der Fortschritt wieder bei null beginnt. Wenn alle gefangen sind, startet die Runde nach 16 Sekunden neu.
+6. Sucht drei gelbe Sicherungen. Sie gehören dem ganzen Team. Setzt sie mit je einmal E am Kasten an der Ostwand im Stromraum ein. Prüft, ob Licht und beide Bänder anspringen. Nach 16 Sekunden beginnt eine neue Runde mit einer neuen Auswahl aus neun Plätzen.
 
-## Zu zweit bauen
+## Weiterbauen
 
-Das Spiel in Studio zu Roblox hochladen (**File → Publish to Roblox**), dann über
-**Collaborate** den anderen einladen. So arbeitet ihr gleichzeitig am selben Spiel.
+`./pruefen.sh` prüft die Formatierung und den Code, erzeugt die Karte samt Platzhalter, baut die Spieldatei und prüft ihren Aufbau. Der Wegtest sucht auf einem Raster mit drei Studs Platz für die Spielfigur nach erreichbaren Punkten, jeweils vor Möbeln. Bewegung, Kamera, Beleuchtung und Monsterverhalten brauchen einen Test in Studio.
 
-## Mit Claude weiterbauen
+- Karte und provisorische Figur entstehen in `karte/bauen.luau`. Für das fertige Modell später nur den Pfad unter ServerStorage → Monster → ChocoAlan in `default.project.json` austauschen.
+- In `src/shared/Level/Fabrik.luau` stehen Tempo, Zeiten und Aufgaben. Der Server verwaltet Funde, Spinde, Monster und Rettungen. Die Anzeige und das Licht liegen in `src/client/`.
+- Zwölf Spinde im Testbereich, davon sechs in der Umkleide. Der vorläufige Monsterstart liegt vor dem verschlossenen Tor zur Kesselhalle.
+- Noch stumm. Es fehlen Kichern, Schritte, Herzschlag, Jagdmusik, Lampenschalter, Spindgeräusch, Tropfen, Sicherungsklick, Stromstart, Bandgeräusch und die Geräusche beim Fangen und Befreien.
 
-Claude ändert den Code in `src/` und baut mit `./pruefen.sh` eine neue `spiel.rbxlx`.
-**Achtung:** Was ihr nur in Studio baut, ist in dieser neuen Datei nicht enthalten.
-Sobald ihr selbst in Studio baut, übernehmt ihr deshalb nur die geänderten Skripte
-oder verbindet Studio über [Rojo](https://rojo.space/docs/v7/) mit dem Ordner auf eurem PC.
-
-| Ordner | Inhalt |
-|---|---|
-| `src/shared/Config.luau` | Einstellungen, z. B. Anzahl der Münzen |
-| `src/server/` | Spielregeln und Punkte |
-| `src/client/` | Anzeige beim Spieler |
-| `tests/` | automatische Prüfungen |
-
-Werkzeuge: Rojo, StyLua, Selene und Lune.
+Änderungen nur in Studio werden beim nächsten Bau aus dem Quellcode überschrieben. Bewahre deine Studio-Fassung separat auf.

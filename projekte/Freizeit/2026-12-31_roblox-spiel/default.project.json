@@ -1,38 +1,15 @@
 {
-  "name": "RobloxSpiel",
+  "name": "Nachtschicht",
   "tree": {
     "$className": "DataModel",
-    "ReplicatedStorage": {
-      "Shared": { "$path": "src/shared" }
+    "ReplicatedStorage": {"Shared":{"$path":"src/shared"}},
+    "ServerScriptService": {"Server":{"$path":"src/server"}},
+    "ServerStorage": {"Monster":{"$className":"Folder","ChocoAlan":{"$path":"karte/Platzhalter.rbxm"}}},
+    "StarterPlayer": {"StarterPlayerScripts":{"Client":{"$path":"src/client"}}},
+    "Lighting": {
+      "$properties":{"ClockTime":0.4,"Brightness":0.3,"GlobalShadows":true,"Ambient":[0.072,0.062,0.06],"OutdoorAmbient":[0.04,0.045,0.06]},
+      "Dunst":{"$className":"Atmosphere","$properties":{"Density":0.42,"Haze":2}}
     },
-    "ServerScriptService": {
-      "Server": { "$path": "src/server" }
-    },
-    "StarterPlayer": {
-      "StarterPlayerScripts": {
-        "Client": { "$path": "src/client" }
-      }
-    },
-    "Workspace": {
-      "Boden": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Color": [0.36, 0.65, 0.34],
-          "Material": "Grass",
-          "Position": [0, -4, 0],
-          "Size": [200, 8, 200]
-        }
-      },
-      "Start": {
-        "$className": "SpawnLocation",
-        "$properties": {
-          "Anchored": true,
-          "Neutral": true,
-          "Position": [0, 0.5, 0],
-          "Size": [12, 1, 12]
-        }
-      }
-    }
+    "Workspace": {"Fabrik":{"$path":"karte/Fabrik.rbxm"}}
   }
 }
