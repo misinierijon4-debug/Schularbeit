@@ -11,7 +11,7 @@ Fliesenwand und Eiszapfen. Kein Teil hat mehr als 18.300 Dreiecke, die meisten u
 
 ## Im Spiel
 
-`Fabrikteile.glb` liegt als Modell 92884062319673 im Roblox-Konto. `Raumteile.glb` ist noch nicht hochgeladen.
+`Fabrikteile.glb` liegt als Modell 92884062319673 im Roblox-Konto. `Raumteile.glb` als 72393836301042.
 `src/server/Ausstattung.luau` holt die Modelle aus der Liste `MODELLE` beim Start und tauscht die Teile aus.
 Größe und Lage kommen aus der Karte. Ob Vorder- und Rückseite stimmen, sieht man erst im Spiel.
 

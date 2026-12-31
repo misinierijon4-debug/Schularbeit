@@ -568,7 +568,7 @@ return M
 -- Jede GLB-Datei ist ein eigenes Modell. Neue Dateien bekommen hier eine eigene Zeile.
 local MODELLE = {
 	92884062319673, -- modelle_fabrik/Fabrikteile.glb
-	0, -- modelle_fabrik/Raumteile.glb, 0 = noch nicht hochgeladen
+	72393836301042, -- modelle_fabrik/Raumteile.glb
 }
 local M = {}
 local function setze(vorlage, platz, ziel)
