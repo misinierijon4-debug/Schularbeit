@@ -546,7 +546,7 @@ return function(b)
 			Formenraum = { DosenPlatz = { -55, -38 } },
 			["Kühlraum"] = { BatteriePlatz = { -55, -90 }, WellenRohr = { -33, -118, 5, -55, -118 } },
 			Kesselhalle = { ZettelPlatz = { 25, -96 }, DosenPlatz = { -25, -86 } },
-			Lager = { BatteriePlatz = { 35, -78 }, DosenPlatz = { 74, -80 } },
+			Lager = { BatteriePlatz = { 35, -78 }, DosenPlatz = { 62, -80 } },
 		}
 	do
 		b.raum(map[name])

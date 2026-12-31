@@ -48,6 +48,10 @@ for _, p in map:GetDescendants() do
 		end
 	elseif not p.CanCollide and p.Transparency < 0.9 and lo < 5 and hi > 1 then
 		local gross = math.min(hx, hz) * 2
+		-- Schräge Kabel und Stangen haben einen großen Umriss, sind selbst aber dünn
+		local masse = { s.X, s.Y, s.Z }
+		table.sort(masse)
+		gross = math.min(gross, masse[2] * 2)
 		if gross > 0.55 and hy > 0.5 and not LUFT[p.Parent.Name] and not p:FindFirstChildOfClass("SpecialMesh") then
 			table.insert(geister, { p, hx, hz })
 		end

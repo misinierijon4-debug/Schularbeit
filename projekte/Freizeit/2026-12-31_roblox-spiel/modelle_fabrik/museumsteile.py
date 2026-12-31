@@ -2,15 +2,12 @@
 
 Start: python museumsteile.py - <Ziel.glb> [Teil ...]
 Alles ist selbst geformt und selbst berechnet, es stecken keine fremden Vorlagen oder Fotos darin.
-Die Werkzeuge (Formen, Backen) kommen aus fabrikteile.py. Vorne ist -Y, das ist in Roblox +Z.
+Die Werkzeuge (Formen, Backen) kommen aus werkstatt.py. Vorne ist -Y, das ist in Roblox +Z.
 """
-import bpy  # muss zuerst geladen werden
+import werkstatt
+from werkstatt import *  # lädt zuerst bpy
 
-import os
-
-with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fabrikteile.py")) as datei:
-    WERKZEUG = datei.read().split("\nTEILE = [")[0]
-exec(compile(WERKZEUG, "fabrikteile.py", "exec"))
+import random
 
 T, R = Matrix.Translation, Matrix.Rotation
 
@@ -308,5 +305,5 @@ TEILE = [
     (kordelpfosten, "messing", 512),
     (kordel, "samt", 256),
 ]
-with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fabrikteile.py")) as datei:
-    exec(compile("TEILE" + "\nplatz = 0" + datei.read().split("\nplatz = 0")[1], "fabrikteile.py", "exec"))
+werkstatt.oberflaeche = oberflaeche  # backen() soll die eigenen Oberflächen nehmen
+fertigen(TEILE)

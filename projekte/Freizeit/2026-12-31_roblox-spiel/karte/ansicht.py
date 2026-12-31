@@ -1,7 +1,7 @@
 """Rendert die Karte zur Kontrolle (Näherung, kein Bild aus Roblox Studio).
 
 Start: python ansicht.py <teile.json> <Materialordner> <Ausgabe.png> x,y,z zielx,y,z [Optionen]
-Optionen: strom=1 lampe=1 breite=960 proben=48 oben=0 glb=<Datei.glb,Datei2.glb> hell=1 belichtung=0
+Optionen: strom=1 lampe=1 breite=960 proben=48 oben=0 pruef=2 nah=60 glb=<Datei.glb,Datei.glb> hell=1 belichtung=0
 Der Materialordner enthält die Texturen aus Roblox (content-textures3.zip), als PNG, und bleibt außerhalb des Repos.
 """
 import bpy  # muss zuerst geladen werden
@@ -260,13 +260,12 @@ def leuchte(ort, farbe, hell, weite, winkel=None, richtung=None, schatten=True):
 
 
 glb = {}
-if OPT.get("glb"):
-    for datei in OPT["glb"].split(","):
-        bpy.ops.import_scene.gltf(filepath=datei)
-        for o in list(bpy.context.selected_objects):
-            if o.type == "MESH":
-                glb[o.name] = o
-                o.hide_render = True
+for datei in filter(None, OPT.get("glb", "").split(",")):
+    bpy.ops.import_scene.gltf(filepath=datei)
+    for o in list(bpy.context.selected_objects):
+        if o.type == "MESH":
+            glb[o.name] = o
+            o.hide_render = True
 
 auge, blick = B @ AUGE, B @ BLICK
 haufen = {}
@@ -286,15 +285,18 @@ for p in teile:
         strahlt = q["an"]
         if strahlt and q["name"] != "Alarm" and (m.translation - auge).length < 90:
             licht_liste.append((m, q))
+    if (m.translation - auge).length - max(p["groesse"]) / 2 > opt("nah", 999.0):
+        continue
     if p["durch"] >= 1:
         if p["name"] != "Platz" and not p["schilder"] and not p.get("flecken"):
             continue
-    if glb and p.get("bauteil") in glb:
-        if p["name"] == "Platz":
-            o = glb[p.get("bauteil")].copy()
+    haut = p.get("haut")
+    if haut in glb or p.get("bauteil") in glb:
+        if haut in glb or p["name"] == "Platz":
+            quelle = glb[haut if haut in glb else p["bauteil"]]
+            o = quelle.copy()
             o.hide_render = False
-            g = p["groesse"]
-            ist = glb[p.get("bauteil")].dimensions  # Blender: X, Z, Y
+            g, ist = p["groesse"], quelle.dimensions  # Blender: X, Z, Y
             o.matrix_world = m @ Matrix.Diagonal((g[0] / ist.x, g[1] / ist.z, g[2] / ist.y, 1)) @ B.inverted()
             bpy.context.collection.objects.link(o)
         continue
@@ -351,6 +353,9 @@ if LAMPE and not OBEN:
     r = (blick - auge).normalized()
     seite = r.cross(Vector((0, 0, 1)))
     leuchte(auge + seite * 0.7 - Vector((0, 0, 0.8)), (1, 0.9, 0.76), 2.6, 44, 46, r)
+
+if opt("pruef", 0.0):  # nur zur Kontrolle: Licht an der Kamera, damit man den ganzen Raum erkennt
+    leuchte(auge, (1, 0.95, 0.9), opt("pruef", 0.0), 90, schatten=False)
 
 s = bpy.context.scene
 cam = bpy.data.objects.new("Kamera", bpy.data.cameras.new("Kamera"))

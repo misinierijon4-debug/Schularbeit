@@ -17,15 +17,15 @@ Man spielt immer aus der Ich-Perspektive. Im Spind sieht man nur durch die Lüft
 4. Achtet bei der Jagd auf Schritte, Arme und Puls. Die Nahaufnahme kommt bei jedem Fang.
 5. Achtet auf die Ausgabe in Studio. Prüft die Lautstärke zuerst leise und vergleicht Handy und PC. Echte Bewegung, Tonwiedergabe und Kamerawirkung sind in der Cloud nicht überprüfbar.
 
-## Musterraum Kesselhalle ansehen
+## Neue Räume ansehen
 
-Die Kesselhalle ist der erste Raum im neuen, realistischen Stil. Die anderen Räume sind noch im alten Stil (siehe `bestandsaufnahme.md`).
+Alle Räume sind jetzt im realistischen Stil der Kesselhalle. In `bestandsaufnahme.md` steht, was in jedem Raum besonders ist.
 
-1. Geh ohne Strom durch Eingang und Produktion in die Halle. Nur Notausgangsschilder und schwaches Mondlicht sollen leuchten.
-2. Schalte den Strom ein. Etwa ein Drittel der Lampen geht an, jede Runde andere. Manchmal ist auch das glühende Ofenloch dabei.
-3. Prüfe, ob du an Fässern, Rohren und Treppen nirgends hängen bleibst und ob das Monster dir folgt.
-4. Teste einmal auf dem Handy, ob es flüssig läuft.
-5. Sobald die 3D-Teile hochgeladen sind (`modelle_fabrik/README.md`), vergleiche noch einmal.
+1. Geh mit der Taschenlampe einmal durch alle Räume. Erkennst du jeden Raum sofort, auch ohne Schild?
+2. Schalte den Strom ein. Etwa ein Drittel der Lampen geht an, jede Runde andere. Es soll trotzdem dunkel bleiben.
+3. Prüfe, ob du irgendwo hängen bleibst oder durch etwas hindurchläufst, und ob Alan dir überallhin folgt.
+4. Schau im Kühlraum die Statuen länger an und warte vor den Spinden: Köpfe und Türen sollen sich sauber bewegen.
+5. Teste auf dem Handy, ob es flüssig läuft, vor allem im Lager.
 
 ## Den alten Flügel testen
 
@@ -47,6 +47,11 @@ Die Kesselhalle ist der erste Raum im neuen, realistischen Stil. Die anderen Rä
 8. Geht durch die Produktion in die Kesselhalle. Nehmt eine der beiden Treppen und füllt auf dem Steg die Zutaten mit E ein. Testet auch den Rückweg über die andere Treppe. Prüft, ob das Monster auf die Treppe kommt.
 9. Nach 25 Sekunden ist der Schlüssel an der Presse im Formenraum bereit. Das Monster bewacht jetzt die Gegend um die Presse. Beim Aufnehmen beginnt die Jagd unter rotem Alarmlicht.
 10. Lauft durch die Produktion zum Empfang. Öffnet mit E das Haupttor. Sobald die erste freie Person auf den Vorplatz läuft, gewinnt das Team. Nach 16 Sekunden müssen Tor, Licht und Fortschritt zurückgesetzt sein. Stoppt einmal die Zeit bis zur Flucht, damit wir die Schwierigkeit auf 10 bis 15 Minuten abstimmen können.
+
+## Anzeige
+
+`src/client/Anzeige.luau` zeichnet Aufgabe, Leben, Kraft, Hinweise und alle Knöpfe. Die selbst gezeichneten Symbole liegen in
+`symbole/symbole.png` (Bildnummer 72876607774501 bei Roblox). Springen ist ausgeschaltet, an der Stelle liegt „Rennen“.
 
 ## Weiterbauen
 

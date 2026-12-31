@@ -123,6 +123,7 @@ local function prompt(part, name, action, fn)
 	use.MaxActivationDistance = 8
 	use.RequiresLineOfSight = false
 	use.HoldDuration = 0.18
+	use.Style = Enum.ProximityPromptStyle.Custom -- gezeichnet von client/Anzeige.luau
 	use.Parent = part
 	use.Triggered:Connect(function(p)
 		if running() and use.Enabled and ready(p) and near(p.Character.PrimaryPart, part, 8.5) then
@@ -154,6 +155,30 @@ local function place(p)
 	local c = p.Character
 	if c and c.PrimaryPart then
 		c:PivotTo(spawnAt[p].CFrame)
+	end
+end
+-- Ist der Spieler im Gebäude? Dann ist über ihm eine Decke und unter ihm ein Boden.
+local function drinnen(c)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { map }
+	local ort = c.PrimaryPart.Position
+	return workspace:Raycast(ort, Vector3.new(0, 90, 0), params) ~= nil
+		and workspace:Raycast(ort, Vector3.new(0, -60, 0), params) ~= nil
+end
+local draussen = {}
+-- Sicherheitsnetz: Wer außerhalb der Fabrik landet, kommt nach kurzer Zeit zurück an den Start
+local function zurueckholen(p, dt)
+	local c = p.Character
+	if not c or not c.PrimaryPart or not spawnAt[p] or state.phase == "Tor" or drinnen(c) then
+		draussen[p] = nil
+		return
+	end
+	draussen[p] = (draussen[p] or 0) + dt
+	if draussen[p] > 0.6 then
+		draussen[p] = nil
+		c.PrimaryPart.AssemblyLinearVelocity = Vector3.zero
+		place(p)
 	end
 end
 local function finish(outcome)
@@ -556,6 +581,7 @@ function M.start()
 		end
 		hide.exit(p)
 		statues[p], rescue[p], spawnAt[p], energy[p] = nil, nil, nil, nil
+		draussen[p] = nil
 		task.defer(checkLoss)
 	end)
 	for _, p in players:GetPlayers() do
@@ -570,6 +596,7 @@ function M.start()
 			local dt = task.wait(0.15)
 			for _, p in players:GetPlayers() do
 				tickPlayer(p, dt)
+				zurueckholen(p, dt)
 				if
 					state.phase == "Tor"
 					and ready(p)

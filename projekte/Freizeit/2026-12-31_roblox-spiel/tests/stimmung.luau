@@ -17,7 +17,7 @@ local fs = require("@lune/fs")
 local r = require("@lune/roblox")
 local game = r.deserializePlace(fs.readFile("spiel.rbxlx"))
 local client = game.StarterPlayer.StarterPlayerScripts.Client
-for _, module in { "Schreck", "Stimmung", "Grusel", "Ton" } do
+for _, module in { "Schreck", "Stimmung", "Grusel", "Ton", "Anzeige", "Sprachwahl" } do
 	assert(client[module]:IsA("ModuleScript"))
 end
 assert(not client:FindFirstChild("Bewegung"))
@@ -58,7 +58,15 @@ for _, p in game.Workspace.Fabrik:GetDescendants() do
 		rooms += 1
 		assert(cfg.Stimmung.Licht[p:GetAttribute("Klima")])
 	elseif p:HasTag("Statue") then
-		assert(#p:GetChildren() == 2 and p:FindFirstChild("Lid"))
+		-- Der Kopf dreht sich mit Augen und Mund, sein 3D-Teil ist der Statuenkopf
+		local hoehlen = 0
+		for _, v in p:GetChildren() do
+			if v:IsA("BasePart") then
+				assert(v.Name == "Höhle" and v.Anchored and not v.CanCollide)
+				hoehlen += 1
+			end
+		end
+		assert(hoehlen == 3 and p:GetAttribute("Bauteil") == "Statuenkopf")
 	elseif p:HasTag("Spindtuer") then
 		assert(p.PrimaryPart and p.Parent:HasTag("Versteck"))
 		for _, v in p:GetChildren() do

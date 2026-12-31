@@ -348,22 +348,23 @@ return function(b)
 		return p
 	end
 	function w.spind(x, y, z)
-		local gruen, eisen = rgb(53, 78, 70), rgb(68, 78, 75)
-		local p = part("Spind", x, y + 3.9, z, 4, 7.8, 3.6, gruen)
+		-- Gleicher Spind wie in bauen.luau: Das Türblatt wird gegen das 3D-Teil getauscht
+		local p = part("Spind", x, y + 3.9, z, 4, 7.8, 3.6, rgb(38, 50, 44), "Metal")
 		p:AddTag("Versteck")
 		local alt = b.raum()
 		local tuer = neu("Model", "Türblatt", p)
 		b.raum(tuer)
-		tuer.PrimaryPart = part("Tür", x, y + 3.9, z + 1.84, 3.75, 7.45, 0.1, eisen, nil, true)
+		local blatt = part("Tür", x, y + 3.9, z + 1.98, 3.75, 7.45, 0.4, rgb(48, 66, 58), "CorrodedMetal", true)
+		blatt:SetAttribute("Bauteil", "Spindblatt")
+		tuer.PrimaryPart = blatt
 		tuer:AddTag("Spindtuer")
-		for j = 0, 3 do
-			part("Lüftung", x, y + 6 + j * 0.25, z + 1.93, 2.4, 0.11, 0.1, w.DUNKEL, nil, true)
+		for j = 0, 1 do
+			part("Lüftung", x, y + 6 + j * 0.6, z + 2.19, 2.4, 0.11, 0.04, w.DUNKEL, nil, true).Parent = blatt
 		end
-		part("Griff", x + 1.35, y + 3.8, z + 2, 0.22, 1, 0.26, w.MESSING, nil, true)
-		b.sign(
-			part("Nummer", x, y + 5, z + 1.94, 1.5, 0.7, 0.1, w.DUNKEL, nil, true),
-			tostring(math.abs(math.floor(x + z * 3)))
-		)
+		part("Griff", x + 1.3, y + 3.8, z + 2.24, 0.16, 0.9, 0.16, w.MESSING, nil, true).Parent = blatt
+		local nummer = part("Nummer", x, y + 5.35, z + 2.22, 1.1, 0.5, 0.05, rgb(118, 96, 58), nil, true)
+		b.sign(nummer, tostring(math.abs(math.floor(x + z * 3))))
+		nummer.Aufschrift.Text.TextColor3 = w.DUNKEL
 		b.raum(alt)
 	end
 	-- Unsichtbare Marke. `ziel` {x, z} dreht die Vorderseite dorthin
