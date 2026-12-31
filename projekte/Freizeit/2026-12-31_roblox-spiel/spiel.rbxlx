@@ -39008,8 +39008,8 @@ return M
 		Leuchten = 1,
 		Ausfall = 8,
 		Abstand = 9,
-		Kegel = 19,
-		Lichtweite = 38,
+		Kegel = 32, -- so genau muss man auf ihn leuchten, Grad neben der Mitte
+		Lichtweite = 52,
 		AbstandEreignisse = 25, -- so viele Sekunden Ruhe nach jeder Gefahr, gilt auch für den Regisseur
 		Tippdauer = 7,
 		Tuerzahl = 2,
@@ -39075,13 +39075,13 @@ return M
 		Abstand = 60,
 		Lampe = 0.7, -- Helligkeit einer Deckenlampe
 		Licht = {
-			Normal = { Farbe = { 237, 233, 224 }, Dunst = 0.37, Kontrast = 0.12 },
-			Band = { Farbe = { 241, 222, 198 }, Dunst = 0.43, Kontrast = 0.14 },
-			Warm = { Farbe = { 255, 216, 179 }, Dunst = 0.46, Kontrast = 0.13 },
-			Kalt = { Farbe = { 182, 221, 255 }, Dunst = 0.59, Kontrast = 0.08 },
-			Museum = { Farbe = { 246, 220, 206 }, Dunst = 0.42, Kontrast = 0.14 },
-			Labor = { Farbe = { 214, 236, 214 }, Dunst = 0.45, Kontrast = 0.12 },
-			Keller = { Farbe = { 236, 208, 176 }, Dunst = 0.56, Kontrast = 0.16 },
+			Normal = { Farbe = { 237, 233, 224 }, Dunst = 0.27, Kontrast = 0.12 },
+			Band = { Farbe = { 241, 222, 198 }, Dunst = 0.31, Kontrast = 0.14 },
+			Warm = { Farbe = { 255, 216, 179 }, Dunst = 0.34, Kontrast = 0.13 },
+			Kalt = { Farbe = { 182, 221, 255 }, Dunst = 0.46, Kontrast = 0.08 },
+			Museum = { Farbe = { 246, 220, 206 }, Dunst = 0.31, Kontrast = 0.14 },
+			Labor = { Farbe = { 214, 236, 214 }, Dunst = 0.33, Kontrast = 0.12 },
+			Keller = { Farbe = { 236, 208, 176 }, Dunst = 0.42, Kontrast = 0.16 },
 		},
 	},
 	Pause = 22, -- so lange kann man nach der Runde „Nochmal“ oder „Zur Lobby“ wählen
@@ -39102,11 +39102,17 @@ return M
 	Anschleichen = 9, -- Tempo beim Starren, sobald man wegsieht
 	Rohrpause = 80, -- Sekunden zwischen zwei Sprüngen durch die Rohre
 	Leben = 2,
+	-- Taschenlampe: ein heller Kegel mit Schatten, dazu breites schwaches Streulicht ohne Schatten.
+	-- Roblox-Lichter reichen höchstens 60 Studs
+	Taschenlampe = {
+		Kegel = { Winkel = 78, Weite = 60, Hell = 4.4 },
+		Streulicht = { Winkel = 135, Weite = 30, Hell = 0.9 },
+	},
 	-- Batterie der Taschenlampe
 	Batterie = {
 		Haltbar = 180, -- Sekunden Licht mit einer Batterie
 		Schwach = 25, -- ab so viel Prozent wird sie schwächer und die Anzeige erscheint
-		Rest = 0.3, -- so hell bleibt sie, wenn sie leer ist (1 = voll)
+		Rest = 0.4, -- so hell bleibt sie, wenn sie leer ist (1 = voll)
 		Voll = 90, -- darüber kann man keine neue einlegen
 		Anzahl = 8, -- so viele liegen gleichzeitig herum
 		Nachschub = 50, -- Sekunden, bis eine neue auftaucht
@@ -45551,14 +45557,22 @@ target.CanTouch = false
 target.CanQuery = false
 target.Transparency = 1
 target.Parent = workspace
-local beam = Instance.new("SpotLight")
-beam.Angle = 46
-beam.Range = 44
-beam.Brightness = 2.6
-beam.Color = Color3.fromRGB(255, 230, 194)
-beam.Shadows = true
-beam.Enabled = false
-beam.Parent = target
+local lampe = cfg.Taschenlampe
+local function strahl(werte, schatten)
+	local s = Instance.new("SpotLight")
+	s.Angle = werte.Winkel
+	s.Range = werte.Weite
+	s.Brightness = werte.Hell
+	s.Color = Color3.fromRGB(255, 230, 194)
+	s.Shadows = schatten
+	s.Enabled = false
+	s.Parent = target
+	return s
+end
+local beam = strahl(lampe.Kegel, true)
+-- Der weiche Rand: Er macht alles mit, was der Kegel macht (Batterie, Flackern, Ausfall)
+local streu = strahl(lampe.Streulicht, false)
+streu.Name = "Streulicht"
 local mood = require(script:WaitForChild("Stimmung")).neu(map, me, cfg.Stimmung)
 local bild = require(script:WaitForChild("Gefahrenbild")).neu(map, me, cfg.Gefahren, remote)
 local on = true
@@ -45788,7 +45802,7 @@ game:GetService("RunService").RenderStepped:Connect(function(dt)
 	local camera = workspace.CurrentCamera
 	local c = me.Character
 	if film.laeuft() then
-		beam.Enabled = false
+		beam.Enabled, streu.Enabled = false, false
 		return
 	end
 	if not camera or not c or not c.PrimaryPart then
@@ -45824,8 +45838,11 @@ game:GetService("RunService").RenderStepped:Connect(function(dt)
 			Vector3.new(x + math.noise(zeit * 14, 1) * beben * 2, y + math.noise(zeit * 14, 9) * beben * 2, 0)
 	end
 	local hell = mood.step(zeit, dt, camera, c, monster, powered) * zusatz.schritt(dt, camera, on)
-	beam.Brightness = math.max(0.15, hell) -- nie ganz blind
+	beam.Brightness = lampe.Kegel.Hell * math.max(0.1, hell) -- nie ganz blind
 	bild.step(camera, beam, target, dt)
+	streu.Enabled = beam.Enabled
+	streu.Brightness = lampe.Streulicht.Hell * beam.Brightness / lampe.Kegel.Hell
+	streu.Range = lampe.Streulicht.Weite * beam.Range / lampe.Kegel.Weite
 	for v, cf in drops do
 		v.CFrame = cf - Vector3.new(0, 6.7 * (zeit % 1) ^ 2, 0)
 	end
@@ -46240,7 +46257,7 @@ function M.neu(k)
 			k.remote:FireServer("LampeAn", leuchtet)
 		end
 		staerke = Akku.staerke(letzter, cfg)
-		k.strahl.Range = reichweite * (0.5 + 0.5 * staerke)
+		k.strahl.Range = reichweite * (0.55 + 0.45 * staerke)
 		if letzter < cfg.Schwach / 2 and math.noise(jetzt * 9, 3) > 0.32 then
 			staerke *= 0.45 -- kurz vor Schluss flackert sie
 		end
@@ -50719,9 +50736,9 @@ function M.neu(map, me, cfg)
 		tone.TintColor = tone.TintColor:Lerp(Color3.fromRGB(table.unpack(profile.Farbe)), blend)
 		tone.Contrast = profile.Kontrast
 		tone.Brightness = -0.19 * fade
-		-- Je näher er ist, desto stärker flackert die Taschenlampe
+		-- Je näher er ist, desto stärker flackert die Taschenlampe. Liefert einen Faktor, 1 = volles Licht
 		local dim = near > 0.4 and math.max(0, math.sin(t * 5) + 0.6 * math.sin(t * 17)) ^ 3 or 0
-		return math.max(0.15, 2.6 - 2.2 * math.min(1, dim * near) - 1.4 * fade)
+		return math.max(0.06, 1 - 0.65 * math.min(1, dim * near) - 0.5 * fade)
 	end
 	return api
 end

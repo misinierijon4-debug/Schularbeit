@@ -18,8 +18,8 @@ return {
 		Leuchten = 1,
 		Ausfall = 8,
 		Abstand = 9,
-		Kegel = 19,
-		Lichtweite = 38,
+		Kegel = 32, -- so genau muss man auf ihn leuchten, Grad neben der Mitte
+		Lichtweite = 52,
 		AbstandEreignisse = 25, -- so viele Sekunden Ruhe nach jeder Gefahr, gilt auch für den Regisseur
 		Tippdauer = 7,
 		Tuerzahl = 2,
@@ -85,13 +85,13 @@ return {
 		Abstand = 60,
 		Lampe = 0.7, -- Helligkeit einer Deckenlampe
 		Licht = {
-			Normal = { Farbe = { 237, 233, 224 }, Dunst = 0.37, Kontrast = 0.12 },
-			Band = { Farbe = { 241, 222, 198 }, Dunst = 0.43, Kontrast = 0.14 },
-			Warm = { Farbe = { 255, 216, 179 }, Dunst = 0.46, Kontrast = 0.13 },
-			Kalt = { Farbe = { 182, 221, 255 }, Dunst = 0.59, Kontrast = 0.08 },
-			Museum = { Farbe = { 246, 220, 206 }, Dunst = 0.42, Kontrast = 0.14 },
-			Labor = { Farbe = { 214, 236, 214 }, Dunst = 0.45, Kontrast = 0.12 },
-			Keller = { Farbe = { 236, 208, 176 }, Dunst = 0.56, Kontrast = 0.16 },
+			Normal = { Farbe = { 237, 233, 224 }, Dunst = 0.27, Kontrast = 0.12 },
+			Band = { Farbe = { 241, 222, 198 }, Dunst = 0.31, Kontrast = 0.14 },
+			Warm = { Farbe = { 255, 216, 179 }, Dunst = 0.34, Kontrast = 0.13 },
+			Kalt = { Farbe = { 182, 221, 255 }, Dunst = 0.46, Kontrast = 0.08 },
+			Museum = { Farbe = { 246, 220, 206 }, Dunst = 0.31, Kontrast = 0.14 },
+			Labor = { Farbe = { 214, 236, 214 }, Dunst = 0.33, Kontrast = 0.12 },
+			Keller = { Farbe = { 236, 208, 176 }, Dunst = 0.42, Kontrast = 0.16 },
 		},
 	},
 	Pause = 22, -- so lange kann man nach der Runde „Nochmal“ oder „Zur Lobby“ wählen
@@ -112,11 +112,17 @@ return {
 	Anschleichen = 9, -- Tempo beim Starren, sobald man wegsieht
 	Rohrpause = 80, -- Sekunden zwischen zwei Sprüngen durch die Rohre
 	Leben = 2,
+	-- Taschenlampe: ein heller Kegel mit Schatten, dazu breites schwaches Streulicht ohne Schatten.
+	-- Roblox-Lichter reichen höchstens 60 Studs
+	Taschenlampe = {
+		Kegel = { Winkel = 78, Weite = 60, Hell = 4.4 },
+		Streulicht = { Winkel = 135, Weite = 30, Hell = 0.9 },
+	},
 	-- Batterie der Taschenlampe
 	Batterie = {
 		Haltbar = 180, -- Sekunden Licht mit einer Batterie
 		Schwach = 25, -- ab so viel Prozent wird sie schwächer und die Anzeige erscheint
-		Rest = 0.3, -- so hell bleibt sie, wenn sie leer ist (1 = voll)
+		Rest = 0.4, -- so hell bleibt sie, wenn sie leer ist (1 = voll)
 		Voll = 90, -- darüber kann man keine neue einlegen
 		Anzahl = 8, -- so viele liegen gleichzeitig herum
 		Nachschub = 50, -- Sekunden, bis eine neue auftaucht

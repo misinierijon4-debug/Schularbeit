@@ -95,9 +95,9 @@ function M.neu(map, me, cfg)
 		tone.TintColor = tone.TintColor:Lerp(Color3.fromRGB(table.unpack(profile.Farbe)), blend)
 		tone.Contrast = profile.Kontrast
 		tone.Brightness = -0.19 * fade
-		-- Je näher er ist, desto stärker flackert die Taschenlampe
+		-- Je näher er ist, desto stärker flackert die Taschenlampe. Liefert einen Faktor, 1 = volles Licht
 		local dim = near > 0.4 and math.max(0, math.sin(t * 5) + 0.6 * math.sin(t * 17)) ^ 3 or 0
-		return math.max(0.15, 2.6 - 2.2 * math.min(1, dim * near) - 1.4 * fade)
+		return math.max(0.06, 1 - 0.65 * math.min(1, dim * near) - 0.5 * fade)
 	end
 	return api
 end

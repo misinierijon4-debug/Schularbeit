@@ -42,7 +42,7 @@ function M.neu(k)
 			k.remote:FireServer("LampeAn", leuchtet)
 		end
 		staerke = Akku.staerke(letzter, cfg)
-		k.strahl.Range = reichweite * (0.5 + 0.5 * staerke)
+		k.strahl.Range = reichweite * (0.55 + 0.45 * staerke)
 		if letzter < cfg.Schwach / 2 and math.noise(jetzt * 9, 3) > 0.32 then
 			staerke *= 0.45 -- kurz vor Schluss flackert sie
 		end

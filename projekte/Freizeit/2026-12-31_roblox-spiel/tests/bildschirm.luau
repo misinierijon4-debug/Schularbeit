@@ -193,7 +193,19 @@ local function spiele(touch, sprache)
 	ich:SetAttribute("Batterie", 100)
 	ich:SetAttribute("Lampe", true)
 	laufe(1)
-	local strahl = welt.workspace.Lichtkegel.SpotLight
+	local strahl, streu = welt.workspace.Lichtkegel.SpotLight, welt.workspace.Lichtkegel.Streulicht
+	-- Breit, weit und hell, mit nur einem Schatten. Früher: 46 Grad, 44 Studs, Helligkeit 2,6
+	assert(strahl.Angle >= 70 and strahl.Range >= 58 and strahl.Range <= 60 and strahl.Brightness >= 4)
+	assert(streu.Angle >= strahl.Angle + 40 and streu.Range < strahl.Range and strahl.Shadows and not streu.Shadows)
+	assert(streu.Brightness < strahl.Brightness / 3 and streu.Enabled)
+	-- Den Schokogeist trifft nur, wer ihn wirklich im Licht hat
+	assert(cfg.Gefahren.Kegel < strahl.Angle / 2 and cfg.Gefahren.Kegel > strahl.Angle / 3)
+	assert(cfg.Gefahren.Lichtweite < strahl.Range)
+	local gleich = function()
+		local a = strahl.Brightness / cfg.Taschenlampe.Kegel.Hell
+		local b = streu.Brightness / cfg.Taschenlampe.Streulicht.Hell
+		return math.abs(a - b) < 0.01 and streu.Enabled == strahl.Enabled
+	end
 	local licht = befehle("LampeAn")
 	assert(licht[#licht].wert == true and strahl.Enabled)
 	local voll = strahl.Range
@@ -202,12 +214,17 @@ local function spiele(touch, sprache)
 	for stand = 99, 0, -1 do
 		ich:SetAttribute("Batterie", stand)
 		laufe(0.1)
-		assert(strahl.Brightness >= 0.15)
+		assert(strahl.Brightness >= 0.15 and gleich(), "Streulicht macht nicht mit")
 	end
 	assert(schirm.Batterie.GroupTransparency == 0 and strahl.Range < voll and strahl.Range > voll / 2)
 	ich:SetAttribute("Batterie", 100)
 	laufe(5)
 	assert(strahl.Range == voll)
+	ich:SetAttribute("Versteckt", true)
+	laufe(0.2)
+	assert(not strahl.Enabled and not streu.Enabled)
+	ich:SetAttribute("Versteckt", false)
+	laufe(4)
 	nichtsImBild()
 	ich:SetAttribute("Dose", true)
 	laufe(0.3)

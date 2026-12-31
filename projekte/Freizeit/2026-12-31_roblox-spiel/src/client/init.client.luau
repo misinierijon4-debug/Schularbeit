@@ -47,14 +47,22 @@ target.CanTouch = false
 target.CanQuery = false
 target.Transparency = 1
 target.Parent = workspace
-local beam = Instance.new("SpotLight")
-beam.Angle = 46
-beam.Range = 44
-beam.Brightness = 2.6
-beam.Color = Color3.fromRGB(255, 230, 194)
-beam.Shadows = true
-beam.Enabled = false
-beam.Parent = target
+local lampe = cfg.Taschenlampe
+local function strahl(werte, schatten)
+	local s = Instance.new("SpotLight")
+	s.Angle = werte.Winkel
+	s.Range = werte.Weite
+	s.Brightness = werte.Hell
+	s.Color = Color3.fromRGB(255, 230, 194)
+	s.Shadows = schatten
+	s.Enabled = false
+	s.Parent = target
+	return s
+end
+local beam = strahl(lampe.Kegel, true)
+-- Der weiche Rand: Er macht alles mit, was der Kegel macht (Batterie, Flackern, Ausfall)
+local streu = strahl(lampe.Streulicht, false)
+streu.Name = "Streulicht"
 local mood = require(script:WaitForChild("Stimmung")).neu(map, me, cfg.Stimmung)
 local bild = require(script:WaitForChild("Gefahrenbild")).neu(map, me, cfg.Gefahren, remote)
 local on = true
@@ -284,7 +292,7 @@ game:GetService("RunService").RenderStepped:Connect(function(dt)
 	local camera = workspace.CurrentCamera
 	local c = me.Character
 	if film.laeuft() then
-		beam.Enabled = false
+		beam.Enabled, streu.Enabled = false, false
 		return
 	end
 	if not camera or not c or not c.PrimaryPart then
@@ -320,8 +328,11 @@ game:GetService("RunService").RenderStepped:Connect(function(dt)
 			Vector3.new(x + math.noise(zeit * 14, 1) * beben * 2, y + math.noise(zeit * 14, 9) * beben * 2, 0)
 	end
 	local hell = mood.step(zeit, dt, camera, c, monster, powered) * zusatz.schritt(dt, camera, on)
-	beam.Brightness = math.max(0.15, hell) -- nie ganz blind
+	beam.Brightness = lampe.Kegel.Hell * math.max(0.1, hell) -- nie ganz blind
 	bild.step(camera, beam, target, dt)
+	streu.Enabled = beam.Enabled
+	streu.Brightness = lampe.Streulicht.Hell * beam.Brightness / lampe.Kegel.Hell
+	streu.Range = lampe.Streulicht.Weite * beam.Range / lampe.Kegel.Weite
 	for v, cf in drops do
 		v.CFrame = cf - Vector3.new(0, 6.7 * (zeit % 1) ^ 2, 0)
 	end
