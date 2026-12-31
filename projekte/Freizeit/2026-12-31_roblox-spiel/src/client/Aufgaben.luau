@@ -53,6 +53,7 @@ function M.neu(map, me)
 	sicht.RespectCanCollide = true
 	local zeit, zuletzt, fortschritt = 0, os.clock(), nil
 	local laerm = 0
+	local ansage, schein = 0, 0 -- so lange stehen Besonderheit und Lieferschein noch da
 	map:GetAttributeChangedSignal("ErsterFund"):Connect(function()
 		local seit = map:GetAttribute("ErsterFund")
 		laerm = seit and cfg.Laermtipp or 0
@@ -65,6 +66,16 @@ function M.neu(map, me)
 			end)
 		end
 	end)
+	local karten = cfg.Besonderheit
+	local function neueNacht()
+		ansage = map:GetAttribute("Besonderheit") and karten.Ansage or 0
+	end
+	map:GetAttributeChangedSignal("Runde"):Connect(neueNacht)
+	map:GetAttributeChangedSignal("Besonderheit"):Connect(neueNacht)
+	neueNacht()
+	map:GetAttributeChangedSignal("Lieferschein"):Connect(function()
+		schein = map:GetAttribute("Lieferschein") and karten.Ansage or 0
+	end)
 	return function(phase, blockiert)
 		local jetzt = os.clock()
 		local dt = math.clamp(jetzt - zuletzt, 0, 0.5)
@@ -73,6 +84,12 @@ function M.neu(map, me)
 		local strom = phase == "Ankommen" or phase == "Strom"
 		if not strom and phase ~= "Rezept" then
 			return ziel
+		end
+		-- Erst die Besonderheit dieser Nacht. Bei Gefahr wartet die Ansage
+		local karte = ansage > 0 and karten.Texte[map:GetAttribute("Besonderheit")]
+		if karte and not blockiert then
+			ansage -= dt
+			return t(karte.ziel), t(karte.kopf)
 		end
 		local anzahl = map:GetAttribute("Gefunden") or 0
 		local soll = map:GetAttribute("Ziel") or cfg.Ziel
@@ -117,6 +134,10 @@ function M.neu(map, me)
 			end
 		end
 		if not blockiert then
+			if schein > 0 and not strom and map:GetAttribute("Lieferschein") then
+				schein -= dt
+				return ziel, t("Lieferschein")
+			end
 			zeit += dt
 			if laerm > 0 and strom then
 				laerm -= dt

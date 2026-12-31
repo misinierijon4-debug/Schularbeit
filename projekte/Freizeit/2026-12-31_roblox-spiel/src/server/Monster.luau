@@ -9,6 +9,7 @@ local Regeln = require(game.ReplicatedStorage.Shared.Fluchtregeln)
 local M = {}
 local FLACH = Vector3.new(1, 0, 1)
 local laut -- Ort des letzten lauten Geräuschs aus der Runde
+local hall -- Ort eines Echos: gilt nur für seinen nächsten Gedanken, danach ist es vergessen
 local lauscht, sprungfrei = 0, 0 -- Zeiten, gesetzt vom Regisseur
 local betaeubt, haltung = 0, "Horchen" -- bis dahin steht er still und fängt niemanden, und so sieht er dabei aus
 local zaehBis = 0 -- gleich nach dem Aufwachen haut ihn nichts wieder um, sonst stünde er ewig da
@@ -21,6 +22,10 @@ end
 -- Lautes Ereignis (Sicherung, Kessel): Alan kommt nachsehen
 function M.laerm(ort)
 	laut = ort
+end
+-- Zweiter Klang derselben Dose. Anders als bei laerm() wird er nie nachgeholt und stört keine Jagd
+function M.echo(ort)
+	hall = ort
 end
 -- Auf der Streife bleibt er bis dahin stehen und lauscht
 function M.lausche(bis)
@@ -175,7 +180,8 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 		local pruefen, warten = nil, nil -- Spinde, an denen er beim Suchen lauscht
 		local horcht = nil -- wer gerade im Spind vor ihm die Luft anhalten muss
 		local fern, naechsterSprung = nil, os.clock() + werte.Rohrpause
-		laut = nil
+		laut, hall = nil, nil
+		local aufJagd = false -- auch noch, solange er nach einer Jagd weitersucht
 		lauscht, sprungfrei, betaeubt, zaehBis, abzug = 0, 0, 0, 0, nil
 		local gegangen = nil -- der Abzug, für den schon ein Ziel gewählt ist
 		local wechsel = wegwechsel
@@ -191,6 +197,8 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 		local seen, found = {}, {} -- wen es zuletzt gesehen hat und wessen Spind es kennt
 		while model.Parent and active() do
 			local now = os.clock()
+			local echo = not aufJagd and hall or nil
+			hall = nil
 			if now < betaeubt then
 				-- Wer gerade im Spind die Luft anhält, darf wieder atmen
 				if horcht then
@@ -276,7 +284,8 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 			end
 			local geht = abzug and now < abzug.bis and abzug or nil
 			if geht then
-				nearest, spind, target, noise, laut = nil, nil, nil, nil, nil
+				nearest, spind, target, noise, laut, echo = nil, nil, nil, nil, nil, nil
+				aufJagd = false
 				starrt, last, untilTime = nil, nil, 0
 				lauscht, sprungfrei = 0, math.max(sprungfrei, geht.bis)
 				table.clear(found)
@@ -289,8 +298,13 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 			if not nearest then
 				erstarrt = 0
 			end
-			if nearest or spind or target or noise or laut then
+			if nearest or spind or target or noise or laut or echo then
 				pruefen, warten = nil, nil
+			end
+			if nearest or spind or target then
+				aufJagd = true
+			elseif noise or laut or not last or now >= untilTime then
+				aufJagd = false
 			end
 			if nearest then
 				-- Neu entdeckt: Der Spieler bekommt eine Warnung und einen Vorsprung
@@ -361,10 +375,11 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 				last = noise
 				goal = noise
 				untilTime = now + 3
-			elseif laut then
+			elseif laut or echo then
 				state = "Horchen"
-				last, goal = laut, laut
-				untilTime = now + 5 + flach(laut, origin) / speed[1]
+				last = laut or echo
+				goal = last
+				untilTime = now + 5 + flach(last, origin) / speed[1]
 				laut = nil
 			elseif last and now < untilTime then
 				state = "Suche"

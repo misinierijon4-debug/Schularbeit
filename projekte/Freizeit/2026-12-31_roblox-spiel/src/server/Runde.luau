@@ -9,6 +9,8 @@ local monster = require(script.Parent.Monster)
 local zusatz = require(script.Parent.Zusatz)
 local tresor = require(script.Parent.Tresor)
 local kurbeln = require(script.Parent.Kurbeln)
+local besonderheit = require(script.Parent.Besonderheit)
+local schichtzettel = require(script.Parent.Schichtzettel)
 local map = workspace:WaitForChild(cfg.Karte)
 -- Die lokale Kopie bleibt auch beim letzten Fang verfügbar, wenn das echte Monster verschwindet.
 local portrait = game:GetService("ServerStorage").Monster[cfg.Monster]:Clone()
@@ -72,6 +74,7 @@ local function showKey(visible)
 end
 local solo = false
 local imTresor -- diese Zutat gibt es nur im Tresor
+local lieferung -- bei der offenen Lieferung: { name, raum } der Zutat auf dem Lieferschein
 local kammerfund -- die Sicherung hinter dem Rolltor
 local letzterEingang, weckenAb
 local energy, statues, rescue, spawnAt = {}, {}, {}, {}
@@ -109,7 +112,10 @@ local function publish()
 			or raum == "Eingang" and "Gelbe Sicherung am Empfang"
 			or "Gelbe Sicherungen suchen"
 	elseif p == "Rezept" then
-		local naechste
+		-- Was auf dem Lieferschein steht, kommt zuerst: Davon kennt ihr den Raum
+		local schein = lieferung and not state.vorrat[lieferung.name] and lieferung or nil
+		map:SetAttribute("Lieferschein", schein ~= nil)
+		local naechste = schein and schein.name
 		for _, name in cfg.Zutaten do
 			if state.vorrat[name] then
 				zutaten += 1
@@ -122,7 +128,7 @@ local function publish()
 			raum = suchraum(imTresor) or suchraum(naechste)
 		elseif naechste then
 			raum = suchraum(naechste)
-			taskText = naechste .. " (" .. cfg.Orte[naechste] .. ")"
+			taskText = naechste .. " (" .. (schein and schein.raum or cfg.Orte[naechste]) .. ")"
 		else
 			taskText = "Oben in Kessel 13 füllen"
 		end
@@ -247,9 +253,14 @@ local function zurueckholen(p, dt)
 	end
 end
 local function finish(outcome)
+	if not running() then
+		return
+	end
+	local zeile = schichtzettel.schluss(state, outcome == "Sieg")
 	if not flow.aktion(state, outcome == "Sieg" and "Draussen" or "Verloren") then
 		return
 	end
+	map:SetAttribute("Schichtzettel", zeile)
 	regie.stop()
 	zusatz.schluss()
 	if beast then
@@ -301,7 +312,7 @@ local function legeZutat(name, lage, raum)
 			return
 		end
 		use.Enabled = false
-		-- Allein liegt eine Zutat doppelt: am normalen Platz und im Tresor
+		-- Allein und bei der offenen Lieferung liegt eine Zutat doppelt: am normalen Platz und im Tresor
 		for _, rest in tagged("Fund") do
 			if rest.Name == name then
 				rest:Destroy()
@@ -327,7 +338,8 @@ local function power()
 		legeZutat(name, lage, "Büro")
 		publish()
 	end)
-	imTresor = not solo and fach or nil
+	local offen = besonderheit.ist("Lieferung")
+	imTresor = not solo and not offen and fach or nil
 	for _, name in cfg.Zutaten do
 		if name == imTresor then
 			continue
@@ -339,7 +351,11 @@ local function power()
 			end
 		end
 		local platz = locations[math.random(#locations)]
-		legeZutat(name, platz.CFrame, fundorte.raum(map, platz))
+		local raum = fundorte.raum(map, platz)
+		legeZutat(name, platz.CFrame, raum)
+		if offen and name == (fach or cfg.Zutaten[1]) then
+			lieferung = { name = name, raum = raum }
+		end
 	end
 end
 -- Verloren ist erst, wenn alle Statuen sind und niemand mehr ein Leben übrig hat
@@ -532,6 +548,11 @@ local function begin()
 	round += 1
 	weckenAb = os.clock() + cfg.Ruhe
 	map:SetAttribute("ErsterFund", nil)
+	map:SetAttribute("Schichtzettel", nil)
+	map:SetAttribute("Lieferschein", nil)
+	imTresor, lieferung = nil, nil
+	schichtzettel.runde()
+	map:SetAttribute("Besonderheit", besonderheit.ziehe())
 	regie.begin()
 	map:SetAttribute("Runde", round)
 	map:SetAttribute("Strom", false)
@@ -669,6 +690,7 @@ local function tickPlayer(p, dt)
 		end
 		rescue[p] = helper
 		if rettung.schritt(p, dt, helper ~= nil) then
+			schichtzettel.zaehle("Rettungen")
 			restore(p)
 		end
 	end
@@ -742,9 +764,10 @@ function M.start()
 		end
 		local id = round
 		monster.laerm(kettle.Position)
-		map:SetAttribute("GussBis", workspace:GetServerTimeNow() + cfg.Kuehlzeit)
+		local dauer = besonderheit.ist("Guss") and cfg.Besonderheit.Kuehlzeit or cfg.Kuehlzeit
+		map:SetAttribute("GussBis", workspace:GetServerTimeNow() + dauer)
 		publish()
-		task.delay(cfg.Kuehlzeit, function()
+		task.delay(dauer, function()
 			if id == round and flow.aktion(state, "Gekuehlt") then
 				showKey(true)
 				publish()

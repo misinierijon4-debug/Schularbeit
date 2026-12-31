@@ -27,7 +27,7 @@ ruf(a, 1)
 assert(#welt.gesendet == 0 and laerm == 0)
 local b, c = welt.spieler("B", 10, 0), welt.spieler("C", 20, 0)
 assert(not rufe.befehl(a, "Raus") and not rufe.befehl(a, "Werfen", 1))
-for _, falsch in { 0, 11, 1.5, -1, 0 / 0, math.huge, -math.huge, "1", "Schimpfwort", true, { 1 }, r.Vector3.one } do
+for _, falsch in { 0, 5, 1.5, -1, 0 / 0, math.huge, -math.huge, "1", "Schimpfwort", true, { 1 }, r.Vector3.one } do
 	ruf(a, falsch)
 end
 ruf(a, nil)

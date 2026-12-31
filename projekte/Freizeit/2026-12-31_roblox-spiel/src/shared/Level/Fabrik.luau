@@ -69,6 +69,20 @@ return {
 	Ruhe = 75, -- spätestens dann wacht das Monster auf
 	Weckfund = 2, -- alternativ beim ersten Einsetzen oder nach Ruhe
 	Klopfen = 1, -- gesicherte Rettungssekunden beim ersten Klopfen, weniger als die Hälfte von Rettung
+	-- Ab der zweiten Runde gilt in jeder Nacht eine Karte (server/Besonderheit.luau)
+	Besonderheit = {
+		Karten = { "Echo", "Guss", "Lieferung" },
+		-- kopf und ziel stehen so in der Aufgabenzeile
+		Texte = {
+			Echo = { kopf = "Heute Nacht · Echo im Blech", ziel = "Dosen klingen zweimal." },
+			Guss = { kopf = "Heute Nacht · Expressguss", ziel = "Schlüssel nach 12 s" },
+			Lieferung = { kopf = "Heute Nacht · Offene Lieferung", ziel = "Alle Zutaten auch außerhalb des Tresors" },
+		},
+		Ansage = 8, -- so viele ruhige Sekunden steht sie dort, genauso lange der Lieferschein
+		Echopause = 3, -- so lange nach dem Aufprall klingt die Dose noch einmal
+		Kuehlzeit = 12, -- beim Expressguss, sonst gilt Kuehlzeit weiter unten
+	},
+	Schichtzettel = { Dosen = 3 }, -- ab so vielen Würfen erwähnt er die Dosen
 	Raumtipp = { Warten = 35, Dauer = 5 },
 	Laermtipp = 4,
 	Ausdauer = 12, -- Sekunden Rennen am Stück, auf der Flucht doppelt so lange
@@ -215,6 +229,10 @@ return {
 		RufHoerweite = 60, -- so weit weg hört Alan laute Rufe
 		LaermPause = 10, -- so lange lockt derselbe Spieler ihn nicht noch einmal an
 		Zeichen = { "Hase", "Ei", "Mond", "Schluessel", "Auge", "Herz" }, -- Bilder für den Tresor
+		Reihe = {
+			Pause = 2, -- so lange nach einer Bildreihe nimmt der Server keine neue von derselben Person an
+			Merken = 45, -- so lange stehen die vier Bilder am Tresor
+		},
 		-- Das schwere Rolltor im Treppenhaus
 		Tor = {
 			Hoehe = 7, -- so hoch hält man es: Spieler passen durch, Alan nicht

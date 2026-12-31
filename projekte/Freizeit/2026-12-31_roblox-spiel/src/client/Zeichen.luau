@@ -1,5 +1,4 @@
 -- Die sechs Bilder für den Tresor. Sie kommen ohne Worte aus, damit Deutsch und Französisch zusammen klappen.
-local tags = game:GetService("CollectionService")
 local BILDER = "rbxassetid://89544460104468" -- symbole/symbole3.png, 3 x 2 Felder mit je 256 Pixeln. Leer: Stattdessen erscheinen Emojis
 local ERSATZ = { "🐰", "🥚", "🌙", "🔑", "👁", "❤" }
 local M = {}
@@ -32,17 +31,5 @@ function M.wechsle(l, nr)
 	else
 		l.ImageRectOffset = Vector2.new((nr - 1) % 3 * 256, math.floor((nr - 1) / 3) * 256)
 	end
-end
--- Steht der Spieler vor der Tafel oder am Tresor?
-function M.nah(me, zahlen)
-	local wurzel = me.Character and me.Character.PrimaryPart
-	for _, tag in { "Zeichentafel", "Tresor" } do
-		for _, v in tags:GetTagged(tag) do
-			if wurzel and (v.Position - wurzel.Position).Magnitude < zahlen.TafelWeite then
-				return true
-			end
-		end
-	end
-	return false
 end
 return M

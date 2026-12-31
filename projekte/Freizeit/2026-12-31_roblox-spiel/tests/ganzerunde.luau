@@ -3,6 +3,7 @@
 local r = require("@lune/roblox")
 local cfg = require("../src/shared/Level/Fabrik")
 local welt = require("./attrappe").neu()
+local DOSEN = { Dosenwurf = true, Dosentreffer = true, Dosenecho = true }
 local neu = welt.neu
 local karte = neu("Model", { Name = "Fabrik" })
 karte.Parent = welt.workspace
@@ -90,7 +91,7 @@ local function pruefeAbstand()
 		local name = welt.gesendet[i].name
 		if name == "Ende" then
 			offen = nil
-		elseif name ~= "Gehoert" and name ~= "Dosenwurf" and name ~= "Dosentreffer" then
+		elseif name ~= "Gehoert" and not DOSEN[name] then
 			offen = name
 		end
 	end
@@ -226,7 +227,7 @@ for _, e in welt.gesendet do
 end
 local ereignisse = 0
 for name, anzahl in arten do
-	if name ~= "Ende" and name ~= "Gehoert" and name ~= "Dosenwurf" and name ~= "Dosentreffer" then
+	if name ~= "Ende" and name ~= "Gehoert" and not DOSEN[name] then
 		ereignisse += anzahl
 	end
 end

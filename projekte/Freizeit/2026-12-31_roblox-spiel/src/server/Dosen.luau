@@ -7,10 +7,13 @@ local Regeln = require(shared.Shared.Fluchtregeln)
 local Monster = require(script.Parent.Monster)
 local Fundstuecke = require(script.Parent.Fundstuecke)
 local Ereignisse = require(script.Parent.Ereignisse)
+local Besonderheit = require(script.Parent.Besonderheit)
+local Schichtzettel = require(script.Parent.Schichtzettel)
 local cfg = alles.Dosen
 local M = {}
 local umgebung, lager, alan
 local inHand = {}
+local vorbei = false -- die Runde ist zu Ende
 
 -- Beide Teile müssen schon richtig liegen, bevor die Naht entsteht
 local function haenge(teil, an)
@@ -113,6 +116,7 @@ local function wirf(p, richtung)
 	end
 	richtung = richtung.Unit
 	lege_ab(p)
+	Schichtzettel.zaehle("Wuerfe")
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.RespectCanCollide = true
@@ -189,6 +193,19 @@ local function wirf(p, richtung)
 		if runde == lager.runde and wurzel and (wurzel.Position - ziel).Magnitude < cfg.Hoerweite then
 			Monster.laerm(ziel)
 		end
+		if runde ~= lager.runde or not Besonderheit.ist("Echo") then
+			return
+		end
+		-- Echo im Blech: Drei Sekunden später klingt sie am selben Ort noch einmal
+		task.wait(alles.Besonderheit.Echopause)
+		if runde ~= lager.runde or vorbei then
+			return
+		end
+		Ereignisse.sende("Dosenecho", { ort = ziel })
+		wurzel = alan and alan.Parent and alan.PrimaryPart
+		if wurzel and (wurzel.Position - ziel).Magnitude < cfg.Hoerweite then
+			Monster.echo(ziel)
+		end
 	end)
 end
 function M.start(d)
@@ -206,7 +223,11 @@ function M.start(d)
 	}, d)
 end
 function M.runde()
+	vorbei = false
 	lager.neueRunde()
+end
+function M.schluss()
+	vorbei = true
 end
 function M.schritt(_, beast)
 	alan = beast

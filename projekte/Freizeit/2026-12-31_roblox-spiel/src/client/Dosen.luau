@@ -38,16 +38,18 @@ function M.neu(k)
 		end
 	end)
 	k.ereignis.OnClientEvent:Connect(function(name, d)
-		if name ~= "Dosenwurf" then
+		-- Echo im Blech: derselbe Klang am selben Ort, etwas leiser und tiefer
+		local echo = name == "Dosenecho"
+		if name ~= "Dosenwurf" and not echo then
 			return
 		end
-		task.wait(d.zeit)
+		task.wait(d.zeit or 0)
 		if Geraeusch.hat("Dose") then
-			Geraeusch.spiele("Dose", d.ort, 1.1, 0.96 + 0.08 * math.random(), 130)
+			Geraeusch.spiele("Dose", d.ort, echo and 0.9 or 1.1, (echo and 0.84 or 0.96) + 0.08 * math.random(), 130)
 			return
 		end
 		-- Ersatz: ein harter Schlag und immer schnellere, leisere Hüpfer
-		local pause, laut = 0.24, 1
+		local pause, laut = 0.24, echo and 0.8 or 1
 		for i = 1, 5 do
 			Geraeusch.spiele("Aufprall", d.ort, laut, 1.7 + 0.14 * i, 120, 2)
 			Geraeusch.spiele("Schalter", d.ort, laut * 0.6, 2.3 + 0.1 * i, 120, 2)

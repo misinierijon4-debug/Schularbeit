@@ -33,6 +33,8 @@ lune run tests/ganzerunde
 lune run tests/rufe
 lune run tests/hebetor
 lune run tests/tresor
+lune run tests/besonderheit
+lune run tests/schichtzettel
 lune run tests/kurbeln
 lune run tests/gruppe
 lune run tests/gefahren
