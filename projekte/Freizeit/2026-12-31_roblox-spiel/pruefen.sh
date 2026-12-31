@@ -22,6 +22,7 @@ lune run tests/dosen
 lune run tests/batterie
 lune run tests/bildschirm
 lune run tests/ganzerunde
+lune run tests/rufe
 lune run tests/gefahren
 lune run tests/film
 lune run tests/filmkamera

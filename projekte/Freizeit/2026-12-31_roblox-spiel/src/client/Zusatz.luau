@@ -1,11 +1,12 @@
 -- Verbindet die Zusatzregeln mit dem Bildschirm. init.client.luau ruft nur diese Datei auf.
 -- Neue Regel: Datei anlegen und in TEILE eintragen. Jede Datei hat neu(k) und liefert, was sie braucht:
 -- schritt(dt, kamera, an), beben() in Studs, licht() als Faktor, erlaubt(tag) für Knöpfe an Gegenständen
-local TEILE = { "Ereignisse", "Luft", "Dosen", "Batterie" }
+local TEILE = { "Ereignisse", "Luft", "Dosen", "Batterie", "Rufe" }
 local M = {}
 function M.neu(k)
 	k.anzeige = require(script.Parent:WaitForChild("Zusatzanzeige")).neu(k.bau, k.gui, k.flaeche)
 	k.ereignis = game:GetService("ReplicatedStorage"):WaitForChild("Ereignis")
+	k.duo = game:GetService("ReplicatedStorage"):WaitForChild("Duo")
 	local teile = {}
 	for _, name in TEILE do
 		table.insert(teile, require(script.Parent:WaitForChild(name)).neu(k))

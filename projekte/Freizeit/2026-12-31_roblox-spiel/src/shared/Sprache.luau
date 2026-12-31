@@ -99,6 +99,13 @@ local FR = {
 	["Er hat dich gehört!"] = "Il t'a entendu !",
 	["Er kommt. Versteck dich!"] = "Il arrive. Cache-toi !",
 	["Das Rohr platzt gleich. Weg hier!"] = "Le tuyau va éclater. Va-t'en !",
+	-- Zusammenspielen
+	["Komm her!"] = "Viens ici !",
+	["Alan ist hier!"] = "Alan est là !",
+	["Hilfe!"] = "À l'aide !",
+	["Hab was gefunden!"] = "J'ai trouvé un truc !",
+	["Tipp oben rechts auf die Namen, um zu rufen."] = "Touche les noms en haut à droite pour appeler.",
+	["T: deinen Freunden etwas zurufen."] = "T : appeler tes amis.",
 	-- Benutzen
 	["Taschenlampe"] = "Lampe de poche",
 	["Nehmen"] = "Prendre",

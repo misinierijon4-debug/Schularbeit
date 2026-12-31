@@ -122,6 +122,21 @@ return {
 		Stille = 5, -- so lange lauscht er
 		ZuSchnell = 7.5, -- ab diesem Tempo hört er euch in der Stille (Gehen ist 12)
 	},
+	-- Zusammenspielen, alle Zeiten in Sekunden, alle Weiten in Studs
+	Duo = {
+		Rufe = {
+			{ text = "Komm her!", laut = true }, -- laut: Alan hört es auch
+			{ text = "Alan ist hier!", laut = false },
+			{ text = "Hilfe!", laut = true },
+			{ text = "Hab was gefunden!", laut = false },
+		},
+		RufVorrat = 4, -- so viele Rufe gehen schnell hintereinander
+		RufPause = 2.5, -- so lange dauert es, bis ein Ruf nachwächst
+		RufHoerweite = 60, -- so weit weg hört Alan laute Rufe
+		LaermPause = 10, -- so lange lockt derselbe Spieler ihn nicht noch einmal an
+		Zeichen = { "Hase", "Ei", "Mond", "Schluessel", "Auge", "Herz" }, -- Bilder für den Tresor
+		TafelWeite = 24, -- so nah muss man an der Tafel stehen, um die Bilder zu sehen
+	},
 	Rettung = 6,
 	Start = "Nimm eine Taschenlampe am Empfang",
 	Suche = "Sicherungen finden",

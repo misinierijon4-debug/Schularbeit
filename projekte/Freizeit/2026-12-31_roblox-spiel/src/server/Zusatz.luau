@@ -2,6 +2,8 @@
 -- Neue Regel: Datei anlegen und hier eintragen. Jede Datei darf diese Funktionen haben:
 -- start(d), runde(), schluss(), schritt(dt, beast, phase), zurueck(p), gefangen(p), weg(p), befehl(p, name, wert)
 local TEILE = {
+	require(script.Parent.Duo),
+	require(script.Parent.Rufe),
 	require(script.Parent.Ereignisse),
 	require(script.Parent.Luft),
 	require(script.Parent.Dosen),
