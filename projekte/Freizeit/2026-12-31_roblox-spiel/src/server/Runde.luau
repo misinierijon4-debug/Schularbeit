@@ -15,23 +15,69 @@ local starts = tagged("SpielerStart")
 local box = tagged("Sicherungskasten")[1]
 local lamps = tagged("Taschenlampe")
 local held = {}
-local phase, count, installed, round, beast = "Warten", 0, 0, 0, nil
+local flow = require(script.Parent.Ablauf)
+local state = flow.neu(cfg)
+local round, beast = 0, nil
+local kettle = tagged("Kessel")[1]
+local key = tagged("Schluessel")[1]
+local gate = tagged("Ausgang")[1]
+local outside = tagged("Flucht")[1]
+local gateParts = tagged("TorTeil")
+table.insert(gateParts, gate)
+local homes = {}
+for _, v in gateParts do
+	homes[v] = v.CFrame
+end
+local function openGate(open)
+	for _, v in gateParts do
+		v.CFrame = homes[v] + Vector3.new(0, open and 10.1 or 0, 0)
+		v.CanCollide = not open and (v == gate or v.Name == "Riegel")
+		v.Transparency = open and 1 or 0
+		local label = v:FindFirstChildOfClass("SurfaceGui")
+		if label then
+			label.Enabled = not open
+		end
+	end
+end
+local function showKey(visible)
+	for _, p in tagged("Gold") do
+		p.Transparency = visible and 0 or 1
+	end
+	key.Transparency = visible and 0 or 1
+end
 local solo = false
 local energy, statues, rescue, spawnAt = {}, {}, {}, {}
 local function running()
-	return phase == "Ankommen" or phase == "Strom"
+	return flow.aktiv(state)
 end
 local function publish()
-	map:SetAttribute(
-		"Aufgabe",
-		if phase == "Ankommen"
-			then cfg.Start
-			elseif phase == "Strom" then (if count == cfg.Ziel
-				then cfg.Auftrag
-				else cfg.Suche .. "  " .. count .. "/" .. cfg.Ziel) .. "   •   Eingesetzt " .. installed
-			elseif phase == "Sieg" then cfg.Ende
-			else cfg.Verloren
-	)
+	local p = state.phase
+	local taskText = cfg.Ziele[p] or cfg.Start
+	if p == "Strom" then
+		taskText = (state.anzahl == cfg.Ziel and cfg.Auftrag or cfg.Suche .. "  " .. state.anzahl .. "/" .. cfg.Ziel)
+			.. " • Eingesetzt "
+			.. state.eingesetzt
+	elseif p == "Rezept" then
+		local missing = {}
+		for _, name in cfg.Zutaten do
+			if not state.vorrat[name] then
+				table.insert(missing, name .. " (" .. cfg.Orte[name] .. ")")
+			end
+		end
+		taskText = #missing > 0 and table.concat(missing, " • ")
+			or "Zum Kessel 13 • Treppe hoch und Zutaten einfüllen"
+		kettle:SetAttribute("Bereit", #missing == 0)
+	elseif p == "Sieg" then
+		taskText = cfg.Ende
+	elseif p == "Verloren" then
+		taskText = cfg.Verloren
+	end
+	map:SetAttribute("Einsetzbar", state.anzahl > state.eingesetzt)
+	for _, l in tagged("Alarm") do
+		l.Enabled = p == "Flucht" or p == "Tor"
+	end
+	map:SetAttribute("Phase", p)
+	map:SetAttribute("Aufgabe", taskText)
 end
 local function near(a, b, radius)
 	if (a.Position - b.Position).Magnitude > radius then
@@ -95,8 +141,9 @@ local function place(p)
 	end
 end
 local function finish(outcome)
-	phase = outcome
-	map:SetAttribute("Strom", outcome == "Sieg")
+	if not flow.aktion(state, outcome == "Sieg" and "Draussen" or "Verloren") then
+		return
+	end
 	if beast then
 		beast:Destroy()
 		beast = nil
@@ -105,32 +152,79 @@ local function finish(outcome)
 		hide.exit(p)
 	end
 	publish()
-	if outcome == "Sieg" then
-		for _, l in tagged("Lampe") do
-			l.Enabled = true
-			l.Parent.Material = Enum.Material.Neon
-		end
-		local lamp = tagged("Lampe")[1]
-		local id = round
-		task.spawn(function()
-			while round == id and phase == "Sieg" do
-				task.wait(3.7)
-				if round ~= id or phase ~= "Sieg" then
-					break
-				end
-				lamp.Enabled = false
-				lamp.Parent.Material = Enum.Material.Metal
-				task.wait(0.23)
-				if round ~= id then
-					break
-				end
-				lamp.Enabled = true
-				lamp.Parent.Material = Enum.Material.Neon
+end
+local function power()
+	map:SetAttribute("Strom", true)
+	for _, l in tagged("Lampe") do
+		l.Enabled = true
+		l.Parent.Material = Enum.Material.Neon
+	end
+	local lamp = tagged("Lampe")[1]
+	local id = round
+	task.spawn(function()
+		while round == id and running() do
+			task.wait(3.7)
+			if round ~= id or not running() then
+				break
 			end
-		end)
-		for _, b in tagged("Band") do
-			b.AssemblyLinearVelocity = Vector3.new(6, 0, 0)
+			lamp.Enabled = false
+			lamp.Parent.Material = Enum.Material.Metal
+			task.wait(0.23)
+			if round ~= id then
+				break
+			end
+			lamp.Enabled = true
+			lamp.Parent.Material = Enum.Material.Neon
 		end
+	end)
+	for _, b in tagged("Band") do
+		b.AssemblyLinearVelocity = Vector3.new(6, 0, 0)
+	end
+	for _, name in cfg.Zutaten do
+		local locations = {}
+		for _, v in tagged("ZutatPlatz") do
+			if v:GetAttribute("Zutat") == name then
+				table.insert(locations, v)
+			end
+		end
+		local item = Instance.new("Part")
+		item.Name = name
+		item.Size = Vector3.new(2, 2.4, 1.6)
+		item.CFrame = locations[math.random(#locations)].CFrame
+		item.Anchored = true
+		item.CanCollide = false
+		item.Color = Color3.fromRGB(table.unpack(cfg.Farben[name]))
+		item:AddTag("Fund")
+		local label = Instance.new("SurfaceGui")
+		label.Face = Enum.NormalId.Back
+		label.CanvasSize = Vector2.new(300, 360)
+		local text = Instance.new("TextLabel")
+		text.Size = UDim2.fromScale(1, 0.38)
+		text.Position = UDim2.fromScale(0, 0.31)
+		text.Font = Enum.Font.GothamBold
+		text.TextScaled = true
+		text.BackgroundColor3 = Color3.fromRGB(45, 29, 20)
+		text.TextColor3 = Color3.fromRGB(255, 238, 190)
+		text.Text = string.upper(name)
+		text.Parent = label
+		label.Parent = item
+		local back = label:Clone()
+		back.Face = Enum.NormalId.Front
+		back.Parent = item
+		local border = Instance.new("Highlight")
+		border.FillTransparency = 0.87
+		border.OutlineColor = item.Color
+		border.DepthMode = Enum.HighlightDepthMode.Occluded
+		border.Parent = item
+		item.Parent = map
+		prompt(item, name, "Einpacken", function(_, use)
+			if not flow.aktion(state, "Zutat", name) then
+				return
+			end
+			use.Enabled = false
+			item:Destroy()
+			publish()
+		end)
 	end
 end
 local function checkLoss()
@@ -192,15 +286,24 @@ local function catch(p)
 	checkLoss()
 end
 local function wake()
-	if phase ~= "Ankommen" then
+	if beast or state.phase ~= "Ankommen" then
 		return
 	end
-	phase = "Strom"
+	flow.aktion(state, "Wecken")
 	publish()
 	local id = round
-	beast = monster.start(tagged("MonsterStart")[1], tagged("MonsterWeg"), function()
-		return round == id and phase == "Strom"
-	end, catch)
+	beast = monster.start(
+		tagged("MonsterStart")[1],
+		tagged("MonsterWeg"),
+		function()
+			return round == id and running()
+		end,
+		catch,
+		function()
+			return state.phase
+		end,
+		key.Position
+	)
 end
 local function reset(p)
 	restore(p)
@@ -214,7 +317,11 @@ local function begin()
 	table.clear(held)
 	round += 1
 	map:SetAttribute("Strom", false)
-	phase, count, installed = "Ankommen", 0, 0
+	state = flow.neu(cfg)
+	openGate(false)
+	showKey(false)
+	kettle:SetAttribute("Bereit", false)
+	map:SetAttribute("GussBis", 0)
 	solo = #players:GetPlayers() == 1
 	map:SetAttribute("Solo", solo)
 	for _, p in players:GetPlayers() do
@@ -254,8 +361,8 @@ local function begin()
 		prompt(fuse, "Sicherung", "Mitnehmen", function(_, use)
 			use.Enabled = false
 			fuse:Destroy()
-			count += 1
 			wake()
+			flow.aktion(state, "Finden")
 			publish()
 		end)
 	end
@@ -355,7 +462,7 @@ function M.start()
 			p:SetAttribute("Lampe", true)
 			use.Enabled = false
 			v.Transparency = 1
-			if phase == "Ankommen" then
+			if state.phase == "Ankommen" then
 				local id = round
 				task.delay(12, function()
 					if id == round then
@@ -374,24 +481,48 @@ function M.start()
 		end)
 	end
 	prompt(box, "Sicherungskasten", "Einsetzen", function()
-		if installed >= count then
+		if not flow.aktion(state, "Einsetzen") then
 			return
 		end
-		installed += 1
-		local socket = box.Parent["Sockel" .. installed]
+		local socket = box.Parent["Sockel" .. state.eingesetzt]
 		socket.Color = Color3.fromRGB(227, 171, 80)
 		socket.Material = Enum.Material.Neon
-		if installed == cfg.Ziel then
-			finish("Sieg")
-		else
+		if state.phase == "Rezept" then
+			power()
+		end
+		publish()
+	end)
+	prompt(kettle, "Kessel 13", "Zutaten einfüllen", function(p)
+		if p.Character.PrimaryPart.Position.Y < 14 or not flow.aktion(state, "Giessen") then
+			return
+		end
+		local id = round
+		map:SetAttribute("GussBis", workspace:GetServerTimeNow() + cfg.Kuehlzeit)
+		publish()
+		task.delay(cfg.Kuehlzeit, function()
+			if id == round and flow.aktion(state, "Gekuehlt") then
+				showKey(true)
+				publish()
+			end
+		end)
+	end)
+	prompt(key, "Goldener Schlüssel", "Nehmen", function()
+		if flow.aktion(state, "Nehmen") then
+			showKey(false)
 			publish()
 		end
 	end)
-	input.OnServerEvent:Connect(function(p, key)
-		if key == "Raus" then
+	prompt(gate, "Haupttor", "Aufschließen", function()
+		if flow.aktion(state, "Oeffnen") then
+			openGate(true)
+			publish()
+		end
+	end)
+	input.OnServerEvent:Connect(function(p, command)
+		if command == "Raus" then
 			hide.exit(p)
-		elseif key == "Schritt" or key == "Schleichen" or (key == "Rennen" and (energy[p] or 0) > 1) then
-			p:SetAttribute("Tempo", key)
+		elseif command == "Schritt" or command == "Schleichen" or (command == "Rennen" and (energy[p] or 0) > 1) then
+			p:SetAttribute("Tempo", command)
 		end
 	end)
 	players.PlayerAdded:Connect(join)
@@ -417,6 +548,16 @@ function M.start()
 			local dt = task.wait(0.15)
 			for _, p in players:GetPlayers() do
 				tickPlayer(p, dt)
+				if
+					state.phase == "Tor"
+					and ready(p)
+					and math.abs(p.Character.PrimaryPart.Position.X - outside.Position.X) < 9
+					and p.Character.PrimaryPart.Position.Z > gate.Position.Z + 1.5
+					and p.Character.PrimaryPart.Position.Z < outside.Position.Z + 12
+				then
+					finish("Sieg")
+					break
+				end
 			end
 			if #players:GetPlayers() == 0 then
 				finish("Verloren")

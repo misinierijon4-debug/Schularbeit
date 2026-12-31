@@ -18,7 +18,7 @@ erwarte("Script", "ServerScriptService", "Server")
 erwarte("LocalScript", "StarterPlayer", "StarterPlayerScripts", "Client")
 erwarte("ModuleScript", "ReplicatedStorage", "Shared", "Level", "Fabrik")
 erwarte("Atmosphere", "Lighting", "Dunst")
-for _, name in { "Monster", "Runde", "Versteck" } do
+for _, name in { "Monster", "Runde", "Versteck", "Ablauf" } do
 	erwarte("ModuleScript", "ServerScriptService", "Server", name)
 end
 local rig = spiel.ServerStorage.Monster.ChocoAlan

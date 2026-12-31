@@ -98,7 +98,13 @@ local function update()
 	local caught = me:GetAttribute("Statue")
 	local objective = map:GetAttribute("Aufgabe") or cfg.Start
 	powered = map:GetAttribute("Strom") == true
-	local playing = not powered and objective ~= cfg.Verloren
+	local phase = map:GetAttribute("Phase")
+	local playing = phase ~= "Sieg" and phase ~= "Verloren"
+	if phase == "Kuehlen" then
+		objective ..= "  " .. math.max(0, math.ceil((map:GetAttribute("GussBis") or 0) - workspace:GetServerTimeNow())) .. " s"
+	end
+	local alarm = phase == "Tor" or phase == "Flucht"
+	taskText.BackgroundColor3 = alarm and Color3.fromRGB(123, 32, 16) or Color3.fromRGB(24, 18, 16)
 	taskText.Text = objective
 	stamina.Size = UDim2.new((me:GetAttribute("Kraft") or 100) / 200, 0, 0, 4)
 	shade.Visible = caught or hidden or false
@@ -126,14 +132,22 @@ local function update()
 	else
 		hint.Text = "F Licht    •    Shift Rennen    •    C Schleichen    •    E Benutzen"
 	end
-	for _, tag in { "Versteck", "Taschenlampe", "Fund", "Sicherungskasten" } do
+	for _, tag in { "Versteck", "Taschenlampe", "Fund", "Sicherungskasten", "Schluessel", "Kessel", "Ausgang" } do
 		for _, v in tags:GetTagged(tag) do
 			local use = v:FindFirstChildOfClass("ProximityPrompt")
 			if not use then
 				continue
 			end
 			local allowed = playing and not hidden and not caught
-			if tag == "Versteck" then
+			if tag == "Schluessel" then
+				allowed = allowed and phase == "Schluessel"
+			elseif tag == "Kessel" then
+				allowed = allowed and phase == "Rezept" and v:GetAttribute("Bereit")
+			elseif tag == "Ausgang" then
+				allowed = allowed and phase == "Flucht"
+			elseif tag == "Sicherungskasten" then
+				allowed = allowed and phase == "Strom" and map:GetAttribute("Einsetzbar")
+			elseif tag == "Versteck" then
 				local c = me.Character
 				allowed = allowed
 					and not v:GetAttribute("Besetzt")
@@ -147,6 +161,7 @@ local function update()
 		end
 	end
 end
+local alarmLights = tags:GetTagged("Alarm")
 local elapsed = 0
 game:GetService("RunService").RenderStepped:Connect(function(dt)
 	local camera = workspace.CurrentCamera
@@ -155,6 +170,11 @@ game:GetService("RunService").RenderStepped:Connect(function(dt)
 		return
 	end
 	local t = os.clock()
+	if map:GetAttribute("Phase") == "Flucht" or map:GetAttribute("Phase") == "Tor" then
+		for _, l in alarmLights do
+			l.Brightness = 2.5 + 1.7 * math.sin(4 * t)
+		end
+	end
 	elapsed += dt
 	if elapsed > 0.15 then
 		update()

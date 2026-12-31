@@ -16,6 +16,27 @@ return {
 	Start = "Nimm eine Taschenlampe am Empfang",
 	Suche = "Sicherungen finden",
 	Auftrag = "Zum Kasten an der Ostwand im Stromraum",
-	Ende = "Strom an! Test geschafft.",
+	Ende = "Geschafft! Ihr seid aus der Fabrik entkommen.",
+	Zutaten = { "Kakao", "Milch", "Zucker" },
+	Orte = { Kakao = "Lager", Milch = "Kühlraum", Zucker = "Formenraum" },
+	Farben = { Kakao = { 150, 80, 40 }, Milch = { 174, 222, 255 }, Zucker = { 255, 238, 170 } },
+	Kuehlzeit = 12,
+	Ziele = {
+		Kuehlen = "Guss kühlt ab • Zur Presse im Formenraum",
+		Schluessel = "Goldenen Schlüssel an der Presse nehmen",
+		Flucht = "ALARM • Mit dem Schlüssel zum Haupttor im Empfang!",
+		Tor = "Durchs offene Tor auf den Vorplatz!",
+	},
+	Tempo = {
+		Strom = { 8, 16 },
+		Rezept = { 10, 17 },
+		Kuehlen = { 12, 18 },
+		Schluessel = { 12, 18 },
+		Flucht = { 14, 19 },
+		Tor = {
+			14,
+			19,
+		},
+	},
 	Verloren = "Alle sind zu Schokolade geworden.",
 }
