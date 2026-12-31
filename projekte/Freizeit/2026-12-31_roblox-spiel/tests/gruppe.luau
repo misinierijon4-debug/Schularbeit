@@ -15,14 +15,74 @@ for n = 1, 4 do
 		assert(v[1] < v[2] and v[2] < cfg.Rennen, `Bei {n} Spielern ist Alan in {phase} zu schnell`)
 		assert(not vorher or v[2] >= vorher.Tempo[phase][2])
 	end
-	assert(not vorher or w.Ziel > vorher.Ziel and w.Gedaechtnis > vorher.Gedaechtnis)
-	assert(not vorher or w.Rohrpause < vorher.Rohrpause and w.Spinde >= vorher.Spinde)
+	assert(not vorher or w.Ziel > vorher.Ziel and w.Gedaechtnis >= vorher.Gedaechtnis)
+	assert(not vorher or w.Rohrpause <= vorher.Rohrpause and w.Spinde >= vorher.Spinde)
 	vorher = w
 end
-local eins = Gruppe.fuer(cfg, 1)
-assert(eins.Ziel == cfg.Ziel and eins.Gedaechtnis == cfg.Gedaechtnis and eins.Rohrpause == cfg.Rohrpause)
-for phase, v in cfg.Tempo do
-	assert(eins.Tempo[phase][1] == v[1] and eins.Tempo[phase][2] == v[2], "Allein ändert sich nichts")
+assert(Gruppe.fuer(cfg, 1).Ziel == cfg.Ziel)
+for n = 1, 2 do
+	local w = Gruppe.fuer(cfg, n)
+	assert(w.Gedaechtnis == cfg.Gedaechtnis and w.Rohrpause == cfg.Rohrpause)
+	for phase, v in cfg.Tempo do
+		assert(w.Tempo[phase][1] == v[1] and w.Tempo[phase][2] == v[2], "Bis zu zweit bleibt Alan, wie er ist")
+	end
+end
+-- Wer etwas festhält und entdeckt wird, drückt nach einer halben Sekunde auf Rennen und entkommt,
+-- auch wenn er vorher schon rennend an die Kette gelaufen ist. Alan ist echt, der Gang frei.
+local function entkommt(n, abstand, phase)
+	local welt = require("./attrappe").neu()
+	welt.alanVorlage()
+	local start = welt.neu("Part", { CFrame = r.CFrame.new(0, 3, 0) })
+	local monster, halten = welt.lade("src/server/Monster"), welt.lade("src/server/Halten")
+	monster.anpassen(n)
+	local p = welt.spieler("A", 0, -abstand)
+	local wurzel = p.Character.PrimaryPart
+	p:SetAttribute("Tempo", "Rennen")
+	halten.fasse(p, "Tor", start, r.CFrame.new(wurzel.Position, wurzel.Position - V(0, 0, 1)))
+	local gefangen, gewarnt, rennt = false, nil, false
+	monster.start(start, { start }, function()
+		return not gefangen
+	end, function()
+		gefangen = true
+	end, function() end, function()
+		return phase
+	end, V(500, 0, 0))
+	local kraft = cfg.Ausdauer
+	welt.laufe(12, function()
+		gewarnt = gewarnt or p:GetAttribute("Entdeckt")
+		if gewarnt and not rennt and welt.zeit > gewarnt + 0.5 then
+			rennt = true
+			-- wie der Knopf in init.client.luau
+			local befehl = p:GetAttribute("Tempo") == "Rennen" and "Schritt" or "Rennen"
+			halten.befehl(p, befehl)
+			assert(
+				befehl == "Rennen" and not p:GetAttribute("Haelt") and not wurzel.Anchored,
+				"Hängt an der Kette fest"
+			)
+		end
+		if rennt then
+			local tempo = kraft > 0 and cfg.Rennen or cfg.Schritt
+			kraft -= phase == "Flucht" and 0.015 or 0.03
+			wurzel.CFrame += V(0, 0, -tempo * 0.03)
+			wurzel.AssemblyLinearVelocity = V(0, 0, -tempo)
+		end
+		return gefangen
+	end)
+	return gewarnt and not gefangen
+end
+for n = 1, 4 do
+	for _, phase in { "Strom", "Rezept", "Schluessel", "Flucht" } do
+		for _, abstand in { 12, 25, 40 } do
+			if phase ~= "Flucht" or abstand > 20 then
+				for _ = 1, 5 do
+					assert(
+						entkommt(n, abstand, phase),
+						`{n} Spieler, {phase}, {abstand} Studs: kein Entkommen vom Griff`
+					)
+				end
+			end
+		end
+	end
 end
 assert(Gruppe.fuer(cfg, 9).Ziel == G.Sicherungen[4] and Gruppe.fuer(cfg, 0).Ziel == cfg.Ziel)
 -- Weniger Spieler: immer erfüllbar, für jeden Stand

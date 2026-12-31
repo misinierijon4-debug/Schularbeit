@@ -60,11 +60,11 @@ return {
 	-- Mehr Spieler, mehr Aufgaben: die Zahlen gelten für 1, 2, 3 und 4 Spieler
 	Gruppe = {
 		Sicherungen = { 3, 4, 5, 6 }, -- höchstens 6, so viele Plätze hat der Kasten
-		Tempo = { 1, 1.02, 1.04, 1.06 }, -- so viel schneller ist Alan
+		Tempo = { 1, 1, 1.02, 1.04 }, -- so viel schneller ist Alan, zu zweit genau wie allein
 		Vorsprung = 0.3, -- so viel schneller rennt man mindestens als er
-		Suche = { 1, 1.2, 1.35, 1.5 }, -- so viel länger sucht er weiter
-		Spinde = { 2, 2, 3, 3 }, -- an so vielen Spinden lauscht er dabei
-		Rohrpause = { 1, 0.9, 0.8, 0.7 }, -- so viel kürzer ist die Pause zwischen zwei Sprüngen
+		Suche = { 1, 1, 1.15, 1.3 }, -- so viel länger sucht er weiter
+		Spinde = { 2, 2, 2, 3 }, -- an so vielen Spinden lauscht er dabei
+		Rohrpause = { 1, 1, 0.9, 0.8 }, -- so viel kürzer ist die Pause zwischen zwei Sprüngen
 	},
 	Ruhe = 45, -- spätestens dann wacht das Monster auf
 	Weckzeit = 6, -- Sekunden nach der ersten Taschenlampe

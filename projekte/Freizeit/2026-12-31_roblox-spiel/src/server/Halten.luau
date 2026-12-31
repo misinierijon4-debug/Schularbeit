@@ -14,6 +14,8 @@ function M.fasse(p, was, ding, lage, los)
 	figur:PivotTo(lage)
 	figur.PrimaryPart.Anchored = true
 	p:SetAttribute("Haelt", was)
+	-- Sonst schaltet der Druck auf „Rennen“ nur auf Gehen um, statt loszulassen
+	p:SetAttribute("Tempo", "Schritt")
 	return true
 end
 function M.lass(p)
