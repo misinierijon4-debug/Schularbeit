@@ -49,6 +49,19 @@ for _, text in
 do
 	pruefe(text, "Anzeige")
 end
+-- Vorspann, Schlussbild und Sätze zur Geschichte
+local Drehbuch = require("../src/shared/Drehbuch")
+for _, film in Drehbuch.Filme do
+	for _, s in film.texte do
+		pruefe(s.text, "Film")
+		if s.unter then
+			pruefe(s.unter, "Film")
+		end
+	end
+end
+for _, s in Drehbuch.Saetze do
+	pruefe(s, "Geschichte")
+end
 local function ordner(pfad)
 	for _, name in fs.readDir(pfad) do
 		local ort = pfad .. "/" .. name

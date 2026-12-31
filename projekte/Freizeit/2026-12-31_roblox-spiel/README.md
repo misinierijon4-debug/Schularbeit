@@ -44,6 +44,20 @@ Man spielt immer aus der Ich-Perspektive. Im Spind sieht man nur durch die Lüft
 `src/client/Anzeige.luau` zeichnet Aufgabe, Leben, Kraft, Hinweise und alle Knöpfe. Die selbst gezeichneten Symbole liegen in
 `symbole/symbole.png` (Bildnummer 72876607774501 bei Roblox). Springen ist ausgeschaltet, an der Stelle liegt „Rennen“.
 
+## Vorspann und Schlussbild
+
+Handlung, Bilder und Regeln stehen in `geschichte.md`, die genauen Zeiten in `src/shared/Drehbuch.luau`.
+
+- `src/server/Vorspann.luau` entscheidet, wer welche Fassung sieht und wann die Runde beginnt.
+- `src/client/Film/` spielt den Film ab, `Buehne.luau` stellt dafür die Kulisse aus `karte/intro.luau`.
+- Der Ton liegt in `toene/FilmToene.ogg`. Nach dem Hochladen die Nummer bei `Film` in `src/shared/Toene.luau` eintragen.
+  Bis dahin nimmt der Film Geräusche aus Alans Datei.
+- Vorschau ohne Roblox: `lune run karte/film_ausgeben <Ziel.json> lang 35.7`, dann `python karte/film_rendern.py`
+  (braucht das Python-Paket `bpy`). Das zeigt Bildausschnitt und Ablauf, das Licht in Roblox sieht etwas anders aus.
+
+Bitte in Roblox prüfen: Helligkeit der Szenen, ob der Film am Handy ruckelt, ob Ton und Bild zusammenpassen, der
+Knopf „Überspringen“ und der Ablauf zu zweit.
+
 ## Weiterbauen
 
 `./pruefen.sh` prüft die Formatierung und den Code, erzeugt die Karte samt Platzhalter, baut die Spieldatei und prüft ihren Aufbau. Der Wegtest sucht auf einem Raster mit drei Studs Platz für die Spielfigur nach erreichbaren Punkten, jeweils vor Möbeln. Bewegung, Kamera, Beleuchtung und Monsterverhalten brauchen einen Test in Studio.

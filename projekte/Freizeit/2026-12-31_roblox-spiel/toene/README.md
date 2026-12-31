@@ -37,3 +37,25 @@ Adresse jeweils `https://bigsoundbank.com/search?q=<Titel>`, Nummer der Aufnahme
 
 Herzschlag, Trommeln, Streicher, Brummen und Wind sind selbst berechnet (`mischen.py`).
 Neu mischen: `python mischen.py <Ordner>` (braucht numpy, scipy, ffmpeg).
+
+## Vorspann und Schlussbild
+
+`FilmToene.ogg` (1:16 min, 1,7 MB, Stereo) enthält drei fertige Tonspuren hintereinander: langer Vorspann, kurze
+Fassung, Schlussbild. Die Nummer steht bei `Film` in `src/shared/Toene.luau`.
+Die Startzeiten stehen in `src/shared/FilmZeiten.luau`. Neu mischen: `python film_mischen.py <Ordner>`.
+
+Aufnahmen: Joseph Sardin, BigSoundBank.com, CC0 1.0, abgerufen am 31.12.2026. Seite je Aufnahme:
+`https://bigsoundbank.com/search?q=<Nummer>`
+
+- Regen und Gewitter: Summer Rain on Terrace (1019), Thunder #4 und #5 (3115, 3116)
+- Spieluhr: Music box, einzelne Töne (1865 bis 1871, 1874, 1878), Winder #1 (1674)
+- Fabrik: Noisy office industry (502), Heidelberg printing press #1 (3404), Neon or transformer #1 (2118),
+  Industrial switch #1 (3061)
+- Kessel und Schokolade: Boiling water (149), Gargle #3 (1654), Steps in the Mud (495), Creaking metallic door (616)
+- Tor: Metal barrier: Opening #1 (2355), Grinding Metal Gate #1 (303), Door Slamming #1 und #4 (103, 1501),
+  Heavy chain (359), Manual chain hoist, downhill (1134)
+- Mensch: Footsteps, Shoe on Concrete (514), Breathless Man (1103)
+
+Dazu Kichern, Schritte, Alarm, Herzschlag, Tropfen, Fabriknacht und Schreck aus `ChocoAlanToene.ogg` (Quellen oben).
+Die Melodie der Spieluhr ist selbst ausgedacht und aus einzelnen Tönen zusammengesetzt. Brummen und tiefe Schläge
+sind berechnet.

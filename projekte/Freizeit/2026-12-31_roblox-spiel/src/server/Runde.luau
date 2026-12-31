@@ -31,7 +31,9 @@ local box = tagged("Sicherungskasten")[1]
 local lamps = tagged("Taschenlampe")
 local held = {}
 local flow = require(script.Parent.Ablauf)
+local vorspann = require(script.Parent.Vorspann)
 local state = flow.neu(cfg)
+flow.aktion(state, "Verloren") -- vor der ersten Runde (Vorspann) ist noch nichts benutzbar
 local round, beast = 0, nil
 local kettle = tagged("Kessel")[1]
 local key = tagged("Schluessel")[1]
@@ -610,6 +612,10 @@ function M.start()
 		repeat
 			task.wait(0.2)
 		until #players:GetPlayers() > 0
+		vorspann.zeigen(input, reset)
+		if #players:GetPlayers() == 0 then
+			continue
+		end
 		begin()
 		while running() do
 			local dt = task.wait(0.15)
