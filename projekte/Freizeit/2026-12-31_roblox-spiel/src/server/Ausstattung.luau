@@ -1,6 +1,10 @@
 -- Holt die 3D-Teile der Karte aus dem Roblox-Konto und tauscht sie gegen die einfachen Ersatzteile.
 -- Klappt das nicht oder fehlt ein Teil, bleibt an der Stelle das Ersatzteil stehen.
-local MODELL = 92884062319673 -- hochgeladen aus modelle_fabrik/Fabrikteile.glb, 0 = keine
+-- Hochgeladene Dateien aus modelle_fabrik/, 0 = noch nicht hochgeladen
+local MODELLE = {
+	92884062319673, -- Fabrikteile.glb
+	0, -- Museumsteile.glb
+}
 local M = {}
 function M.einrichten(karte, vorlagen)
 	local teile = {}
@@ -38,13 +42,10 @@ function M.einrichten(karte, vorlagen)
 	end
 	return anzahl
 end
-function M.laden(karte)
-	if MODELL == 0 then
-		return 0
-	end
+local function hole(karte, nummer)
 	for versuch = 1, 3 do
 		local ok, ergebnis = pcall(function()
-			return game:GetService("InsertService"):LoadAsset(MODELL)
+			return game:GetService("InsertService"):LoadAsset(nummer)
 		end)
 		if ok then
 			return M.einrichten(karte, ergebnis)
@@ -53,5 +54,14 @@ function M.laden(karte)
 		task.wait(1)
 	end
 	return 0
+end
+function M.laden(karte)
+	local anzahl = 0
+	for _, nummer in MODELLE do
+		if nummer ~= 0 then
+			anzahl += hole(karte, nummer)
+		end
+	end
+	return anzahl
 end
 return M

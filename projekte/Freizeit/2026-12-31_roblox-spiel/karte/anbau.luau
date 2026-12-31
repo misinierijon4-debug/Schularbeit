@@ -27,8 +27,8 @@ return function(b)
 		return neuart
 	end
 	local MUSEUM = {
-		unten = { rgb(48, 30, 21), "Wood" },
-		oben = { rgb(84, 25, 23), "Fabric" },
+		unten = { rgb(74, 48, 33), "Wood" },
+		oben = { rgb(118, 40, 34), "Fabric" },
 		leiste = { rgb(92, 66, 36), "Wood" },
 		hoch = 3.6,
 		bis = 14,
@@ -534,7 +534,7 @@ return function(b)
 	------------------------------------------------------------------ Museum einrichten
 	b.raum(museum)
 	require("./museum")(b, w)
-	marken("MonsterWeg", { { -36, 18 }, { -74, 18 }, { -36, -8 }, { -72, 0 }, { -55, 24 } })
+	marken("MonsterWeg", { { -36, 18 }, { -74, 18 }, { -36, -8 }, { -76, -2 }, { -55, 22 } })
 
 	-- Marken für spätere Features in den alten Räumen
 	for name, v in

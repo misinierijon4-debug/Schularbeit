@@ -13,8 +13,15 @@ local NAMEN = {
 	"Kette",
 	"Fass",
 	"Schutt",
+	"Riesenei",
+	"Eischale",
+	"Schokohase",
+	"Schulkind",
+	"Riesenspur",
+	"Kordelpfosten",
+	"Kordel",
 }
-local glb = fs.readFile("modelle_fabrik/Fabrikteile.glb")
+local glb = fs.readFile("modelle_fabrik/Fabrikteile.glb") .. fs.readFile("modelle_fabrik/Museumsteile.glb")
 local karte = r.deserializePlace(fs.readFile("spiel.rbxlx")).Workspace.Fabrik
 local function zaehle(ordner)
 	local plaetze, fest, namen = {}, 0, {}

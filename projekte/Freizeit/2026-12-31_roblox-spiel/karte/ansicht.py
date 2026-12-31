@@ -1,7 +1,7 @@
 """Rendert die Karte zur Kontrolle (Näherung, kein Bild aus Roblox Studio).
 
 Start: python ansicht.py <teile.json> <Materialordner> <Ausgabe.png> x,y,z zielx,y,z [Optionen]
-Optionen: strom=1 lampe=1 breite=960 proben=48 oben=0 glb=<Fabrikteile.glb> hell=1
+Optionen: strom=1 lampe=1 breite=960 proben=48 oben=0 glb=<Datei.glb,Datei2.glb> hell=1 belichtung=0
 Der Materialordner enthält die Texturen aus Roblox (content-textures3.zip), als PNG, und bleibt außerhalb des Repos.
 """
 import bpy  # muss zuerst geladen werden
@@ -152,6 +152,7 @@ def koerper(form, sx, sy, sz, k):
 
 
 SEITEN = {
+    "Top": (Matrix.Rotation(-math.pi / 2, 4, "X"), 0, 2, 1),
     "Back": (Matrix.Identity(4), 0, 1, 2),
     "Front": (Matrix.Rotation(math.pi, 4, "Y"), 0, 1, 2),
     "Right": (Matrix.Rotation(math.pi / 2, 4, "Y"), 2, 1, 0),
@@ -260,11 +261,12 @@ def leuchte(ort, farbe, hell, weite, winkel=None, richtung=None, schatten=True):
 
 glb = {}
 if OPT.get("glb"):
-    bpy.ops.import_scene.gltf(filepath=OPT["glb"])
-    for o in list(bpy.context.selected_objects):
-        if o.type == "MESH":
-            glb[o.name] = o
-            o.hide_render = True
+    for datei in OPT["glb"].split(","):
+        bpy.ops.import_scene.gltf(filepath=datei)
+        for o in list(bpy.context.selected_objects):
+            if o.type == "MESH":
+                glb[o.name] = o
+                o.hide_render = True
 
 auge, blick = B @ AUGE, B @ BLICK
 haufen = {}
@@ -377,6 +379,7 @@ s.cycles.diffuse_bounces = 1
 s.render.resolution_x = BREITE
 s.render.resolution_y = opt("hoehe", BREITE * 9 // 16)
 s.view_settings.view_transform = "ACES 1.3"
+s.view_settings.exposure = opt("belichtung", 0.0)  # heller zum Prüfen, 0 = wie im Spiel
 s.render.filepath = os.path.abspath(ZIEL)
 s.render.image_settings.file_format = "PNG"
 
