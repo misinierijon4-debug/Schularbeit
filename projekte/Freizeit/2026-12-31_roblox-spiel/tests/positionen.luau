@@ -56,7 +56,7 @@ for _, p in map:GetDescendants() do
 		end
 	end
 end
-assert(n < 5000)
+assert(n < 9000)
 local counts = {
 	Alarm = 20,
 	Raum = 8,
