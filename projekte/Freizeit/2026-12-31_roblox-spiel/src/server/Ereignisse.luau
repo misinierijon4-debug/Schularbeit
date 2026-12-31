@@ -30,7 +30,12 @@ local function anzahlNah(tag, ort, weite, pruefe)
 	local n = 0
 	for _, v in tags:GetTagged(tag) do
 		local teil = v:IsA("BasePart") and v or v.Parent
-		if abstand(teil.Position, ort) < weite and (not pruefe or pruefe(v)) then
+		-- Andere Stockwerke zählen nicht
+		if
+			math.abs(teil.Position.Y - ort.Y) < 8
+			and abstand(teil.Position, ort) < weite
+			and (not pruefe or pruefe(v))
+		then
 			n += 1
 		end
 	end

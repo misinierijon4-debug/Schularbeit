@@ -76,7 +76,7 @@ for _, p in game.Workspace.Fabrik:GetDescendants() do
 		assert(p:IsA("BasePart") and not p.CanCollide)
 	end
 end
-assert(rooms == 8)
+assert(rooms == 15)
 assert(game.StarterPlayer.CameraMode == r.Enum.CameraMode.LockFirstPerson)
 assert(game.Lighting.Brightness == 0 and game.Lighting.Ambient.R < 0.03, "Fabrik zu hell")
 print("Ich-Perspektive, Dunkelheit, Sperrzeit, Puls, Tonliste und bewegliche Teile geprüft.")

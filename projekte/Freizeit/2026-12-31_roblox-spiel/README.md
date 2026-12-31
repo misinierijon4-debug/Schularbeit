@@ -39,6 +39,14 @@ Alle Räume sind jetzt im realistischen Stil der Kesselhalle. In `bestandsaufnah
 
 Ist es zu schwer, zu leicht, zu oft oder zu selten? Alle Zahlen stehen in `src/shared/Level/Fabrik.luau` unter `Regie`, `Luft`, `Dosen` und `Batterie`.
 
+## Den alten Flügel testen
+
+1. Geh vom Empfang nach links durch die Tür „Museum“. Lauf einmal um das Riesenei herum und schau, wohin die Fußspuren führen.
+2. Weiter ins Treppenhaus, die Treppe hoch ins Büro, über die Galerie in die Packhalle, dann ins Labor und in den Keller.
+3. Such die drei Lüftungen: Formenraum zur Packhalle, Büro zum Museum, Labor zum Keller. Lass dich jagen und prüfe, ob Alan draußen bleibt.
+4. Prüfe, ob Alan die Treppen und Rampen schafft und ob er im Keller durch den Schokoladenfluss watet.
+5. Fertig gestaltet ist erst das Museum. Die anderen neuen Räume sind Rohbauten.
+
 ## Probiert diese Runde aus
 
 1. Geh vom Haupttor geradeaus zum Empfang links. Halte E für eine Lampe. F schaltet sie um. Auf dem Touchscreen kannst du die Hinweise antippen.
@@ -47,7 +55,7 @@ Ist es zu schwer, zu leicht, zu oft oder zu selten? Alle Zahlen stehen in `src/s
 4. Geh von vorn an einen Spind. E versteckt dich, F bringt dich heraus. Testet zu zweit, ob derselbe Spind für den anderen besetzt bleibt. Wer sich vor Alans Augen versteckt, wird herausgezogen.
 5. Lass dich fangen. Allein hast du zwei Leben. Zu zweit muss der andere sechs Sekunden direkt neben der Schokoladenstatue bleiben. Geh nach zwei Sekunden weg und prüfe, ob der Fortschritt wieder bei null beginnt. Wenn alle gefangen sind, startet die Runde nach 16 Sekunden neu.
 6. Sucht drei gelbe Sicherungen. Sie gehören dem ganzen Team. Setzt sie mit je einmal E am Kasten an der Ostwand im Stromraum ein. Prüft, ob Licht und beide Bänder anspringen. Mit der dritten Sicherung erscheinen die Zutaten.
-7. Teilt euch die Suche auf. Kakao liegt im Lager, Milch im Kühlraum und Zucker im Formenraum. Jede Zutat hat drei mögliche Plätze. Die Anzeige nennt noch fehlende Zutaten. Ein Fang löscht keine Funde.
+7. Teilt euch die Suche auf. Kakao liegt im Lager oder in der Packhalle, Milch im Kühlraum oder im Keller, Zucker im Formenraum oder im Labor. Jede Zutat hat fünf mögliche Plätze. Die Anzeige nennt noch fehlende Zutaten. Ein Fang löscht keine Funde.
 8. Geht durch die Produktion in die Kesselhalle. Nehmt eine der beiden Treppen und füllt auf dem Steg die Zutaten mit E ein. Testet auch den Rückweg über die andere Treppe. Prüft, ob das Monster auf die Treppe kommt.
 9. Nach 25 Sekunden ist der Schlüssel an der Presse im Formenraum bereit. Das Monster bewacht jetzt die Gegend um die Presse. Beim Aufnehmen beginnt die Jagd unter rotem Alarmlicht.
 10. Lauft durch die Produktion zum Empfang. Öffnet mit E das Haupttor. Sobald die erste freie Person auf den Vorplatz läuft, gewinnt das Team. Nach 16 Sekunden müssen Tor, Licht und Fortschritt zurückgesetzt sein. Stoppt einmal die Zeit bis zur Flucht, damit wir die Schwierigkeit auf 10 bis 15 Minuten abstimmen können.
@@ -67,7 +75,8 @@ Ist es zu schwer, zu leicht, zu oft oder zu selten? Alle Zahlen stehen in `src/s
 - Zusatzregeln sind eigene Dateien. `src/server/Zusatz.luau` und `src/client/Zusatz.luau` verbinden sie mit der Runde und dem Bildschirm. Fundorte setzt `karte/fundplaetze.luau`, neue Räume nutzen dieselben Tags `DosenPlatz` und `BatteriePlatz`.
 - `tests/attrappe.luau` baut eine kleine Roblox-Welt nach. Damit laufen Server- und Bildschirm-Code im Test, zum Beispiel 25 Spielminuten in `tests/ganzerunde.luau`. Physik, echte Wände, Aussehen und Klang prüft sie nicht.
 - In `src/shared/Level/Fabrik.luau` stehen Tempo, Zeiten und Aufgaben. Der Server verwaltet Funde, Spinde, Monster und Rettungen. Die Anzeige und das Licht liegen in `src/client/`. Die Monsterbewegungen und der Fang kommen aus `src/client/Monster/` und `src/shared/MonsterPosen.luau`. Der Platzhalter nutzt dieselben sechs Gelenknamen wie das vorgesehene Modell.
-- 14 Spinde, davon sechs in der Umkleide. Das Monster startet in der Kesselhalle. Im Lager und im Formenraum ist je eine Spur mit dem Tag `Blut` markiert.
+- Der alte Flügel und der Keller stehen in `karte/anbau.luau`, das fertige Museum in `karte/museum.luau`, die Bauhelfer in `karte/anbauwerkzeug.luau`. Grundriss und Marken für spätere Features: `anbau-plan.md`. `tests/anbau.luau` prüft Wege über alle Stockwerke, Löcher in der Hülle, Sackgassen und dass Alan nicht in die Lüftungen passt.
+- 30 Spinde, davon sechs in der Umkleide und 16 im Anbau. Das Monster startet in der Kesselhalle. Im Lager und im Formenraum ist je eine Spur mit dem Tag `Blut` markiert.
 
 ## Tonquellen
 

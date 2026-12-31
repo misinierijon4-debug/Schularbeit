@@ -34,6 +34,15 @@ local DATEIEN = {
 		"Fliesenwand",
 		"Eiszapfen",
 	},
+	Museumsteile = {
+		"Riesenei",
+		"Eischale",
+		"Schokohase",
+		"Schulkind",
+		"Riesenspur",
+		"Kordelpfosten",
+		"Kordel",
+	},
 }
 local karte = r.deserializePlace(fs.readFile("spiel.rbxlx")).Workspace.Fabrik
 local bekannt = {}

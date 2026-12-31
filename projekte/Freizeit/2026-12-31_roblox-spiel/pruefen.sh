@@ -13,6 +13,7 @@ lune run tests/ablauf
 lune run tests/stimmung
 lune run tests/ausstattung
 lune run tests/riese
+lune run tests/anbau
 lune run tests/sprache
 lune run tests/regisseur
 lune run tests/luft

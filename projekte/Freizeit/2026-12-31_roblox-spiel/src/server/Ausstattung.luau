@@ -4,6 +4,7 @@
 local MODELLE = {
 	92884062319673, -- modelle_fabrik/Fabrikteile.glb
 	72393836301042, -- modelle_fabrik/Raumteile.glb
+	76757535549671, -- modelle_fabrik/Museumsteile.glb
 }
 local M = {}
 local function setze(vorlage, platz, ziel)

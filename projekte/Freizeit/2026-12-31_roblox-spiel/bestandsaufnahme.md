@@ -31,4 +31,4 @@ Türen, Wege und Spielpunkte sind gleich geblieben. Jeder Raum hat einen eigenen
 | Lager | Große Säcke hängen über den Gängen, unter einem ragen Hände heraus |
 | Kesselhalle | Kessel 13 mit Handabdrücken und Kinderspuren |
 
-Die Karte hat jetzt 4.971 Teile, die Prüfung erlaubt weniger als 5.000.
+Die Karte hat jetzt 4.971 Teile, die Prüfung erlaubt weniger als 9.000 (am 31.12.2026 vom Nutzer nach einem Handytest erhöht).

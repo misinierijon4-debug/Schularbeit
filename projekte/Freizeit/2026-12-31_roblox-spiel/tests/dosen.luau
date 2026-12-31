@@ -18,7 +18,7 @@ assert(marken.DosenPlatz >= cfg.Dosen.Anzahl + 3, "Zu wenige Plätze für Dosen"
 local welt = require("./attrappe").neu()
 local karte = welt.neu("Model", { Name = "Fabrik" })
 karte.Parent = welt.workspace
-for i = 1, 9 do
+for i = 1, cfg.Dosen.Anzahl + 3 do
 	welt.neu("Part", { CFrame = r.CFrame.new(i * 20, 0.5, 30) }, { "DosenPlatz" }).Parent = karte
 end
 -- Eine Halle: Boden bei 0, Decke bei 12, Wand bei x = 100
@@ -76,7 +76,7 @@ end
 assert(#liegen() == cfg.Dosen.Anzahl)
 local orte = {}
 for _, dose in liegen() do
-	local x = math.round(dose.Position.X)
+	local x = `{math.round(dose.Position.X)}/{math.round(dose.Position.Y)}/{math.round(dose.Position.Z)}`
 	assert(not orte[x], "Zwei Dosen auf derselben Marke")
 	orte[x] = true
 end
