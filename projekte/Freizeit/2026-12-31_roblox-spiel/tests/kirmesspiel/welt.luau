@@ -1,0 +1,217 @@
+-- Hasans Kirmes in der nachgebauten Roblox-Welt: echte Karte, echter Server, auf Wunsch ein echtes Handy (o.handy).
+-- Ersetzt keinen Test in Roblox: Wände, Physik, Licht und Ton sind vereinfacht. Hasan ist hier die Ersatzfigur.
+local fs = require("@lune/fs")
+local r = require("@lune/roblox")
+local handy = require("../kunststunde/handy")
+local V = r.Vector3.new
+local M = {}
+local modell
+local TEIL = { "CFrame", "Size", "Color", "Material", "Transparency", "CanCollide", "CanQuery", "CastShadow", "Shape" }
+
+-- Kleiner Zufall mit Startzahl, damit jeder Lauf wiederholbar ist
+function M.zufall(saat)
+	local x = (saat * 7919 + 104729) % 2147483647
+	return function()
+		x = (x * 48271) % 2147483647
+		return x / 2147483647
+	end
+end
+
+function M.neu(namen, o)
+	o = o or {}
+	local h = handy.neu(o.sprache or "de")
+	local welt = h.welt
+	local s = { welt = welt, h = h, leute = {}, geschafft = {} }
+	local dienste = welt.dienste
+	local Spieler = dienste.Players
+	Spieler.PlayerAdded, Spieler.PlayerRemoving = welt.signal(), welt.signal()
+	dienste.RunService.PreSimulation = welt.signal()
+	dienste.InsertService = welt.neu("InsertService")
+
+	-- Was die Attrappe anders macht als Roblox: Modelle bewegen, Attribute mitkopieren, tief suchen
+	local art = getmetatable(welt.workspace)
+	local alt = art.__index
+	local function ruhe(m)
+		if m.ClassName ~= "Model" then
+			return m
+		end
+		local haupt = rawget(m, "werte").PrimaryPart
+		if haupt then
+			return haupt
+		end
+		for _, teil in m:GetDescendants() do
+			if teil:IsA("BasePart") then
+				return teil
+			end
+		end
+		return nil
+	end
+	local neu = {}
+	function neu.GetPivot(m)
+		return ruhe(m).CFrame
+	end
+	function neu.PivotTo(m, cf)
+		if m.ClassName ~= "Model" then
+			m.CFrame = cf
+			return
+		end
+		local weg = cf * ruhe(m).CFrame:Inverse()
+		for _, teil in m:GetDescendants() do
+			if teil:IsA("BasePart") then
+				teil.CFrame = weg * teil.CFrame
+			end
+		end
+	end
+	function neu.Clone(x)
+		local k = welt.neu(x.ClassName, table.clone(rawget(x, "werte")), x:GetTags())
+		for name, wert in rawget(x, "attribute") do
+			k:SetAttribute(name, wert)
+		end
+		for _, kind in x:GetChildren() do
+			local c = kind:Clone()
+			c.Parent = k
+			if rawget(x, "werte").PrimaryPart == kind then
+				k.PrimaryPart = c
+			end
+		end
+		return k
+	end
+	function neu.FindFirstChild(x, name, tief)
+		for _, kind in tief and x:GetDescendants() or x:GetChildren() do
+			if kind.Name == name then
+				return kind
+			end
+		end
+		return nil
+	end
+	function neu.GetBoundingBox(m)
+		return ruhe(m).CFrame, V(4, 5, 2)
+	end
+	art.__index = function(ding, name)
+		return neu[name] or alt(ding, name)
+	end
+
+	modell = modell or r.deserializeModel(fs.readFile("karte/Kirmes.rbxm"))[1]
+	local function baue(echt, eltern)
+		local klasse = echt.ClassName
+		local werte = { Name = echt.Name }
+		if echt:IsA("BasePart") then
+			for _, n in TEIL do
+				pcall(function()
+					werte[n] = echt[n]
+				end)
+			end
+			klasse = "Part"
+		elseif echt:IsA("Light") then
+			werte.Brightness, werte.Range, werte.Color, werte.Enabled =
+				echt.Brightness, echt.Range, echt.Color, echt.Enabled
+		elseif klasse == "TextLabel" then
+			werte.Text, werte.TextColor3 = echt.Text, echt.TextColor3
+		elseif klasse == "SurfaceGui" then
+			werte.Face, werte.Enabled = echt.Face, true
+		end
+		local x = welt.neu(klasse, werte, echt:GetTags())
+		for name, wert in echt:GetAttributes() do
+			x:SetAttribute(name, wert)
+		end
+		for _, kind in echt:GetChildren() do
+			baue(kind, x)
+		end
+		x.Parent = eltern
+		return x
+	end
+	s.karte = baue(modell, welt.workspace)
+	s.karte.DescendantAdded = welt.signal()
+	welt.lade("src/server/Kirmes/Buden").oeffne(s.karte)
+
+	function s.kommt(name)
+		local p = welt.spieler(name, 0, 62 + #s.leute * 2)
+		p.CharacterAdded = welt.signal()
+		table.insert(s.leute, p)
+		return p
+	end
+	for _, name in namen do
+		s.kommt(name)
+	end
+	function s.geht(p)
+		Spieler.PlayerRemoving.feuere(p)
+		welt.geht(p)
+		table.remove(s.leute, table.find(s.leute, p))
+	end
+
+	s.runde = welt.lade("src/server/Kirmes/Runde").start(s.karte, {
+		zufall = M.zufall(o.saat or 1),
+		tausch = o.tausch,
+		geschafft = function(gut)
+			table.insert(s.geschafft, gut)
+		end,
+	})
+	local remote = welt.shared.Kirmes
+	s.remote = remote
+	function s.sage(p, name, wert)
+		remote.OnServerEvent.feuere(p, name, wert)
+	end
+	if o.handy then
+		local me = s.leute[1]
+		Spieler.LocalPlayer = me
+		h.gui.Parent = me
+		me:SetAttribute("Sprache", o.sprache or "de")
+		welt.shared.Sprachwahl = welt.neu("RemoteEvent", { Name = "Sprachwahl" })
+		welt.shared.Sprachwahl.Parent = welt.shared
+		welt.lade("src/client/Kirmes/Start").start(s.karte)
+		h.groesse(844, 390)
+	end
+
+	local gelesen, geliefert = 0, 0
+	s.post = {} -- alles, was ein Spieler empfangen hat: { zeit, p, name, daten }
+	function s.laufe(dauer, jeder)
+		return welt.laufe(dauer, function()
+			while gelesen < #welt.befehle do
+				gelesen += 1
+				local b = welt.befehle[gelesen]
+				remote.OnServerEvent.feuere(s.leute[1], b.name, b.wert)
+			end
+			while geliefert < #welt.gesendet do
+				geliefert += 1
+				local g = welt.gesendet[geliefert]
+				table.insert(s.post, g)
+				if o.handy and g.p == s.leute[1] then
+					remote.OnClientEvent.feuere(g.name, g.daten)
+				end
+				if s.empfang then
+					s.empfang(g.p, g.name, g.daten)
+				end
+			end
+			if o.handy then
+				dienste.RunService.PreSimulation.feuere(0.03)
+				dienste.RunService.RenderStepped.feuere(0.03)
+			end
+			return jeder and jeder()
+		end)
+	end
+	function s.a(name)
+		return s.karte:GetAttribute(name)
+	end
+	function s.ort(p)
+		return p.Character.PrimaryPart.Position
+	end
+	function s.setze(p, ort, blick)
+		p.Character.PrimaryPart.CFrame = r.CFrame.lookAt(ort, ort + blick)
+	end
+	local liste
+	function s.masken()
+		if liste then
+			return liste
+		end
+		liste = {}
+		for _, m in s.karte.Budengasse:GetChildren() do
+			if m:GetAttribute("Ziel") then
+				table.insert(liste, m)
+			end
+		end
+		return liste
+	end
+	return s
+end
+
+return M

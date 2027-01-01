@@ -1,0 +1,779 @@
+-- Hasans Kirmes, ein Akt: Ankunft, Budengasse mit Tausch und zwei Tricks, Anklage im Zelt, Ende. Der Server entscheidet alles.
+-- GEHEIM ist nur die Variable „taeter“: Sie steht in keinem Attribut, und jeder bekommt zur selben Zeit gleich aussehende Post.
+-- Läuft nicht von selbst los: Erst start() beginnt etwas.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage.Shared
+local Zahlen, Bahn = require(Shared.Kirmes.Zahlen), require(Shared.Kirmes.Bahn)
+local KirmesFilm = require(Shared.Level.KirmesFilm)
+local Figur = require(script.Parent.Figur)
+local HasanKI = require(script.Parent.Hasan)
+local Besucher = require(script.Parent.Besucher)
+local Tricks = require(script.Parent.Tricks)
+local Anklage = require(script.Parent.Anklage)
+local flach = Vector3.new(1, 0, 1)
+local M = {}
+
+-- opt.zufall(): 0 bis 1, opt.tausch(): niemand?, wer (beide nur für Tests), opt.geschafft(gut): genau einmal je Runde, opt.beginn(): vor der ersten Runde
+function M.start(karte, opt)
+	opt = opt or {}
+	local wuerfel = opt.zufall or math.random
+	local function zufall(a, b)
+		return a + (b - a) * wuerfel()
+	end
+	local remote = Instance.new("RemoteEvent")
+	remote.Name = "Kirmes"
+	remote.Parent = ReplicatedStorage
+	local function jetzt()
+		return workspace:GetServerTimeNow()
+	end
+	local function setze(name, wert)
+		karte:SetAttribute(name, wert)
+	end
+
+	local phase, phaseSeit, runde = "Start", jetzt(), 0
+	local taeter -- "s:Name", "b:3" oder "niemand". Verlässt den Server erst nach dem Urteil
+	local stand = {} -- Spieler -> eigene Werte
+	local film -- { nr, stimmen = {}, ende }
+	local angebot -- { p, bis, ja }
+	local hasan, tricks, besucher, wahl, ordner
+	local masken = {}
+	local uhr, treffer, ziel, fertig, trickzahl, rolle = 0, 0, 0, false, 0, nil
+	local verdaechtige = {}
+	local urteil
+	local nochmal = false
+
+	------------------------------------------------------------------ Spieler
+	local function wurzel(p)
+		local c = p.Character
+		return c and c.PrimaryPart
+	end
+	local function id(p)
+		return "s:" .. p.Name
+	end
+	local function alle()
+		return Players:GetPlayers()
+	end
+	-- Jedem einzeln, immer allen im selben Augenblick
+	local function sende(name, daten, eigenes)
+		for _, p in alle() do
+			remote:FireClient(p, name, eigenes and eigenes(p) or daten)
+		end
+	end
+	local function werte(p)
+		if not stand[p] then
+			stand[p] = { baelle = 0, wurf = -9, korb = 0, dunkel = 0, stimme = -9 }
+		end
+		return stand[p]
+	end
+	local function baelle(p, n)
+		werte(p).baelle = n
+		p:SetAttribute("Baelle", n)
+	end
+	local function sicht()
+		local liste = {}
+		for _, p in alle() do
+			local w = wurzel(p)
+			if w then
+				local v = w.AssemblyLinearVelocity
+				table.insert(liste, {
+					p = p,
+					ort = w.Position,
+					blick = w.CFrame.LookVector,
+					tempo = (v * flach).Magnitude,
+					dunkel = werte(p).dunkel > jetzt(),
+				})
+			end
+		end
+		return liste
+	end
+	local function inGasse(ort)
+		local G = Zahlen.GASSE
+		return ort.X >= G.x1 - 1 and ort.X <= G.x2 + 1 and ort.Z >= G.z1 - 1 and ort.Z <= G.z2 + 1
+	end
+	local function imZelt(ort)
+		return ((ort - Vector3.new(Zahlen.ZELT.mitte[1], 0, Zahlen.ZELT.mitte[2])) * flach).Magnitude
+			<= Zahlen.ZELT.radius
+	end
+	local function fest(an)
+		for _, p in alle() do
+			local w = wurzel(p)
+			if w then
+				w.Anchored = an
+			end
+		end
+	end
+	local function marken(tag)
+		local liste = {}
+		for _, o in karte:GetDescendants() do
+			if o:HasTag(tag) then
+				table.insert(liste, o)
+			end
+		end
+		return liste
+	end
+	local plaetze = { Start = marken("SpielerStart"), Zelt = marken("Anklageplatz") }
+	local function versetze(p, nr, art)
+		local w, platz = wurzel(p), plaetze[art][(nr - 1) % #plaetze[art] + 1]
+		if not w or not platz then
+			return
+		end
+		local ort = platz.CFrame.Position * flach + Vector3.new(0, 3.1, 0)
+		local blick = art == "Start" and Vector3.new(0, 3.1, 0) or Vector3.new(58, 3.1, -71)
+		w.AssemblyLinearVelocity = Vector3.zero
+		p.Character:PivotTo(CFrame.lookAt(ort, blick))
+	end
+
+	local function wechsle(name, dauer)
+		phase, phaseSeit = name, jetzt()
+		setze("PhaseEnde", dauer and phaseSeit + dauer or 0)
+		setze("Phase", name)
+	end
+	local function seit()
+		return jetzt() - phaseSeit
+	end
+
+	------------------------------------------------------------------ Filme
+	-- nr: 0 = Vorspann, sonst die Nummer aus KirmesFilm.runden. Der Server wartet auf kein Handy
+	local function zeige(nr, o)
+		o = o or {}
+		local dauer = nr == 0 and (o.kurz and KirmesFilm.kurz or KirmesFilm.dauer) or KirmesFilm.runden[nr].dauer
+		local gaeste = {}
+		for _, p in alle() do
+			if wurzel(p) and #gaeste < 4 then
+				table.insert(gaeste, id(p))
+			end
+		end
+		if o.gast then -- im Einzelspiel steht der enttarnte Besucher mit im Bild
+			while #gaeste > 3 do
+				table.remove(gaeste)
+			end
+			table.insert(gaeste, o.gast)
+		end
+		if #gaeste == 0 then
+			return
+		end
+		fest(true)
+		local beginn = jetzt() + 0.5
+		film = { nr = nr, stimmen = {}, ende = beginn + dauer, aus = false }
+		local los = math.floor(zufall(0, 999))
+		sende("Film", nil, function(p)
+			local darf = o.fuer == nil or o.fuer == id(p)
+			return {
+				nr = nr,
+				start = beginn,
+				kurz = o.kurz == true,
+				los = los,
+				gaeste = gaeste,
+				wahl = darf and o.wahl and table.find(gaeste, o.wahl) or 0,
+				sicht = nr ~= 2 or (o.fuer ~= nil and darf),
+			}
+		end)
+		while not film.aus and jetzt() < film.ende do
+			task.wait(0.1)
+		end
+		if film.aus then
+			sende("FilmAus", {})
+		end
+		film = nil
+		fest(false)
+	end
+	local function ueberspringen(p)
+		if not film or film.nr == 2 then
+			return
+		end
+		film.stimmen[p] = true
+		for _, q in alle() do
+			if not film.stimmen[q] then
+				return
+			end
+		end
+		film.aus = true
+	end
+
+	------------------------------------------------------------------ Masken und Bälle
+	for _, o in karte.Budengasse:GetChildren() do
+		local platz = string.find(o:GetAttribute("Bauteil") or "", "^Maske") and o:FindFirstChild("Platz")
+		local ort = platz and platz.CFrame.Position
+		if ort and ort.Z < 25 and ort.X < 64 then
+			table.insert(masken, { modell = o, ort = ort, blinzelt = 0, liegt = 0 })
+			o:SetAttribute("Ziel", true)
+		end
+	end
+	table.sort(masken, function(a, b)
+		return a.ort.X < b.ort.X
+	end)
+	local function zaehle(neu)
+		treffer = math.clamp(neu, 0, ziel)
+		setze("Treffer", treffer)
+		if treffer >= ziel and not fertig then
+			fertig = true
+			setze("Fertig", true)
+		end
+	end
+	-- Ein Treffer ist verloren: Eine Maske steht wieder auf. Wer es geschafft hat, verliert nichts mehr
+	local function rueckschlag(n)
+		if fertig then
+			return
+		end
+		zaehle(treffer - n)
+		for _, m in masken do
+			if n > 0 and m.liegt > 0 then
+				m.liegt = 0
+				m.modell:SetAttribute("Liegt", false)
+				n -= 1
+			end
+		end
+	end
+	local function blinzle(dt)
+		local B = Zahlen.BLINZELN
+		local an = 0
+		for _, m in masken do
+			if m.liegt > 0 then
+				m.liegt -= dt
+				if m.liegt <= 0 then
+					m.modell:SetAttribute("Liegt", false)
+				end
+			end
+			if m.blinzelt > 0 then
+				m.blinzelt -= dt
+				if m.blinzelt <= 0 or fertig then
+					m.blinzelt = 0
+					m.modell:SetAttribute("Blinzelt", false)
+				else
+					an += 1
+				end
+			end
+		end
+		if fertig or an >= B.zugleich[math.clamp(#alle(), 1, 4)] then
+			return
+		end
+		local frei = {}
+		for _, m in masken do
+			if m.blinzelt <= 0 and m.liegt <= 0 then
+				table.insert(frei, m)
+			end
+		end
+		if #frei > 0 then
+			local m = frei[math.floor(zufall(1, #frei + 0.999))]
+			m.blinzelt = zufall(B.dauer[1], B.dauer[2])
+			m.modell:SetAttribute("Blinzelt", true)
+		end
+	end
+	local function koerbe(dt, liste)
+		local K = Zahlen.KORB
+		for _, s in liste do
+			local w, nah = werte(s.p), false
+			for _, k in K.orte do
+				nah = nah or ((s.ort - Vector3.new(k[1], 0, k[2])) * flach).Magnitude <= K.nah
+			end
+			w.korb = nah and w.baelle == 0 and w.korb + dt or 0
+			if w.korb >= K.dauer then
+				baelle(s.p, K.baelle)
+			end
+		end
+	end
+	local function wirf(p, richtung)
+		local w, r = werte(p), wurzel(p)
+		if phase ~= "Fahrt" or film or not r or w.baelle <= 0 or jetzt() - w.wurf < Zahlen.WURF.pause then
+			return
+		end
+		if
+			typeof(richtung) ~= "Vector3"
+			or not (math.abs(richtung.Magnitude - 1) < 0.01)
+			or not inGasse(r.Position)
+		then
+			return
+		end
+		-- Der Wurf geht dahin, wohin die Figur schaut. Nach hinten werfen kann niemand
+		if
+			(richtung * flach).Magnitude > 0.2
+			and (richtung * flach).Unit:Dot((r.CFrame.LookVector * flach).Unit) < 0.5
+		then
+			return
+		end
+		w.wurf = jetzt()
+		baelle(p, w.baelle - 1)
+		local von = r.Position + Vector3.new(0, Zahlen.WURF.kopf, 0)
+		local orte = {}
+		for i, m in masken do
+			orte[i] = m.liegt <= 0 and m.ort or false
+		end
+		local nr, zeit = Bahn.treffer(von, richtung, orte)
+		sende("Ball", { von = von, richtung = richtung, dauer = zeit, treffer = nr ~= nil })
+		if not nr then
+			return
+		end
+		local m, diese = masken[nr], runde
+		task.delay(zeit, function()
+			if runde ~= diese or phase ~= "Fahrt" or m.liegt > 0 then
+				return
+			end
+			if m.blinzelt > 0 then
+				m.blinzelt, m.liegt = 0, Zahlen.BLINZELN.liegt
+				m.modell:SetAttribute("Blinzelt", false)
+				m.modell:SetAttribute("Liegt", true)
+				if not fertig then
+					zaehle(treffer + 1)
+				end
+			else
+				rueckschlag(1)
+				sende("Falsch", { ort = m.ort })
+			end
+		end)
+	end
+
+	------------------------------------------------------------------ Hasan, Tausch und Tricks
+	local figur
+	local function orte()
+		local liste = {}
+		for _, s in sicht() do
+			liste[id(s.p)] = s.ort
+		end
+		for nr in besucher and besucher.liste or {} do
+			liste["b:" .. nr] = besucher.ort(nr)
+		end
+		liste.hasan = hasan.ort()
+		return liste
+	end
+	local function spielerVon(wer)
+		for _, p in alle() do
+			if id(p) == wer then
+				return p
+			end
+		end
+		return nil
+	end
+	-- Jeder erfährt zur selben Zeit, wie viele Tricks er noch hat. Bei allen außer einem steht da 0
+	local function rollen()
+		sende("Rolle", nil, function(p)
+			return { tricks = rolle and id(p) == taeter and Zahlen.TRICK.anzahl - trickzahl or 0 }
+		end)
+	end
+	local letzterTrick, naechster, sucht = 0, math.huge, 0
+	local function trick(was)
+		trickzahl += 1
+		letzterTrick = uhr
+		naechster = uhr
+			+ zufall(Zahlen.TRICK.zweiter[1], Zahlen.TRICK.zweiter[2])
+			+ (rolle and Zahlen.TRICK.mensch or 0)
+		sucht = 0
+		tricks.mache(was)
+		if was.art == "Licht" then
+			for _, s in sicht() do
+				if ((s.ort - was.ort) * flach).Magnitude <= Zahlen.TRICK.dunkelweite then
+					werte(s.p).dunkel = jetzt() + Zahlen.TRICK.dunkel
+				end
+			end
+		end
+		rueckschlag(1)
+		rollen()
+	end
+	local function tausche()
+		local leute, drin = alle(), {}
+		for _, p in leute do
+			if wurzel(p) then
+				table.insert(drin, p)
+			end
+		end
+		-- Beide Zahlen werden immer gezogen, damit danach alles gleich weitergeht
+		local keiner, wer = wuerfel() < Zahlen.TAUSCH.niemand, wuerfel()
+		if opt.tausch then
+			keiner, wer = opt.tausch()
+		end
+		taeter = "niemand"
+		if #drin == 0 then
+			return
+		end
+		hasan.halte(true)
+		local vorher = jetzt()
+		if besucher then
+			if not keiner then
+				taeter = "b:" .. math.floor(1 + wer * Zahlen.BESUCHER.anzahl * 0.9999)
+			end
+			zeige(2)
+		else
+			local p = drin[math.floor(1 + wer * #drin * 0.9999)]
+			angebot = { p = not keiner and p or nil, bis = jetzt() + Zahlen.TAUSCH.antwort, ja = false }
+			local fuer = not keiner and id(p) or ""
+			zeige(2, { fuer = fuer, wahl = fuer })
+			if angebot.ja and angebot.p.Parent then
+				taeter, rolle = id(angebot.p), true
+			end
+			angebot = nil
+		end
+		if besucher then
+			besucher.verschiebe(jetzt() - vorher)
+		end
+		hasan.halte(false)
+		letzterTrick = uhr
+		naechster = uhr + zufall(Zahlen.TRICK.erster[1], Zahlen.TRICK.erster[2]) + (rolle and Zahlen.TRICK.mensch or 0)
+		rollen()
+	end
+	-- Der getauschte Spieler zieht selbst am Faden
+	local function wunsch(p)
+		local r = wurzel(p)
+		if
+			phase ~= "Fahrt"
+			or film
+			or not rolle
+			or id(p) ~= taeter
+			or not r
+			or trickzahl >= Zahlen.TRICK.anzahl
+			or uhr - letzterTrick < (trickzahl > 0 and Zahlen.TRICK.pause or Zahlen.TRICK.zuerst)
+		then
+			return
+		end
+		local was = tricks.ziel(r.Position, Zahlen.TRICK.nah)
+		if was then
+			trick(was)
+		end
+	end
+	-- Wer einen Trick zu spät oder gar nicht macht, dem nimmt Hasan es ab. Ergebnis: Besucher, die hinausgehen sollen
+	local function faeden(dt)
+		local hinaus = {}
+		if not taeter or trickzahl >= Zahlen.TRICK.anzahl or uhr < naechster then
+			return hinaus
+		end
+		sucht += dt
+		if rolle then
+			local p = spielerVon(taeter)
+			local r = p and wurzel(p)
+			local was = r
+				and tricks.ziel(r.Position, sucht < Zahlen.TRICK.geduld and Zahlen.TRICK.nah or Zahlen.SPUR.zeugen)
+			if was then
+				trick(was)
+			end
+			return hinaus
+		end
+		local wer = taeter == "niemand" and "hasan" or taeter
+		local da = orte()
+		local hier = da[wer]
+		local was = hier and (wer ~= "hasan" or hasan.da()) and tricks.ziel(hier, Zahlen.TRICK.nah)
+		-- Im Einzelspiel sollen zwei Spuren genau einen übrig lassen. Wer schon bei der ersten stand, geht kurz hinaus
+		local zweifel, erste = 0, tricks.spuren[1]
+		if besucher then
+			for anderer, ort in da do
+				local nr = string.match(anderer, "^b:(%d+)$")
+				if anderer ~= wer and (nr or anderer == "hasan") and erste and table.find(erste.zeugen, anderer) then
+					if nr then
+						hinaus[tonumber(nr)] = true
+					end
+					if was and ((ort - was.ort) * flach).Magnitude <= Zahlen.SPUR.zeugen then
+						zweifel += 1
+					end
+				end
+			end
+		end
+		if was and (zweifel == 0 or sucht > Zahlen.TRICK.geduld * 2) then
+			trick(was)
+		elseif wer ~= "hasan" and zweifel > 0 and sucht > Zahlen.TRICK.geduld and hasan.ort() then
+			hasan.weg(8)
+		end
+		return hinaus
+	end
+
+	------------------------------------------------------------------ Ablauf
+	local function einlass()
+		wechsle("Einlass", Zahlen.EINLASS.hoechstens)
+		while seit() < Zahlen.EINLASS.hoechstens do
+			local drin, liste = 0, sicht()
+			for _, s in liste do
+				drin += inGasse(s.ort) and 1 or 0
+			end
+			if seit() > Zahlen.EINLASS.mindestens and #liste > 0 and drin == #liste then
+				break
+			end
+			task.wait(0.1)
+		end
+	end
+	local function fahrt()
+		ziel = Zahlen.ZIEL[math.clamp(#alle(), 1, 4)]
+		setze("Ziel", ziel)
+		zaehle(0)
+		local allein = #alle() <= 1
+		besucher = allein and Besucher.neu(karte, { zufall = zufall, eltern = ordner }) or nil
+		wechsle("Fahrt")
+		hasan.weg(8)
+		local tauschzeit = zufall(Zahlen.TAUSCH.frueh, Zahlen.TAUSCH.spaet)
+		local hinaus, schluss = {}, nil
+		uhr = 0
+		while uhr < Zahlen.FAHRT.hoechstens do
+			local dt = task.wait(0.1)
+			uhr += dt
+			if uhr >= tauschzeit and not taeter then
+				tausche()
+				continue
+			end
+			local liste = sicht()
+			koerbe(dt, liste)
+			blinzle(dt)
+			hasan.schritt(dt)
+			if besucher then
+				besucher.schritt(hinaus, taeter and tonumber(string.match(taeter, "^b:(%d+)$")) or nil)
+			end
+			hinaus = faeden(dt)
+			tricks.schritt(dt, liste)
+			if fertig and trickzahl >= Zahlen.TRICK.anzahl and not tricks.offen() then
+				schluss = schluss or uhr
+				setze("Alles", true)
+				if uhr - schluss >= Zahlen.FAHRT.nachklang then
+					break
+				end
+			end
+		end
+		taeter = taeter or "niemand"
+		for _, m in masken do
+			m.blinzelt, m.liegt = 0, 0
+			m.modell:SetAttribute("Blinzelt", false)
+			m.modell:SetAttribute("Liegt", false)
+		end
+	end
+	local function zumZelt()
+		-- Das Licht in der Gasse geht aus. Hasan wartet schon im Zelt, hinten an der roten Wand
+		hasan.stelle(CFrame.lookAt(Vector3.new(58, 0, -71), Vector3.new(58, 0, -62)), "Ruhe")
+		wechsle("Zelt", Zahlen.WEG_ZUM_ZELT)
+		while seit() < Zahlen.WEG_ZUM_ZELT do
+			local drin, liste = 0, sicht()
+			for _, s in liste do
+				drin += imZelt(s.ort) and 1 or 0
+			end
+			if #liste > 0 and drin == #liste and seit() > 2 then
+				break
+			end
+			task.wait(0.1)
+		end
+		for i, p in alle() do
+			local w = wurzel(p)
+			if w and not imZelt(w.Position) then
+				versetze(p, i, "Zelt")
+			end
+		end
+	end
+	local function frage(nurDiese, dauer)
+		local liste = {}
+		for _, v in verdaechtige do
+			if not nurDiese or table.find(nurDiese, v.id) then
+				table.insert(liste, v)
+			end
+		end
+		wahl = Anklage.neu(liste, rolle and taeter or nil)
+		setze("Stimmen", 0)
+		setze("Waehler", #alle())
+		sende("Anklage", { liste = liste, stichwahl = nurDiese ~= nil })
+		wechsle("Anklage", dauer)
+		while seit() < dauer do
+			task.wait(0.1)
+			local fehlt, da = 0, alle()
+			for _, p in da do
+				fehlt += wahl.stimmen[id(p)] and 0 or 1
+			end
+			setze("Stimmen", #da - fehlt)
+			setze("Waehler", #da)
+			if #da > 0 and fehlt == 0 and seit() >= Zahlen.ANKLAGE.mindestens then
+				break
+			end
+		end
+		return wahl.zaehle()
+	end
+	local function anklage()
+		verdaechtige = {}
+		if besucher then
+			for nr in besucher.liste do
+				table.insert(verdaechtige, { id = "b:" .. nr, name = "", punkte = tricks.punkte("b:" .. nr) })
+			end
+		else
+			for _, p in alle() do
+				table.insert(verdaechtige, {
+					id = id(p),
+					name = p.DisplayName or p.Name,
+					nummer = p.UserId or 0,
+					punkte = tricks.punkte(id(p)),
+				})
+			end
+			-- Ist der Getauschte gegangen, bleibt sein Bild stehen
+			if rolle and not spielerVon(taeter) then
+				local name = string.sub(taeter, 3)
+				table.insert(verdaechtige, { id = taeter, name = name, nummer = 0, punkte = tricks.punkte(taeter) })
+			end
+		end
+		table.insert(verdaechtige, { id = "niemand", name = "", punkte = tricks.punkte("hasan") })
+		local wer, gleich = frage(nil, Zahlen.ANKLAGE.hoechstens)
+		if not wer and #gleich > 1 then
+			wer = frage(gleich, Zahlen.ANKLAGE.stichwahl)
+		end
+		wahl = nil
+		-- Bewiesen ist es erst, wenn jede Spur untersucht wurde
+		local bewiesen = trickzahl > 0 and tricks.gesehen() >= trickzahl
+		local richtig = wer == taeter
+		urteil = richtig and (bewiesen and "richtig" or "geraten") or "falsch"
+		return wer
+	end
+	local function schlussakt(chips)
+		if urteil == "richtig" then
+			chips += 1
+		elseif urteil == "falsch" then
+			chips = math.max(0, chips - 1)
+		end
+		setze("Chips", chips)
+		wechsle("Urteil", Zahlen.URTEIL)
+		sende("Urteil", { art = urteil, niemand = taeter == "niemand" })
+		if urteil == "richtig" and taeter ~= "niemand" and (besucher or spielerVon(taeter)) then
+			zeige(3, { gast = besucher and taeter or nil, wahl = taeter })
+		else
+			hasan.zeige("Beifall")
+			task.wait(Zahlen.URTEIL)
+		end
+		local gut = chips >= Zahlen.CHIPS_GUT
+		setze("Gut", gut)
+		zeige(gut and 5 or 6)
+		sende("Auflösung", { id = taeter })
+		wechsle("Ende")
+		if opt.geschafft then
+			opt.geschafft(gut)
+		end
+	end
+
+	local function raeume()
+		if tricks then
+			tricks.ende()
+		end
+		if besucher then
+			besucher.ende()
+		end
+		taeter, rolle, tricks, besucher, wahl, urteil, angebot = nil, nil, nil, nil, nil, nil, nil
+		treffer, fertig, trickzahl, letzterTrick, naechster, sucht = 0, false, 0, 0, math.huge, 0
+		for _, name in { "Fertig", "Alles", "Gut" } do
+			setze(name, false)
+		end
+		setze("Chips", 0)
+		setze("Treffer", 0)
+		for _, p in alle() do
+			baelle(p, 0)
+		end
+	end
+	local function spiele()
+		runde += 1
+		nochmal = false
+		raeume()
+		setze("Runde", runde)
+		tricks = Tricks.neu({ karte = karte, eltern = ordner, zufall = zufall, sende = sende, orte = orte })
+		hasan.weg()
+		for i, p in alle() do
+			versetze(p, i, "Start")
+		end
+		wechsle("Ankunft")
+		zeige(0, { kurz = runde > 1 })
+		einlass()
+		zeige(1)
+		fahrt()
+		zumZelt()
+		anklage()
+		schlussakt(fertig and 1 or 0)
+	end
+
+	------------------------------------------------------------------ Post vom Handy: alles nur Wünsche
+	remote.OnServerEvent:Connect(function(p, name, wert)
+		if p.Parent == nil then
+			return
+		end
+		if name == "Wurf" then
+			wirf(p, wert)
+		elseif name == "Trick" then
+			wunsch(p)
+		elseif name == "Maske" then
+			if angebot and angebot.p == p and jetzt() <= angebot.bis then
+				angebot.ja = true
+			end
+		elseif name == "Weiter" then
+			ueberspringen(p)
+		elseif name == "Stimme" then
+			local r, w = wurzel(p), werte(p)
+			if wahl and phase == "Anklage" and r and imZelt(r.Position) and jetzt() - w.stimme > 0.3 then
+				w.stimme = jetzt()
+				if wahl.waehle(id(p), wert) then
+					remote:FireClient(p, "Gewaehlt", { id = wert })
+				end
+			end
+		elseif name == "Nochmal" then
+			nochmal = nochmal or (phase == "Ende" and seit() > 3)
+		end
+	end)
+	Players.PlayerRemoving:Connect(function(p)
+		stand[p] = nil
+		if film then -- der Rest hat vielleicht schon zugestimmt
+			film.stimmen[p] = nil
+			local da, offen = 0, 0
+			for _, q in alle() do
+				if q ~= p then
+					da += 1
+					offen += film.stimmen[q] and 0 or 1
+				end
+			end
+			film.aus = film.aus or (da > 0 and offen == 0 and film.nr ~= 2)
+		end
+	end)
+	-- Wer dazukommt oder neu erscheint, steht dort, wo die anderen sind
+	local function erscheint(p)
+		local function stelle()
+			task.defer(function()
+				if p.Parent and wurzel(p) then
+					versetze(p, 1, (phase == "Anklage" or phase == "Urteil" or phase == "Ende") and "Zelt" or "Start")
+					wurzel(p).Anchored = film ~= nil
+				end
+			end)
+		end
+		if p.CharacterAdded then
+			p.CharacterAdded:Connect(stelle)
+		end
+	end
+	Players.PlayerAdded:Connect(function(p)
+		erscheint(p)
+		baelle(p, 0)
+	end)
+	for _, p in alle() do
+		erscheint(p)
+	end
+
+	task.spawn(function()
+		ordner = Instance.new("Folder")
+		ordner.Name = "KirmesSpiel"
+		ordner.Parent = workspace
+		figur = Figur.laden()
+		figur.Parent = workspace
+		hasan = HasanKI.neu(figur, {
+			zufall = zufall,
+			spieler = function()
+				local liste = {}
+				for _, s in sicht() do
+					if inGasse(s.ort) then
+						table.insert(liste, s)
+					end
+				end
+				return liste
+			end,
+			zugriff = function(p)
+				baelle(p, 0)
+				rueckschlag(Zahlen.HASAN.klaut)
+				sende("Zugriff", { ort = wurzel(p) and wurzel(p).Position or Vector3.zero })
+			end,
+		})
+		while true do
+			while #alle() == 0 do
+				task.wait(0.5)
+			end
+			spiele()
+			while not nochmal and #alle() > 0 do
+				task.wait(0.2)
+			end
+		end
+	end)
+	-- Nur für Tests: Was geheim ist, darf kein Handy erfahren
+	return {
+		geheim = function()
+			return taeter
+		end,
+	}
+end
+
+return M
