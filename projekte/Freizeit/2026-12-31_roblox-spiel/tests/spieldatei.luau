@@ -111,6 +111,7 @@ for _, eintrag in
 	{
 		{ "karte/Fabrik.rbxm", spiel.Workspace.Fabrik },
 		{ "karte/Lobby.rbxm", spiel.Workspace.Lobby },
+		{ "karte/Kirmes.rbxm", spiel.ServerStorage.Karten.Kirmes },
 		{ "karte/kunststunde/Kunststunde.rbxm", spiel.ServerStorage.Karten.Kunststunde },
 		{ "karte/Intro.rbxm", spiel.ReplicatedStorage.Kulisse },
 		{ "karte/Platzhalter.rbxm", spiel.ServerStorage.Monster.ChocoAlan },
@@ -119,7 +120,7 @@ do
 	teile += paritaet.pruefe(eintrag[1], eintrag[2])
 end
 print(
-	`{datei}: Geometrie/Marken/Kollision in 5 Modellen, insgesamt {teile} Instanzen, stimmen mit den Quellen überein.`
+	`{datei}: Geometrie/Marken/Kollision in 6 Modellen, insgesamt {teile} Instanzen, stimmen mit den Quellen überein.`
 )
 local startpunkte = 0
 for _, obj in spiel.Workspace.Fabrik:GetDescendants() do

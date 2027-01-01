@@ -37,7 +37,7 @@ for _, w in { 280, 320, 390, 640, 1280 } do
 		ende = stop
 	end
 end
-assert(bild.Build.Text:find("N1", 1, true), "Build zur eindeutigen Abnahme fehlt")
+assert(bild.Build.Text:find("N2", 1, true), "Build zur eindeutigen Abnahme fehlt")
 -- Wenn der erste Tipp die Ansicht zerstört, darf ein zweites bereits eingereihtes
 -- Activated-Ereignis nicht nachträglich die andere Sprache an den Server schicken.
 local de, fr = bild.de, bild.fr

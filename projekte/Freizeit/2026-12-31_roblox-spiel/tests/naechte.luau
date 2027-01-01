@@ -76,6 +76,7 @@ local function server(o)
 	local lager = welt.neu("Folder", { Name = "Karten" })
 	lager.Parent = welt.lager
 	s.kunst = karte("Kunststunde", V(-60, 0, 9), lager)
+	karte("Kirmes", V(0, 0, 60), lager)
 
 	local function leise(pfad)
 		welt.ersetze(pfad, { start = function() end })
@@ -112,6 +113,13 @@ local function server(o)
 		start = function(k)
 			assert(k == welt.workspace:FindFirstChild("Kunststunde"))
 			table.insert(s.gestartet, "Kunststunde")
+		end,
+	})
+	welt.ersetze("src/server/Kirmes/Buden", { oeffne = function() end })
+	welt.ersetze("src/server/Kirmes/Runde", {
+		start = function(k)
+			assert(k == welt.workspace:FindFirstChild("Kirmes"))
+			table.insert(s.gestartet, "Kirmes")
 		end,
 	})
 
@@ -152,7 +160,7 @@ local function server(o)
 	function s.nur(name)
 		local da = {}
 		for _, k in welt.workspace:GetChildren() do
-			if k.Name == "Fabrik" or k.Name == "Kunststunde" or k.Name == "Lobby" then
+			if k.Name == "Fabrik" or k.Name == "Kunststunde" or k.Name == "Kirmes" or k.Name == "Lobby" then
 				table.insert(da, k.Name)
 			end
 		end
