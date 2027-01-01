@@ -1,0 +1,53 @@
+{
+  "name": "Kunststunde",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": {
+        "$className": "Folder",
+        "Sprache": { "$path": "src/shared/Sprache.luau" },
+        "Kunststunde": { "$path": "src/shared/Kunststunde" }
+      }
+    },
+    "ServerScriptService": {
+      "Server": { "$className": "Folder", "Kunststunde": { "$path": "src/server/Kunststunde" } },
+      "KunststundeStart": { "$path": "karte/kunststunde/start/Server.server.luau" }
+    },
+    "StarterPlayer": {
+      "$properties": {
+        "CameraMode": "LockFirstPerson",
+        "CharacterUseJumpPower": false,
+        "CharacterJumpHeight": 0,
+        "CharacterWalkSpeed": 13
+      },
+      "StarterPlayerScripts": {
+        "Client": {
+          "$className": "Folder",
+          "Sprachwahl": { "$path": "src/client/Sprachwahl.luau" },
+          "Kunststunde": { "$path": "src/client/Kunststunde" }
+        },
+        "KunststundeStart": { "$path": "karte/kunststunde/start/Handy.client.luau" }
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "ClockTime": 0.4,
+        "Brightness": 0,
+        "GlobalShadows": true,
+        "Technology": "Future",
+        "EnvironmentDiffuseScale": 0,
+        "EnvironmentSpecularScale": 0.2,
+        "Ambient": [0.03, 0.03, 0.036],
+        "OutdoorAmbient": [0.014, 0.016, 0.024]
+      },
+      "Dunst": {
+        "$className": "Atmosphere",
+        "$properties": { "Density": 0.3, "Haze": 1, "Glare": 0, "Color": [0.03, 0.03, 0.03], "Decay": [0.02, 0.02, 0.02] }
+      }
+    },
+    "Workspace": {
+      "$properties": { "StreamingEnabled": false },
+      "Kunststunde": { "$path": "karte/kunststunde/Kunststunde.rbxm" }
+    }
+  }
+}
