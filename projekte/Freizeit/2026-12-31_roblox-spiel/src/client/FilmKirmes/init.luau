@@ -126,6 +126,7 @@ local function auge(gui)
 		end
 	end
 end
+M.auge = auge
 local lauf
 function M.start(o)
 	if lauf then

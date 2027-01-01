@@ -1,0 +1,180 @@
+-- Nur der Winkel wird verschickt. Die vielen Bretter und importierten Pferde drehen sich auf dem Handy.
+local Players = game:GetService("Players")
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local K = require(Shared:WaitForChild("Kirmes"):WaitForChild("Karussell"))
+local Ton = require(script.Parent.Parent:WaitForChild("Geraeusch"))
+local M = {}
+local gold = Color3.fromRGB(255, 184, 78)
+local aus = Color3.fromRGB(65, 43, 31)
+local V = Vector3.new
+local function licht(p, weite, farbe)
+	local l = Instance.new("PointLight")
+	l.Color, l.Range, l.Brightness, l.Parent = farbe or gold, weite, 0, p
+	return l
+end
+local function lampe()
+	local p = Instance.new("Part")
+	p.Name = "Handlicht"
+	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Transparency = true, false, false, false, 1
+	p.Parent = workspace
+	local l = Instance.new("SpotLight")
+	l.Range, l.Angle, l.Brightness, l.Shadows, l.Color = 45, 94, 4.4, true, Color3.fromRGB(255, 228, 194)
+	l.Parent = p
+	return p, l
+end
+function M.neu(karte, figur)
+	local me = Players.LocalPlayer
+	local modell = karte:WaitForChild("Karussell")
+	local scheibe = modell:WaitForChild("KarussellScheibe")
+	local achse = scheibe:WaitForChild("Drehpunkt")
+	local werk = modell:WaitForChild("Kurbelwerk")
+	local kurbel, griff = werk:WaitForChild("Kurbel"), werk:WaitForChild("Griff")
+	local birne = werk:WaitForChild("Birne")
+	local w, winkel = 0, 0
+	local kreise, weg, strahler = {}, {}, {}
+	for i = 1, 4 do
+		kreise[i] = werk:WaitForChild("Viertel" .. i)
+	end
+	for i = 1, 2 do
+		local p = werk:WaitForChild("Strahler" .. i)
+		strahler[i] = { p, p:WaitForChild("SpotLight"), werk:WaitForChild("Stativ" .. i) }
+	end
+	local lampen = {}
+	local function sammle(o)
+		if o.ClassName == "PointLight" or o.ClassName == "SpotLight" then
+			if o:IsDescendantOf(werk) or not o.Parent:IsA("BasePart") then
+				return
+			end
+			local p = o.Parent.Position
+			local nr = o:IsDescendantOf(modell) and 1 or (p.X < 0 and 2 or (p.Z < 0 and 3 or 4))
+			lampen[o] = { nr = nr, hell = o.Brightness, sued = o.Parent.Name == "Suedlampe" }
+		elseif o:IsA("BasePart") and o.Parent == werk and string.match(o.Name, "^Weg%d$") then
+			weg[o] = tonumber(o.Name:sub(4))
+		elseif o:IsA("MeshPart") and o:IsDescendantOf(scheibe) and o:GetAttribute("BauteilRuhe") then
+			o.CFrame = CFrame.Angles(0, winkel, 0) * o:GetAttribute("BauteilRuhe")
+		end
+	end
+	karte.DescendantAdded:Connect(sammle)
+	for _, o in karte:GetDescendants() do
+		sammle(o)
+	end
+	local puls, platz = licht(griff, 17), licht(birne, 23)
+	local glanz = licht(figur:WaitForChild("Glut"), 6, Color3.fromRGB(255, 94, 24))
+	local orgel = Ton.fest("Lobby", griff)
+	orgel.Looped, orgel.Volume, orgel.PlaybackSpeed = true, 0, 0.8
+	orgel.RollOffMinDistance, orgel.RollOffMaxDistance = 15, 72
+	orgel.RollOffMode = Enum.RollOffMode.Linear
+	local taschen = {}
+	local function leuchte(an)
+		for _, p in Players:GetPlayers() do
+			local root = p.Character and p.Character.PrimaryPart
+			if not taschen[p] then
+				taschen[p] = { lampe() }
+			end
+			local l = taschen[p]
+			l[2].Enabled = an and root ~= nil and p:GetAttribute("Lampe") == true and not p:GetAttribute("Gefangen")
+			if root then
+				l[1].CFrame = if p == me
+					then workspace.CurrentCamera.CFrame * CFrame.new(0.28, -0.28, -0.1)
+					else root.CFrame * CFrame.new(0, 1.4, -0.7)
+			end
+		end
+		for p, l in taschen do
+			if not p.Parent then
+				l[1]:Destroy()
+				taschen[p] = nil
+			end
+		end
+	end
+	local blitz, klack = 0, 0
+	local function klang(d)
+		local name, ort = d.name, d.ort
+		if name == "Platzen" then
+			Ton.spiele("Schalter", ort, 0.95, 1.5)
+			Ton.spiele("Statue", ort, 0.45, 1.65)
+		elseif name == "Schritt" then
+			Ton.spiele("Schritt" .. math.random(1, 4), ort, 0.85, 0.92, 60)
+		elseif name == "Klack" then
+			klack = os.clock() + 0.32
+			Ton.spiele("Knopf", ort, 0.65, 0.7)
+		elseif name == "Glocke" then
+			blitz = os.clock() + 1.1
+			Ton.spiele("Geschafft", ort, 0.85, 1.35, 100, 1.6)
+		elseif name == "Fang" then
+			Ton.spiele("Statue", ort, 0.6, 0.7)
+		elseif name == "Aus" then
+			Ton.spiele("Schalter", nil, 0.6, 0.7)
+		elseif name == "Raste" then
+			Ton.spiele("Befreit", ort, 0.55, 1.2)
+		else
+			Ton.spiele(name, ort, 0.46, 0.92, 72, 2.3)
+		end
+	end
+	local function bild(dt, phase, t, dunkel)
+		local fahrt = phase == "Fahrt"
+		local ende = phase == "Ende" and karte:GetAttribute("Gut")
+		local n = karte:GetAttribute("Viertel") or 0
+		local aktiv = karte:GetAttribute("Kurbelt")
+		local ziel = karte:GetAttribute("Winkel") or 0
+		if ziel == 0 or math.abs(ziel - w) > 0.2 then
+			w = ziel
+		else
+			w += (ziel - w) * math.min(1, dt * 18)
+		end
+		if math.abs(w - winkel) > 0.0001 then
+			winkel = w
+			scheibe:PivotTo(CFrame.Angles(0, w, 0) * CFrame.new(achse.Position))
+		end
+		local cf = CFrame.new(K.pult) * CFrame.new(0, -0.4, 0.78) * CFrame.Angles(0, 0, -w * 7)
+		kurbel.CFrame = cf
+		griff.CFrame = cf * CFrame.new(0, 0.72, 0.27)
+		leuchte(fahrt and not dunkel)
+		local ruf = math.max(0, blitz - os.clock())
+		glanz.Brightness = if not fahrt or dunkel then 0 elseif os.clock() < klack then 4 else 0.68
+		for l, d in lampen do
+			if not l.Parent then
+				lampen[l] = nil
+				continue
+			end
+			l.Enabled = not dunkel and (ende or (fahrt and (n >= d.nr or (d.sued and t >= 9))))
+			l.Color = gold
+			l.Brightness = d.hell * (ende and 2.6 or 1) + ruf * 2
+		end
+		local an = fahrt and t >= 9 and not dunkel
+		if an and not orgel.IsPlaying then
+			orgel:Play()
+		end
+		if not fahrt and orgel.IsPlaying then
+			orgel:Stop()
+		end
+		orgel.Volume = an and (aktiv and 0.64 or 0.44) or 0
+		orgel.PlaybackSpeed = aktiv and 0.94 or 0.8
+		puls.Brightness = ende and 3 or (an and (1.8 + math.sin(t * 4) * 0.65 + ruf * 4) or 0)
+		platz.Brightness = fahrt and (t < 4.7 and 0.6 or (t < 5.05 and 6 or 0)) or 0
+		birne.Color = t < 5.05 and gold or aus
+		for i, p in kreise do
+			local hell = n >= i or (an and i == n + 1 and math.sin(t * 4) > 0.45)
+			p.Material = hell and Enum.Material.Neon or Enum.Material.Metal
+			p.Color = hell and gold or aus
+		end
+		for p, i in weg do
+			p.Color = (ende or (an and (t * 2.8 - i) % 6 < 1.7)) and gold or aus
+		end
+		for i, p in strahler do
+			local aktivHier = karte:GetAttribute("Strahler") == i
+			local sichtbar = fahrt
+				and t >= 55
+				and karte:GetAttribute("Allein")
+				and (aktivHier or karte:GetAttribute("Licht" .. i))
+			p[1].Transparency = sichtbar and 0 or 1
+			p[3].Transparency = p[1].Transparency
+			p[1].Material = Enum.Material.Neon
+			p[2].Enabled = aktivHier and not dunkel and fahrt
+			if figur.PrimaryPart and sichtbar then
+				p[1].CFrame = CFrame.lookAt(K.strahler[i], figur.PrimaryPart.Position + V(0, 1.9, 0))
+			end
+		end
+	end
+	return { bild = bild, klang = klang }
+end
+return M

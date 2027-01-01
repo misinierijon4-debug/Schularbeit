@@ -4,4 +4,4 @@
 local Kirmes = game:GetService("ServerScriptService"):WaitForChild("Server"):WaitForChild("Kirmes")
 local karte = workspace:WaitForChild("Kirmes")
 require(Kirmes:WaitForChild("Buden")).oeffne(karte)
-require(Kirmes:WaitForChild("Runde")).start(karte)
+require(Kirmes:WaitForChild("Runde")).start(karte, { warten = 30 })

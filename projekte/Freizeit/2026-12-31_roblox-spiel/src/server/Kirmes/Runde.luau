@@ -244,6 +244,7 @@ function M.start(karte, opt)
 			set("Strahler", 0)
 		end
 		set("Allein", #da == 1)
+		set("Rettung", sitze > 0)
 		set("Kurbelt", kurbel ~= nil)
 		return sitze
 	end

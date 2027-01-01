@@ -4,6 +4,17 @@
 local M = { aktuell = "de", SPRACHEN = { "de", "fr" } }
 
 local FR = {
+	-- Hasans Karussell
+	["Halten · Kurbeln"] = "Maintiens · Tourner",
+	["Halten · Retten"] = "Maintiens · Sauver",
+	["Glocke"] = "Sonner",
+	["Strahler"] = "Projecteur",
+	["Noch einmal"] = "Encore une fois",
+	["Schau Hasan an!"] = "Regarde Hasan !",
+	["Hol mich vom Pferd!"] = "Aide-moi à descendre !",
+	["Dreh das Karussell an."] = "Lance le carrousel.",
+	["Diesmal lacht niemand."] = "Cette fois, personne ne rit.",
+	["Die Vorstellung endet nie."] = "Le spectacle ne finit jamais.",
 	-- Standard-Prompts der zusätzlichen Nächte
 	["Tafel"] = "Tableau",
 	["Malen"] = "Dessiner",

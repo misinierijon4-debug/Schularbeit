@@ -19,9 +19,12 @@ function M.neu()
 	end
 	local letzter
 	-- film: Nummer oder nil, weit: Abstand zu Hasan oder nil, solange er nicht da ist
-	function api.schritt(dt, film, phase, weit)
+	function api.schritt(dt, film, phase, weit, still)
 		local laut = {}
-		if film == 0 then
+		if still then
+			-- Die Orgel und die Begleitung setzen gemeinsam aus.
+			laut.Suche = 0
+		elseif film == 0 then
 			laut.Filmlang = 0.85
 		elseif film or phase == "Zelt" or phase == "Anklage" or phase == "Urteil" then
 			laut.Spannung = 0.6
@@ -40,6 +43,9 @@ function M.neu()
 				s:Play()
 			elseif name ~= "Filmlang" and ziel > 0 and not s.IsPlaying then
 				s:Play()
+			end
+			if still then
+				s.Volume = 0
 			end
 			s.Volume += (ziel - s.Volume) * (1 - math.exp(-2.5 * dt))
 			if ziel == 0 and s.Volume < 0.005 and s.IsPlaying then
