@@ -17,7 +17,20 @@ function M.neu(karte, o)
 	for _, teil in raum:GetDescendants() do
 		local name = teil:GetAttribute("Bauteil") or ""
 		if string.match(name, "^Maske") then
-			local platz = teil.Platz.CFrame
+			-- Ausstattung ersetzt „Platz“ samt Ersatz durch ein MeshPart, auch mitten in der Fahrt.
+			local anker = teil:FindFirstChild("Platz")
+			if not anker then
+				for _, mesh in teil:GetChildren() do
+					if mesh:IsA("BasePart") and mesh:GetAttribute("BauteilRuhe") then
+						anker = mesh
+						break
+					end
+				end
+			end
+			if not anker then
+				continue
+			end
+			local platz = anker.CFrame
 			local sitzt = teil:IsDescendantOf(wagen)
 			-- Die neun Wandmasken bleiben an der Wand. Die drei vorgeschnallten Gesichter drehen um den Hals.
 			if sitzt or platz.Position.Z < -28 or platz.Position.Z > 7 then
@@ -25,7 +38,13 @@ function M.neu(karte, o)
 				schimmer.Color = Color3.fromRGB(138, 186, 219)
 				schimmer.Enabled = false
 				schimmer.Brightness, schimmer.Range = 0.7, 7
-				schimmer.Parent = teil.Platz
+				local traeger = Instance.new("Part")
+				traeger.Name = "Maskenschimmer"
+				traeger.Anchored, traeger.CanCollide, traeger.CanQuery, traeger.CanTouch = true, false, false, false
+				traeger.Transparency = 1
+				traeger.CFrame = platz
+				traeger.Parent = o.eltern
+				schimmer.Parent = traeger
 				local hals = platz * CFrame.new(0, 0, sitzt and -0.47 or -0.52)
 				table.insert(koepfe, {
 					licht = schimmer,
@@ -195,6 +214,9 @@ function M.neu(karte, o)
 	local function dunkel(an)
 		setze("Halt", an)
 		for _, k in koepfe do
+			if an then
+				k.licht.Parent.CFrame = k.hals + (k.sitzt and V(0, 0, z + 10) or Vector3.zero)
+			end
 			k.licht.Enabled = an
 		end
 		for l, aktiv in lampen do
@@ -302,7 +324,7 @@ function M.neu(karte, o)
 		dunkel(false)
 		blicke(0)
 		for _, k in koepfe do
-			k.licht:Destroy()
+			k.licht.Parent:Destroy()
 		end
 		anschlag:Destroy()
 		wagen:PivotTo(basis)

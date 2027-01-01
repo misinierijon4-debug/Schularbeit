@@ -25,6 +25,36 @@ local function spiel(n, faul, fall)
 			return fall == "niemand", wer
 		end,
 	})
+	-- Wie Ausstattung: Nach dem Laden gibt es bei diesen Masken keinen „Platz“ mehr.
+	local koepfe = {}
+	local function tausche(m)
+		local ersatz = m.Platz:Clone()
+		ersatz.Name = "Maske"
+		ersatz:SetAttribute("BauteilRuhe", ersatz.CFrame)
+		ersatz.Parent = m
+		m.Platz:Destroy()
+		m.Ersatz:Destroy()
+	end
+	for _, m in s.karte.Geisterbahn:GetDescendants() do
+		if
+			string.match(m:GetAttribute("Bauteil") or "", "^Maske")
+			and (
+				m:IsDescendantOf(s.karte.Geisterbahn.Geisterbahnwagen)
+				or m.Platz.CFrame.Position.Z > 7
+				or m.Platz.CFrame.Position.Z < -28
+			)
+		then
+			table.insert(koepfe, m)
+		end
+	end
+	assert(#koepfe == 3)
+	if fall == "ausstieg" then
+		tausche(koepfe[2])
+	end
+	local anfang, gedreht = {}, {}
+	for i, m in koepfe do
+		anfang[i] = m:GetPivot().LookVector
+	end
 	local G = s.welt.lade("src/shared/Kirmes/Zahlen").GEIST
 	local ordner = require("@lune/process").args[1]
 	local bilder = {}
@@ -96,7 +126,17 @@ local function spiel(n, faul, fall)
 			elseif phase == "Fahrt" and a("BahnNr") then
 				start = start or s.welt.zeit
 				local halt = a("BahnHalt")
+				if halt then
+					for j, m in koepfe do
+						if (anfang[j] - m:GetPivot().LookVector).Magnitude > 0.03 then
+							gedreht[j] = true
+						end
+					end
+				end
 				if halt and not vorher then
+					if fall == "ausstieg" then
+						tausche(koepfe[1])
+					end
 					stopps += 1
 				end
 				vorher = halt
@@ -165,6 +205,9 @@ local function spiel(n, faul, fall)
 	if faul then
 		assert(not s.a("Gut") and s.a("Treffer") == 0)
 	else
+		for j, m in koepfe do
+			assert(gedreht[j] and (anfang[j] - m:GetPivot().LookVector).Magnitude < 0.01, "Kopf " .. j)
+		end
 		assert(s.a("Fertig") and stopps == 1 and tricks >= 1 and (weg or n == 1 or wechsel == G.fahrten))
 	end
 	if fall == "falsch" then
