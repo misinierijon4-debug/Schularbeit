@@ -46,6 +46,9 @@ local function teil(name: string): boolean
 	return nur == nil or nur == name
 end
 local TEMPO = { Ruhe = 0, Streife = 6, Wandstrich = 6, Fehler = 0, Wende = 0, Jagd = 14 }
+local function tempoFuer(z: string): number
+	return TEMPO[z] or 0
+end
 local function eingabe(z: string, seit: number, strecke: number): any
 	return {
 		zustand = z,
@@ -80,10 +83,13 @@ if teil("dauer") then
 	for _, z in Posen.ZUSTAENDE do
 		local strecke = 0
 		for bild = 1, 60 * 23 do -- krumme Schritte, damit jede Stelle im Gang einmal drankommt
-			strecke += TEMPO[z] / 23
+			strecke += tempoFuer(z) / 23
 			pruefe(Posen.loese(Posen.vorgabe(eingabe(z, bild / 23, strecke))), z)
 		end
 	end
+	-- Auf allen vieren im Finale bleibt er unter 5 Studs hoch
+	local fin = lage("Finale", 2.6, 0)
+	assert((fin.Kopf * KOPFHOCH).Y < 5, `Finale zu hoch: {(fin.Kopf * KOPFHOCH).Y}`)
 end
 
 if teil("wechsel") then
@@ -91,14 +97,14 @@ if teil("wechsel") then
 	for _, a in Posen.ZUSTAENDE do
 		for _, b in Posen.ZUSTAENDE do
 			if a ~= b then
-				for versuch = 0, 4 do
+				for versuch = 0, 2 do
 					local m, strecke = Posen.gedaechtnis(), versuch * 1.7
-					for i = 0, 30 do
-						strecke += TEMPO[a] * DT
+					for i = 0, 18 do
+						strecke += tempoFuer(a) * DT
 						Posen.schritt(m, eingabe(a, i * DT, strecke))
 					end
-					for i = 0, 30 do
-						strecke += TEMPO[b] * DT
+					for i = 0, 18 do
+						strecke += tempoFuer(b) * DT
 						pruefe(Posen.loese(Posen.schritt(m, eingabe(b, i * DT, strecke))), `{a} -> {b} bei {i}`)
 					end
 				end

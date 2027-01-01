@@ -5,7 +5,28 @@
 local Bewegung = require(script.Parent:WaitForChild("Level"):WaitForChild("RoanBewegung"))
 
 local Posen = {}
-Posen.ZUSTAENDE = { "Ruhe", "Streife", "Wandstrich", "Fehler", "Wende", "Jagd" }
+Posen.ZUSTAENDE = {
+	"Ruhe",
+	"Streife",
+	"Wandstrich",
+	"Horchen",
+	"Suche",
+	"Durchsage",
+	"Fehler",
+	"Wende",
+	"Jagd",
+	"Benommen",
+	"Beruhigen",
+	"Fang",
+	"Finale",
+	"Malen",
+	"Wegwischen",
+	"Rotstift",
+	"Seitenwechsel",
+	"Seile",
+	"OhneGesicht",
+	"Feierabend",
+}
 
 local V, C = Vector3.new, CFrame.new
 local NULL, EINS = Vector3.zero, CFrame.identity
@@ -610,7 +631,12 @@ function Posen.gesicht(art: string, seit: number, vorher: string?): { [string]: 
 	end
 	return f
 end
-Posen.GESICHT = { Fehler = "runde_augen" } -- alle anderen Zustände: Lächeln
+Posen.GESICHT = {
+	Fehler = "runde_augen",
+	Durchsage = "strich",
+	Benommen = "verwischt",
+	OhneGesicht = "leer",
+} -- alle anderen Zustände: Lächeln
 
 ------------------------------------------------------------------ Alle Zustände
 function Posen.vorgabe(e: Eingabe): any
@@ -623,6 +649,134 @@ function Posen.vorgabe(e: Eingabe): any
 		zeigen(v, t, ziel, e.zielseite or Posen.zielseite(ziel))
 	elseif z == "Wende" then
 		wende(v, t)
+	elseif z == "Horchen" then
+		-- Hebt einen Finger („Psst“), Kopf kippt genau 90° zur Seite und bleibt starr
+		local k = ruck(0.05, 0.25, t)
+		v.kopf = grad(0, 0, 90 * k)
+		local ziel = arm(V(0.62, 5.75, -1.35), V(0.8, -0.6, 0.2), V(0, 1, 0), V(0, 0, -1), ZEIGEN)
+		v.armR = Posen.mischeArm(RUECKEN_R, ziel, k, V(1.9, 4.9, 0.2))
+	elseif z == "Suche" then
+		-- Bückt sich im 2-Sekunden-Takt unter die Tische und hakt im Klassenbuch ab
+		local zyklus = t % 2
+		local tief = weich(0.1, 0.55, zyklus) * (1 - weich(1.15, 1.55, zyklus))
+		local haken = weich(1.45, 1.65, zyklus) * (1 - weich(1.78, 1.95, zyklus))
+		v.huefte = V(0, -0.65 * tief, 0.25 * tief)
+		v.huefteR = grad(-42 * tief)
+		v.kopf = grad(26 * tief, 18 * sin(t * math.pi / 3))
+		local ziel = arm(V(0.55, 4.65 - 0.5 * tief, -1.25), V(0.8, -0.5, 0.2), V(-0.4, -0.5, -0.7), V(0, 1, 0), ZEIGEN)
+		v.armR = Posen.mischeArm(RUECKEN_R, ziel, haken, V(1.8, 4.6, 0.2))
+	elseif z == "Durchsage" then
+		-- Hebt die Schulglocke, läutet einmal, danach starr – nur der Kopf folgt in diskreten Sprüngen
+		local heb = ruck(0.08, 0.35, t)
+		local laeut = if t >= 0.55 and t <= 1.1 then sin((t - 0.55) * 28) * 18 else 0
+		local sprung = floor(t / 0.8) % 3 - 1
+		v.kopf = grad(-4, sprung * 18)
+		local glockeArm =
+			arm(V(1.05, 5.85, -1.3 + 0.15 * sin(laeut)), V(0.9, -0.4, 0.1), V(0, 0.2, -1), V(1, 0, 0), UMGRIFF)
+		v.armR = Posen.mischeArm(RUECKEN_R, glockeArm, heb, V(2.0, 4.8, 0.2))
+	elseif z == "Benommen" then
+		-- Wischt sich mit dem Ärmel das Gesicht ab und malt es blind neu
+		local wisch = weich(0.2, 0.6, t) * (1 - weich(1.6, 2.0, t))
+		local mal = weich(2.1, 2.4, t) * (1 - weich(3.4, 3.8, t))
+		local quer = sin(t * 9) * 0.45 * wisch
+		v.kopf = grad(-10 * wisch, 12 * sin(t * 3) * (wisch + mal), 14 * wisch)
+		local hand = arm(
+			V(0.68 + quer, 6.25, -1.45),
+			V(0.9, -0.5, 0.2),
+			V(-0.3, 0.4, -0.85),
+			V(0, 1, 0),
+			if mal > 0.2 then ZEIGEN else KLAUE
+		)
+		v.armR = Posen.mischeArm(RUECKEN_R, hand, max(wisch, mal), V(2.1, 5.1, 0.1))
+	elseif z == "Beruhigen" then
+		-- Tafel dreht zurück von 180° aufs Lächeln, rechte Hand richtet die Krawatte
+		local s = weich(0.25, 0.85, t)
+		v.platte = 180 * (1 - s)
+		local krawatte = weich(0.6, 0.95, t) * (1 - weich(1.2, 1.45, t))
+		local hand = arm(V(0.65, 5.45, -1.25), V(0.85, -0.5, 0.2), V(-0.6, -0.2, -0.7), V(0, 1, 0), UMGRIFF)
+		v.armR = Posen.mischeArm(RUECKEN_R, hand, krawatte, V(1.9, 4.9, 0.2))
+	elseif z == "Fang" then
+		-- Beugt sich lächelnd vor (0–0,6), malt Rahmen + Strichmännchen (0,6–1,6), Kopf schief (1,6–2,1), Häkchen (2,1–2,4)
+		local vor = weich(0, 0.5, t) * (1 - weich(1.6, 2.0, t) * 0.5)
+		local malt = weich(0.55, 0.75, t)
+		local kipp = weich(1.6, 1.9, t)
+		v.huefte = V(0, -0.35 * vor, -0.2 * vor)
+		v.huefteR = grad(-18 * vor)
+		v.kopf = grad(12 * vor, 0, 18 * kipp)
+		local mx = 0.85 + 0.45 * sin((t - 0.6) * 6)
+		local my = 5.4 + 0.45 * cos((t - 0.6) * 5)
+		local hand = arm(V(mx, my, -2.05), V(0.9, -0.4, 0.1), V(0, 0, -1), V(0, 1, 0), ZEIGEN)
+		v.armR = Posen.mischeArm(RUECKEN_R, hand, malt, V(2.1, 4.9, 0.1))
+	elseif z == "Finale" then
+		-- Tafel dreht sich schnell (max 3 Wechsel/s), dann tief nach vorn auf alle Viere (Kopf unter 5 Studs, Hände über Boden)
+		local tief = weich(1.4, 2.2, t)
+		local wechsel = if t < 1.8 then floor(t * 3) % 2 * 180 else 180
+		v.platte = wechsel
+		v.huefte = V(0, -1.75 * tief, 0.25 * tief)
+		v.huefteR = grad(-78 * tief)
+		v.kopf = grad(56 * tief)
+		v.armL = Posen.mischeArm(
+			RUECKEN_L,
+			arm(V(-1.15, 5.25, -1.25), V(-0.85, 0.2, 0.3), V(0, 0.9, -0.4), V(0, 0.4, 0.9), KLAUE),
+			tief,
+			V(-2.0, 4.8, -0.2)
+		)
+		v.armR = Posen.mischeArm(
+			RUECKEN_R,
+			arm(V(1.15, 5.25, -1.25), V(0.85, 0.2, 0.3), V(0, 0.9, -0.4), V(0, 0.4, 0.9), KLAUE),
+			tief,
+			V(2.0, 4.8, -0.2)
+		)
+	elseif z == "Malen" then
+		-- Malt ruhig mit dem ganzen Arm an der Tafel, Kopf schaut zur Seite (zu den Spielern)
+		v.kopf = grad(-2, -32)
+		local mx = 0.95 + 0.55 * sin(t * 2.2)
+		local my = 5.35 + 0.45 * cos(t * 1.7)
+		v.armR = arm(V(mx, my, -2.1), V(0.9, -0.5, 0.1), V(0, 0, -1), V(0, 1, 0), ZEIGEN)
+	elseif z == "Wegwischen" then
+		-- Hand flach an die Tafel, 0,8 s Warnpause, dann ein langer Strich quer durch
+		local hin = ruck(0, 0.2, t)
+		local wisch = weich(0.8, 1.55, t)
+		local hand = arm(V(1.35 - 1.9 * wisch, 5.5, -2.05), V(0.9, -0.4, 0.2), V(-0.2, 0.2, -0.95), V(0, 1, 0), KLAUE)
+		v.armR = Posen.mischeArm(RUECKEN_R, hand, hin, V(2.1, 4.9, 0.1))
+	elseif z == "Rotstift" then
+		-- Rote Kreide hinter dem Ohr holen, zwei schnelle Striche, einmal tippen
+		local ohr = weich(0, 0.3, t) * (1 - weich(0.35, 0.55, t))
+		local strich = weich(0.4, 0.55, t)
+		local ort = if ohr > 0.3
+			then V(1.15, 6.25, -0.75)
+			else V(0.9 + 0.4 * sin(t * 12), 5.45 + 0.25 * cos(t * 10), -2.0)
+		local hand = arm(ort, V(0.9, -0.4, 0.1), V(0, 0, -1), V(0, 1, 0), ZEIGEN)
+		v.armR = Posen.mischeArm(RUECKEN_R, hand, max(ohr, strich), V(2.1, 5.1, 0.1))
+	elseif z == "Seitenwechsel" then
+		-- Lehnt sich gerade gegen die Tafel und flacht ab
+		local k = weich(0.1, 0.9, t)
+		v.huefte = V(0, 0, -0.35 * k)
+		v.huefteR = grad(-12 * k)
+		v.armR = Posen.mischeArm(
+			RUECKEN_R,
+			arm(V(1.1, 5.3, -1.9), V(0.9, -0.4, 0.1), V(0, 0.1, -1), V(0, 1, 0), KLAUE),
+			k,
+			V(2.1, 4.8, 0.1)
+		)
+	elseif z == "Seile" then
+		-- Hängt an den Turnhallen-Seilen (Arme hoch) und lässt sich lautlos herab
+		local oben = 1 - weich(1.5, 4.4, t)
+		v.huefte = V(0, 0.45 * oben, 0)
+		v.armR = arm(V(0.95, 7.15, -1.05), V(0.8, -0.3, 0.2), V(0, 1, 0), V(0, 0, -1), UMGRIFF)
+		v.armL = arm(V(-0.95, 7.15, -1.05), V(-0.8, -0.3, 0.2), V(0, 1, 0), V(0, 0, -1), UMGRIFF)
+		v.buch = BUCH_RUECKEN
+	elseif z == "OhneGesicht" then
+		-- Steht still und leicht gebeugt, Gesicht leer – wartet auf die Zeichnung der Spieler
+		v.huefte = V(0, -0.25, 0.1)
+		v.huefteR = grad(-14)
+		v.kopf = grad(8)
+	elseif z == "Feierabend" then
+		-- Gutes Ende: richtet Krawatte, legt Hand an Schloss, winkt ein einziges Mal
+		local wink = weich(4.4, 4.9, t) * (1 - weich(5.9, 6.6, t))
+		local schwenk = sin(t * 6) * 0.25 * wink
+		local hand = arm(V(1.35 + schwenk, 6.55, -1.1), V(0.9, -0.4, 0.1), V(0, 1, 0), V(0, 0, -1), KLAUE)
+		v.armR = Posen.mischeArm(RUECKEN_R, hand, wink, V(2.1, 5.1, 0.1))
 	elseif z ~= "Ruhe" then -- Streife, Wandstrich und alles Unbekannte
 		local _, _, blick, mitte = gang(v, e.strecke)
 		v.kopf = grad(-2, -blick)

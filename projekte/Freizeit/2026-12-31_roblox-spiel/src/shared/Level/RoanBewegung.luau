@@ -83,8 +83,43 @@ Bewegung.Spitzen = {
 }
 
 -- Dauer in Sekunden. Fehlt ein Zustand hier, läuft er in Schleife.
-Bewegung.Dauer = { Fehler = 1.2, Wende = 0.9 }
-Bewegung.Uebergang = { Streife = 0.2, Wandstrich = 0.25, Fehler = 0.1, Wende = 0.1, Jagd = 0.1 }
+Bewegung.Dauer = {
+	Fehler = 1.2,
+	Wende = 0.9,
+	Horchen = 2.5,
+	Durchsage = 4.0,
+	Benommen = 4.0,
+	Beruhigen = 1.5,
+	Fang = 2.4,
+	Finale = 3.0,
+	Wegwischen = 2.0,
+	Rotstift = 1.5,
+	Seitenwechsel = 1.2,
+	Seile = 5.0,
+	Feierabend = 7.0,
+}
+Bewegung.Uebergang = {
+	Ruhe = 0.2,
+	Streife = 0.2,
+	Wandstrich = 0.25,
+	Horchen = 0.15,
+	Suche = 0.25,
+	Durchsage = 0.15,
+	Fehler = 0.1,
+	Wende = 0.1,
+	Jagd = 0.1,
+	Benommen = 0.2,
+	Beruhigen = 0.2,
+	Fang = 0.15,
+	Finale = 0.2,
+	Malen = 0.2,
+	Wegwischen = 0.15,
+	Rotstift = 0.15,
+	Seitenwechsel = 0.2,
+	Seile = 0.25,
+	OhneGesicht = 0.25,
+	Feierabend = 0.25,
+}
 
 Bewegung.Schritt = {
 	Streife = { laenge = 3.3, pause = 0.24, hoch = 0.16, bogen = 0.5, spur = 0.2 },
@@ -101,8 +136,21 @@ Bewegung.Gesicht = { bilder = 12, dauer = 0.5 }
 
 -- Wann welcher Ton kommt (Sekunden nach Beginn). Schritte und Kreide richten sich nach der Strecke.
 Bewegung.Toene = {
+	Horchen = { { 0.2, "Fingerklack" } },
+	Suche = { { 1.4, "Buch" }, { 3.4, "Buch" }, { 5.4, "Buch" } },
+	Durchsage = { { 0, "Wischen" }, { 0.2, "Kreide" }, { 0.65, "Glocke" } },
 	Fehler = { { 0, "Wischen" }, { 0.17, "Kreide" }, { 0.78, "Kreide" } },
 	Wende = { { 0.3, "Tafel" }, { 0.52, "Tafel" } },
+	Benommen = { { 0.4, "Wischen" }, { 2.2, "Kreide" } },
+	Beruhigen = { { 0.55, "Tafel" }, { 1.0, "Buch" } },
+	Fang = { { 0.6, "Kreide" }, { 1.2, "Kreide" }, { 2.1, "Kreide" } },
+	Finale = { { 0.3, "Buch" }, { 0.9, "Tafel" }, { 1.3, "Tafel" }, { 1.7, "Tafel" }, { 2.2, "Fingerklack" } },
+	Malen = { solange = "Kreide" },
+	Wegwischen = { { 0.85, "Wischen" } },
+	Rotstift = { { 0.35, "Kreide" }, { 0.75, "Kreide" }, { 1.15, "Fingerklack" } },
+	Seitenwechsel = { { 0.4, "Tafel" } },
+	Seile = { { 4.2, "Schritt" } },
+	Feierabend = { { 2.4, "Buch" }, { 4.8, "Fingerklack" } },
 	Streife = { jeSchritt = "Schritt" },
 	Wandstrich = { jeSchritt = "Schritt", solange = "Kreide" },
 	Jagd = { jeSchritt = "Schritt" },
