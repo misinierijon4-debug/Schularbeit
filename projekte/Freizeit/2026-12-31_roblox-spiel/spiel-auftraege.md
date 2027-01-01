@@ -29,6 +29,8 @@ Ein fremder Versuch wurde verworfen, siehe `aufraeumen-2027-01-01.md`. Er hatte 
 - **Der Gegner ist das richtige 3D-Modell** mit seinen Bewegungen. Was dafür hochgeladen werden muss, steht in der PR. Bis dahin Ersatz aus der Karte, klar als Ersatz benannt.
 - **Oberfläche wie in der Fabrik** (`src/client/Anzeige.luau`, `Zeichen.luau`): gleiche Schrift, Farben und Abstände, höchstens ein Satz und ein Knopf gleichzeitig. Für jeden Bildschirm ein Bild
   in Handygröße machen und selbst ansehen.
+- **Nicht durchklickbar.** Die verworfene Kirmes war im Spieltest nach zwei Minuten gewonnen. Ein Test mit einem Spieler, der nur hinläuft und jeden Knopf drückt, darf nicht gewinnen. Der Server prüft
+  Ort, Dauer und Ergebnis selbst. Spieldauer für 1 und 4 Spieler messen und mit dem Plan vergleichen.
 - Springen ist aus: kein `Seat`, keine Kante, von der man nicht wegkommt. Verschlossenes ist wirklich dicht.
 - GLB-Dateien vor dem Abgeben mit `werkzeug/flaechen.py` prüfen.
 - Die Nacht bleibt in `Naechte.luau` geschlossen. Öffnen, Hochladen und Veröffentlichen macht die Hauptsitzung.
