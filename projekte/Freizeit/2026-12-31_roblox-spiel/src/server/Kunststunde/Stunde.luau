@@ -12,11 +12,15 @@ local Tafel = require(script.Parent.Tafel)
 local M = {}
 local K, D, R = Zahlen.Kreidewelt, Zahlen.Dauer, Zahlen.Roan
 
-function M.start(map)
+-- nacht: nur in Nacht 3. Dann führt sie Takt und Post selbst: nacht.remote, nacht.fertig(p) statt Film und Ende
+function M.start(map, nacht)
 	local api = {}
-	local remote = Instance.new("RemoteEvent")
-	remote.Name = "Kunststunde"
-	remote.Parent = ReplicatedStorage
+	local remote = nacht and nacht.remote
+	if not remote then
+		remote = Instance.new("RemoteEvent")
+		remote.Name = "Kunststunde"
+		remote.Parent = ReplicatedStorage
+	end
 	local gemaltes, ausgang = map.Gemaltes, nil
 	local tafelteil
 	for _, o in map:GetDescendants() do
@@ -202,7 +206,7 @@ function M.start(map)
 	end
 	local function hinaus(p)
 		p:SetAttribute("Welt", "Schule")
-		versetze(p, Vector3.new(Zahlen.Tafel.X - 1 + nummer(p) * 2.4, 3.2, 7.2), Vector3.zAxis)
+		versetze(p, Vector3.new(Zahlen.Tafel.X - 1 + nummer(p) * 2.4, 3.2, Zahlen.Zurueck), Vector3.zAxis)
 	end
 	local function griffZurueck()
 		setze("GriffBei", nil)
@@ -354,12 +358,20 @@ function M.start(map)
 				hinaus(p)
 			end
 		end
-		halten(true)
+		if not nacht then
+			halten(true)
+		end
 		for name in table.clone(seit) do
 			seit[name] = nil
 		end
 		gemaltes:ClearAllChildren()
 		brueckeAuf(false)
+		if nacht then
+			phaseAuf("Film")
+			nimm.Enabled, raus.Enabled = false, false
+			nacht.fertig(wer)
+			return
+		end
 		-- Genau so, wie alle gerade stehen. Der am Ausgang steht vorn in der Liste
 		local leute = {}
 		for _, p in Players:GetPlayers() do
@@ -476,7 +488,7 @@ function M.start(map)
 			and map:GetAttribute("RoanFrei") == true
 	end
 
-	remote.OnServerEvent:Connect(function(p, name, wert)
+	function api.nachricht(p, name, wert)
 		if name == "Malen" then
 			remote:FireClient(p, "Ergebnis", tafel.male(p, wert))
 		elseif name == "Hilfe" then
@@ -486,7 +498,12 @@ function M.start(map)
 		elseif name == "Nochmal" and phase == "Ende" and jetzt() - phaseSeit > Zahlen.Film.Ruhe then
 			beginne()
 		end
-	end)
+	end
+	api.beginne = beginne
+	if nacht then
+		return api
+	end
+	remote.OnServerEvent:Connect(api.nachricht)
 	beginne()
 	task.spawn(function()
 		while map.Parent do

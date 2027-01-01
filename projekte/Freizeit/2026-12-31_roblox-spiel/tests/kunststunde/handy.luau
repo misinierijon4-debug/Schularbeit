@@ -100,7 +100,9 @@ function M.neu(sprache, welt)
 		h.groesse()
 		local aus = {}
 		local function geh(o)
-			if o.ClassName == "ScreenGui" and not o.Enabled or o.Visible == false then
+			local weg = o.ClassName == "ScreenGui" and not o.Enabled
+				or o.ClassName == "CanvasGroup" and o.GroupTransparency >= 1
+			if weg or o.Visible == false then
 				return
 			end
 			if o.ClassName ~= "ScreenGui" and typeof(o.Size) == "UDim2" then

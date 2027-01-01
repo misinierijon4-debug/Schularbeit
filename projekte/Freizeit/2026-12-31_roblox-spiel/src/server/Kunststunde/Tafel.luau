@@ -6,8 +6,8 @@ local Stift = require(Shared.Stift)
 local Erkennen = require(Shared.Erkennen)
 local M = {}
 
--- d.ort: Mitte der Tafel, d.darf(p): steht im Zimmer und kann malen, d.wunsch(): Form, die gerade gebraucht wird
--- d.schon(art): gibt es gerade, d.gemalt(p, art): wird echt
+-- d.ort: Mitte der Tafel oder Funktion(p), d.darf(p): steht im Zimmer und kann malen, d.wunsch(p): Form, die gerade
+-- gebraucht wird, d.schon(art, p): gibt es gerade (oder ein anderer Grund als Wort), d.gemalt(p, art): wird echt
 function M.neu(d)
 	local api = {}
 	local zuletzt, daneben, hilfe = {}, {}, {}
@@ -19,7 +19,13 @@ function M.neu(d)
 		end
 		zuletzt[p] = jetzt
 		local wurzel = p.Character and p.Character.PrimaryPart
-		if not wurzel or not d.darf(p) or (wurzel.Position - d.ort).Magnitude > Zahlen.Malen.Abstand then
+		local ort = type(d.ort) == "function" and d.ort(p) or d.ort
+		if
+			not wurzel
+			or not d.darf(p)
+			or typeof(ort) ~= "Vector3"
+			or (wurzel.Position - ort).Magnitude > Zahlen.Malen.Abstand
+		then
 			return { grund = "Fern" }
 		end
 		local striche, warum = Stift.pruefe(paket)
@@ -27,7 +33,7 @@ function M.neu(d)
 			-- Nur ein Tupfer ist kein Fehlversuch, alles andere kommt nicht von unserem Spiel
 			return { grund = warum == "Klein" and "Klein" or "Kaputt" }
 		end
-		local wunsch = d.wunsch()
+		local wunsch = d.wunsch(p)
 		local art = Erkennen.erkenne(striche, hilfe[p])
 		if not art then
 			daneben[p] = (daneben[p] or 0) + 1
@@ -36,8 +42,9 @@ function M.neu(d)
 			end
 			return { grund = "Unklar", hilfe = hilfe[p] }
 		end
-		if d.schon(art) then
-			return { grund = "Schon", art = art }
+		local schon = d.schon(art, p)
+		if schon then
+			return { grund = type(schon) == "string" and schon or "Schon", art = art }
 		end
 		local kreide, kosten = p:GetAttribute("Kreide") or 0, Zahlen.Kosten[art]
 		if art == wunsch then

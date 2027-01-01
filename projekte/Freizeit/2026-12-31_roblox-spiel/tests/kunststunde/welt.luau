@@ -26,6 +26,121 @@ local EIGEN = {
 	Light = { "Brightness", "Range", "Color", "Enabled", "Shadows" },
 }
 
+-- Alle Teile für karte/ansicht.py, so wie das Handy sie gerade zeigt
+function M.ausgeben(s, datei)
+	local welt = s.welt
+	local function rgb(c)
+		return { c.R, c.G, c.B }
+	end
+	local aus = {}
+	for _, p in welt.workspace:GetDescendants() do
+		if p:IsA("BasePart") or p.ClassName == "SpawnLocation" then
+			local sicht = math.max(p.Transparency or 0, p.LocalTransparencyModifier or 0)
+			local v = {
+				name = p.Name,
+				raum = "",
+				klasse = "Part",
+				form = "Block",
+				material = (p.Material or r.Enum.Material.SmoothPlastic).Name,
+				farbe = rgb(p.Color or r.Color3.new(0.6, 0.6, 0.6)),
+				durch = sicht,
+				wirft = p.CastShadow ~= false,
+				spiegel = 0,
+				groesse = { p.Size.X, p.Size.Y, p.Size.Z },
+				lage = { p.CFrame:GetComponents() },
+				lichter = {},
+				schilder = {},
+				flecken = {},
+			}
+			local form = p.Shape and p.Shape.Name
+			if form then
+				v.form = form
+			end
+			for _, c in p:GetChildren() do
+				if c.ClassName == "SpecialMesh" then
+					v.form = c.MeshType and c.MeshType.Name == "Cylinder" and "Cylinder" or "Ei"
+				elseif c.ClassName == "PointLight" or c.ClassName == "SpotLight" then
+					if c.Enabled ~= false then
+						table.insert(v.lichter, {
+							art = c.ClassName,
+							name = c.Name .. "x",
+							an = true,
+							farbe = rgb(c.Color),
+							weite = c.Range,
+							hell = c.Brightness,
+							schatten = c.Shadows == true,
+							winkel = c.ClassName == "SpotLight" and c.Angle or nil,
+							seite = c.ClassName == "SpotLight" and (c.Face and c.Face.Name or "Front") or nil,
+						})
+					end
+				elseif c.ClassName == "SurfaceGui" and c.Enabled ~= false then
+					table.insert(
+						v.schilder,
+						{ seite = c.Face.Name, text = c.Text.Text, farbe = rgb(c.Text.TextColor3), einfluss = 1 }
+					)
+				end
+			end
+			if p.Name ~= "HumanoidRootPart" then
+				table.insert(aus, v)
+			end
+		end
+	end
+	-- Spieler als einfache Figuren, nur für die Bilder
+	for i, p in s.leute do
+		local w = p.Character.PrimaryPart
+		local kreide = p:GetAttribute("Welt") == "Kreide"
+		local sicht = w.LocalTransparencyModifier or 0
+		local cam = welt.workspace.CurrentCamera
+		if sicht >= 1 or cam.CameraType ~= r.Enum.CameraType.Scriptable and p == s.leute[1] then
+			continue
+		end
+		local hemd = kreide and { 0.05, 0.06, 0.06 } or i == 1 and { 0.5, 0.16, 0.13 } or { 0.16, 0.28, 0.46 }
+		local hose = kreide and hemd or { 0.1, 0.11, 0.16 }
+		local haut = kreide and hemd or { 0.78, 0.6, 0.48 }
+		for _, t in
+			{
+				{ 0, 0.1, 2, 2, 1, hemd },
+				{ -1.5, 0.1, 1, 2, 1, hemd },
+				{ 1.5, 0.1, 1, 2, 1, hemd },
+				{ -0.5, -1.9, 1, 2, 1, hose },
+				{ 0.5, -1.9, 1, 2, 1, hose },
+				{ 0, 1.7, 1.2, 1.2, 1.2, haut },
+			}
+		do
+			for schicht = 1, kreide and 2 or 1 do
+				local dick, k = 0, 1
+				local cf = w.CFrame * r.CFrame.new(t[1], t[2], 0)
+				if schicht == 2 then
+					-- Umriss wie das Highlight: weiß, von der Kamera aus dahinter
+					dick, k = 0.28, 1.12
+					local auge = cam.CFrame.Position
+					cf = cf.Rotation + (auge + (cf.Position - auge) * k)
+				end
+				table.insert(aus, {
+					name = "Figur",
+					raum = "",
+					klasse = "Part",
+					form = "Block",
+					material = schicht == 2 and "Neon" or "SmoothPlastic",
+					farbe = schicht == 2 and { 0.9, 0.9, 0.86 } or t[6],
+					durch = 0,
+					wirft = true,
+					spiegel = 0,
+					groesse = { t[3] * k + dick, t[4] * k + dick, t[5] * k + dick },
+					lage = { cf:GetComponents() },
+					lichter = {},
+					schilder = {},
+					flecken = {},
+				})
+			end
+		end
+	end
+	fs.writeFile(datei, serde.encode("json", aus))
+	local cam = welt.workspace.CurrentCamera
+	local a, z = cam.CFrame.Position, cam.CFrame.Position + cam.CFrame.LookVector * 10
+	fs.writeFile((string.gsub(datei, "json$", "auge")), `{a.X},{a.Y},{a.Z} {z.X},{z.Y},{z.Z} winkel={cam.FieldOfView}`)
+end
+
 -- namen: Liste der Spieler. o.handy: der erste bekommt ein Handy, o.sprache
 function M.neu(namen, o)
 	o = o or {}
@@ -207,121 +322,8 @@ function M.neu(namen, o)
 		return s.map:GetAttribute(name)
 	end
 
-	-- Alle Teile für karte/ansicht.py, so wie das Handy sie gerade zeigt
 	function s.ausgeben(datei)
-		local function rgb(c)
-			return { c.R, c.G, c.B }
-		end
-		local aus = {}
-		for _, p in welt.workspace:GetDescendants() do
-			if p:IsA("BasePart") or p.ClassName == "SpawnLocation" then
-				local sicht = math.max(p.Transparency or 0, p.LocalTransparencyModifier or 0)
-				local v = {
-					name = p.Name,
-					raum = "",
-					klasse = "Part",
-					form = "Block",
-					material = (p.Material or r.Enum.Material.SmoothPlastic).Name,
-					farbe = rgb(p.Color or r.Color3.new(0.6, 0.6, 0.6)),
-					durch = sicht,
-					wirft = p.CastShadow ~= false,
-					spiegel = 0,
-					groesse = { p.Size.X, p.Size.Y, p.Size.Z },
-					lage = { p.CFrame:GetComponents() },
-					lichter = {},
-					schilder = {},
-					flecken = {},
-				}
-				local form = p.Shape and p.Shape.Name
-				if form then
-					v.form = form
-				end
-				for _, c in p:GetChildren() do
-					if c.ClassName == "SpecialMesh" then
-						v.form = c.MeshType and c.MeshType.Name == "Cylinder" and "Cylinder" or "Ei"
-					elseif c.ClassName == "PointLight" or c.ClassName == "SpotLight" then
-						if c.Enabled ~= false then
-							table.insert(v.lichter, {
-								art = c.ClassName,
-								name = c.Name .. "x",
-								an = true,
-								farbe = rgb(c.Color),
-								weite = c.Range,
-								hell = c.Brightness,
-								schatten = c.Shadows == true,
-								winkel = c.ClassName == "SpotLight" and c.Angle or nil,
-								seite = c.ClassName == "SpotLight" and (c.Face and c.Face.Name or "Front") or nil,
-							})
-						end
-					elseif c.ClassName == "SurfaceGui" then
-						table.insert(
-							v.schilder,
-							{ seite = c.Face.Name, text = c.Text.Text, farbe = rgb(c.Text.TextColor3), einfluss = 1 }
-						)
-					end
-				end
-				if p.Name ~= "HumanoidRootPart" then
-					table.insert(aus, v)
-				end
-			end
-		end
-		-- Spieler als einfache Figuren, nur für die Bilder
-		for i, p in s.leute do
-			local w = p.Character.PrimaryPart
-			local kreide = p:GetAttribute("Welt") == "Kreide"
-			local sicht = w.LocalTransparencyModifier or 0
-			local cam = welt.workspace.CurrentCamera
-			if sicht >= 1 or cam.CameraType ~= r.Enum.CameraType.Scriptable and p == s.leute[1] then
-				continue
-			end
-			local hemd = kreide and { 0.05, 0.06, 0.06 } or i == 1 and { 0.5, 0.16, 0.13 } or { 0.16, 0.28, 0.46 }
-			local hose = kreide and hemd or { 0.1, 0.11, 0.16 }
-			local haut = kreide and hemd or { 0.78, 0.6, 0.48 }
-			for _, t in
-				{
-					{ 0, 0.1, 2, 2, 1, hemd },
-					{ -1.5, 0.1, 1, 2, 1, hemd },
-					{ 1.5, 0.1, 1, 2, 1, hemd },
-					{ -0.5, -1.9, 1, 2, 1, hose },
-					{ 0.5, -1.9, 1, 2, 1, hose },
-					{ 0, 1.7, 1.2, 1.2, 1.2, haut },
-				}
-			do
-				for schicht = 1, kreide and 2 or 1 do
-					local dick, k = 0, 1
-					local cf = w.CFrame * r.CFrame.new(t[1], t[2], 0)
-					if schicht == 2 then
-						-- Umriss wie das Highlight: weiß, von der Kamera aus dahinter
-						dick, k = 0.28, 1.12
-						local auge = cam.CFrame.Position
-						cf = cf.Rotation + (auge + (cf.Position - auge) * k)
-					end
-					table.insert(aus, {
-						name = "Figur",
-						raum = "",
-						klasse = "Part",
-						form = "Block",
-						material = schicht == 2 and "Neon" or "SmoothPlastic",
-						farbe = schicht == 2 and { 0.9, 0.9, 0.86 } or t[6],
-						durch = 0,
-						wirft = true,
-						spiegel = 0,
-						groesse = { t[3] * k + dick, t[4] * k + dick, t[5] * k + dick },
-						lage = { cf:GetComponents() },
-						lichter = {},
-						schilder = {},
-						flecken = {},
-					})
-				end
-			end
-		end
-		fs.writeFile(datei, serde.encode("json", aus))
-		local cam = welt.workspace.CurrentCamera
-		local a, z = cam.CFrame.Position, cam.CFrame.Position + cam.CFrame.LookVector * 10
-		fs.writeFile(
-			(string.gsub(datei, "json$", "auge")),
-			`{a.X},{a.Y},{a.Z} {z.X},{z.Y},{z.Z} winkel={cam.FieldOfView}`
-		)
+		M.ausgeben(s, datei)
 	end
 	return s
 end
