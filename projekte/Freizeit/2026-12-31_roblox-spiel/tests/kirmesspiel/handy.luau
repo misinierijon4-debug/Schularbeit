@@ -1,0 +1,216 @@
+-- Ganze Runden am nachgebauten Handy, von der Ankunft bis „Noch einmal“: Der echte Film läuft, und Spieler Eins
+-- sieht und drückt nur, was wirklich auf seinem Bildschirm steht. Die anderen sind Testspieler ohne Bildschirm.
+-- Start: lune run tests/kirmesspiel/handy [1 bis 4: nur diese Runde, 0: alle] [Ordner für Bilder der Bildschirme]
+local process = require("@lune/process")
+local r = require("@lune/roblox")
+local Welt = require("./welt")
+local Spieler = require("./spieler")
+local Bild = require("./bild")
+local V = r.Vector3.new
+local NAMEN = { "Mika", "Zoe", "Ben", "Lina" }
+local finger = { UserInputType = r.Enum.UserInputType.Touch }
+local nur, ordner = tonumber(process.args[1]) or 0, process.args[2]
+local nummer = 0
+
+local function spiele(name, o)
+	nummer += 1
+	if nur > 0 and nur ~= nummer then
+		return
+	end
+	local s = Welt.neu({ table.unpack(NAMEN, 1, o.anzahl) }, {
+		saat = o.saat,
+		handy = true,
+		sprache = o.sprache,
+		tausch = o.tausch,
+	})
+	local me, gui = s.leute[1], s.h.gui
+	local schirm, vorn = gui.Kirmes, gui.KirmesVorn
+	local Texte = s.welt.lade("src/shared/Kirmes/Texte")
+	local kamera = s.welt.workspace.CurrentCamera
+	local function blicke(ziel)
+		local von = s.ort(me) + V(0, 1.5, 0)
+		kamera.CFrame = r.CFrame.lookAt(von, ziel or von + me.Character.PrimaryPart.CFrame.LookVector)
+	end
+
+	-- Der Film läuft wirklich: Jeder Start und jeder Grund für das Ende wird notiert
+	local Film = s.welt.lade("src/client/FilmKirmes")
+	local filme, echt = {}, Film.start
+	Film.start = function(f)
+		local eintrag = { nr = f.runde or 0, grund = nil, bilder = 0 }
+		table.insert(filme, eintrag)
+		local fertig = f.fertig
+		f.fertig = function(grund)
+			eintrag.grund = grund
+			fertig(grund)
+		end
+		return echt(f)
+	end
+
+	-- Jeder neue Zustand wird einmal geprüft und auf Wunsch als Bild gespeichert
+	local gesehen, folge = {}, {}
+	local function zustand(was)
+		if gesehen[was] then
+			return
+		end
+		gesehen[was] = true
+		table.insert(folge, was)
+		s.h.pruefeKnoepfe(schirm)
+		s.h.pruefeKnoepfe(vorn)
+		for _, g in { schirm, vorn } do
+			for _, x in g:GetDescendants() do
+				if x.ClassName == "TextLabel" or x.ClassName == "TextButton" then
+					assert(x.Text == "" or not string.find(x.Text, "#"), x.Text)
+				end
+			end
+		end
+		if ordner then
+			Bild.speichere(s, `{ordner}/{name}-{#folge}-{was}.json`)
+		end
+	end
+
+	-- Was Spieler Eins tut, geht über die echten Knöpfe
+	local sage, wuerfe, trickknopf, fehlt = s.sage, 0, 0, 0
+	function s.sage(p, was, wert, punkt)
+		if p ~= me then
+			sage(p, was, wert)
+		elseif was == "Wurf" then
+			if not schirm.Enabled then
+				return -- Film
+			end
+			fehlt = schirm.Wurf.Visible and 0 or fehlt + 1
+			assert(fehlt < 5, "Der Knopf „Werfen“ fehlt") -- ein Bild Verzug ist normal
+			if fehlt > 0 then
+				return
+			end
+			blicke(punkt)
+			schirm.Wurf.InputBegan.feuere(finger)
+			wuerfe += 1
+		elseif was == "Maske" then
+			assert(vorn.Maske.Visible and vorn.Maske.Text == Texte.sag("Maske annehmen"))
+			vorn.Maske.Activated.feuere()
+		elseif was == "Trick" then
+			if schirm.Trick.Visible then
+				zustand("Trick")
+				trickknopf += 1
+				schirm.Trick.Activated.feuere()
+			end
+		elseif was == "Stimme" then
+			assert(schirm.Anklage.Visible, "Die Karten fehlen")
+			for _, k in schirm.Anklage:GetChildren() do
+				if k:GetAttribute("Wer") == wert then
+					k.Activated.feuere()
+					return
+				end
+			end
+			error(`Keine Karte für {wert}`)
+		elseif was == "Weiter" then
+			for _, g in gui:GetChildren() do
+				local knopf = g.DisplayOrder == 900 and g:FindFirstChildOfClass("TextButton")
+				if knopf and knopf.Visible then
+					knopf.Activated.feuere()
+				end
+			end
+		end
+	end
+	local bots = {}
+	for nr, p in s.leute do
+		bots[nr] = Spieler.neu(s, p, {
+			nr = nr,
+			zufall = Welt.zufall(o.saat * 100 + nr),
+			wackel = 0.045,
+			ueberspringt = o.schnell,
+		})
+	end
+	local seit = {}
+	local function dauert(was, an, zeit)
+		seit[was] = an and (seit[was] or s.welt.zeit) or nil
+		if an and s.welt.zeit - seit[was] >= (zeit or 0.3) then
+			zustand(was)
+		end
+	end
+	local dauer = Spieler.spiele(s, bots, 900, function(phase)
+		local f = filme[#filme]
+		local laeuft = f ~= nil and f.grund == nil
+		if laeuft then
+			assert(not schirm.Enabled, `Die Anzeige liegt über Film {f.nr}, {phase}`)
+			f.bilder += kamera.CFrame.Position.Y > 3000 and 1 or 0
+		else
+			blicke()
+		end
+		dauert("Maske", vorn.Maske.Visible and vorn.Maske.Text == Texte.sag("Maske annehmen"), 2)
+		dauert("Festhalten", vorn.Maske.Visible and vorn.Maske.Text == Texte.sag("Festhalten"), 1)
+		if laeuft or not schirm.Enabled then
+			return
+		end
+		local ziel, hinweis = schirm.Aufgabe.Ziel.Text, schirm.Hinweis.Text
+		dauert("Einlass", phase == "Einlass")
+		dauert("Korb", ziel == Texte.sag("Hol dir Bälle aus dem Korb."))
+		dauert("Masken", schirm.Wurf.Visible, 2)
+		dauert("Hasan", hinweis == Texte.sag("Hasan ist hinter dir. Schau ihn an!"))
+		dauert("Privat", ziel == Texte.sag("Stör die anderen. Lass dich nicht erwischen."))
+		dauert("Spur", schirm.Untersuchen.Visible, 0.6)
+		dauert("Beweis", schirm.Beweis.Visible)
+		dauert("Zelt", phase == "Zelt")
+		dauert("Anklage", schirm.Anklage.Visible, 1)
+		dauert("Urteil", phase == "Urteil" and schirm.Warnung.TextTransparency == 0)
+	end)
+	s.laufe(1)
+	zustand("Ende")
+	assert(schirm.Ende.Visible and schirm.Nochmal.Visible)
+	for _, f in filme do
+		assert(f.grund and f.grund ~= "Fehler" and f.grund ~= "Zeitlimit", `Film {f.nr}: {f.grund}`)
+		assert(f.bilder > 20 or f.nr == 2 or f.grund == "übersprungen", `Film {f.nr} war nicht zu sehen`)
+	end
+	assert(filme[1].nr == 0 and filme[2].nr == 1 and filme[#filme].nr >= 5)
+	assert(wuerfe > 5, "Kaum geworfen")
+	assert(not o.film or filme[#filme - 1].nr == o.film, "Der Film zur richtigen Anklage fehlt")
+	for _, was in o.braucht do
+		assert(gesehen[was], `{name}: Der Bildschirm „{was}“ kam nie vor`)
+	end
+	-- Noch eine Runde
+	s.laufe(3)
+	schirm.Nochmal.Activated.feuere()
+	s.laufe(2)
+	assert(s.a("Runde") == 2 and not schirm.Nochmal.Visible, "Keine zweite Runde")
+	local nummern = {}
+	for _, f in filme do
+		table.insert(nummern, f.nr)
+	end
+	print(
+		`{name}: {math.floor(dauer.alles)} s, Filme {table.concat(nummern, " ")}, {wuerfe} Würfe, {trickknopf} Tricks, Gut: {tostring(
+			s.geschafft[1]
+		)}, Bilder: {table.concat(folge, " ")}`
+	)
+end
+
+local function immer(niemand, wer)
+	return function()
+		return niemand, wer
+	end
+end
+local GEMEINSAM = { "Einlass", "Korb", "Masken", "Spur", "Beweis", "Zelt", "Anklage", "Ende" }
+local function dazu(...)
+	local liste = table.clone(GEMEINSAM)
+	for _, x in { ... } do
+		table.insert(liste, x)
+	end
+	return liste
+end
+spiele("allein-de", { anzahl = 1, saat = 4, sprache = "de", braucht = dazu("Hasan", "Festhalten") })
+spiele("vier-de", {
+	anzahl = 4,
+	saat = 5,
+	sprache = "de",
+	schnell = true,
+	tausch = immer(false, 0.1),
+	braucht = dazu("Maske", "Privat", "Trick"),
+})
+spiele("vier-fr", {
+	anzahl = 4,
+	saat = 6,
+	sprache = "fr",
+	schnell = true,
+	tausch = immer(false, 0.6),
+	braucht = dazu("Festhalten"),
+})
+spiele("allein-fr", { anzahl = 1, saat = 7, sprache = "fr", schnell = true, tausch = immer(false, 0.3), braucht = GEMEINSAM, film = 3 })

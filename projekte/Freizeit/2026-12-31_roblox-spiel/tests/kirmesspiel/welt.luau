@@ -26,7 +26,20 @@ function M.neu(namen, o)
 	local Spieler = dienste.Players
 	Spieler.PlayerAdded, Spieler.PlayerRemoving = welt.signal(), welt.signal()
 	dienste.RunService.PreSimulation = welt.signal()
+	welt.task.defer = function(f, ...) -- die Attrappe vergisst sonst die Werte
+		welt.task.delay(0, f, ...)
+	end
 	dienste.InsertService = welt.neu("InsertService")
+	dienste.UserInputService.InputBegan = welt.signal()
+	Spieler.FindFirstChild = function(_, name)
+		for _, p in Spieler.GetPlayers() do
+			if p.Name == name then
+				return p
+			end
+		end
+		return nil
+	end
+	welt.neu("Terrain", { Name = "Terrain" }).Parent = welt.workspace
 
 	-- Was die Attrappe anders macht als Roblox: Modelle bewegen, Attribute mitkopieren, tief suchen
 	local art = getmetatable(welt.workspace)
@@ -127,6 +140,7 @@ function M.neu(namen, o)
 	function s.kommt(name)
 		local p = welt.spieler(name, 0, 62 + #s.leute * 2)
 		p.CharacterAdded = welt.signal()
+		welt.neu("Part", { Name = "Head", Size = V(1.2, 1.2, 1.2), CFrame = r.CFrame.new(0, 4.5, 62) }).Parent = p.Character
 		table.insert(s.leute, p)
 		return p
 	end
@@ -158,6 +172,11 @@ function M.neu(namen, o)
 		me:SetAttribute("Sprache", o.sprache or "de")
 		welt.shared.Sprachwahl = welt.neu("RemoteEvent", { Name = "Sprachwahl" })
 		welt.shared.Sprachwahl.Parent = welt.shared
+		local film = "src/client/FilmKirmes"
+		for _, name in { "Buehne", "Runde" } do
+			welt.ersetze(`{film}/init/{name}`, welt.lade(`{film}/{name}`))
+		end
+		welt.ersetze(film, welt.lade(film .. "/init"))
 		welt.lade("src/client/Kirmes/Start").start(s.karte)
 		h.groesse(844, 390)
 	end

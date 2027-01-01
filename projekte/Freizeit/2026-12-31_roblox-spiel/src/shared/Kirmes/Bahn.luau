@@ -8,6 +8,16 @@ function M.ball(von, richtung, t)
 	return von + richtung * (W.tempo * t) - Vector3.new(0, W.schwerkraft * t * t / 2, 0)
 end
 
+-- Richtung, mit der ein Ball von „von“ genau in „ziel“ ankommt
+function M.zielen(von, ziel)
+	local soll = ziel
+	for _ = 1, 12 do
+		local t = (soll - von).Magnitude / W.tempo
+		soll = ziel + Vector3.new(0, W.schwerkraft * t * t / 2, 0)
+	end
+	return (soll - von).Unit
+end
+
 -- Welches Ziel der Ball zuerst trifft. ziele: Liste von Orten (oder nil-Lücken als false). Ergebnis: Nummer, Zeit
 function M.treffer(von, richtung, ziele)
 	local schritt = 1 / 120

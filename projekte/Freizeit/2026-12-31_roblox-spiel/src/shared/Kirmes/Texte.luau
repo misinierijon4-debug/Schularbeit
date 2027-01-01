@@ -23,13 +23,12 @@ M.FR = {
 	-- Hinweise
 	["Hasan ist hinter dir. Schau ihn an!"] = "Hasan est derrière toi. Regarde-le !",
 	["Schau ihn weiter an!"] = "Continue de le regarder !",
-	["Hasan hat eine Maske wieder aufgestellt."] = "Hasan a relevé un masque.",
+	["Hasan hat Masken wieder aufgestellt."] = "Hasan a relevé des masques.",
 	["Falsche Maske! Eine steht wieder auf."] = "Mauvais masque ! Un autre se relève.",
 	["Die Pappfiguren klatschen. Sucht die Spur!"] = "Les figurines applaudissent. Cherchez la trace !",
 	["Schau dir die Spur genau an."] = "Regarde bien la trace.",
 	["Diese waren bei der Spur:"] = "Ils étaient près de la trace :",
 	["Die Spur ist verweht."] = "La trace s’est effacée.",
-	["Ein Freund sucht schon. Warte kurz."] = "Un ami arrive. Attends un peu.",
 	-- Knöpfe
 	["Werfen"] = "Lancer",
 	["Maske annehmen"] = "Prendre le masque",

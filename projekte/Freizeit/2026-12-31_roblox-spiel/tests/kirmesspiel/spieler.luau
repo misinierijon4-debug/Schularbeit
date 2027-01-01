@@ -253,7 +253,8 @@ function M.neu(s, p, o)
 		local function gauss()
 			return (wuerfel() + wuerfel() + wuerfel() - 1.5) * 2 * wackel
 		end
-		s.sage(p, "Wurf", (genau + V(gauss(), gauss(), 0)).Unit)
+		local dx, dy = gauss(), gauss()
+		s.sage(p, "Wurf", (genau + V(dx, dy, 0)).Unit, ziel.ort + V(dx, dy, 0) * (ziel.ort - von).Magnitude)
 		blick = nil
 		warte = jetzt + 1
 	end

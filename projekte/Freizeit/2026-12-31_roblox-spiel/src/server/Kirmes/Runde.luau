@@ -42,6 +42,7 @@ function M.start(karte, opt)
 	local verdaechtige = {}
 	local urteil
 	local nochmal = false
+	local loesung -- erst am Ende der Runde gesetzt, dann darf es jeder wissen
 
 	------------------------------------------------------------------ Spieler
 	local function wurzel(p)
@@ -122,6 +123,10 @@ function M.start(karte, opt)
 		local blick = art == "Start" and Vector3.new(0, 3.1, 0) or Vector3.new(58, 3.1, -71)
 		w.AssemblyLinearVelocity = Vector3.zero
 		p.Character:PivotTo(CFrame.lookAt(ort, blick))
+		local mensch = p.Character:FindFirstChildOfClass("Humanoid")
+		if mensch then
+			mensch.WalkSpeed = Zahlen.TEMPO
+		end
 	end
 
 	local function wechsle(name, dauer)
@@ -610,6 +615,7 @@ function M.start(karte, opt)
 		return wer
 	end
 	local function schlussakt(chips)
+		local weg = urteil == "falsch" and chips > 0
 		if urteil == "richtig" then
 			chips += 1
 		elseif urteil == "falsch" then
@@ -617,7 +623,7 @@ function M.start(karte, opt)
 		end
 		setze("Chips", chips)
 		wechsle("Urteil", Zahlen.URTEIL)
-		sende("Urteil", { art = urteil, niemand = taeter == "niemand" })
+		sende("Urteil", { art = urteil, niemand = taeter == "niemand", weg = weg })
 		if urteil == "richtig" and taeter ~= "niemand" and (besucher or spielerVon(taeter)) then
 			zeige(3, { gast = besucher and taeter or nil, wahl = taeter })
 		else
@@ -627,7 +633,8 @@ function M.start(karte, opt)
 		local gut = chips >= Zahlen.CHIPS_GUT
 		setze("Gut", gut)
 		zeige(gut and 5 or 6)
-		sende("Auflösung", { id = taeter })
+		loesung = { id = taeter }
+		sende("Auflösung", loesung)
 		wechsle("Ende")
 		if opt.geschafft then
 			opt.geschafft(gut)
@@ -654,7 +661,7 @@ function M.start(karte, opt)
 	end
 	local function spiele()
 		runde += 1
-		nochmal = false
+		nochmal, loesung = false, nil
 		raeume()
 		setze("Runde", runde)
 		tricks = Tricks.neu({ karte = karte, eltern = ordner, zufall = zufall, sende = sende, orte = orte })
@@ -730,6 +737,9 @@ function M.start(karte, opt)
 	Players.PlayerAdded:Connect(function(p)
 		erscheint(p)
 		baelle(p, 0)
+		if loesung then
+			remote:FireClient(p, "Auflösung", loesung)
+		end
 	end)
 	for _, p in alle() do
 		erscheint(p)
