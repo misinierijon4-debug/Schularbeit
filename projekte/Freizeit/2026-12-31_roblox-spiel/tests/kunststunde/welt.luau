@@ -73,7 +73,7 @@ function M.ausgeben(s, datei)
 							seite = c.ClassName == "SpotLight" and (c.Face and c.Face.Name or "Front") or nil,
 						})
 					end
-				elseif c.ClassName == "SurfaceGui" then
+				elseif c.ClassName == "SurfaceGui" and c.Enabled ~= false then
 					table.insert(
 						v.schilder,
 						{ seite = c.Face.Name, text = c.Text.Text, farbe = rgb(c.Text.TextColor3), einfluss = 1 }

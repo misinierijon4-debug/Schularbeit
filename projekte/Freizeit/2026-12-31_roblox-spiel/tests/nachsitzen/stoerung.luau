@@ -220,6 +220,32 @@ for _, x in table.clone(s.leute) do
 end
 s.laufe(5)
 
+------------------------------------------------------------------ Die beiden Startdateien finden alles, was sie brauchen
+do
+	local w = Welt.neu({ "Eins" })
+	local welt, gestartet = w.welt, {}
+	welt.ersetze("src/server/Ankunft", { warte = function() end })
+	for _, seite in { "server", "client" } do
+		welt.ersetze(`src/{seite}/Nachsitzen/Spiel`, {
+			start = function(karte)
+				assert(karte == w.map)
+				table.insert(gestartet, seite)
+			end,
+		})
+	end
+	welt.lade("src/server/Nacht/Nachsitzen").start(w.map)
+	assert(welt.workspace.Heimweg.Griff.ProximityPrompt.Style == r.Enum.ProximityPromptStyle.Custom)
+	welt.ersetze("src/client/Nacht/Heimweg", {
+		neu = function(karte)
+			assert(karte == w.map)
+		end,
+	})
+	welt.neu("Atmosphere", { Name = "Dunst" }).Parent = welt.dienste.Lighting
+	welt.lade("src/client/Nacht/Nachsitzen").start()
+	assert(gestartet[1] == "server" and gestartet[2] == "client")
+	assert(welt.dienste.Lighting.Dunst.Density == 0.3)
+end
+
 ------------------------------------------------------------------ Texte: alles gibt es auf Deutsch und Französisch
 local Texte = s.welt.lade("src/shared/Nachsitzen/Texte")
 local Ablauf = s.welt.lade("src/shared/Nachsitzen/Ablauf")

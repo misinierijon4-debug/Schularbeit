@@ -73,6 +73,9 @@ mathe.an = true
 mathe.roan.schritt = function() end
 p:SetAttribute("Straft", true)
 p:SetAttribute("Welt", "Kreide")
-s.setze(p, V(12, s.Kunst.Kreidewelt.Y + 3, 0), V(1, 0, 0))
-s.laufe(1)
+s.laufe(1, function()
+	-- Die Kunststunde auf dem Server läuft hier noch und holte ihn sonst zurück
+	s.setze(p, V(15, s.Kunst.Kreidewelt.Y + 3, 0), V(1, 0, 0))
+end)
+s.setze(p, V(15, s.Kunst.Kreidewelt.Y + 3, 0), V(1, 0, 0))
 bild("strafe")
