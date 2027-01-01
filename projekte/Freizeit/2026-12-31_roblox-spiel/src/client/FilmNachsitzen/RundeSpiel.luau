@@ -188,7 +188,7 @@ function M.spiele(o)
 		gui = Instance.new("ScreenGui")
 		gui.Name = "NachsitzenFilm"
 		gui.DisplayOrder = 210
-		gui.IgnoreGuiInset = true
+		gui.ScreenInsets = Enum.ScreenInsets.None -- auch neben der Kamerakerbe schwarz
 		gui.ResetOnSpawn = false
 		gui.Parent = assert(Players.LocalPlayer:FindFirstChildOfClass("PlayerGui"), "PlayerGui fehlt")
 		local zeige = anzeige(gui, function()

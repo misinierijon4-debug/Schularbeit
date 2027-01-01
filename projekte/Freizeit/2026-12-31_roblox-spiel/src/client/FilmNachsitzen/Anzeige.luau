@@ -27,7 +27,7 @@ return function(gui, stimme, tr)
 	})
 	local skip = neu("TextButton", gui, {
 		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.fromScale(0.96, 0.04),
+		Position = UDim2.fromScale(0.93, 0.04),
 		Size = UDim2.fromScale(0.19, 0.085),
 		BackgroundTransparency = 0.38,
 		BackgroundColor3 = schwarz,

@@ -82,7 +82,7 @@ function M.spiele(o)
 		gui = neu(
 			"ScreenGui",
 			assert(Players.LocalPlayer:FindFirstChildOfClass("PlayerGui"), "PlayerGui fehlt"),
-			{ Name = "NachsitzenFilm", DisplayOrder = 210, IgnoreGuiInset = true, ResetOnSpawn = false }
+			{ Name = "NachsitzenFilm", DisplayOrder = 210, ScreenInsets = Enum.ScreenInsets.None, ResetOnSpawn = false }
 		)
 		local zeige = anzeige(gui, function()
 			if o.stimme then

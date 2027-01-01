@@ -307,7 +307,7 @@ function M.neu(d)
 			else
 				-- Ein gutes Bild verdorben: eine Runde zurück, alles hängt neu, und Roan hat es gesehen.
 				-- Wer einfach überall malt, kommt so nie ans Ziel
-				p:SetAttribute("FehlerBis", jetzt() + 4)
+				p:SetAttribute("FehlerBis", jetzt() + 2.5)
 				verliere()
 				neueRunde()
 				roan.fehler(p)

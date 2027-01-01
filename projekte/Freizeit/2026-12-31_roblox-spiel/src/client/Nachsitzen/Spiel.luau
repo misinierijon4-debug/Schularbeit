@@ -478,9 +478,7 @@ function M.start(map)
 		gemaltes.schritt()
 		roan.schritt(dt, phase, filmAn)
 		hand.schritt(dt, not filmAn and (not drin or malen.offen()), malen.offen())
-		if phase == "Mathe" then
-			warnring.schritt(dt, workspace.CurrentCamera.CFrame)
-		end
+		warnring.schritt(dt, workspace.CurrentCamera)
 		lampen()
 		oben(drin)
 		toene()

@@ -19,7 +19,7 @@ function M.satz(z, ich)
 		elseif ich.Fehler then
 			return "MATHE", "Das Bild war richtig. Er hat es gesehen!", true
 		elseif ich.Gejagt then
-			return "ER JAGT DICH", "Lauf weg! Ein Strichmännchen lenkt ihn ab.", true
+			return "ER JAGT DICH", "Lauf weg! Ein Strichmännchen lenkt ab.", true
 		elseif z.Gong then
 			return "MATHE", "Richtig! Der Flur beginnt von vorn.", false
 		elseif z.Verdorben then
@@ -28,8 +28,7 @@ function M.satz(z, ich)
 			return "MATHE", "Ein Freund steckt in der Tafel. Wisch ihn frei.", false
 		end
 		return "MATHE",
-			z.Falsch > 1 and "Auf zwei Bildern fehlt etwas. Malt sie richtig darüber."
-				or "Auf einem Bild fehlt etwas. Mal es richtig darüber.",
+			z.Falsch > 1 and "Auf zwei Bildern fehlt etwas. Malt sie neu." or "Auf einem Bild fehlt etwas. Mal es neu.",
 			false
 	elseif z.Phase == "Ende" then
 		return "MUSIK UND SPORT KOMMEN NOCH", "Die Glocke! Ihr dürft gehen.", false

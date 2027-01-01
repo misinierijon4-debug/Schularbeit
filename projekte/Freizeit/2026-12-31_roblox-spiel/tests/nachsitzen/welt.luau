@@ -4,6 +4,7 @@ local fs = require("@lune/fs")
 local r = require("@lune/roblox")
 local handy = require("../kunststunde/handy")
 local krakel = require("../kunststunde/krakel")
+local Kunstwelt = require("../kunststunde/welt")
 local V = r.Vector3.new
 local M = { TAKT = 0.03 }
 local modell
@@ -12,6 +13,71 @@ local function karte()
 	return modell
 end
 M.karte = karte
+
+-- Was die Attrappe für die Filme nicht kann: Modelle als Ganzes bewegen, Gelenke ausrechnen, Signale für Eigenschaften
+local LICHT = { PointLight = true, SpotLight = true, SurfaceLight = true }
+local function erweitere(welt, s)
+	local art = getmetatable(welt.workspace)
+	local lies, schreib = art.__index, art.__newindex
+	local signale = setmetatable({}, { __mode = "k" })
+	local EIGENE = {}
+	function EIGENE.IsA(o, name)
+		local k = rawget(o, "werte").ClassName
+		return k == name or name == "BasePart" and k == "Part" or name == "Light" and LICHT[k] == true
+	end
+	function EIGENE.PivotTo(m, cf)
+		local kern = m.PrimaryPart or m
+		local weg = cf * kern.CFrame:Inverse()
+		kern.CFrame = cf
+		if m:FindFirstChild("Humanoid") or kern == m then
+			return
+		end
+		for _, p in m:GetDescendants() do
+			if p ~= kern and p:IsA("BasePart") then
+				p.CFrame = weg * p.CFrame
+			end
+		end
+	end
+	function EIGENE.ScaleTo(m, mass)
+		local k = mass / m:GetScale()
+		m.Massstab = mass
+		for _, o in m:GetDescendants() do
+			if o.ClassName == "Bone" then
+				o.CFrame = o.CFrame.Rotation + o.CFrame.Position * k
+			end
+		end
+	end
+	function EIGENE.GetBoundingBox(m)
+		return m:GetPivot(), V(4, 5, 2)
+	end
+	function EIGENE.GetPropertyChangedSignal(o, name)
+		signale[o] = signale[o] or {}
+		signale[o][name] = signale[o][name] or handy.signal(welt)
+		return signale[o][name]
+	end
+	art.__index = function(o, name)
+		if EIGENE[name] then
+			return EIGENE[name]
+		elseif name == "WorldCFrame" and o.ClassName == "Bone" then
+			local p = o.Parent
+			return (p.ClassName == "Bone" and p.WorldCFrame or p.CFrame) * o.CFrame
+		end
+		return lies(o, name)
+	end
+	art.__newindex = function(o, name, wert)
+		local alt = signale[o] and signale[o][name] and o[name]
+		schreib(o, name, wert)
+		if alt and alt ~= wert then
+			signale[o][name].feuere()
+		end
+		if name == "Parent" and wert and s.map and wert:IsDescendantOf(s.map) then
+			s.map.DescendantAdded.feuere(o)
+			for _, k in o:GetDescendants() do
+				s.map.DescendantAdded.feuere(k)
+			end
+		end
+	end
+end
 
 -- o.handy: Der erste Spieler bekommt ein Handy. o.sprache, o.saat, o.film = false: Film sofort überspringen
 function M.neu(namen, o)
@@ -40,16 +106,31 @@ function M.neu(namen, o)
 	local terrain = welt.neu("Terrain", { Name = "Terrain" })
 	terrain.Parent = welt.workspace
 
+	erweitere(welt, s)
+
 	-- Nur was benutzt wird: Dinge der Schule, die große Tafel, die Kreidewelt
 	local neu = {}
 	local function kopiere(echt, eltern)
 		local werte = { Name = echt.Name }
 		if echt:IsA("BasePart") then
-			for _, n in { "CFrame", "Size", "Color", "Material", "Transparency", "CanCollide" } do
+			for _, n in { "CFrame", "Size", "Color", "Material", "Transparency", "CanCollide", "CastShadow" } do
 				werte[n] = echt[n]
 			end
 		elseif echt:IsA("Light") then
 			werte.Enabled = echt.Enabled
+			if o.voll then
+				werte.Brightness, werte.Range, werte.Color = echt.Brightness, echt.Range, echt.Color
+				if echt.ClassName == "SpotLight" then
+					werte.Angle, werte.Face = echt.Angle, echt.Face
+				end
+			end
+		end
+		if echt.ClassName == "Part" then
+			werte.Shape = echt.Shape
+		elseif echt.ClassName == "SurfaceGui" then
+			werte.Face, werte.Enabled = echt.Face, echt.Enabled
+		elseif echt.ClassName == "TextLabel" then
+			werte.Text, werte.TextColor3 = echt.Text, echt.TextColor3
 		end
 		local n = welt.neu(echt:IsA("BasePart") and "Part" or echt.ClassName, werte, echt:GetTags())
 		for name, wert in echt:GetAttributes() do
@@ -69,11 +150,13 @@ function M.neu(namen, o)
 		end
 		return n
 	end
-	s.map = welt.neu("Model", { Name = "Nachsitzen" })
-	s.map.Parent = welt.workspace
+	local wurzel = welt.neu("Model", { Name = "Nachsitzen" })
+	wurzel.DescendantAdded = handy.signal(welt)
+	wurzel.Parent = welt.workspace
+	s.map = wurzel
 	for _, raum in karte():GetChildren() do
 		local n = kopiere(raum, s.map)
-		if raum.Name == "Kreidewelt" then
+		if raum.Name == "Kreidewelt" or o.voll then
 			for _, k in raum:GetChildren() do
 				ganz(k, n)
 			end
@@ -93,8 +176,6 @@ function M.neu(namen, o)
 			end
 		end
 	end
-	s.map.DescendantAdded = handy.signal(welt)
-
 	for i, name in namen do
 		local p = welt.spieler(name, -57.5 + i * 4, 27.5)
 		p:SetAttribute("Sprache", o.sprache or "de")
@@ -116,7 +197,32 @@ function M.neu(namen, o)
 		end
 	end
 
-	local gelesen, geliefert = 0, 0
+	-- Startet das Handy des ersten Spielers mit den echten Dateien
+	function s.client()
+		local me = s.leute[1]
+		dienste.Players.LocalPlayer = me
+		h.gui.Parent = me
+		me.LocaleId = o.sprache == "fr" and "fr-fr" or "de-de"
+		me.CameraMode = r.Enum.CameraMode.LockFirstPerson
+		local kamera = welt.workspace.CurrentCamera
+		kamera.CameraType, kamera.ViewportSize = r.Enum.CameraType.Custom, r.Vector2.new(844, 390)
+		kamera.Focus = r.CFrame.new()
+		-- FilmNachsitzen/init.luau ist ein Ordner mit Skript, das kennt die Attrappe nicht
+		local film = "src/client/FilmNachsitzen"
+		for _, name in { "Tafel", "Figur", "Spuren", "Anzeige", "RundeSpiel" } do
+			welt.objekte[`{film}/init/{name}`] = function()
+				return `{film}/{name}`
+			end
+		end
+		welt.ersetze(film, welt.lade(film .. "/init"))
+		s.handy = welt.lade("src/client/Nachsitzen/Spiel").start(s.map)
+		h.groesse(844, 390)
+	end
+	function s.ausgeben(datei)
+		Kunstwelt.ausgeben(s, datei)
+	end
+
+	local gelesen, geliefert, takte = 0, 0, 0
 	function s.laufe(dauer, jeder)
 		return welt.laufe(dauer, function()
 			while gelesen < #welt.befehle do
@@ -131,8 +237,10 @@ function M.neu(namen, o)
 					remote.OnClientEvent.feuere(g.name, g.daten)
 				end
 			end
-			if o.handy then
-				dienste.RunService.RenderStepped.feuere(M.TAKT)
+			-- Das Handy zeigt jeden zweiten Takt ein Bild, also etwa 17 in der Sekunde. Das spart Rechenzeit
+			takte += 1
+			if o.handy and takte % 2 == 0 then
+				dienste.RunService.RenderStepped.feuere(2 * M.TAKT)
 			end
 			return jeder and jeder()
 		end)

@@ -23,6 +23,7 @@ tests=(
 	roanposen roan/skelett hasan/figur kirmes/karte nachsitzen/karte schule/dinge
 	kunststunde/karte kunststunde/erkennen kunststunde/malen kunststunde/stunde kunststunde/tafel kunststunde/handyrunde
 	filmkirmes/ablauf filmkirmes/kamera filmkirmes/runde filmkirmes/rundenbilder filmkirmes/standbilder
+	nachsitzen/runde nachsitzen/handy nachsitzen/stoerung
 	fabrikklang monsterdebug monsternavigation handy-menues promptsprache duo-checkpoints
 )
 printf '%s\n' "${tests[@]}" | xargs -P 4 -I{} lune run tests/{}
