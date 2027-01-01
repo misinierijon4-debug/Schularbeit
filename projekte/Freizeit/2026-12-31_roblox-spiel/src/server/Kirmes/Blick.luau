@@ -33,8 +33,9 @@ function M.sieht(s, wurzel, ziel, zeit, frei)
 	return frei(auge, hin)
 end
 
-function M.strahl(karte)
+function M.strahl(karte, nurFest)
 	local filter = RaycastParams.new()
+	filter.RespectCanCollide = nurFest == true
 	filter.FilterType = Enum.RaycastFilterType.Include
 	filter.FilterDescendantsInstances = { karte }
 	return function(von, hin)

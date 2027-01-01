@@ -14,7 +14,7 @@ local function brett(eltern, name, cf, groesse, farbe, stoff)
 end
 
 function M.oeffne(karte)
-	for _, bude in karte.Budengasse:GetChildren() do
+	for _, bude in karte:WaitForChild("Budengasse"):GetChildren() do
 		local kasten = bude:GetAttribute("Bauteil") == "Bude" and bude:FindFirstChild("Budenkasten")
 		if kasten and kasten.Transparency < 1 then
 			local farbe, mitte, v3 = kasten.Color, kasten.CFrame, Vector3.new

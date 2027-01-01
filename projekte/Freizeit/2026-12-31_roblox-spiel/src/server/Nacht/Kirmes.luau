@@ -1,4 +1,4 @@
--- Nacht 2, Hasans Kirmes (drei Akte). Wartet auf die Gruppe, lädt die 3D-Teile und startet die Runde.
+-- Nacht 2, Hasans Kirmes (Karussell). Wartet auf die Gruppe, lädt die 3D-Teile und startet die Runde.
 local Server = script.Parent.Parent
 local M = {}
 
