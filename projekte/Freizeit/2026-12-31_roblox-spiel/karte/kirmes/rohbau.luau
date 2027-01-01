@@ -2,7 +2,6 @@
 -- mit exakten Planmaßen, Rundwegen, Drehteilen und allen Marken aus plan-kirmes.md.
 local r = require("@lune/roblox")
 local C, V = r.CFrame, r.Vector3.new
-local rgb = r.Color3.fromRGB
 
 return function(k)
 	local part, pipe, w, F = k.part, k.pipe, k.w, k.FARBE
@@ -107,7 +106,7 @@ return function(k)
 			w.strecke("StuetzeHinten", sx, 0, -64, sx, 34, -56, 1.6, F.rost, "CorrodedMetal", false, false)
 		end
 		-- Drehbares Rad (Dreht = true, Achse X)
-		local rad, alt = k.drehmodell("RiesenradRad", 0, 34, -56, "x", m)
+		local _, alt = k.drehmodell("RiesenradRad", 0, 34, -56, "x", m)
 		for i = 0, 11 do
 			local a = i * (2 * k.pi / 12)
 			local ry, rz = 34 + k.sin(a) * 23, -56 + k.cos(a) * 23

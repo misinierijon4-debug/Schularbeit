@@ -224,7 +224,7 @@ return function(map)
 		return p
 	end
 
-	-- Einfaches Rundbogen-/Schleifdach-Panel aus schrägen Brettern
+	-- Geschnitzte, unheimliche Holzmaske (Vorderseite +Z)
 	local function holzmaske(lage, skal, schief, parent)
 		local alt = room
 		if parent then
@@ -232,14 +232,31 @@ return function(map)
 		end
 		local g = skal or 1
 		local base = lage * C.Angles(0, 0, schief or 0)
-		local kopf = w.ei("Maske", 0, 0, 0, 1.45 * g, 1.8 * g, 0.72 * g, FARBE.maskeHolz, "Wood")
+		local holz = rgb(168, 148, 118)
+		local schatten = rgb(12, 9, 8)
+		-- Schmale ovale Grundplatte + leicht spitzes Kinn
+		local kopf = w.ei("Maske", 0, 0, 0, 1.24 * g, 1.72 * g, 0.42 * g, holz, "Wood")
 		kopf.CFrame = base
+		local kinn = w.ei("Maskenkinn", 0, 0, 0, 0.86 * g, 0.72 * g, 0.38 * g, holz, "Wood")
+		kinn.CFrame = base * C.new(0, -0.52 * g, -0.01 * g)
+		-- Schmale Nase als geschnitzter Grat
+		local nase = part("Maskennase", 0, 0, 0, 0.16 * g, 0.56 * g, 0.22 * g, rgb(146, 126, 98), "Wood", true)
+		nase.CFrame = base * C.new(0, -0.04 * g, 0.2 * g) * C.Angles(-0.18, 0, 0)
+		-- Tief liegende, leicht schräg gestellte leere Augenhöhlen
 		for _, i in { -1, 1 } do
-			local auge = w.ei("Maskenauge", 0, 0, 0, 0.34 * g, 0.42 * g, 0.2 * g, FARBE.maskeDunkel, "SmoothPlastic")
-			auge.CFrame = base * C.new(i * 0.32 * g, 0.2 * g, 0.31 * g)
+			local auge = w.ei("Maskenauge", 0, 0, 0, 0.32 * g, 0.44 * g, 0.16 * g, schatten, "SmoothPlastic")
+			auge.CFrame = base * C.new(i * 0.28 * g, 0.2 * g, 0.18 * g) * C.Angles(0, 0, i * -0.14)
 		end
-		local mund = w.ei("Maskenmund", 0, 0, 0, 0.68 * g, 0.24 * g, 0.2 * g, FARBE.maskeDunkel, "SmoothPlastic")
-		mund.CFrame = base * C.new(0, -0.4 * g, 0.3 * g)
+		-- Schmaler geschnitzter Grinsmund
+		local mund = part("Maskenmund", 0, 0, 0, 0.62 * g, 0.11 * g, 0.16 * g, schatten, "SmoothPlastic", true)
+		mund.CFrame = base * C.new(0, -0.44 * g, 0.18 * g)
+		for _, i in { -1, 1 } do
+			local ecke = part("Mundwinkel", 0, 0, 0, 0.24 * g, 0.09 * g, 0.15 * g, schatten, "SmoothPlastic", true)
+			ecke.CFrame = base * C.new(i * 0.34 * g, -0.37 * g, 0.16 * g) * C.Angles(0, 0, i * 0.48)
+		end
+		-- Feiner dunkler Riss über die Stirn
+		local riss = part("Maskenriss", 0, 0, 0, 0.05 * g, 0.55 * g, 0.12 * g, rgb(58, 44, 34), "Wood", true)
+		riss.CFrame = base * C.new(0.18 * g, 0.54 * g, 0.17 * g) * C.Angles(0, 0, 0.24)
 		room = alt
 		return kopf
 	end
