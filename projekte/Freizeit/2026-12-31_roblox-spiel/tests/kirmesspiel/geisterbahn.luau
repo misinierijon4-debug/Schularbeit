@@ -2,13 +2,27 @@
 local Welt = require("./welt")
 local V = require("@lune/roblox").Vector3.new
 local namen = { "Anna", "Ben", "Cleo", "Dani" }
-local function spiel(n, faul)
-	local handy = n == 2 and not faul
+local function text(v)
+	if type(v) ~= "table" then
+		return tostring(v)
+	end
+	local felder = {}
+	for k, x in v do
+		table.insert(felder, tostring(k) .. "=" .. text(x))
+	end
+	table.sort(felder)
+	return "{" .. table.concat(felder, ",") .. "}"
+end
+local function spiel(n, faul, fall)
+	local post, urteil = {}, false
+	local ende, weg, falsch, manuell = false, false, false, false
+	local wer = fall == "zweite" and 0.5 or 0
+	local handy = n == 2 and not faul and (not fall or fall == "niemand")
 	local s = Welt.neu({ table.unpack(namen, 1, n) }, {
 		handy = handy,
 		sprache = "fr",
 		tausch = function()
-			return false, 0
+			return fall == "niemand", wer
 		end,
 	})
 	local G = s.welt.lade("src/shared/Kirmes/Zahlen").GEIST
@@ -17,6 +31,18 @@ local function spiel(n, faul)
 	local vorher, stopps, tricks, wechsel = false, 0, 0, 0
 	local alt, start
 	s.empfang = function(p, name, d)
+		if name == "Urteil" then
+			urteil = true
+		end
+		if not urteil and p == s.leute[n] then
+			table.insert(post, tostring(s.welt.zeit) .. name .. text(d))
+		end
+		if name == "Rolle" and d.tricks > 0 then
+			assert(p.Name == (fall == "zweite" and "Ben" or "Anna") and fall ~= "niemand")
+		end
+		if name == "Anklage" and n == 2 then
+			assert(#d.liste == 5)
+		end
 		if name == "Film" then
 			if d.nr == 2 then
 				s.sage(p, "Maske")
@@ -31,6 +57,13 @@ local function spiel(n, faul)
 	s.laufe(410, function()
 		local a = s.a
 		local phase = a("Phase")
+		if phase == "Zelt" and not ende then
+			ende = s.welt.zeit - start
+		end
+		if fall == "ausstieg" and not weg and a("BahnHalt") then
+			s.geht(s.leute[2])
+			weg = true
+		end
 		if handy then
 			local me = s.leute[1]
 			local cam = s.welt.workspace.CurrentCamera
@@ -69,6 +102,16 @@ local function spiel(n, faul)
 				vorher = halt
 				local rolle = p:GetAttribute("Bahndienst")
 				local bild = a("BahnBild")
+				if fall == "falsch" and not falsch and a("BahnFehler") and bild == 0 then
+					assert(a("Treffer") == 0 and a("BahnZ") == G.start)
+					falsch = true
+				end
+				if fall == "falsch" and not manuell and a("BahnNr") == 2 and bild > 0 and a("BahnWahl") == bild then
+					s.sage(s.leute[2], "Trick")
+					assert(a("BahnWahl") == bild)
+					s.sage(s.leute[1], "Trick")
+					manuell = a("BahnWahl") ~= bild
+				end
 				local ziel, blick
 				if faul then
 					ziel = i == 1 and V(-58, 3, 5) or G.hebel + V(0, 3, 0)
@@ -76,10 +119,13 @@ local function spiel(n, faul)
 					for _, wort in { "Trick", "Wurf", "Drehen", "Ruehren", "Weiche", "Schieben" } do
 						s.sage(p, wort, true)
 					end
+				elseif fall == "falsch" and not falsch and rolle == 2 and bild > 0 then
+					ziel = (a("BahnHebel") and G.felder[bild % 3 + 1] or G.hebel) + V(0, 3, 0)
+					blick = V(-1, 0, 0)
 				elseif rolle >= 3 then
 					ziel = G.lichter[rolle - 2] + V(6, -2, 0)
 					blick = V(-1, 0, 0)
-				elseif (rolle == 2 or n == 1) and bild > 0 and a("BahnWahl") ~= bild then
+				elseif (rolle == 2 or #s.leute == 1) and bild > 0 and a("BahnWahl") ~= bild then
 					ziel = (a("BahnHebel") and G.felder[bild] or G.hebel) + V(0, 3, 0)
 					blick = V(-1, 0, 0)
 				elseif rolle == 2 or a("Fertig") then
@@ -103,16 +149,37 @@ local function spiel(n, faul)
 			end
 		end
 	end)
-	print(n, faul, s.a("Phase"), s.a("Treffer"), stopps, tricks, wechsel, math.floor(s.welt.zeit - (start or 0)))
+	print(
+		n,
+		fall or (faul and "Knöpfe" or "Team"),
+		"Strecken",
+		s.a("Treffer"),
+		"Halt",
+		stopps,
+		"Tricks",
+		tricks,
+		"Fahrt (s)",
+		math.floor(ende)
+	)
 	assert(s.a("Phase") == "Ende" and #s.geschafft == 1)
 	if faul then
 		assert(not s.a("Gut") and s.a("Treffer") == 0)
 	else
-		assert(s.a("Fertig") and stopps == 1 and tricks >= 1 and (n == 1 or wechsel == G.fahrten))
+		assert(s.a("Fertig") and stopps == 1 and tricks >= 1 and (weg or n == 1 or wechsel == G.fahrten))
 	end
+	if fall == "falsch" then
+		assert(falsch and manuell, "Fehlversuch und echter Trick")
+	end
+	if fall == "ausstieg" then
+		assert(weg)
+	end
+	return table.concat(post, "\n")
 end
-spiel(2, false)
+local duo = spiel(2, false)
+assert(duo == spiel(2, false, "niemand"), "Ben erkennt Annas Rolle an der Post")
 spiel(2, true)
-for _, n in { 1, 3, 4 } do
-	spiel(n, false)
-end
+spiel(2, false, "ausstieg")
+spiel(2, false, "falsch")
+spiel(1, false)
+assert(spiel(3, false) == spiel(3, false, "zweite"), "Cleo erkennt den Täter an der Post")
+spiel(4, false)

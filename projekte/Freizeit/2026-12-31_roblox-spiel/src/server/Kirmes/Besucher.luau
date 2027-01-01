@@ -35,7 +35,7 @@ function M.neu(karte, o)
 		b.modell:SetAttribute("Nach", nach)
 		b.modell:SetAttribute("Seit", seit)
 	end
-	for nr = 1, B.anzahl do
+	for nr = 1, o.anzahl or B.anzahl do
 		local sorte = sorten[(nr - 1) % #sorten + 1]
 		local modell = sorte:Clone()
 		modell.Name = "Besucher" .. nr

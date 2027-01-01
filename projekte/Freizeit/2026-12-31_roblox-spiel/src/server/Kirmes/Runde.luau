@@ -43,6 +43,7 @@ function M.start(karte, opt)
 	local hasan, tricks, besucher, wahl, ordner
 	local masken = {}
 	local stationen, funde, grusel, bahn
+	local bahngaeste, ausgestiegen = false, {}
 	local reihe, station, muenze = {}, 0, false -- Reihenfolge der drei Aufgaben, die laufende, Glücksmünze
 	local ente = { ort = Vector3.zero, da = false }
 	local uhr, treffer, ziel, fertig, trickzahl, rolle = 0, 0, 0, false, 0, nil
@@ -474,12 +475,20 @@ function M.start(karte, opt)
 		end
 		hasan.halte(true)
 		local vorher = jetzt()
-		if besucher then
+		-- Bei der Geisterbahn laufen zu zweit zwei Gäste mit. Auch sie können die Maske tragen.
+		local duo = bahn and bahngaeste and #drin >= 2
+		if besucher and (not duo or wer >= 0.75) then
+			if duo then
+				wer = (wer - 0.75) * 4
+			end
 			if not keiner then
-				taeter = "b:" .. math.floor(1 + wer * Zahlen.BESUCHER.anzahl * 0.9999)
+				taeter = "b:" .. math.floor(1 + wer * #besucher.liste * 0.9999)
 			end
 			zeige(2)
 		else
+			if duo then
+				wer = wer / 0.75
+			end
 			local p = drin[math.floor(1 + wer * #drin * 0.9999)]
 			angebot = { p = not keiner and p or nil, bis = jetzt() + Zahlen.TAUSCH.antwort, ja = false }
 			local fuer = not keiner and id(p) or ""
@@ -514,7 +523,8 @@ function M.start(karte, opt)
 		end
 		if bahn then
 			if
-				Geisterbahn.drin(r.Position)
+				not fertig
+				and Geisterbahn.drin(r.Position)
 				and ((r.Position - Zahlen.GEIST.hebel) * flach).Magnitude <= Zahlen.TRICK.nah
 				and bahn.trick()
 			then
@@ -594,8 +604,10 @@ function M.start(karte, opt)
 		station, reihe, ziel, uhr = 1, { "Geisterbahn" }, G.fahrten, 0
 		setze("Ziel", ziel)
 		setze("Station", "Geisterbahn")
-		if #alle() == 1 then
-			besucher = Besucher.neu(karte, { zufall = zufall, eltern = ordner, bahn = true })
+		bahngaeste = #alle() == 2
+		if #alle() <= 2 then
+			besucher =
+				Besucher.neu(karte, { zufall = zufall, eltern = ordner, bahn = true, anzahl = bahngaeste and 2 or nil })
 		end
 		bahn = Geisterbahn.neu(karte, {
 			eltern = ordner,
@@ -629,13 +641,16 @@ function M.start(karte, opt)
 			local liste = sicht()
 			if besucher then
 				local hinaus = {}
-				if tricks.spuren[1] then
+				if not bahngaeste and tricks.spuren[1] then
 					for i in besucher.liste do
 						local wer = "b:" .. i
 						hinaus[i] = wer ~= taeter and table.find(tricks.spuren[1].zeugen, wer) ~= nil
 					end
 				end
-				besucher.schritt(hinaus, taeter and tonumber(string.match(taeter, "^b:(%d+)$")) or nil)
+				besucher.schritt(
+					hinaus,
+					not bahngaeste and taeter and tonumber(string.match(taeter, "^b:(%d+)$")) or nil
+				)
 			end
 			tricks.schritt(dt, liste)
 			if not fertig and bahn.schritt(dt, liste) then
@@ -789,7 +804,8 @@ function M.start(karte, opt)
 			for nr in besucher.liste do
 				table.insert(verdaechtige, { id = "b:" .. nr, name = "", punkte = tricks.punkte("b:" .. nr) })
 			end
-		else
+		end
+		if not besucher or bahngaeste then
 			for _, p in alle() do
 				table.insert(verdaechtige, {
 					id = id(p),
@@ -799,7 +815,17 @@ function M.start(karte, opt)
 				})
 			end
 			-- Ist der Getauschte gegangen, bleibt sein Bild stehen
-			if rolle and not spielerVon(taeter) then
+			if reihe[1] == "Geisterbahn" then
+				-- Ausstieg darf die Maske nicht verraten. Alle früheren Teilnehmer gleich behandeln.
+				for _, wer in ausgestiegen do
+					if not spielerVon(wer) then
+						table.insert(
+							verdaechtige,
+							{ id = wer, name = string.sub(wer, 3), nummer = 0, punkte = tricks.punkte(wer) }
+						)
+					end
+				end
+			elseif rolle and not spielerVon(taeter) then
 				local name = string.sub(taeter, 3)
 				table.insert(verdaechtige, { id = taeter, name = name, nummer = 0, punkte = tricks.punkte(taeter) })
 			end
@@ -826,8 +852,9 @@ function M.start(karte, opt)
 		setze("Chips", chips)
 		wechsle("Urteil", Zahlen.URTEIL)
 		sende("Urteil", { art = urteil, niemand = taeter == "niemand", weg = weg })
-		if urteil == "richtig" and taeter ~= "niemand" and (besucher or spielerVon(taeter)) then
-			zeige(3, { gast = besucher and taeter or nil, wahl = taeter })
+		local gast = string.match(taeter, "^b:") and taeter or nil
+		if urteil == "richtig" and taeter ~= "niemand" and (gast or spielerVon(taeter)) then
+			zeige(3, { gast = gast, wahl = taeter })
 		else
 			hasan.zeige("Beifall")
 			task.wait(Zahlen.URTEIL)
@@ -844,6 +871,7 @@ function M.start(karte, opt)
 	end
 
 	local function raeume()
+		bahngaeste, ausgestiegen = false, {}
 		if tricks then
 			tricks.ende()
 		end
@@ -934,6 +962,13 @@ function M.start(karte, opt)
 		end
 	end)
 	Players.PlayerRemoving:Connect(function(p)
+		if
+			reihe[1] == "Geisterbahn"
+			and (phase == "Fahrt" or phase == "Zelt")
+			and not table.find(ausgestiegen, id(p))
+		then
+			table.insert(ausgestiegen, id(p))
+		end
 		stand[p] = nil
 		if stationen then
 			stationen.verliere(p)

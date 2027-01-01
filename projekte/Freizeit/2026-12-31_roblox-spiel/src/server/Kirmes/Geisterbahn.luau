@@ -27,16 +27,13 @@ function M.neu(karte, o)
 				schimmer.Brightness, schimmer.Range = 0.7, 7
 				schimmer.Parent = teil.Platz
 				local hals = platz * CFrame.new(0, 0, sitzt and -0.47 or -0.52)
-				table.insert(
-					koepfe,
-					{
-						licht = schimmer,
-						modell = teil,
-						hals = hals,
-						lokal = hals:ToObjectSpace(teil:GetPivot()),
-						sitzt = sitzt,
-					}
-				)
+				table.insert(koepfe, {
+					licht = schimmer,
+					modell = teil,
+					hals = hals,
+					lokal = hals:ToObjectSpace(teil:GetPivot()),
+					sitzt = sitzt,
+				})
 			end
 		elseif teil:IsA("PointLight") then
 			lampen[teil] = teil.Enabled
