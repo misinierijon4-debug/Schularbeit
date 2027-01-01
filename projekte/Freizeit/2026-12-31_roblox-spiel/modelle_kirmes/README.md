@@ -27,7 +27,7 @@ Den Tausch macht `src/server/Ausstattung.luau`. Nach dem Hochladen braucht jede 
 
 ```
 pip install bpy scipy scikit-image pillow
-python bauen.py <Zwischenordner>            # baut alles, was im Zwischenordner fehlt (etwa 15 Minuten)
+python bauen.py <Zwischenordner>            # baut alles, was im Zwischenordner fehlt (etwa 45 Minuten)
 python bauen.py <Zwischenordner> PferdA     # baut nur dieses Teil neu
 python bauen.py <Zwischenordner> packen     # schreibt die GLB-Dateien und karte/kirmes/masse.luau
 ```
