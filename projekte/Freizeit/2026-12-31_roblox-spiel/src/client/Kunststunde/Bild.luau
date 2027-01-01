@@ -19,7 +19,8 @@ local function neu(art, name, eltern, werte)
 	return o
 end
 
-function M.neu(map)
+-- o: nur in Nacht 3. Dort bewegt client/Nachsitzen den richtigen Roan, und die Türen gehören der Schule
+function M.neu(map, o)
 	local api = {}
 	local eigenes = neu("Folder", "KunststundeBild", workspace, {})
 
@@ -126,7 +127,7 @@ function M.neu(map)
 	end
 
 	------------------------------------------------------------------ Roan (Platzhalter)
-	local roan = map:WaitForChild("RoanPlatzhalter")
+	local roan = not o and map:WaitForChild("RoanPlatzhalter")
 	local gesicht, roanda
 	local stand = {} -- Teil -> Lage zur Wurzel, für weiche Übergänge
 	local lautstaerke
@@ -178,7 +179,7 @@ function M.neu(map)
 	end
 	-- Lage der Gesichtsstriche zur Kopftafel, einmal aus der Karte gelesen
 	api.strichlage = {}
-	for name in Puppe.GESICHTER do
+	for name in o and {} or Puppe.GESICHTER do
 		api.strichlage[name] = {}
 		for nr, p in roan:WaitForChild(name):GetChildren() do
 			api.strichlage[name][nr] = roan.Gesicht.CFrame:ToObjectSpace(p.CFrame)
@@ -302,8 +303,8 @@ function M.neu(map)
 	end
 
 	------------------------------------------------------------------ Die hintere Tür schwingt am Ende auf
-	local tuer = map["Klassenzimmer 1a"]:WaitForChild("Ausgangstuer")
-	local tuerlage = tuer.PrimaryPart.CFrame
+	local tuer = not o and map["Klassenzimmer 1a"]:WaitForChild("Ausgangstuer")
+	local tuerlage = tuer and tuer.PrimaryPart.CFrame
 	local offen = 0
 	local function ausgang(dt)
 		local ziel = map:GetAttribute("Phase") == "Ende" and 1 or 0
@@ -318,6 +319,11 @@ function M.neu(map)
 		local wischX = dinge(jetzt)
 		gemaltes(jetzt, wischX)
 		local phase = map:GetAttribute("Phase")
+		if o then
+			streifen(jetzt)
+			umriss()
+			return
+		end
 		roanSichtbar(film ~= nil or phase == "Stunde")
 		if film or phase == "Stunde" then
 			puppe(jetzt, dt, film)

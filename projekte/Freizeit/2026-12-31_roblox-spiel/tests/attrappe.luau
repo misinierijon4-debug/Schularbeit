@@ -110,6 +110,7 @@ function M.neu()
 		AssemblyAngularVelocity = true,
 		PrimaryPart = true,
 		LocalTransparencyModifier = true,
+		Transform = true,
 	}
 	klasse.__newindex = function(o, name, wert)
 		local echt = rawget(o, "echt")
@@ -157,6 +158,7 @@ function M.neu()
 			o.OnClientEvent = signal()
 		elseif art == "ProximityPrompt" then
 			o.Triggered = signal()
+			o.PromptButtonHoldBegan, o.PromptButtonHoldEnded = signal(), signal()
 			o.Enabled = true
 		end
 		alle[o] = true
@@ -288,7 +290,10 @@ function M.neu()
 		(o.PrimaryPart or o).CFrame = cf
 	end
 	function METHODEN.Clone(o)
-		local neu = welt.neu(o.ClassName, table.clone(o.werte))
+		local neu = welt.neu(o.ClassName, table.clone(o.werte), o:GetTags())
+		for name, wert in o.attribute do
+			neu.attribute[name] = wert
+		end
 		for _, kind in o.kinder do
 			local k: any = kind:Clone()
 			k.Parent = neu

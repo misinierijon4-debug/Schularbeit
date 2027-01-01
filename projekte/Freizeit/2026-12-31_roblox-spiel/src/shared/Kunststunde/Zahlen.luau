@@ -41,6 +41,7 @@ return {
 
 	Maltuer = { X = -34.55, Z = 17, Breite = 6, Hoehe = 9.5 },
 	Ausgang = { X = -34.6, Z = 27, Weite = 9, RoanWeite = 12 },
+	Zurueck = 7.2, -- hier (Z) steht, wer aus der Tafel kommt
 	Griffplatz = { -51, 0.9, 3.9 },
 	Start = { { -50.6, 9.2 }, { -47, 9.2 }, { -54, 9.2 }, { -43.6, 9.2 } },
 

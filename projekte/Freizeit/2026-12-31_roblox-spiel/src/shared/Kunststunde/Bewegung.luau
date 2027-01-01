@@ -95,6 +95,7 @@ local WEGE = {
 }
 -- Wohin er schaut, wenn er steht
 local BLICK = { Sitz = { 0, -1 }, Tafel = { -0.55, 1 }, Tuer = { -1, 0 }, Ecke = { -1, -0.9 } }
+M.LAUF, M.WEGE, M.BLICK = LAUF, WEGE, BLICK -- shared/Nachsitzen/Zimmer.luau passt sie ans echte Zimmer an
 M.ORTE = { "Sitz", "Tafel", "Tuer", "Ecke" }
 local function punkte(von, nach)
 	for _, w in WEGE do

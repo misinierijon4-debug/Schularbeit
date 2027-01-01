@@ -20,6 +20,7 @@ local GRUND = {
 }
 
 -- k: me, sende(name, wert), steuerung(an), zurueck() gibt die Kamera wieder her, wunsch()
+-- k.tafel(): nur wenn es mehrere Tafeln gibt. Lage der Kamera vor der Tafel, die gerade gemeint ist
 function M.neu(k)
 	local api = {}
 	local offen, von, seit = false, nil, 0
@@ -247,7 +248,7 @@ function M.neu(k)
 		local kamera = workspace.CurrentCamera
 		local t, u = Zahlen.Tafel, math.clamp((os.clock() - seit) / 0.45, 0, 1)
 		u = u * u * (3 - 2 * u)
-		local ziel = CFrame.new(t.X, t.Y, t.Z + 5.6)
+		local ziel = k.tafel and k.tafel() or CFrame.new(t.X, t.Y, t.Z + 5.6)
 		kamera.CameraType = Enum.CameraType.Scriptable
 		kamera.CFrame = von:Lerp(ziel, u)
 		kamera.FieldOfView = 70 + (52 - 70) * u
