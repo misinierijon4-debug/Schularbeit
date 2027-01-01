@@ -4,7 +4,7 @@ Private Testversion für 1 bis 4 Personen. Was nach dem Aufräumen am 1. Januar 
 
 ## Lobby
 
-Das Spiel beginnt auf dem Hof vor Werk 13. Dort wählt jeder Deutsch oder Französisch, die Runde läuft noch nicht. Unten im Sprachfenster zeigt N1 die Fassung und v… die tatsächliche Roblox-Ortsrevision (bei vollständigem Neueinstieg). Vier Lastenaufzüge führen ins Spiel, in jeden passen vier Personen. Allein fährt ein Aufzug nach 30 Sekunden los, zu zweit oder dritt nach 10, zu viert nach 5. Wer aussteigt, startet die Zeit für die anderen neu. Jede Gruppe spielt auf einem eigenen Server. Nach der Runde wählt jeder „Nochmal“ oder „Zur Lobby“, ohne Wahl geht es nach 22 Sekunden weiter.
+Das Spiel beginnt auf dem Hof vor Werk 13. Dort wählt jeder Deutsch oder Französisch, die Runde läuft noch nicht. Unten im Sprachfenster zeigt N2 die Fassung und v… die tatsächliche Roblox-Ortsrevision (bei vollständigem Neueinstieg). Vier Lastenaufzüge führen ins Spiel, in jeden passen vier Personen. Allein fährt ein Aufzug nach 30 Sekunden los, zu zweit oder dritt nach 10, zu viert nach 5. Wer aussteigt, startet die Zeit für die anderen neu. Jede Gruppe spielt auf einem eigenen Server. Nach der Runde wählt jeder „Nochmal“ oder „Zur Lobby“, ohne Wahl geht es nach 22 Sekunden weiter.
 
 ### Schwierigkeit
 

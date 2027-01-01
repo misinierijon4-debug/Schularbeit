@@ -19,7 +19,7 @@ local M = {
 		{
 			schluessel = "Kirmes",
 			name = "HASANS KIRMES",
-			offen = false,
+			offen = true,
 			karte = "Kirmes",
 			start = "Kirmes",
 			fundstueck = "Strafzettel",

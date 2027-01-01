@@ -16,8 +16,12 @@ end
 -- Schilder in der Karte
 -- Die Kunststunde bringt ihre eigene Übersetzung mit, dort zählt jede Zeile für sich
 local Kunsttexte = require("./attrappe").neu().lade("src/shared/Kunststunde/Texte").FR
+-- An jedem Kirmes-Schild steht der Name zweimal, einmal je Sprache
+local Kirmestexte, kirmes = require("../src/shared/Level/KirmesTexte"), {}
 for _, o in r.deserializePlace(fs.readFile("spiel.rbxlx")):GetDescendants() do
-	if o:IsA("TextLabel") and o:FindFirstAncestor("Karten") then
+	if o:IsA("TextLabel") and o:FindFirstAncestor("Kirmes") then
+		kirmes[o.Text] = true
+	elseif o:IsA("TextLabel") and o:FindFirstAncestor("Karten") then
 		assert(o:FindFirstAncestor("Kunststunde"), "Neue Karte ohne Prüfung der Texte")
 		for zeile in string.gmatch(o.Text, "[^\n]+") do
 			anzahl += 1
@@ -27,6 +31,16 @@ for _, o in r.deserializePlace(fs.readFile("spiel.rbxlx")):GetDescendants() do
 		pruefe(o.Text, "Karte")
 	end
 end
+local paare = 0
+for deutsch, fr in Kirmestexte do
+	if kirmes[deutsch] then
+		assert(kirmes[fr], "Kirmes-Schild ohne Französisch: " .. deutsch)
+		kirmes[deutsch], kirmes[fr] = nil, nil
+		paare += 1
+		anzahl += 1
+	end
+end
+assert(paare >= 10 and next(kirmes) == nil, `Kirmes-Schild ohne Übersetzung: {next(kirmes)}`)
 -- Texte aus dem Level
 for _, name in { "Start", "Ende", "Verloren", "Kammer", "Kurbeltext" } do
 	pruefe((cfg :: any)[name], "Level")

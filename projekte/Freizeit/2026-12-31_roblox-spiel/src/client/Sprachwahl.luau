@@ -10,7 +10,7 @@ local DUNKEL = Color3.fromRGB(20, 12, 8)
 local M = {}
 -- Sichtbar nur im Sprachfenster: Ein Handy-Screenshot zeigt, ob wirklich der
 -- neue Build und welche Roblox-Ortsversion geladen sind, ohne Daueranzeige.
-local BUILD = "N1"
+local BUILD = "N2"
 
 local function neu(klasse, name, eltern, werte)
 	local o = Instance.new(klasse)

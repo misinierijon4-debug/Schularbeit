@@ -636,15 +636,19 @@ do
 	local zweiter = mensch(20, { Sprache = "fr" })
 	zweiter.Character.PrimaryPart.Position = feld[1]
 	vor(1)
+	-- Alle sind neu: Auch eine offene Nacht nimmt sie erst mit, wenn die davor geschafft ist
+	local function darf(nr)
+		return Naechte.LISTE[nr].offen and Naechte.fehlt(nr, {}) == nil
+	end
 	for nr, n in Naechte.LISTE do
 		local p = leute[nr]
-		assert(p.werte.Portal == (n.offen and nr or nil) and p.werte.PortalVoll == nil, n.name)
+		assert(p.werte.Portal == (darf(nr) and nr or nil) and p.werte.PortalVoll == nil, n.name)
 	end
 	vor(60)
 	-- Fabrik und Testtür sind gleichzeitig losgefahren, jede Gruppe für sich. Sonst niemand
 	local offen = 0
 	for nr, n in Naechte.LISTE do
-		if n.offen then
+		if darf(nr) then
 			offen += 1
 		end
 		for _, g in geschickt do
@@ -895,7 +899,7 @@ local breit = math.abs(felder[1].CFrame.Position.X - felder[2].CFrame.Position.X
 assert(breit > felder[1].Size.X + 2 * regeln.RAND, "Aufzüge dürfen sich nicht überlappen")
 -- Zu Fuß: Vom Start kommt man in jeden Aufzug, aber nicht aus dem Hof hinaus
 local gelaende = require("./gelaende")
-local spalten = gelaende.spalten(gelaende.teile(lobbyModell), 1)
+local spalten = gelaende.spalten(gelaende.teile(lobbyModell, { Riegel = true }), 1) -- der Riegel geht beim Spieler auf
 local wege = gelaende.laufen(spalten, starts[1].CFrame.Position, 5.5)
 for i, f in felder do
 	local ort = f.CFrame.Position

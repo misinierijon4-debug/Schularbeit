@@ -68,13 +68,23 @@ function M.neu(sprache, welt)
 		end
 		welt.dienste.UserInputService.InputEnded.feuere(eingabe)
 	end
+	-- Auch ein sichtbarer Knopf ist weg, wenn einer seiner Rahmen ausgeblendet ist
+	local function zuSehen(o, gui)
+		while o and o ~= gui do
+			if o.Visible == false then
+				return false
+			end
+			o = o.Parent
+		end
+		return true
+	end
 	-- Knöpfe sind groß genug für Daumen, liegen auf dem Bildschirm und überdecken sich nicht
 	function h.pruefeKnoepfe(gui)
 		for _, masze in { { 844, 390 }, { 667, 375 }, { 1180, 820 } } do
 			h.groesse(masze[1], masze[2])
 			local liste = {}
 			for _, o in gui:GetDescendants() do
-				if o.ClassName == "TextButton" and o.Visible then
+				if o.ClassName == "TextButton" and zuSehen(o, gui) then
 					local p, g = o.AbsolutePosition, o.AbsoluteSize
 					assert(g.X >= 44 and g.Y >= 44, o.Name .. " ist zu klein")
 					assert(
