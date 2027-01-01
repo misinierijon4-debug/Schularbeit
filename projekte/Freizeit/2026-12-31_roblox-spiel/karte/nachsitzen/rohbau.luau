@@ -15,12 +15,12 @@ return function(S, module)
 	local FLUR_O = S.wandStil(S.SOCKEL_BLAU, S.PUTZ_KALT, S.HOLZ_DUNKEL, OG, OG + OG_H, 4.2)
 	local KLASSE = S.wandStil(S.SOCKEL_GRUEN, S.PUTZ, S.HOLZ_HELL, EG, EG_H, 4.0)
 	local LEHRER = S.wandStil(S.SOCKEL_BRAUN, S.PUTZ, S.HOLZ_DUNKEL, EG, EG_H, 4.2)
-	local CHEMIE = S.wandStil(rgb(132, 140, 134), S.PUTZ_KALT, S.STAHL, EG, EG_H, 5.2)
+	local CHEMIE = S.wandStil(rgb(84, 112, 100), rgb(122, 134, 124), S.STAHL, EG, EG_H, 5.2)
 	local FOYER = S.wandStil(S.SOCKEL_BRAUN, S.PUTZ, S.HOLZ_DUNKEL, EG, EG_H, 4.6)
 	local HALLE = S.wandStil(rgb(104, 78, 52), rgb(124, 118, 104), S.HOLZ_DUNKEL, EG, TH_H, 6.0)
 	local TREPPE = S.wandStil(S.SOCKEL_GRUEN, S.PUTZ, S.HOLZ_DUNKEL, EG, OG + OG_H, 4.4)
 	local MUSIK = S.wandStil(S.SOCKEL_BRAUN, rgb(134, 124, 106), S.HOLZ_DUNKEL, OG, OG + OG_H, 4.2)
-	local KUNST = S.wandStil(rgb(86, 74, 68), S.PUTZ, S.HOLZ_HELL, OG, OG + OG_H, 4.0)
+	local KUNST = S.wandStil(rgb(58, 74, 92), rgb(154, 128, 86), S.HOLZ_HELL, OG, OG + OG_H, 4.0)
 	local BIB = S.wandStil(S.HOLZ_DUNKEL, rgb(118, 108, 92), S.HOLZ_DUNKEL, OG, OG + OG_H, 5.0)
 	local DIREKTOR = S.wandStil(S.HOLZ_DUNKEL, rgb(92, 74, 60), S.MESSING, OG, OG + OG_H, 4.5)
 	local HOF_AUSSEN = S.wandStil(S.BACKSTEIN, S.BACKSTEIN, nil, EG, OG + OG_H, 3.0)
@@ -85,8 +85,8 @@ return function(S, module)
 	end
 	S.tuer("x", -20, 0, EG, 8, 10, 1)
 	S.tuer("x", 20, 0, EG, 8, 10, -1)
-	S.tuerschild("x", -20, 0, 11.1, "FLUR", "HOF")
-	S.tuerschild("x", 20, 0, 11.1, "HOF", "FLUR")
+	S.tuerschild("x", -20, 0, 11.1, "HOF", "FLUR")
+	S.tuerschild("x", 20, 0, 11.1, "FLUR", "HOF")
 	module.eg.innenhof(S)
 	S.monsterwege({ { 0, -11 }, { 11, 0 }, { -11, 0 }, { 0, 11 } }, EG)
 
@@ -269,8 +269,8 @@ return function(S, module)
 	wand("x", 62, -20.5, 20.5, EG, OG, { { m = 0, b = 12, h = 10 } }, FOYER, {})
 	S.tuer("x", 34, -10, EG, 8, 10, 1)
 	S.tuer("x", 34, 10, EG, 8, 10, 1)
-	S.tuerschild("x", 34, -10, 11.1, "FLUR", "FOYER")
-	S.tuerschild("x", 34, 10, 11.1, "FLUR", "FOYER")
+	S.tuerschild("x", 34, -10, 11.1, "FOYER", "FLUR")
+	S.tuerschild("x", 34, 10, 11.1, "FOYER", "FLUR")
 	module.eg.foyer(S)
 	S.monsterwege({ { -10, 41 }, { 10, 41 }, { 0, 55 } }, EG)
 
@@ -285,8 +285,8 @@ return function(S, module)
 	wand("x", -90, -34.5, 34.5, EG, TH_H + 1, { { m = 0, b = 10, h = 10 } }, {}, HALLE)
 	S.tuer("x", -34, -22, EG, 10, 11, -1)
 	S.tuer("x", -34, 22, EG, 10, 11, -1)
-	S.tuerschild("x", -34, -22, 12.1, "HALLE", "FLUR")
-	S.tuerschild("x", -34, 22, 12.1, "HALLE", "FLUR")
+	S.tuerschild("x", -34, -22, 12.1, "FLUR", "HALLE")
+	S.tuerschild("x", -34, 22, 12.1, "FLUR", "HALLE")
 	module.eg.turnhalle(S)
 	S.monsterwege({ { -22, -44 }, { 22, -44 }, { 0, -62 }, { 0, -82 } }, EG)
 	local HALLE_PFEILE = {
@@ -344,23 +344,23 @@ return function(S, module)
 			seite == -1 and DIREKTOR or TREPPE
 		)
 
-		S.tuerschild("x", 34, xMitte, 11.1, "FLUR", schildText)
-		S.tuerschild("x", 34, xMitte, OG + 11.1, "FLUR", schildText)
+		S.tuerschild("x", 34, xMitte, 11.1, schildText, "FLUR")
+		S.tuerschild("x", 34, xMitte, OG + 11.1, schildText, "FLUR")
 		S.tuerschild(
 			"z",
 			xInnen,
 			38.25,
 			11.1,
-			seite == -1 and schildText or "FOYER",
-			seite == -1 and "FOYER" or schildText
+			seite == -1 and "FOYER" or schildText,
+			seite == -1 and schildText or "FOYER"
 		)
 		S.tuerschild(
 			"z",
 			xInnen,
 			38.25,
 			OG + 11.1,
-			seite == -1 and schildText or "DIREKTORAT",
-			seite == -1 and "DIREKTORAT" or schildText
+			seite == -1 and "DIREKTORAT" or schildText,
+			seite == -1 and schildText or "DIREKTORAT"
 		)
 
 		kasten("PodestMitte", x1 + 0.5, x2 - 0.5, 8.4, 9.0, 55.5, 61.5, S.FLIESE_FLUR, "Concrete")
@@ -554,8 +554,8 @@ return function(S, module)
 	end
 	S.tuer("x", 34, -10, OG, 8, 10, 1)
 	S.tuer("x", 34, 10, OG, 8, 10, 1)
-	S.tuerschild("x", 34, -10, OG + 11.1, "FLUR", "DIREKTORAT")
-	S.tuerschild("x", 34, 10, OG + 11.1, "FLUR", "DIREKTORAT")
+	S.tuerschild("x", 34, -10, OG + 11.1, "DIREKTORAT", "FLUR")
+	S.tuerschild("x", 34, 10, OG + 11.1, "DIREKTORAT", "FLUR")
 	module.og.direktorat(S)
 	S.monsterwege({ { -10, 42 }, { 10, 42 }, { 0, 58 } }, OG)
 

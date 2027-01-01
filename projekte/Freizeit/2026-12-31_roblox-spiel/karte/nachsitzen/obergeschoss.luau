@@ -256,69 +256,121 @@ function M.kunstraum(S)
 	local part, pipe, ei, schmutz, ton = b.part, b.pipe, w.ei, w.schmutz, w.ton
 	local OG, DECK = 18, 31
 
-	-- Farbkleckse auf abgenutztem Atelier-Boden
-	local KLECKS = { rgb(142, 42, 34), rgb(44, 72, 108), rgb(164, 134, 48), rgb(52, 92, 62) }
-	for i = 0, 11 do
-		local x = -58 + (i % 4) * 6.5
-		local z = -30 + math.floor(i / 4) * 10
-		ei(
-			"Farbklecks",
-			x,
-			OG + 0.04,
-			z,
-			1.4 + (i % 3) * 0.4,
-			0.04,
-			1.2 + (i % 2) * 0.5,
-			KLECKS[i % 4 + 1],
-			"SmoothPlastic"
-		)
+	-- Abgetretene Dielen mit echten Farbspritzern
+	for i = 0, 8 do
+		part("Diele", -60 + i * 3, OG + 0.02, -17, 2.94, 0.04, 33, ton(rgb(104, 84, 62), 0.14), "WoodPlanks", true)
 	end
 	for _, z in { -26, -17, -8 } do
-		part("Deckenbalken", -48, DECK - 0.35, z, 27, 0.7, 0.85, rgb(86, 84, 80), "Concrete", true)
+		part("Deckenbalken", -48, DECK - 0.35, z, 27, 0.7, 0.85, rgb(86, 72, 54), "Wood", true)
+	end
+	for i, v in
+		{
+			{ "Farbspritzer", -51.4, -19.4, 0.4, 1.0 },
+			{ "FarbspritzerB", -44.6, -26.0, 2.2, 1.0 },
+			{ "FarbspritzerC", -42.2, -16.4, 1.2, 1.1 },
+			{ "FarbspritzerB", -57.3, -12.6, 4.1, 0.8 },
+			{ "Farbspritzer", -38.0, -11.5, 3.3, 0.6 },
+			{ "FarbspritzerC", -50.2, -28.6, 5.0, 1.2 },
+		}
+	do
+		S.stelle(v[1], v[2], OG + 0.045 + i * 0.003, v[3], v[4], v[5])
 	end
 
-	-- HINGUCKER: 5 3D-Staffeleien im Halbkreis — auf jeder Leinwand kommt Roans Silhouette näher!
+	-- HINGUCKER: fünf Staffeleien. Auf jedem Bild steht Roan näher. Wer wegschaut und wieder hinsieht,
+	-- sieht ihn einen Schritt weiter. Das letzte Bild ist danach leer.
+	-- Das nächste Bild steckt schon unsichtbar in der Leinwand, das eigene Handy tauscht die beiden.
 	local STAFFELEIEN = {
-		{ -54.5, -24.5, 0.45, 0.32 },
-		{ -54.0, -18.5, 0.9, 0.52 },
-		{ -53.2, -12.5, 1.25, 0.74 },
-		{ -48.5, -10.5, pi - 0.25, 0.94 },
-		{ -43.0, -12.5, pi + 0.45, 1.18 },
+		{ -54.6, -28.2, 0.95, "RoanbildA", "RoanbildB" },
+		{ -53.0, -23.9, 1.25, "RoanbildB", "RoanbildC" },
+		{ -52.4, -19.6, 1.5, "RoanbildC", "RoanbildD" },
+		{ -52.9, -15.3, 1.75, "RoanbildD", "RoanbildE" },
+		{ -52.7, -11.1, 2.0, "RoanbildF", "RoanbildG" },
 	}
 	for i, st in STAFFELEIEN do
 		local lage = C.new(st[1], OG, st[2]) * C.Angles(0, st[3], 0)
 		S.setze("Staffelei", lage, 1.0, function(an)
-			an(part("Staffeleikern", 0, 2.8, 0, 1.8, 5.6, 1.6, S.HOLZ_HELL, "Wood", false))
+			an(part("Staffeleibein", -0.7, 2.8, 0, 0.16, 5.6, 0.2, S.HOLZ_DUNKEL, "Wood", true))
+			an(part("Staffeleibein", 0.7, 2.8, 0, 0.16, 5.6, 0.2, S.HOLZ_DUNKEL, "Wood", true))
 		end)
 		w.sperre(part("Staffeleisperre", st[1], OG + 2.8, st[2], 1.8, 5.6, 1.6, S.DUNKEL))
-		-- Gemaltes Portrait auf der Leinwand: je höher i, desto größer und näher ist Roan!
-		local g = st[4]
-		local lein = lage * C.new(0, 4.2, 0.32) * C.Angles(0.1, 0, 0)
-		local schatten = part("RoanBild", 0, 0, 0, 0.95 * g, 1.3 * g, 0.05, rgb(22, 20, 24), "SmoothPlastic", true)
-		schatten.CFrame = lein * C.new(0, -0.35 + (g - 0.3) * 0.25, 0)
-		local kopf = ei("RoanKopf", 0, 0, 0, 0.62 * g, 0.74 * g, 0.06, rgb(216, 214, 204), "Concrete")
-		kopf.CFrame = lein * C.new(0, 0.45 * g, 0.03)
-		-- Rote Augen ab Bild 4!
-		if i >= 4 then
-			for _, sx in { -0.14 * g, 0.14 * g } do
-				local auge = part("Auge", 0, 0, 0, 0.1 * g, 0.1 * g, 0.06, rgb(186, 36, 30), "Neon", true)
-				auge.CFrame = lein * C.new(sx, 0.52 * g, 0.06)
-			end
+		S.gruppe("Bild", function()
+			local flaeche = lage * C.new(0, 4.22, 0.3) * C.Angles(-0.1, 0, 0)
+			S.detail(st[4], flaeche).Name = "Jetzt"
+			S.detail(st[5], flaeche * C.new(0, 0, -0.08)).Name = "Danach"
+			local o = flaeche.Position
+			S.ding("Bild", o.X, o.Y, o.Z, { Nr = i })
+		end)
+	end
+	-- Vom letzten Bild führen Schuhabdrücke aus Farbe zur Tür
+	S.gruppe("Spur", function()
+		for i = 0, 11 do
+			local x, z = -53.0 + i * 1.5, -8.0 + math.sin(i * 0.5) * 0.35
+			S.stelle("Schuhabdruck", x, OG + 0.07, z + (i % 2 == 0 and -0.42 or 0.42), -pi / 2, 1.05 - i * 0.012)
 		end
+		S.ding("Spur", -50, OG + 0.3, -8)
+	end)
+	for i, v in { { -49.4, -26.4, 0.9 }, { -48.2, -21.8, 1.3 }, { -48.0, -17.4, 1.8 }, { -47.7, -13.6, 1.5 } } do
+		S.stuhl(v[1], OG, v[2], v[3] + pi + (i % 2) * 0.25)
 	end
 
-	-- Farb-Arbeitstisch an der Westwand + Pinselgläser + 4 3D-Stühle (Sitz)
-	part("Arbeitstisch", -59.2, OG + 1.5, -17, 2.8, 3.0, 9.0, S.HOLZ_PULT, "Wood")
-	for k = -2, 2 do
-		pipe(-59.2, OG + 3.4, -17 + k * 1.6, 0.8, 0.55, "y", KLECKS[(k + 2) % 4 + 1])
-	end
-	for i = 0, 3 do
-		S.stuhl(-50.8 + i * 3.2, OG, -20, 0)
-	end
+	-- Der leere Hocker, den alle gemalt haben, auf seinem Podest
+	local podest = part("Podest", -44, OG + 0.16, -6, 0.24, 3.6, 3.6, rgb(88, 64, 42), "Wood", true)
+	podest.Shape = E.PartType.Cylinder
+	podest.CFrame *= C.Angles(0, 0, pi / 2)
+	S.stelle("Hocker", -44, OG + 0.28, -6, 0.3, 0.76)
+	S.haenge("Farbverlauf", -43.2, OG + 6.3, -0.62, "S", 1.15)
 
-	-- Tafel, Motto-Plakat („Was du malst, wird echt.“), Farbschrank (Versteck), Maltuer #7
-	S.tafel(-48, OG + 6.0, -33.24, 13.0, 4.6, "N", "PORTRAIT\nHERR ROAN")
-	local motto = part("Plakat", -34.62, OG + 6.6, -17, 0.06, 2.4, 5.2, S.PAPIER, "Fabric", true)
+	-- Malertisch an der Westwand, darüber die Tonmenschen. Auf dem Tisch trocknet ein Kopf
+	part("Arbeitstisch", -59.9, OG + 2.85, -17, 2.9, 0.22, 9.4, S.HOLZ_DUNKEL, "Wood")
+	w.sperre(part("Tischkern", -59.9, OG + 1.4, -17, 2.6, 2.7, 9.0, S.DUNKEL))
+	for _, dz in { -4.4, 0, 4.4 } do
+		part("Tischbein", -58.7, OG + 1.4, -17 + dz, 0.3, 2.8, 0.3, S.HOLZ_DUNKEL, "Wood", true)
+		part("Tischbein", -61.0, OG + 1.4, -17 + dz, 0.3, 2.8, 0.3, S.HOLZ_DUNKEL, "Wood", true)
+	end
+	part("Tischboden", -59.9, OG + 0.7, -17, 2.5, 0.12, 9.0, rgb(70, 52, 36), "Wood", true)
+	S.stelle("Farbeimer", -60.2, OG + 0.76, -18.6, pi / 2, 0.55)
+	S.stelle("Tonkopf", -59.9, OG + 2.96, -13.6, pi / 2 + 0.35, 1.0)
+	S.stelle("Malzeug", -59.6, OG + 2.96, -17.6, pi / 2, 0.95)
+	S.stelle("Pinselglas", -60.4, OG + 2.96, -15.6, 0.4, 1.0)
+	S.stelle("Pinselglas", -60.5, OG + 2.96, -20.9, 1.9, 0.9)
+	S.haenge("Tonfiguren", -61.34, OG + 6.1, -17, "W", 1.1)
+
+	-- Waschbecken, Trockenregal, Leinwände, Bilderleine und die verhüllte Figur in der Ecke
+	S.haenge("Kunstbecken", -38.2, OG, -33.34, "N", 1.0)
+	w.sperre(part("Beckensperre", -38.2, OG + 1.9, -32.3, 4.4, 3.8, 2.0, S.DUNKEL))
+	S.stelle("Trockenregal", -37.3, OG, -1.75, pi)
+	w.sperre(part("Regalsperre", -37.3, OG + 3.1, -1.75, 3.3, 6.2, 2.0, S.DUNKEL))
+	S.haenge("Leinwandstapel", -54.0, OG + 0.04, -0.66, "S", 0.95)
+	S.stelle("Bilderleine", -42.5, OG + 12.35, -17, 0, 1.15)
+	S.stelle("Statue", -59.3, OG + 0.02, -31.4, 0.75, 1.08)
+	w.sperre(part("Statuensperre", -59.3, OG + 3.2, -31.4, 2.2, 6.4, 2.2, S.DUNKEL))
+	S.stelle("Farbeimer", -45.8, OG + 0.05, -30.6, 0.6, 1.0)
+	S.stelle("Papierblaetter", -40.0, OG + 0.06, -21.4, 0.9, 1.0)
+	S.schalter(-34.66, OG + 4.1, -17, "O")
+
+	-- Tafel in Handschrift, daneben mit Kreide an die Wand gezeichnet: der leere Hocker
+	S.handschrift(S.tafel(-48, OG + 6.0, -33.24, 13.0, 4.6, "N", "Heute malen wir Herrn Roan.\nEr sitzt ganz still."))
+	local flaeche = C.new(-56.6, OG + 6.2, -33.38)
+	for _, zug in
+		{
+			{
+				{ -0.7, 0.5 },
+				{ -0.3, 0.68 },
+				{ 0.3, 0.68 },
+				{ 0.7, 0.5 },
+				{ 0.3, 0.34 },
+				{ -0.3, 0.34 },
+				{ -0.7, 0.5 },
+			},
+			{ { -0.5, 0.4 }, { -0.72, -1.3 } },
+			{ { 0.5, 0.4 }, { 0.72, -1.3 } },
+			{ { -0.1, 0.32 }, { -0.16, -1.1 } },
+			{ { -0.62, -0.5 }, { 0.62, -0.46 } },
+		}
+	do
+		S.kreidestrich(flaeche, zug, 0.055)
+	end
+	local motto = part("Plakat", -34.66, OG + 5.9, -17, 0.06, 2.2, 5.0, S.PAPIER, "Fabric", true)
 	b.sign(motto, "WAS DU MALST,\nWIRD ECHT.", "Left", false).TextColor3 = rgb(92, 22, 18)
 	S.versteck(-59.2, OG, -2.4, 0, S.HOLZ_DUNKEL, "Farbschrank")
 	S.lautsprecher(-34.85, OG + 10.8, -17, "O")

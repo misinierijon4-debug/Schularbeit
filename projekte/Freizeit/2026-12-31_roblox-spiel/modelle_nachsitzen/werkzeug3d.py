@@ -5,6 +5,7 @@ Koordinaten: Blender +X = Roblox +X, Blender +Z = Roblox +Y (oben), Blender -Y =
 import math
 import os
 import random
+import re
 import subprocess
 import sys
 import tempfile
@@ -66,8 +67,9 @@ def verbinde(name, teile):
 
 
 def mat_idx(o, idx):
-    for p in o.data.polygons:
-        p.material_index = idx
+    """Merkt sich die Oberfläche als eigenes Merkmal, weil Blender material_index beim Verbinden verwirft."""
+    a = o.data.attributes.get("Art") or o.data.attributes.new("Art", "INT", "FACE")
+    a.data.foreach_set("value", [idx] * len(o.data.polygons))
     return o
 
 
@@ -180,6 +182,15 @@ def bildflaeche(w, h, m=Matrix(), idx=0, biegen=None, nx=1, nz=1):
     return mat_idx(objekt("t", bm), idx)
 
 
+def projiziere(o, mitte, gross, wie="vorn"):
+    """Legt die UV-Ebene "Bild" flach von vorn (x/z) oder von oben (x/y) über das ganze Objekt."""
+    uv = o.data.uv_layers.get("Bild") or o.data.uv_layers.new(name="Bild")
+    k = 1 if wie == "oben" else 2
+    for s in o.data.loops:
+        c = o.data.vertices[s.vertex_index].co
+        uv.data[s.index].uv = ((c.x - mitte[0]) / gross[0] + 0.5, (c[k] - mitte[k]) / gross[1] + 0.5)
+
+
 # ---------- Prozedurale PBR-Materialien ----------
 def rauschen(n, l, skala, von, bis, a=0.0, b=1.0, fein=5):
     ko, t, m = n.new("ShaderNodeTexCoord"), n.new("ShaderNodeTexNoise"), n.new("ShaderNodeMapRange")
@@ -241,7 +252,7 @@ def oberflaeche(art, n, l):
         fleck = rauschen(n, l, 2.2, 0.42, 0.72, 0, 0.6)
         f = mische(n, l, fleck, c, tuple(x * 0.45 + 0.008 for x in c))
         f = mische(n, l, rauschen(n, l, 11, 0.6, 0.72, 0, 0.35), f, tuple(min(1, x * 1.5 + 0.03) for x in c))
-        return mit_ao(f, 0.28), w[3] if len(w) > 3 else 0.75, w[4] if len(w) > 4 else 0.0, rauschen(n, l, 6, 0.3, 0.7), 0.02
+        return mit_ao(f, 0.28), w[3] if len(w) > 3 else 0.75, w[4] if len(w) > 4 else 0.0, rauschen(n, l, 6, 0.3, 0.7), 0.006
 
     if art.startswith("altholz"):  # altes Schulholz; altholz1..3 mit Kritzeleien auf der UV-Ebene "Bild"
         ko, st = n.new("ShaderNodeTexCoord"), n.new("ShaderNodeMapping")
@@ -291,6 +302,15 @@ def oberflaeche(art, n, l):
         moos = rauschen(n, l, 1.2, 0.58, 0.76, 0, 0.45)
         f = mische(n, l, moos, f, (0.04, 0.065, 0.035))
         return mit_ao(f, 0.18), 0.92, 0.0, h, 0.09
+
+    if art.startswith("aufkleber:"):  # Spindblech mit durchsichtigem Aufkleberbild darüber
+        f, rau, met, h, st = oberflaeche("spind_blech", n, l)
+        uv, t = n.new("ShaderNodeUVMap"), n.new("ShaderNodeTexImage")
+        uv.uv_map = "Bild"
+        t.image = bpy.data.images.load(os.path.join(HIER, "bilder", art[10:]), check_existing=True)
+        t.extension = "CLIP"
+        l.new(uv.outputs[0], t.inputs[0])
+        return mische(n, l, t.outputs[1], f, t.outputs[0]), mische(n, l, t.outputs[1], rau, 0.7), mische(n, l, t.outputs[1], met, 0.0), h, st
 
     if art in ("stahl", "chrom", "messing", "spind_blech"):
         h = rauschen(n, l, 3.5, 0.25, 0.75)
@@ -407,6 +427,10 @@ def backen(o, arten, px=512):
         felder.append((l, aus, em, bsdf, ziel, {"Farbe": farbe, "Rau": rau_v, "Metall": met_v}))
         o.data.materials.append(m)
 
+    merkmal = o.data.attributes["Art"]
+    for p, a in zip(o.data.polygons, merkmal.data):
+        p.material_index = min(a.value, len(arten) - 1)
+
     fertig = {}
     for was in ("Farbe", "Rau", "Metall", "Normal"):
         img = bpy.data.images.new(f"{o.name}_{was}", px, px, alpha=False)
@@ -474,6 +498,7 @@ def backen(o, arten, px=512):
         p.material_index = 0
     o.data.materials.clear()
     o.data.materials.append(fmat)
+    o.data.attributes.remove(o.data.attributes["Art"])
     # Die Hilfsebene "Bild" wird im Spiel nicht gebraucht
     if "Bild" in o.data.uv_layers:
         o.data.uv_layers.remove(o.data.uv_layers["Bild"])
@@ -537,5 +562,13 @@ def speichere(ziel, liste, nur=(), prozesse=None):
             platz += o.dimensions.x / 2
         os.makedirs(os.path.dirname(os.path.abspath(ziel)), exist_ok=True)
         bpy.ops.export_scene.gltf(filepath=os.path.abspath(ziel), export_format="GLB", export_image_format="AUTO")
+    if not nur:  # Größe, Mitte und Dreiecke für die Karte, damit nie jemand Zahlen abtippt
+        name = os.path.splitext(os.path.basename(ziel))[0]
+        zeilen = [re.match(r"TEIL (\w+): (\d+) .*?=\((.*?)\).*?=\((.*?)\)", z).groups() for z in sorted(masse)]
+        with open(os.path.join(HIER, "..", "karte", "nachsitzen", "masse", name + ".luau"), "w") as f:
+            f.write(f"-- Automatisch geschrieben von modelle_nachsitzen für {name}.glb: Größe, Mitte, Dreiecke. Nicht von Hand ändern.\nreturn {{\n")
+            for n, d, g, m in zeilen:
+                f.write(f"\t{n} = {{ gross = {{ {g} }}, mitte = {{ {m.replace('-0.00', '0.00')} }}, dreiecke = {d} }},\n")
+            f.write("}\n")
     summe = sum(int(z.split(": ")[1].split()[0]) for z in masse)
     print(f"FERTIG: {ziel} ({len(gebaut)} Teile, {summe} Dreiecke, {os.path.getsize(ziel) / 1048576:.2f} MB)", flush=True)

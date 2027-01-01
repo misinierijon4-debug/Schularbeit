@@ -64,6 +64,7 @@ return {
 	-- Naturwissenschaften
 	["VERSUCH 4\nNICHT ANFASSEN"] = "EXPÉRIENCE 4\nNE PAS TOUCHER",
 	["ELEMENTE\nH   C   O   Ca"] = "ÉLÉMENTS\nH   C   O   Ca",
+	["Versuch 4:  Rot + Blau\nNICHT noch einmal machen!"] = "Expérience 4 :  rouge + bleu\nNE PAS refaire !",
 	["SCHUTZBRILLE\nPFLICHT"] = "LUNETTES\nOBLIGATOIRES",
 	-- Turnhalle
 	["PUNKTE\n0  :  0"] = "SCORE\n0  :  0",
@@ -74,6 +75,7 @@ return {
 	["RUHE BEIM SPIELEN"] = "SILENCE PENDANT LE JEU",
 	-- Kunstraum
 	["PORTRAIT\nHERR ROAN"] = "PORTRAIT\nM. ROAN",
+	["Heute malen wir Herrn Roan.\nEr sitzt ganz still."] = "Aujourd’hui, nous peignons M. Roan.\nIl reste bien assis.",
 	["WAS DU MALST,\nWIRD ECHT."] = "CE QUE TU DESSINES\nDEVIENT RÉEL.",
 	-- Bibliothek
 	["LESESAAL\nFLÜSTERN!"] = "SALLE DE LECTURE\nCHUCHOTEZ !",

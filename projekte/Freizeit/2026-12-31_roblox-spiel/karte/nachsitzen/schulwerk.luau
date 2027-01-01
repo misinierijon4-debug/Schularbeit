@@ -3,28 +3,18 @@
 -- modelle_nachsitzen/Schulteile.glb über das Attribut „Bauteil“ ein (mit Ersatzteilen als Rückfall).
 local r = require("@lune/roblox")
 local anbauwerkzeug = require("../anbauwerkzeug")
+local einrichtung = require("./einrichtung")
 local V, C, E = r.Vector3.new, r.CFrame, r.Enum
 local rgb = r.Color3.fromRGB
 local pi = math.pi
 
--- Exakte Maße (Groesse, Mitte) aus modelle_nachsitzen/schulteile.py (Vorderseite = +Z)
-local MASSE = {
-	Schulbaum = { V(12.17, 15.66, 11.64), V(0.21, 7.72, -0.35) },
-	Schulranzen = { V(1.50, 1.74, 1.15), V(0.00, 0.90, -0.02) },
-	Schultisch = { V(5.10, 2.89, 2.25), V(0.00, 1.45, 0.00) },
-	Schulstuhl = { V(1.88, 3.52, 1.76), V(0.00, 1.82, -0.02) },
-	Kreidefigur = { V(1.47, 4.40, 1.87), V(0.00, 2.23, 0.35) },
-	Schulskelett = { V(1.76, 6.11, 1.60), V(0.00, 3.03, -0.27) },
-	Laborglas = { V(2.26, 2.55, 1.30), V(0.03, 1.27, 0.00) },
-	Schulklavier = { V(6.35, 5.18, 3.25), V(0.00, 2.59, -0.17) },
-	Staffelei = { V(2.55, 6.19, 2.51), V(0.00, 3.12, -0.69) },
-	Heftberg = { V(7.70, 2.07, 6.31), V(0.71, 0.92, -0.22) },
-	Schulmikrofon = { V(1.11, 2.16, 2.15), V(0.00, 1.08, -0.52) },
-	Fluruhr = { V(3.89, 3.30, 0.97), V(0.30, 0.00, 0.00) },
-	Schulspind = { V(2.04, 6.48, 0.35), V(0.00, 0.00, 0.10) },
-	Schulvitrine = { V(8.20, 7.38, 3.25), V(0.00, 3.69, 0.00) },
-	Kletterseil = { V(0.82, 22.48, 0.72), V(0.07, 11.24, -0.04) },
-}
+-- Größe und Mitte aller 3D-Teile, automatisch geschrieben von modelle_nachsitzen (Vorderseite = +Z)
+local MASSE = {}
+for _, liste in { require("./masse/Schulteile"), require("./masse/Detailteile") } do
+	for name, v in liste do
+		MASSE[name] = { V(table.unpack(v.gross)), V(table.unpack(v.mitte)) }
+	end
+end
 
 return function(map)
 	local room
@@ -148,7 +138,7 @@ return function(map)
 		local lage = C.new(x, y, z) * C.Angles(0, (dreh or 0) + pi, 0)
 		local holz = farbe or S.HOLZ_HELL
 		local sitzMarke
-		S.setze("Schulstuhl", lage, 1, function(an)
+		S.setze(math.floor(x * 3 + z * 5) % 3 == 0 and "SchulstuhlB" or "Schulstuhl", lage, 1, function(an)
 			local s = an(part("Sitz", 0, 1.84, 0, 1.88, 0.14, 1.72, holz, "Wood", true))
 			an(part("Lehne", 0, 3.05, -0.82, 1.85, 1.05, 0.14, holz, "Wood", true))
 			sitzMarke = s
@@ -161,7 +151,7 @@ return function(map)
 
 	function S.schultisch(tx, y, tz, dreh, fest)
 		local lage = C.new(tx, y, tz) * C.Angles(0, dreh or 0, 0)
-		S.setze("Schultisch", lage, 1, function(an)
+		S.setze(math.floor(tx * 3 + tz * 5) % 2 == 0 and "SchultischB" or "Schultisch", lage, 1, function(an)
 			an(part("Tischplatte", 0, 2.74, 0, 5.1, 0.18, 2.25, S.HOLZ_PULT, "Wood", fest == false))
 			if fest ~= false then
 				an(w.sperre(part("Tischkern", 0, 1.4, 0, 4.9, 2.7, 2.1, S.HOLZ_PULT)))
@@ -263,36 +253,6 @@ return function(map)
 			stueck("Sprosse", pos - 0.1, pos + 0.1, u, u + h, 0.4, rf, "Wood", true)
 		end
 		stueck("Sprosse", m - b / 2, m + b / 2, u + h * 0.52 - 0.1, u + h * 0.52 + 0.1, 0.4, rf, "Wood", true)
-	end
-
-	-- Bewegliches Türblatt (Dreht = true, PrimaryPart = Drehpunkt), weit zurück an die Wand geöffnet
-	function S.tuer(achse, lage, m, y, b, h, seite, farbe)
-		b = b or 8
-		h = h or 10
-		local alt = room
-		local mTuer = neu("Model", "Tür", alt)
-		mTuer:SetAttribute("Dreht", true)
-		room = mTuer
-		local scharnierA = m - b / 2 + 0.1
-		local off = seite * 0.55
-		local px = achse == "x" and scharnierA or lage + off
-		local pz = achse == "x" and lage + off or scharnierA
-		local drehpunkt = part("Drehpunkt", px, y + h / 2, pz, 0.25, h, 0.25, S.STAHL, "Metal", true)
-		drehpunkt.Transparency = 1
-		mTuer.PrimaryPart = drehpunkt
-		local blattBreite = math.min(b * 0.48, 4.4)
-		local blatt = part("Türblatt", 0, 0, 0, blattBreite, h - 0.3, 0.32, farbe or S.HOLZ_HELL, "Wood", true)
-		local grundDreh = achse == "x" and 0 or -pi / 2
-		local winkel = seite * (pi * 0.86)
-		local lageBlatt = C.new(px, y + h / 2, pz) * C.Angles(0, grundDreh + winkel, 0) * C.new(blattBreite / 2, 0, 0)
-		blatt.CFrame = lageBlatt
-		local fenster = part("Türglas", 0, 0, 0, blattBreite * 0.55, 3.2, 0.36, S.GLAS, "Glass", true)
-		fenster.Transparency = 0.6
-		fenster.CFrame = lageBlatt * C.new(0.15, 1.4, 0)
-		local klinke = part("Klinke", 0, 0, 0, 0.65, 0.16, 0.52, S.MESSING, "Metal", true)
-		klinke.CFrame = lageBlatt * C.new(blattBreite / 2 - 0.65, -0.8, 0)
-		room = alt
-		return mTuer
 	end
 
 	function S.tuerschild(achse, lage, m, y, textMinus, textPlus)
@@ -477,5 +437,6 @@ return function(map)
 		end
 	end
 
+	einrichtung(S)
 	return S
 end

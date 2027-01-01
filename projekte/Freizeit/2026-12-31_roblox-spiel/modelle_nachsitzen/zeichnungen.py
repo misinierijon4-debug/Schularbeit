@@ -456,6 +456,83 @@ def pinnwand():
     basis.convert("RGB").save(f"{ZIEL}/pinnwand.jpg", quality=88)
 
 
+def klassenfoto(nr):
+    """Vergilbtes Klassenfoto, ganz gemalt: drei Reihen Kinder, hinten Roan. Gesichter sind blass oder ausgekratzt."""
+    b, h, g = 900, 640, 2
+    r = np.random.default_rng(900 + nr)
+    im = Image.new("L", (b * g, h * g), 118)
+    d = ImageDraw.Draw(im)
+
+    def ei(x, y, rx, ry, ton):
+        d.ellipse([(x - rx) * g, (y - ry) * g, (x + rx) * g, (y + ry) * g], fill=ton)
+
+    def eck(x1, y1, x2, y2, ton, rund=8):
+        d.rounded_rectangle([x1 * g, y1 * g, x2 * g, y2 * g], rund * g, fill=ton)
+
+    for k in range(0, b, 62):  # Backsteinwand mit zwei Fenstern
+        eck(k, 0, k + 58, 380, 112 + int(r.integers(-9, 9)), 1)
+    for x in (70, 640):
+        eck(x, 20, x + 190, 210, 60, 3)
+        d.line([((x + 95) * g, 20 * g), ((x + 95) * g, 210 * g)], fill=130, width=6 * g)
+    eck(0, 560, b, h, 92, 1)
+
+    def figur(x, y, s, ton, gesicht):
+        haar = int(r.integers(30, 105))
+        eck(x - 30 * s, y + 34 * s, x + 30 * s, y + 200 * s, ton, 16)
+        d.polygon([(x * g + q * s * g, y * g + z * s * g) for q, z in ((-16, 34), (16, 34), (0, 62))], fill=215)
+        eck(x - 7 * s, y + 20 * s, x + 7 * s, y + 42 * s, 165, 3)
+        zopf = r.random() < 0.45
+        if zopf:
+            for q in (-1, 1):
+                ei(x + q * 27 * s, y + 16 * s, 9 * s, 19 * s, haar)
+        ei(x, y - 5 * s, 27 * s, 30 * s, haar)
+        ei(x, y + 4 * s, 22 * s, 27 * s, 188 + int(r.integers(-10, 12)))
+        d.pieslice([(x - 24 * s) * g, (y - 30 * s) * g, (x + 24 * s) * g, (y + 14 * s) * g], 180, 360, fill=haar)
+        if gesicht:
+            for q in (-1, 1):
+                ei(x + q * 8 * s, y + 4 * s, 2.6 * s, 3.2 * s, 40)
+            d.arc([(x - 8 * s) * g, (y + 8 * s) * g, (x + 8 * s) * g, (y + 18 * s) * g], 20, 160, fill=70, width=int(2 * g))
+        else:  # ausgekratzt
+            for _ in range(13):
+                w = r.uniform(-0.9, 0.9)
+                px, py = x + r.uniform(-9, 9) * s, y + 4 * s + r.uniform(-12, 12) * s
+                lx, ly = math.cos(w) * 19 * s, math.sin(w) * 19 * s
+                d.line([((px - lx) * g, (py - ly) * g), ((px + lx) * g, (py + ly) * g)], fill=int(r.integers(205, 245)), width=int(2.4 * g))
+
+    # Roan: eineinhalbmal so groß wie alle anderen, Brille, zu lange Arme
+    rx = 520 if nr == 1 else 380
+    eck(rx - 62, 150, rx + 62, 520, 38, 26)
+    for q in (-1, 1):
+        d.line([((rx + q * 58) * g, 185 * g), ((rx + q * 96) * g, 350 * g), ((rx + q * 112) * g, 452 * g)], fill=36, width=24 * g, joint="curve")
+    d.polygon([((rx + q) * g, z * g) for q, z in ((-22, 150), (22, 150), (0, 215))], fill=205)
+    d.polygon([((rx + q) * g, z * g) for q, z in ((-7, 158), (7, 158), (9, 232), (0, 246), (-9, 232))], fill=50)
+    ei(rx, 92, 42, 56, 168)
+    d.pieslice([(rx - 45) * g, 28 * g, (rx + 45) * g, 124 * g], 185, 355, fill=28)
+    for q in (-1, 1):
+        ei(rx + q * 18, 92, 15, 15, 24)
+        ei(rx + q * 18, 92, 11.5, 11.5, 232)
+    d.arc([(rx - 24) * g, 104 * g, (rx + 24) * g, 134 * g], 10, 170, fill=30, width=4 * g)
+
+    reihen = ((8, 250, 0.84), (9, 330, 0.95), (7, 425, 1.05))
+    heil = int(r.integers(0, 7))
+    for z, (n, y, s) in enumerate(reihen):
+        for i in range(n):
+            x = b / 2 + (i - (n - 1) / 2) * (86 + 8 * z) + r.uniform(-5, 5)
+            figur(x, y + r.uniform(-7, 7), s * r.uniform(0.93, 1.05), int(r.integers(45, 150)), z == 2 and i == heil)
+    a = np.asarray(im.resize((b, h), Image.LANCZOS).filter(ImageFilter.GaussianBlur(1.2)), float) / 255
+    korn = gaussian_filter(r.standard_normal((h, b)), 0.8)
+    a = np.clip(a * 0.9 + 0.05 + korn / korn.std() * 0.035, 0, 1)
+    yy, xx = np.mgrid[0:h, 0:b]
+    a *= 1 - 0.45 * np.clip(np.hypot((xx - b / 2) / b, (yy - h / 2) / h) * 1.5 - 0.35, 0, 1)
+    fleck = gaussian_filter(r.standard_normal((h, b)), 45)
+    alt = np.clip(fleck / fleck.std() * 0.5 - 0.3, 0, 0.5)[..., None]
+    bild = a[..., None] ** 1.15 * (0.93, 0.8, 0.58) + (0.06, 0.04, 0.02)
+    bild = bild * (1 - alt) + np.array((0.52, 0.42, 0.27)) * alt
+    rand = np.minimum.reduce([xx, yy, b - 1 - xx, h - 1 - yy]) < 20
+    bild[rand] = np.array((0.78, 0.72, 0.56)) * (1 + 0.04 * korn[rand] / korn.std())[:, None]
+    Image.fromarray((np.clip(bild, 0, 1) * 255).astype("uint8")).save(f"{ZIEL}/klassenfoto{nr}.jpg", quality=88)
+
+
 def schmierblatt(nr):
     """Einzelne Blätter, die am Boden liegen."""
     z = Blatt(384, 512, 500 + nr, (0.76, 0.73, 0.62))
@@ -489,3 +566,5 @@ if __name__ == "__main__":
     elemente()
     handtafel()
     pinnwand()
+    for i in (1, 2):
+        klassenfoto(i)

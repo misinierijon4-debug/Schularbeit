@@ -8,8 +8,6 @@ import sys
 import bpy  # noqa: F401  muss vor mathutils geladen werden
 from werkzeug3d import *  # noqa: F403
 
-args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:]
-ZIEL = args[0] if args else "modelle_nachsitzen/Schulteile.glb"
 
 
 # ---------- Die 15 3D-Skulpturen ----------
@@ -71,7 +69,7 @@ def schulranzen():
     return verbinde("Schulranzen", teile)
 
 
-def schultisch():
+def schultisch(name="Schultisch"):
     """Klassischer Doppelschultisch: Stahlrohrgestell, abgeschrägte Holzplatte, Ablagefach, Stiftrille."""
     teile = [
         quader(5.1, 2.25, 0.16, T((0, 0, 2.74)), 0.04, 0),  # Tischplatte
@@ -96,10 +94,12 @@ def schultisch():
     # Kleines offenes Heft + Bleistift auf der Platte
     teile.append(quader(1.3, 0.95, 0.05, T((-1.15, -0.1, 2.85)) @ R(0.12, 4, "Z"), 0.01, 2))
     teile.append(zylinder(0.035, 0.72, T((-0.3, -0.2, 2.86)) @ R(PI / 2, 4, "X") @ R(0.45, 4, "Z"), 8, 0, None, 0))
-    return verbinde("Schultisch", teile)
+    o = verbinde(name, teile)
+    projiziere(o, (0, 0, 2.8), (5.1, 2.55), "oben")
+    return o
 
 
-def schulstuhl():
+def schulstuhl(name="Schulstuhl"):
     """Schulstuhl mit gewölbter Schichtholz-Sitzfläche, gebogener Lehne und Stahlrohrbeinen."""
     teile = []
     # Geformte Sitzfläche (vorn leicht abgerundet)
@@ -120,7 +120,9 @@ def schulstuhl():
         )
         teile.append(rohr([(sx, 0.78, 1.75), (sx, 0.84, 3.28)], [0.07, 0.065], 10, 1))
     teile.append(zylinder(0.055, 1.64, T((0, 0, 0.78)) @ R(PI / 2, 4, "Y"), 8, 0, None, 1))
-    return verbinde("Schulstuhl", teile)
+    o = verbinde(name, teile)
+    projiziere(o, (0, 0, 1.9), (3.0, 1.9), "oben")
+    return o
 
 
 def kreidefigur():
@@ -263,6 +265,10 @@ def staffelei():
         quader(2.52, 0.18, 0.14, T((0, -0.38, 2.74)) @ R(-0.1, 4, "X"), 0.02, 0),
         quader(2.52, 0.18, 0.14, T((0, -0.06, 5.72)) @ R(-0.1, 4, "X"), 0.02, 0),
     ]
+    # Eingetrocknete Farbe auf der Ablage und am Bein
+    for x, r, i in ((-0.7, 0.16, 2), (-0.35, 0.1, 3), (0.8, 0.13, 2), (0.5, 0.09, 3)):
+        teile.append(kapsel(x, -0.48, 2.69, r, 0.09, 0.04, 8, i))
+        teile.append(kapsel(x, -0.565, 2.58, r * 0.3, 0.02, 0.14, 6, i))
     return verbinde("Staffelei", teile)
 
 
@@ -342,7 +348,7 @@ def fluruhr():
     return verbinde("Fluruhr", teile)
 
 
-def schulspind():
+def schulspind(name="Schulspind"):
     """Detailliertes metallenes Schulspind-Türblatt mit Lüftungslamellen, Griffmulde und Rahmen."""
     # Vorderseite zeigt nach -Y (Roblox +Z)
     teile = [
@@ -358,7 +364,7 @@ def schulspind():
     teile.append(quader(0.32, 0.1, 0.92, T((0.66, -0.08, 0.0)), 0.02, 1))
     teile.append(rohr([(0.66, -0.1, 0.34), (0.66, -0.24, 0.24), (0.66, -0.24, -0.24), (0.66, -0.1, -0.34)], [0.04] * 4, 8, 1))
     teile.append(quader(0.68, 0.07, 0.34, T((0, -0.09, 1.12)), 0.015, 1))
-    return verbinde("Schulspind", teile)
+    return verbinde(name, teile)
 
 
 def schulvitrine():
@@ -428,13 +434,13 @@ def kletterseil():
 LISTE = [
     (schulbaum, "rinde", 512),
     (schulranzen, ("leder_braun", "leder_rot", "messing"), 512),
-    (schultisch, ("holz_hell", "stahl", "papier"), 512),
-    (schulstuhl, ("holz_hell", "stahl"), 512),
+    (schultisch, ("altholz1", "stahl", "papier"), 512),
+    (schulstuhl, ("altholz2", "stahl"), 512),
     (kreidefigur, "kreide", 512),
     (schulskelett, ("knochen", "stahl", "krawatte"), 512),
     (laborglas, ("glas_labor", "stahl"), 512),
     (schulklavier, ("holz_lack", "tasten_weiss", "messing"), 512),
-    (staffelei, ("holz_hell", "leinwand"), 512),
+    (staffelei, ("altholz", "leinwand", "farbe:0.3,0.04,0.03,0.4", "farbe:0.03,0.08,0.2,0.4"), 512),
     (heftberg, ("papier", "heft_bunt"), 512),
     (schulmikrofon, ("chrom", "stahl"), 512),
     (fluruhr, ("stahl", "messing", "papier"), 512),
@@ -443,4 +449,6 @@ LISTE = [
     (kletterseil, ("seil", "stahl"), 512),
 ]
 
-speichere(ZIEL, LISTE, set(args[1:]))
+if __name__ == "__main__":
+    args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:]
+    speichere(args[0] if args else "modelle_nachsitzen/Schulteile.glb", LISTE, set(args[1:]))

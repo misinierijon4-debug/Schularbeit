@@ -12,8 +12,6 @@ return function(S)
 	local EG, DECK = 0, 14
 
 	local HOLZ_D = S.HOLZ_DUNKEL
-	local METALL = S.STAHL
-	local SPIND = S.SPIND_BLAU
 
 	-- 1. Kachel-Linoleum rund um alle 4 Flügel (kompakt mit 6.5x6.5 Platten -> wenig Teile, volle Wirkung!)
 	for _, x in { -30.2, -23.8, 23.8, 30.2 } do
@@ -57,6 +55,51 @@ return function(S)
 		schmutz(x, 0.055 + i * 0.001, -24 + i * 6.5, 8, 9, "Top", rgb(36, 32, 28), 0.68)
 	end
 
+	-- Fugen teilen die Platten in kleine Kacheln, dazwischen ausgetauschte und gesprungene Stücke
+	local FUGE = rgb(40, 38, 34)
+	for _, m in { -30.2, -23.8, 23.8, 30.2 } do
+		part("Fuge", m, 0.045, 0, 0.07, 0.02, 67, FUGE, "Concrete", true)
+		part("Fuge", 0, 0.045, m, 40.8, 0.02, 0.07, FUGE, "Concrete", true)
+	end
+	for _, s in { -27, 27 } do
+		for j = 0, 10 do
+			part("Fuge", s, 0.045, -30.5 + j * 6.1, 12.7, 0.02, 0.07, FUGE, "Concrete", true)
+		end
+		for i = 0, 5 do
+			part("Fuge", -17.0 + i * 6.8, 0.045, s, 0.07, 0.02, 12.7, FUGE, "Concrete", true)
+		end
+	end
+	for i, v in
+		{
+			{ -25.4, 20.0 },
+			{ -31.8, 1.5 },
+			{ -22.2, -13.7 },
+			{ 22.3, 10.7 },
+			{ 28.6, -4.6 },
+			{ 25.4, -16.8 },
+			{ -18.7, 28.6 },
+			{ -1.7, 22.3 },
+			{ 11.9, 31.7 },
+			{ -11.9, -25.4 },
+			{ 5.1, -28.6 },
+			{ 15.3, -22.2 },
+		}
+	do
+		local f = part(
+			"Flickkachel",
+			v[1],
+			0.05,
+			v[2],
+			3.0,
+			0.03,
+			2.95,
+			ton(i % 3 == 0 and rgb(96, 70, 48) or rgb(58, 62, 58), 0.15),
+			i % 3 == 0 and "WoodPlanks" or "Concrete",
+			true
+		)
+		f.CFrame *= C.Angles(0, zufall(-0.03, 0.03), 0)
+	end
+
 	-- 2. Decke: Querträger und Heizungsrohre in allen 4 Flügeln + 6 Lichter (2 Schatten)
 	for z = -30, 30, 12 do
 		part("Flurträger", -27, DECK - 0.38, z, 13.0, 0.76, 0.9, rgb(88, 90, 84), "Concrete", true)
@@ -80,53 +123,20 @@ return function(S)
 	S.leuchte(0, 12.7, 27, DECK, true, false, rgb(200, 216, 196), 0)
 	S.leuchte(0, 12.7, -27, DECK, true, false, rgb(200, 216, 196), 0)
 
-	-- 3. Endlose Schulspinde mit 3D-Spindblättern (Schulspind) im West- und Ostflur
-	local function spindReihe(seiteX, zStart, anzahl, offenerIndex)
-		-- seiteX = -1 (Westwand X=-33.5, schaut nach +X) oder +1 (Ostwand X=33.5, schaut nach -X)
-		local xKern = seiteX * 32.6
-		local xTuer = seiteX * 31.68
-		local dreh = seiteX == -1 and pi / 2 or -pi / 2
-		local breite = anzahl * 2.1
-		local zMitte = zStart + breite / 2 - 1.05
-		part("Spindbank", xKern, 3.6, zMitte, 1.75, 7.2, breite, SPIND, "Metal", false)
-		part("Spindsockel", xKern, 0.22, zMitte, 1.82, 0.44, breite + 0.08, S.DUNKEL, "Metal", true)
-		part("Spinddach", xKern, 7.28, zMitte, 1.85, 0.16, breite + 0.08, rgb(42, 54, 64), "Metal", true)
-		for k = 0, anzahl - 1 do
-			local sz = zStart + k * 2.1
-			if k == offenerIndex then
-				part("SpindInnen", xTuer + seiteX * 0.12, 3.6, sz, 0.25, 6.4, 1.75, rgb(16, 18, 20), "Metal", true)
-				local offTuer = part("SpindtürOffen", 0, 0, 0, 0.12, 6.4, 1.85, SPIND, "CorrodedMetal", true)
-				offTuer.CFrame = C.new(xTuer, 3.6, sz - 0.92) * C.Angles(0, seiteX * 0.58, 0) * C.new(0, 0, 0.92)
-				local buch = part(
-					"Heft",
-					xTuer - seiteX * 0.7,
-					0.07,
-					sz + 0.2,
-					0.9,
-					0.08,
-					1.25,
-					rgb(138, 44, 36),
-					"Fabric",
-					true
-				)
-				buch.CFrame *= C.Angles(0, 0.65, 0)
-			else
-				S.spindblatt3d(xTuer, 3.6, sz, dreh)
-			end
-		end
+	-- 3. Schulspinde mit echtem Innenraum. Zehn davon kann man öffnen, drei stehen schon offen
+	local function spinde(x, z, dreh, wie)
+		S.spindreihe(C.new(x, EG, z) * C.Angles(0, dreh, 0), #wie, wie)
 	end
-	-- Westflur (vor 1a & 1b)
-	spindReihe(-1, 12.8, 5, 2)
-	spindReihe(-1, -2.1, 3, -1)
-	spindReihe(-1, -13.8, 2, 0)
-	-- Ostflur (vor Lehrerzimmer & Naturwissenschaften)
-	spindReihe(1, -2.1, 3, 1)
-	spindReihe(1, -21.2, 5, -1)
+	-- Westflur (vor 1a und 1b), von vorn gesehen von links nach rechts
+	spinde(-33.4, 22.25, pi / 2, { "zu", "ding", "auf", "zu", "ding" })
+	spinde(-33.4, 2.1, pi / 2, { "zu", "ding", "zu" })
+	spinde(-33.4, -10.65, pi / 2, { "ding", "auf" })
+	-- Ostflur (vor Lehrerzimmer und Naturwissenschaften)
+	spinde(33.4, -3.15, -pi / 2, { "ding", "zu", "ding" })
+	spinde(33.4, -22.25, -pi / 2, { "zu", "ding", "zu", "auf", "ding" })
 	-- Nordflur (zwischen den beiden Turnhallen-Türen)
-	part("Spindbank", 0, 3.6, -32.6, 12.6, 7.2, 1.75, SPIND, "Metal", false)
-	for k = 0, 5 do
-		S.spindblatt3d(-5.25 + k * 2.1, 3.6, -31.68, 0)
-	end
+	spinde(-6.3, -33.4, 0, { "zu", "ding", "zu", "zu", "ding", "zu" })
+	S.stelle("Papierblaetter", -29.3, EG + 0.05, 17.4, 0.6, 0.9)
 
 	-- Wandaufschriften
 	local mahn = part("Schild", -33.42, 9.4, 17.0, 0.1, 1.45, 7.6, rgb(34, 48, 42), "Metal", true)
@@ -163,9 +173,11 @@ return function(S)
 	local blatt1 = part("Aushang", -20.98, 6.3, 17.6, 0.04, 2.9, 2.1, S.PAPIER, "Fabric", true)
 	b.sign(blatt1, "AUSHANG\n\nNiemand verlässt\ndas Gebäude vor\n6:00 Uhr.", "Left", false).TextColor3 =
 		rgb(36, 26, 22)
-	local blatt2 = part("Aushang", -20.98, 6.1, 15.3, 0.04, 2.0, 2.0, rgb(172, 164, 138), "Fabric", true)
+	local blatt2 = part("Aushang", -20.98, 5.15, 15.3, 0.04, 1.3, 2.0, rgb(172, 164, 138), "Fabric", true)
 	blatt2.CFrame *= C.Angles(0.06, 0, 0)
 	b.sign(blatt2, "VERGESSEN?\nFUNDBÜRO → FOYER", "Left", false).TextColor3 = rgb(78, 28, 22)
+	-- Klassenfoto: alle Gesichter sind ausgekratzt, bis auf eins. Und einer ist viel zu groß
+	S.haenge("KlassenfotoA", -20.97, 7.15, 15.35, "O", 0.82, -0.05)
 	local kGlas = part("Kastenglas", -21.02, 6.2, 16.5, 0.04, 4.0, 5.0, S.GLAS, "Glass", true)
 	kGlas.Transparency = 0.74
 
@@ -175,17 +187,90 @@ return function(S)
 	b.sign(wegw, "OBERGESCHOSS\nMUSIK • KUNST • BIBLIOTHEK", "Front", false).TextColor3 = rgb(206, 200, 182)
 
 	pipe(-20.68, 11.4, -5.5, 0.24, 1.05, "x", S.MESSING)
-	part("Löscherkasten", -33.25, 5.4, 31.8, 0.55, 3.0, 1.6, rgb(118, 28, 24), "Metal", true)
-	pipe(-33.15, 5.1, 31.8, 2.0, 0.68, "y", rgb(146, 30, 26))
+	S.haenge("Feuerloescher", -33.38, 3.0, 32.2, "W")
 	S.ranzen(-21.6, EG, 24.8, -0.8, 1.0, 0.12)
 	S.ranzen(21.6, EG, -24.5, 2.1, 0.96, -0.1)
 
 	-- Heizkörper unter den Hoffenstern im West- und Ostflur
-	for _, hx in { -21.0, 21.0 } do
-		for _, hz in { -11, 0, 11 } do
-			part("Heizkörper", hx, 1.5, hz, 0.65, 2.3, 5.2, rgb(124, 122, 114), "CorrodedMetal", true)
+	for _, hz in { -11, 0, 11 } do
+		S.haenge("Heizkoerper", -20.66, EG, hz, "O")
+		S.haenge("Heizkoerper", 20.66, EG, hz, "W")
+	end
+
+	-- 6. Geschichte im Südflur: fünf Kinderbilder nebeneinander. Alle gehen heim, einer bleibt im Fenster stehen
+	S.haenge("KinderbildA", -15.3, 6.3, 33.42, "S", 1.2)
+	S.haenge("KinderbildB", -18.4, 6.1, 33.42, "S", 1.2)
+	S.haenge("KinderbildC", -21.4, 6.4, 33.42, "S", 1.2)
+	S.haenge("KinderbildD", 16.4, 6.2, 33.42, "S", 1.2)
+	S.haenge("KinderbildE", 20.2, 5.9, 33.42, "S", 1.2)
+	S.haenge("WandschadenB", 18.4, 10.6, 33.42, "S", 1.1)
+	-- Bilderleinen quer über den Flur: Alle Kinder haben denselben leeren Hocker gemalt
+	S.stelle("Bilderleine", -12.5, 12.5, 27, pi / 2, 1.3)
+	S.stelle("Bilderleine", 11.5, 12.5, 27, pi / 2, 1.3)
+
+	-- 7. Nordflur: Aushänge links, Garderobe rechts. Darunter warten Hausschuhe, die keiner mehr abholt
+	S.haenge("Pinnwand", -11.7, 6.4, -33.42, "N", 1.05)
+	part("Garderobe", 11.8, 6.25, -33.3, 7.4, 0.5, 0.16, HOLZ_D, "Wood", true)
+	S.haenge("JackeB", 9.2, 3.25, -33.28, "N", 1.05)
+	S.haenge("Turnbeutel", 11.2, 3.6, -33.28, "N", 1.05)
+	S.haenge("Jacke", 13.4, 2.95, -33.28, "N", 1.05)
+	S.stelle("Kinderschuhe", 9.2, EG + 0.05, -32.4, pi)
+	S.stelle("Kinderschuhe", 13.5, EG + 0.05, -32.5, pi + 0.1)
+	S.haenge("Wandschaden", 11.4, 10.4, -33.42, "N", 1.2)
+
+	-- 8. Trinkbrunnen im Ostflur: gurgelt und lockt Roan an
+	S.gruppe("Trinkbrunnen", function()
+		S.haenge("Trinkbrunnen", 33.38, EG, 13.1, "O")
+		-- Wasserstrahl, im Ruhezustand unsichtbar
+		local strahl = pipe(32.55, 2.95, 13.1, 0.75, 0.11, "y", rgb(120, 140, 138))
+		strahl.Name = "Strahl"
+		strahl.Transparency = 1
+		S.ding("Brunnen", 32.4, 3.3, 13.1)
+	end)
+	local function pfuetze(x, z, a, d)
+		for i, v in { { 0, 0, 1 }, { 0.42, 0.2, 0.55 }, { -0.35, 0.3, 0.45 } } do
+			local f = w.ei(
+				"Pfütze",
+				x + v[1] * a,
+				0.05 + i * 0.003,
+				z + v[2] * d,
+				a * v[3],
+				0.03,
+				d * v[3],
+				rgb(20, 23, 24),
+				"Glass"
+			)
+			f.Transparency = 0.35
+			f.Reflectance = 0.18
+			f.CastShadow = false
 		end
 	end
+	pfuetze(31.2, 13.6, 2.6, 2.0)
+	pfuetze(-24.2, -4.6, 2.4, 3.2)
+	schmutz(-24.2, DECK - 0.06, -4.6, 3, 3, "Top", rgb(40, 34, 24), 0.4)
+
+	-- 9. Hausmeister hat mittendrin aufgehört: Eimer, Wischmopp, nasse Stelle
+	S.stelle("Putzeimer", 31.8, EG + 0.02, 21.6, -pi / 2 - 0.2)
+	pfuetze(29.6, 22.2, 3.0, 2.2)
+	S.stelle("Papierkorb", -21.7, EG + 0.02, 20.3, 0.5)
+	S.stelle("Papierkorb", 21.7, EG + 0.02, -20.4, 2.1)
+	S.stelle("Papierblaetter", 24.4, EG + 0.05, -7.6, 1.9)
+	S.haenge("WandschadenB", -20.58, 7.6, 5.55, "O", 0.9)
+	S.haenge("Wandschaden", 33.42, 9.4, 1.0, "O", 1.15)
+	for _, v in
+		{
+			{ -33.3, 8.7, -21, "Right" },
+			{ 33.3, 2.4, -9.6, "Left" },
+			{ -33.3, 2.2, 9.6, "Right" },
+			{ 20.6, 2.2, 17, "Right" },
+		}
+	do
+		schmutz(v[1], v[2], v[3], 5, 4, v[4], rgb(30, 27, 20), 0.55)
+	end
+
+	-- 10. Lichtschalter an beiden Seiten des Rings
+	S.schalter(-33.36, 5.7, 32.3, "W")
+	S.schalter(33.36, 4.9, 20.5, "O")
 
 	-- Szene-Kamera für „Jagd beginnt“
 	S.szene("JagdBeginnt", -27, 5.2, 22, -27, 5.8, -12)
