@@ -1,0 +1,35 @@
+# Aufträge: aus Kirmes und Schule werden spielbare Nächte
+
+Vom Nutzer am 01.01.2027 gestartet. Gilt für beide Spielagenten. Zuerst lesen: `CLAUDE.md`, `level-regeln.md`, `plan-vier-naechte.md`, `plan-freischalten.md` und den Plan
+der eigenen Nacht. Dies ist Etappe 2 aus `level-regeln.md`.
+
+## Für beide
+
+- **Ziel:** eine ganze Runde vom Start bis zu beiden Enden, allein und zu zweit bis viert, 12 bis 15 Minuten.
+- **Reihenfolge:** zuerst der Prototyp aus dem Plan, vollständig spielbar und getestet. Dann Zwischenstand pushen und dem Nutzer kurz zeigen, aber nicht warten, sondern weiterbauen.
+- Eigener Code liegt in `src/server/<Nacht>/`, `src/client/<Nacht>/`, `src/shared/<Nacht>/`, Zahlen und Texte in den vorhandenen Dateien der Nacht. Die Dateien der Fabrik, der
+  Lobby, `default.project.json`, `pruefen.sh` und `spiel.rbxlx` nicht ändern. Wünsche dazu in die PR.
+- Module der Fabrik (Wegsuche, Halten, Licht, Zettel, Notizen) benutzen, wo es passt. Hinein- und herauskommen wie in `src/server/Nacht/` auf `erijon/lobby-naechte`:
+  je ein Startmodul für Server und Handy, am Ende genau eine Meldung `geschafft(gutesEnde)`.
+- **Der Server entscheidet alles.** Nachrichten vom Handy sind nur Wünsche und werden geprüft.
+- Wer gefangen ist, hat weiter etwas zu tun. Nachzügler, Verlassen mitten in der Runde und Abstürze eines Handys dürfen die Runde nie blockieren.
+- Anzeigen sparsam, keine dauernden Knöpfe, zwei Daumen genügen, Deutsch und Französisch, ohne Lesen verständlich.
+- Film, Figur, Bewegung und Ton über eine kleine Schnittstelle ansprechen. Was noch nicht da ist, bekommt einen einfachen Platzhalter.
+- Kein Blut, keine verletzten Figuren, keine Ausgrenzung: Niemand scheidet aus, niemand wird ausgelacht.
+- Nichts hochladen, nichts veröffentlichen. Tests wie in der Fabrik mit nachgebautem Spiel: 1 bis 4 Spieler, beide Enden, gefälschte Nachrichten, Abbruch an jeder Stelle.
+
+## Hasans Kirmes
+
+- Zweig `erijon/spiel-kirmes`, Start und PR-Ziel `erijon/kirmes-detail`. Davor `erijon/eloquent-planck-vxrxfa` hineinholen.
+- Figur: `erijon/anim-hasan` (wird gerade fertig gebaut). Filme: `erijon/film-kirmes`.
+- **Wichtigste Prüfung:** Wer Hasan ist, erfährt nur dessen eigenes Handy. Ein Test liest alles, was bei den anderen ankommt, und darf daraus nichts ableiten können, auch nicht aus
+  Zeitpunkt, Größe oder Empfänger der Nachrichten. Beim Tausch bekommt deshalb jeder zur selben Zeit eine gleich aussehende Nachricht.
+- Prototyp: Budengasse, ein Tausch, zwei Tricks, Anklage im Zelt.
+
+## Roans Nachsitzen
+
+- Zweig `erijon/spiel-nachsitzen`, Start und PR-Ziel `erijon/schule-detail` (dort baut ein anderer Agent die Räume weiter, seine Dateien nicht ändern). Davor
+  `erijon/eloquent-planck-vxrxfa` hineinholen, dort liegen die Schulfilme (`src/client/FilmNachsitzen`, Anleitung in `karte/filmnachsitzen/README.md`).
+- Malen und Erkennen aus `erijon/kunststunde` übernehmen, nicht neu erfinden. Figur: `erijon/anim-roan` (wird gerade fertig gebaut).
+- Lärm, Türen, Dunkelheit und Nebel aus `src/server/Schule` anschließen, damit Roan darauf reagiert. Anleitung in PR #44.
+- Prototyp: Kunst und Mathe samt Kreidewelt, dann Musik, Sport und das Ende mit dem gemalten Gesicht.

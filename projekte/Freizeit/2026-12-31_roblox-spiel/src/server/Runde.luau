@@ -272,7 +272,7 @@ local function finish(outcome)
 	for _, p in players:GetPlayers() do
 		hide.exit(p)
 		if outcome == "Sieg" then
-			speicher.sieg(p)
+			speicher.geschafft(p, "Fabrik", true)
 		end
 	end
 	publish()

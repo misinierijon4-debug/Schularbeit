@@ -363,6 +363,7 @@ function M.neu(gui, touch, druecke, maxLeben)
 		-- Mit Freunden stehen die eigenen Leben unter den Namen
 		leben.Position = UDim2.new(1, -14, 0, d.solo and 14 or 16 + 16 * #string.split(d.team, "\n"))
 		for i, bild in tropfen do
+			bild.Visible = i <= (d.maxLeben or maxLeben)
 			bild.ImageColor3 = i <= d.leben and KAKAO or Color3.fromRGB(120, 100, 90)
 			bild.ImageTransparency = i <= d.leben and 0 or 0.65
 		end

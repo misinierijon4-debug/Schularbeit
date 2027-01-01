@@ -75,10 +75,15 @@ function M.neu(d)
 		end
 	end
 
-	-- ziel: „Spiel“ (eigener Server für die Gruppe) oder „Lobby“ (öffentlicher Server)
-	function api.schicke(gruppe, ziel)
+	-- ziel: „Spiel“ (eigener Server für die Gruppe) oder „Lobby“ (öffentlicher Server).
+	-- nacht: Schlüssel aus Naechte.luau. stufe: gewählte Schwierigkeit, nur für „Spiel“
+	function api.schicke(gruppe, ziel, nacht, stufe)
 		-- Alle Versuche benutzen dieselbe Nummer, damit Nachzügler bei ihrer Gruppe ankommen
-		local reise = { ziel = ziel, server = ziel == "Spiel" and d.nummer() or nil, daten = Reisedaten.packen(gruppe) }
+		local reise = {
+			ziel = ziel,
+			server = ziel == "Spiel" and d.nummer() or nil,
+			daten = Reisedaten.packen(gruppe, nacht, stufe),
+		}
 		local liste = {}
 		for _, p in gruppe do
 			if not unterwegs[p] and d.da(p) then
@@ -160,8 +165,8 @@ local function holen()
 	return dienst
 end
 
-function M.schicke(gruppe, ziel)
-	holen().schicke(gruppe, ziel)
+function M.schicke(gruppe, ziel, nacht, stufe)
+	holen().schicke(gruppe, ziel, nacht, stufe)
 end
 
 function M.unterwegs(p)

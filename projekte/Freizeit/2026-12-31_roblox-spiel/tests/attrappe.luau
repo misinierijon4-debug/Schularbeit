@@ -4,6 +4,22 @@ local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local r = require("@lune/roblox")
 local M = {}
+-- Dateien lesen hält die künstliche Uhr an. Wer das nicht brauchen kann, liest vorher mit M.vorlesen
+local quelltext = {}
+local function lies(datei)
+	quelltext[datei] = quelltext[datei] or fs.readFile(datei)
+	return quelltext[datei]
+end
+function M.vorlesen(ordner)
+	for _, name in fs.readDir(ordner) do
+		local pfad = ordner .. "/" .. name
+		if fs.isDir(pfad) then
+			M.vorlesen(pfad)
+		elseif string.match(name, "%.luau$") then
+			lies(pfad)
+		end
+	end
+end
 function M.neu()
 	local welt = { zeit = 0, blockiert = nil, gesendet = {}, befehle = {}, toene = {}, bildschritte = {} }
 	local warteliste = {}
@@ -54,6 +70,7 @@ function M.neu()
 		end
 		return s
 	end
+	welt.signal = signal
 	local METHODEN = {}
 	local klasse = {}
 	klasse.__index = function(o, name)
@@ -244,6 +261,9 @@ function M.neu()
 		return false
 	end
 	function METHODEN.Emit() end
+	function METHODEN.SetTeleportData(o, daten)
+		o.werte.Daten = daten
+	end
 	function METHODEN.Play(o)
 		o.werte.IsPlaying = true
 		table.insert(welt.toene, o.SoundId)
@@ -393,7 +413,11 @@ function M.neu()
 
 	-- Module laden: script.Parent.X und Shared.X werden zu Dateien
 	local geladen = {}
+	welt.objekte = {} -- Pfad -> nachgebautes Objekt, wo ein Skript selbst gebraucht wird und nicht sein Inhalt
 	local function pfad(ort)
+		if welt.objekte[ort] then
+			return welt.objekte[ort]
+		end
 		return setmetatable({}, {
 			__index = function(_, name)
 				if name == "WaitForChild" then
@@ -418,8 +442,8 @@ function M.neu()
 		end
 		if geladen[ort] == nil then
 			local env = table.clone(umgebung)
-			env.script = pfad((string.gsub(ort, "/init%.client$", "")))
-			geladen[ort] = luau.load(fs.readFile(ort .. ".luau"), { debugName = ort, environment = env })()
+			env.script = pfad((string.gsub(ort, "/init%.%a+$", "")))
+			geladen[ort] = luau.load(lies(ort .. ".luau"), { debugName = ort, environment = env })()
 		end
 		return geladen[ort]
 	end

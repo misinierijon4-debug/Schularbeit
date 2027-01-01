@@ -1,4 +1,5 @@
--- Was dauerhaft bleibt: welche Zettel jemand selbst gelesen hat und ob er schon einmal gewonnen hat. Sonst nichts.
+-- Was dauerhaft bleibt: welche Zettel jemand gelesen hat, welche Nächte er geschafft hat und welche Schokoladenstücke
+-- er besitzt (plus das ältere Feld „Sieg“ für Nacht 1). Sonst nichts.
 -- Regeln, damit nie etwas verloren geht:
 --   * Geschrieben wird nur mit UpdateAsync: Das Neue kommt zum Gespeicherten dazu, es verschwindet nie etwas.
 --   * Konnte der alte Stand nicht geladen werden, wird in dieser Sitzung gar nicht geschrieben.
@@ -23,10 +24,36 @@ local function nummern(liste)
 	end
 	return satz
 end
+
+-- Schlüssel aus einer gespeicherten Liste (z. B. "Fabrik", "Kirmes"). Auch unbekannte bleiben erhalten
+local function namen(liste)
+	local satz = {}
+	for _, wort in liste do
+		if type(wort) == "string" and #wort >= 1 and #wort <= 40 then
+			satz[wort] = true
+		end
+	end
+	return satz
+end
+
+local function sortiert(satz)
+	local liste = {}
+	for k in satz do
+		table.insert(liste, k)
+	end
+	table.sort(liste)
+	return liste
+end
+
 -- Kennen wir diese Form? Einen fremden Stand fassen wir nicht an
 function M.lesbar(alt)
-	return alt == nil or type(alt) == "table" and (alt.Zettel == nil or type(alt.Zettel) == "table")
+	return alt == nil
+		or type(alt) == "table"
+			and (alt.Zettel == nil or type(alt.Zettel) == "table")
+			and (alt.Geschafft == nil or type(alt.Geschafft) == "table")
+			and (alt.Stuecke == nil or type(alt.Stuecke) == "table")
 end
+
 -- Vereinigt den gespeicherten mit dem eigenen Stand. nil heißt: nichts zu schreiben
 function M.zusammen(alt, stand)
 	if not M.lesbar(alt) then
@@ -43,14 +70,28 @@ function M.zusammen(alt, stand)
 	if stand.sieg and neu.Sieg ~= true then
 		neu.Sieg, anders = true, true
 	end
+	local geschafft = namen(neu.Geschafft or {})
+	for k in stand.geschafft or {} do
+		if not geschafft[k] then
+			geschafft[k], anders = true, true
+		end
+	end
+	local stuecke = namen(neu.Stuecke or {})
+	for k in stand.stuecke or {} do
+		if not stuecke[k] then
+			stuecke[k], anders = true, true
+		end
+	end
 	if not anders then
 		return nil
 	end
-	neu.Zettel = {}
-	for nr in satz do
-		table.insert(neu.Zettel, nr)
+	neu.Zettel = sortiert(satz)
+	if next(geschafft) ~= nil then
+		neu.Geschafft = sortiert(geschafft)
 	end
-	table.sort(neu.Zettel)
+	if next(stuecke) ~= nil then
+		neu.Stuecke = sortiert(stuecke)
+	end
 	return neu
 end
 
@@ -65,7 +106,15 @@ function M.neu(d)
 			for nr in nummern(alt.Zettel or {}) do
 				e.stand.zettel[nr] = true
 			end
-			e.stand.sieg = e.stand.sieg or alt.Sieg == true
+			if alt.Sieg == true then
+				e.stand.sieg = true
+			end
+			for k in namen(alt.Geschafft or {}) do
+				e.stand.geschafft[k] = true
+			end
+			for k in namen(alt.Stuecke or {}) do
+				e.stand.stuecke[k] = true
+			end
 		end
 	end
 	-- Läuft höchstens einmal zugleich je Spieler. Kommt unterwegs etwas dazu, schreibt er gleich noch einmal
@@ -127,9 +176,25 @@ function M.neu(d)
 	local function eintrag(p)
 		if not eintraege[p] then
 			-- darf: Der alte Stand ist bekannt, also darf geschrieben werden
-			eintraege[p] = { stand = { zettel = {}, sieg = false }, darf = false, neu = false, klemmt = true }
+			eintraege[p] = {
+				stand = { zettel = {}, sieg = false, geschafft = {}, stuecke = {} },
+				darf = false,
+				neu = false,
+				klemmt = true,
+			}
 		end
 		return eintraege[p]
+	end
+
+	-- Wer schon einmal gewonnen hat (Sieg = true), hat Nacht 1 ("Fabrik") geschafft und Stück 1
+	local function effektive(e)
+		local g = table.clone(e.stand.geschafft)
+		local s = table.clone(e.stand.stuecke)
+		if e.stand.sieg then
+			g.Fabrik = true
+			s.Fabrik = true
+		end
+		return g, s
 	end
 
 	function api.kommt(p, nummer)
@@ -154,14 +219,55 @@ function M.neu(d)
 		end
 		d.starte(schreibe, e) -- auch ein zweiter Versuch für alles, was vorhin nicht ging
 	end
+	-- Einheitliche Meldung für alle Nächte: schlechtes Ende zählt als geschafft, Stück nur bei Fabrik oder gutem Ende
+	function api.geschafft(p, nacht, gutesEnde)
+		if type(nacht) ~= "string" or nacht == "" or nacht == "Kunststunde" then
+			return
+		end
+		local e = eintrag(p)
+		if not e.stand.geschafft[nacht] then
+			e.stand.geschafft[nacht], e.neu = true, true
+		end
+		if (nacht == "Fabrik" or gutesEnde == true) and not e.stand.stuecke[nacht] then
+			e.stand.stuecke[nacht], e.neu = true, true
+		end
+		if nacht == "Fabrik" and not e.stand.sieg then
+			e.stand.sieg, e.neu = true, true
+		end
+		d.starte(schreibe, e)
+	end
 	function api.hatSieg(p)
-		return eintraege[p] ~= nil and eintraege[p].stand.sieg
+		local e = eintraege[p]
+		return e ~= nil and (e.stand.sieg or e.stand.geschafft.Fabrik == true)
+	end
+	function api.hatGeschafft(p, nacht)
+		local e = eintraege[p]
+		if not e then
+			return false
+		end
+		local g = effektive(e)
+		return g[nacht] == true
+	end
+	-- Sofortiger Schnappschuss ohne Warten (für Lobby-Schleife und Attribute)
+	function api.stand(p)
+		local e = eintraege[p]
+		if not e then
+			return { geschafft = {}, stuecke = {}, sieg = false, klemmt = false, laedt = false }
+		end
+		local g, s = effektive(e)
+		return {
+			geschafft = g,
+			stuecke = s,
+			sieg = e.stand.sieg or g.Fabrik == true,
+			klemmt = e.klemmt and not e.laedt,
+			laedt = e.laedt == true,
+		}
 	end
 	-- Vor der Fahrt auf einen anderen Server
 	function api.sichere(p, grenze)
 		return not eintraege[p] or sichere(eintraege[p], grenze)
 	end
-	-- Für Ottos Heft: { zettel = { Nummern }, sieg, klemmt = konnte nicht geladen werden }
+	-- Für Ottos Heft: { zettel, sieg, geschafft, stuecke, klemmt }
 	function api.heft(p)
 		local e = eintrag(p)
 		local seit = d.uhr()
@@ -183,12 +289,14 @@ function M.neu(d)
 				d.warte(0.1)
 			end
 		end
-		local liste = {}
-		for nr in e.stand.zettel do
-			table.insert(liste, nr)
-		end
-		table.sort(liste)
-		return { zettel = liste, sieg = e.stand.sieg, klemmt = e.klemmt }
+		local g, s = effektive(e)
+		return {
+			zettel = sortiert(e.stand.zettel),
+			sieg = e.stand.sieg or g.Fabrik == true,
+			geschafft = sortiert(g),
+			stuecke = sortiert(s),
+			klemmt = e.klemmt,
+		}
 	end
 	function api.weg(p)
 		local e = eintraege[p]
@@ -282,7 +390,7 @@ function M.start()
 		dienst.schluss(25)
 	end)
 end
-for _, name in { "zettel", "sieg", "hatSieg", "sichere", "heft" } do
+for _, name in { "zettel", "sieg", "geschafft", "hatSieg", "hatGeschafft", "stand", "sichere", "heft" } do
 	M[name] = function(...)
 		return dienst[name](...)
 	end

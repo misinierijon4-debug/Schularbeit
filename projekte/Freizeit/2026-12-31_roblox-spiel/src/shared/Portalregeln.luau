@@ -1,16 +1,18 @@
--- Regeln der vier Aufzüge in der Lobby, ohne Roblox-Aufrufe (tests/lobby.luau prüft sie).
--- Nur der Server rechnet damit. Der Client liest daraus bloß GROESSE für die Anzeige.
+-- Regeln der Aufzüge und der Testtür in der Lobby, ohne Roblox-Aufrufe (tests/lobby.luau prüft sie).
+-- Nur der Server rechnet damit. Der Client liest daraus bloß GROESSE und RUECKKEHR für die Anzeige.
 local M = {
 	ANZAHL = 4, -- Aufzüge
 	GROESSE = 4, -- Spieler je Aufzug
 	ZEITEN = { 30, 10, 10, 5 }, -- Sekunden bis zur Abfahrt, je nachdem wie viele drin stehen
+	RUECKKEHR = 4, -- so viele Sekunden nach der Abfahrt ist er wieder da
 	RAND = 1.2, -- so weit darf man wackeln, ohne dass man als ausgestiegen gilt
 }
 
-function M.neu()
+-- ende = Abfahrt, zurueck = Rückkehr nach einer Abfahrt (beides Serverzeit oder nil)
+function M.neu(anzahl)
 	local s = {}
-	for i = 1, M.ANZAHL do
-		s[i] = { dabei = {}, voll = {}, ende = nil }
+	for i = 1, anzahl or M.ANZAHL do
+		s[i] = { dabei = {}, voll = {}, ende = nil, zurueck = nil }
 	end
 	return s
 end
@@ -27,6 +29,20 @@ function M.schritt(s, jetzt, anwesend)
 	local abfahrt = {}
 	for i, portal in s do
 		local da = anwesend[i] or {}
+		if portal.zurueck and jetzt < portal.zurueck then
+			-- Unterwegs: Wer jetzt kommt, wartet und hat danach als Erster einen Platz
+			local warten = {}
+			for _, liste in { portal.voll, da } do
+				for _, p in liste do
+					if table.find(da, p) and not table.find(warten, p) then
+						table.insert(warten, p)
+					end
+				end
+			end
+			portal.voll = warten
+			continue
+		end
+		portal.zurueck = nil
 		local vorher = #portal.dabei
 		-- Wer schon dabei ist, behält seinen Platz. Freie Plätze gehen an die, die am längsten warten.
 		local dabei, voll, weg = {}, {}, false
@@ -55,7 +71,7 @@ function M.schritt(s, jetzt, anwesend)
 		end
 		if portal.ende and jetzt >= portal.ende then
 			table.insert(abfahrt, { portal = i, gruppe = dabei })
-			portal.dabei, portal.ende = {}, nil
+			portal.dabei, portal.ende, portal.zurueck = {}, nil, jetzt + M.RUECKKEHR
 		end
 	end
 	return abfahrt

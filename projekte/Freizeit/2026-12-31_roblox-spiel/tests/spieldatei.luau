@@ -15,6 +15,17 @@ end
 
 erwarte("Model", "Workspace", "Fabrik")
 erwarte("Script", "ServerScriptService", "Server")
+-- Jede offene Nacht hat ihre Karte und ihr Startmodul. Außer der Fabrik liegt keine Karte in Workspace
+for _, nacht in require("../src/shared/Naechte").LISTE do
+	if nacht.offen then
+		erwarte("ModuleScript", "ServerScriptService", "Server", "Nacht", nacht.start)
+		if nacht.schluessel ~= "Fabrik" then
+			erwarte("Model", "ServerStorage", "Karten", nacht.karte)
+			erwarte("ModuleScript", "StarterPlayer", "StarterPlayerScripts", "Client", "Nacht", nacht.start)
+			assert(not spiel.Workspace:FindFirstChild(nacht.karte))
+		end
+	end
+end
 erwarte("LocalScript", "StarterPlayer", "StarterPlayerScripts", "Client")
 erwarte("ModuleScript", "ReplicatedStorage", "Shared", "Level", "Fabrik")
 erwarte("Atmosphere", "Lighting", "Dunst")

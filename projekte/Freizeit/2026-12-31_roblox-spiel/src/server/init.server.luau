@@ -1,24 +1,32 @@
 -- Der öffentliche Server ist die Lobby, jede Gruppe spielt auf ihrem eigenen Server (Betriebsart.luau).
+-- Welche Nacht und Schwierigkeit dort laufen, bringt die Gruppe mit (Ankunft.luau). Alle Nächte stehen in shared/Naechte.luau.
 local Betriebsart = require(script.Betriebsart)
 local Ankunft = require(script.Ankunft)
+local Karten = require(script.Karten)
+local Stufenwahl = require(script.Stufenwahl)
+local Naechte = require(game:GetService("ReplicatedStorage").Shared.Naechte)
 local art = Betriebsart.jetzt()
-Betriebsart.setze(art)
+Betriebsart.setze(art == "Lobby" and art or nil) -- sonst erst, wenn die Nacht feststeht
 require(script.Sprachwahl).start()
 Ankunft.start()
 require(script.Speicher).start()
+local gewaehlt, stufe -- nur in Studio schon bekannt
 if art == "Lobby" then
 	require(script.Heft).start()
+	Stufenwahl.start()
 	-- Kehrt nur in Studio zurück, wenn eine Gruppe losfährt
-	require(script.Lobby).start(game:GetService("RunService"):IsStudio())
+	gewaehlt, stufe = require(script.Lobby).start(game:GetService("RunService"):IsStudio())
+else
+	-- Fast immer ist es die Fabrik. Sie lädt schon, während die Gruppe noch unterwegs ist
+	require(script.Nacht.Fabrik).vorladen(workspace:WaitForChild("Fabrik"))
 end
--- Ab hier: das Spiel
-Ankunft.halten()
+-- Ab hier: eine Nacht
+local karte
+Ankunft.halten(gewaehlt, function(schluessel)
+	local nacht = Naechte.pruefe(schluessel)
+	karte = Karten.hole(nacht, gewaehlt ~= nil)
+	Betriebsart.setzeNacht(nacht)
+end)
 workspace:WaitForChild("Lobby"):Destroy()
-Betriebsart.setze("Spiel")
--- 3D-Teile der Karte laden nebenher. Bis sie da sind, stehen die einfachen Ersatzteile.
-task.spawn(require(script.Ausstattung).laden, workspace:WaitForChild("Fabrik"))
--- Zuerst die echte Figur holen, denn die Runde kopiert sie gleich beim Start.
-require(script.Figur).laden()
-local Runde = require(script.Runde)
-Ankunft.warte()
-Runde.start()
+local nacht = Naechte.pruefe(Ankunft.nacht())
+require(script.Nacht[nacht.start]).start(karte, stufe)
