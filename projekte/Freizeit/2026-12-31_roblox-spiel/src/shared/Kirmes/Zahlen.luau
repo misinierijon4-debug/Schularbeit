@@ -1,13 +1,66 @@
--- Alle Zahlen zum Prototyp von Hasans Kirmes (ein Akt: Budengasse, Tausch, zwei Tricks, Anklage). Erste Testwerte.
+-- Alle Zahlen zum Prototyp von Hasans Kirmes (drei Akte, jeder mit Tausch, zwei Tricks und Anklage). Erste Testwerte.
 -- Strecken in Studs, Zeiten in Sekunden. Orte sind { x, z } in der Karte.
 return {
 	TEMPO = 13,
+	-- Die Show. tor: dahin zeigt der Wegweiser, start: dort steht, wer zu spät kommt, tausch: Sekunde im Akt
+	AKTE = {
+		reihe = { "Budengasse", "Geisterbahn", "Spiegelkabinett" },
+		Budengasse = {
+			tor = Vector3.new(34, 5, 40),
+			start = Vector3.new(36, 3.1, 40),
+			tausch = { 60, 78 },
+			hoechstens = 290,
+		},
+		Geisterbahn = {
+			tor = Vector3.new(-45, 5, 2),
+			start = Vector3.new(-50, 3.1, 1),
+			tausch = { 38, 52 },
+			hoechstens = 340,
+		},
+		Spiegelkabinett = {
+			tor = Vector3.new(45, 5, -4),
+			start = Vector3.new(50, 3.1, -8),
+			tausch = { 30, 42 },
+			hoechstens = 340,
+		},
+	},
+	GEIST = {
+		-- verteilt, damit nicht jeder bei jeder Spur am Hebel stand
+		innen = {
+			{ -63, -7 },
+			{ -48, -5 },
+			{ -60, -28 },
+			{ -64, 3 },
+			{ -50, -16 },
+			{ -49, 4 },
+			{ -63, -24 },
+			{ -62, -12 },
+			{ -55, 9 },
+		},
+		aussen = { { -62, 4 }, { -52, 2 }, { -48, -4 } },
+		x = -58,
+		start = 1,
+		ende = -21,
+		fahrten = 3,
+		sperren = { { 5, 14 }, { 4, 14 }, { 4 } },
+		merken = { 2, 3 },
+		blitz = 1.15,
+		jagd = { 7, 13, 20 },
+		blenden = 4.2,
+		tempo = 2.4,
+		senden = 2.4,
+		halten = 1.2,
+		stopp = 4,
+		hebel = Vector3.new(-54.6, 0, -22),
+		felder = { Vector3.new(-49, 0, -26), Vector3.new(-49, 0, -22), Vector3.new(-49, 0, -18) },
+		lichter = { Vector3.new(-66, 5, -20), Vector3.new(-66, 5, -3) },
+	},
 
 	-- Wie lange jeder Abschnitt höchstens dauert
-	EINLASS = { mindestens = 4, hoechstens = 50 }, -- vom Kassenhaus zur Budengasse
-	FAHRT = { hoechstens = 290, nachklang = 4 }, -- endet früher, wenn Masken und Spuren geschafft sind
+	EINLASS = { mindestens = 4, hoechstens = 50 }, -- Weg zum nächsten Akt. Danach stehen alle dort
+	FAHRT = { nachklang = 4 }, -- endet früher, wenn Masken und Spuren geschafft sind
 	WEG_ZUM_ZELT = 40, -- danach stehen alle im Zelt, auch wer sich verlaufen hat
-	ANKLAGE = { mindestens = 5, hoechstens = 45, stichwahl = 20 },
+	ANKLAGE = { mindestens = 5, hoechstens = 45, stichwahl = 20, kurz = 28, kurzstich = 14 }, -- kurz: ab dem zweiten Akt
 	URTEIL = 5,
 
 	GASSE = { x1 = 31, x2 = 77, z1 = 31, z2 = 49 },
@@ -98,7 +151,7 @@ return {
 
 	-- Der Tausch
 	-- mensch: zu zweit wird so oft ein Spieler gefragt, sonst ist es ein Besucher
-	TAUSCH = { frueh = 60, spaet = 78, niemand = 0.25, antwort = 5.6, mensch = 0.6 },
+	TAUSCH = { niemand = 0.25, antwort = 5.6, mensch = 0.6 },
 	-- Zu zweit: So lange hält Hasan einen fest. So nah und so lange muss der andere ihn anleuchten
 	FANG = { frist = 14, nah = 7, blick = 0.8, dauer = 1 },
 	-- Geheime Bildaufträge zu zweit
@@ -155,5 +208,5 @@ return {
 		{ 232, 130, 60 },
 	},
 
-	CHIPS_GUT = 2, -- so viele Fahrchips braucht das gute Ende
+	CHIPS_GUT = 2, -- so viele Fahrchips aus drei Akten braucht das gute Ende
 }

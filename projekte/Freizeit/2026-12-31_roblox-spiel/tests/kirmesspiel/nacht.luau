@@ -78,7 +78,7 @@ for name, wert in licht.DUNST do
 	gleich(wert, baum.Dunst["$properties"][name], name)
 end
 local me = s.leute[1]
-Spieler.spiele(s, { Spieler.neu(s, me, { nr = 1, zufall = Welt.zufall(3), ueberspringt = true }) }, 900)
+Spieler.spiele(s, { Spieler.neu(s, me, { nr = 1, zufall = Welt.zufall(3), ueberspringt = true }) }, 3000)
 s.laufe(8)
 assert(#gespeichert == 1 and gespeichert[1][1] == me and gespeichert[1][2] == "Kirmes", "Genau einmal gespeichert")
 assert(gespeichert[1][3] == s.a("Gut"))
