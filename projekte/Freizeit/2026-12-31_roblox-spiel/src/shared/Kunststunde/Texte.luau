@@ -27,6 +27,7 @@ M.FR = {
 	["Das gibt es schon."] = "C’est déjà dessiné.",
 	["Kurz warten."] = "Attends un peu.",
 	["Geh näher an die Tafel."] = "Approche-toi du tableau.",
+	["Ich male nicht im Unterricht."] = "Je ne dessine pas en classe.",
 	["Sonne"] = "Soleil",
 	["Tür"] = "Porte",
 	["Brücke"] = "Pont",
@@ -51,6 +52,15 @@ function M.sag(text)
 		return M.FR[text] or text
 	end
 	return text
+end
+
+-- Schilder in der Karte: jede Zeile für sich
+function M.schild(text)
+	local zeilen = {}
+	for zeile in string.gmatch(text .. "\n", "(.-)\n") do
+		table.insert(zeilen, M.sag(zeile))
+	end
+	return table.concat(zeilen, "\n")
 end
 
 return M
