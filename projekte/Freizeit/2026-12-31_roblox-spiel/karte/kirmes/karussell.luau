@@ -1,5 +1,7 @@
 -- Karussell (X -16..16, Z -16..16, Höhe 18) – fertig gestalteter Musterbereich.
--- Hingucker: 8 alte Holzpferde mit geschnitzten Holzmasken, die alle nach außen schauen.
+-- Hingucker: 8 geschnitzte Karussellpferde im Galopp. Hals und Holzmaske sind nach außen gedreht.
+-- Alles Sichtbare sind 3D-Teile aus modelle_kirmes/ (k.bauteil). Darin stecken einfache Ersatzteile,
+-- die man nur sieht, solange die GLB-Dateien nicht bei Roblox liegen.
 -- Die drehbare Plattform mit Pferden, Achse und Dach steckt im Model KarussellScheibe (Dreht = true).
 local r = require("@lune/roblox")
 local C, E, V = r.CFrame, r.Enum, r.Vector3.new
@@ -24,138 +26,104 @@ return function(k)
 	local HOLZ_DUNKEL = rgb(44, 29, 20)
 	local HOLZ_DECK = rgb(66, 44, 30)
 
-	-- ----------------------------------------------------------------
-	-- Stationärer Unterbau (dunkles Holzpodest Y = 0..0.44, Messingrand nur an der Kante!)
-	-- ----------------------------------------------------------------
-	local basis = pipe(0, 0.22, 0, 0.44, 31.2, "y", HOLZ_DUNKEL, "WoodPlanks", false)
-	basis.Name = "Podest"
-	-- Schmaler Messingring sitzt tiefer (Oberkante 0.38 < 0.44), damit oben das Holz sichtbar bleibt
-	local randRing = pipe(0, 0.24, 0, 0.28, 31.46, "y", GOLD_ALT, "CorrodedMetal", true)
-	randRing.Name = "Podestrand"
-	randRing.CastShadow = false
-
-	-- 16 alte Messingbeschläge rund um die vertikale Stufenkante
-	for i = 0, 15 do
-		local a = i * (2 * pi / 16)
-		local bx, bz = sin(a) * 15.72, cos(a) * 15.72
-		local beschlag = part("Beschlag", bx, 0.22, bz, 0.65, 0.26, 0.14, F.messing, "CorrodedMetal", true)
-		beschlag.CFrame = C.lookAt(V(bx, 0.22, bz), V(bx * 2, 0.22, bz * 2))
-		beschlag.CastShadow = false
+	-- Achtel des Kreises: Lage für Teile, deren Ursprung auf der Karussellachse liegt
+	local function achtel(y, i, anzahl)
+		return C.new(0, y, 0) * C.Angles(0, i * 2 * pi / (anzahl or 8), 0)
 	end
 
-	-- 4 Maskenplätze auf dem stationären Außenrand (Radius 14.2, nach außen gerichtet)
+	-- ----------------------------------------------------------------
+	-- Feste Stufe rundherum (Y = 0..0.44)
+	-- ----------------------------------------------------------------
+	for i = 0, 7 do
+		k.bauteil(i % 3 == 1 and "PodestB" or "PodestA", achtel(0.44, i), function()
+			if i == 0 then
+				local basis = pipe(0, 0.22, 0, 0.44, 31.2, "y", HOLZ_DUNKEL, "WoodPlanks", false)
+				basis.Name = "Podest"
+				local randRing = pipe(0, 0.24, 0, 0.28, 31.46, "y", GOLD_ALT, "CorrodedMetal", true)
+				randRing.Name = "Podestrand"
+			end
+		end)
+	end
+
+	-- 4 Maskenplätze auf dem festen Außenrand (Radius 14.2, nach außen gerichtet)
 	for i, wkl in { pi * 0.25, pi * 0.75, pi * 1.25, pi * 1.75 } do
 		local mx, mz = sin(wkl) * 14.2, cos(wkl) * 14.2
 		local m = k.mark("Maskenplatz", mx, mz, 3.0, { Nr = i })
 		m.CFrame = C.lookAt(V(mx, 3.0, mz), V(mx * 2, 3.0, mz * 2))
-		local platte = pipe(mx, 0.46, mz, 0.04, 2.3, "y", GOLD_ALT, "CorrodedMetal", true)
-		platte.Name = "Maskenring"
-		platte.CastShadow = false
-		local innen = pipe(mx, 0.475, mz, 0.03, 1.8, "y", HOLZ_DUNKEL, "Wood", true)
-		innen.Name = "Maskenplatte"
-		innen.CastShadow = false
 	end
 
-	-- Erzähl-Details auf dem Podest: heruntergefallene Holzmaske & alte Eintrittskarten im Süden
-	k.holzmaske(C.new(-3.2, 0.6, 14.55) * C.Angles(-pi / 2 + 0.14, 0.4, 0.25), 0.74, 0.16, raum)
-	for i, tpos in { { 2.4, 14.4, 0.4 }, { 3.1, 14.9, -0.8 }, { -1.2, 14.8, 1.1 }, { 4.2, 13.9, 0.2 } } do
-		local ticket =
-			part("Eintrittskarte", tpos[1], 0.46, tpos[2], 0.55, 0.02, 0.28, w.ton(F.elfenbein, 0.2), "Fabric", true)
-		ticket.CFrame *= C.Angles(0, tpos[3] + i * 0.1, 0)
-		ticket.CastShadow = false
+	-- Eine Maske ist abgefallen und liegt auf der Stufe, daneben zertretene Fahrscheine
+	local function ersatzMaske(gruppe, lage)
+		k.holzmaske(lage, 0.56, 0, gruppe)
 	end
-	for i = 0, 4 do
-		local a = i * 1.25 + 0.3
-		w.schmutz(sin(a) * 14.1, 0.46, cos(a) * 14.1, 3.6, 3.2, "Top", rgb(14, 10, 9), 0.22)
-	end
+	k.bauteil("MaskeHalb", C.new(-3.4, 0.72, 14.5) * C.Angles(-pi / 2 + 0.16, 0.5, 0.25), ersatzMaske, 0.95)
+	k.bauteil("Fahrscheine", C.new(2.9, 0.47, 14.4) * C.Angles(0, 0.4, 0), function()
+		for i, t in { { 2.4, 14.4 }, { 3.1, 14.9 }, { 3.9, 13.9 } } do
+			local z =
+				part("Eintrittskarte", t[1], 0.47, t[2], 0.55, 0.02, 0.28, w.ton(F.elfenbein, 0.2), "Fabric", true)
+			z.CFrame *= C.Angles(0, i * 1.1, 0)
+		end
+	end)
 
 	-- ----------------------------------------------------------------
-	-- Drehbare Karussell-Scheibe (Attribut Dreht = true, Achse Y)
+	-- Drehbare Scheibe (Attribut Dreht = true, Achse Y): Dielen, Säule, Pferde, Dach
 	-- ----------------------------------------------------------------
 	local scheibe, alt = k.drehmodell("KarussellScheibe", 0, 0.66, 0, "y", raum)
 
-	-- Holzboden (Y = 0.44..0.88, Stufe 0.44 hoch)
-	local deck = pipe(0, 0.66, 0, 0.44, 25.8, "y", HOLZ_DECK, "WoodPlanks", false)
-	deck.Name = "Drehboden"
-	local deckRand = pipe(0, 0.7, 0, 0.28, 26.0, "y", GOLD_ALT, "CorrodedMetal", true)
-	deckRand.Name = "Drehbodenrand"
-	deckRand.CastShadow = false
-	local innenRing = pipe(0, 0.89, 0, 0.03, 19.6, "y", rgb(54, 22, 20), "Fabric", true)
-	innenRing.Name = "Läuferring"
-	innenRing.CastShadow = false
-	local mitteRing = pipe(0, 0.905, 0, 0.035, 8.6, "y", GOLD_ALT, "CorrodedMetal", true)
-	mitteRing.Name = "Mittelring"
-	mitteRing.CastShadow = false
-
-	-- 8 radiale Bretterfugen auf dem Deck
 	for i = 0, 7 do
-		local a = i * (2 * pi / 8)
-		local fug = part("Deckleiste", sin(a) * 8.1, 0.895, cos(a) * 8.1, 0.22, 0.03, 9.6, HOLZ_DUNKEL, "Wood", true)
-		fug.CFrame = C.lookAt(V(sin(a) * 8.1, 0.895, cos(a) * 8.1), V(sin(a) * 14, 0.895, cos(a) * 14))
-		fug.CastShadow = false
+		k.bauteil((i == 2 or i == 7) and "DielenB" or "DielenA", achtel(0.88, i), function()
+			if i == 0 then
+				local deck = pipe(0, 0.66, 0, 0.44, 25.8, "y", HOLZ_DECK, "WoodPlanks", false)
+				deck.Name = "Drehboden"
+				pipe(0, 0.7, 0, 0.28, 26.0, "y", GOLD_ALT, "CorrodedMetal", true).Name = "Drehbodenrand"
+			end
+		end)
+	end
+
+	-- Mittelsäule: acht Seiten mit Schnitzrahmen und blinden Spiegeln, vorn die alte Orgel
+	local G, Z = "SaeuleGanz", "SaeuleZerbrochen"
+	local SEITEN = { [0] = "SaeuleOrgel", G, Z, G, Z, G, G, Z }
+	for i = 0, 7 do
+		k.bauteil(SEITEN[i], achtel(0.88, i), function()
+			if i == 0 then
+				pipe(0, 6.4, 0, 11.2, 6.4, "y", HOLZ_DUNKEL, "Wood", false).Name = "Mittelachse"
+				pipe(0, 1.35, 0, 1.0, 7.1, "y", DACH_ROT, "Wood", false).Name = "Achsensockel"
+				pipe(0, 11.2, 0, 1.7, 6.9, "y", DACH_ROT, "Wood", true).Name = "Fries"
+			end
+			local basisCF = achtel(0, i) * C.new(0, 0, 3.22)
+			part("Spiegelrahmen", 0, 0, 0, 2.1, 4.9, 0.18, GOLD_ALT, "CorrodedMetal", true).CFrame = basisCF
+				* C.new(0, 7.15, 0.08)
+			part("Dunkelspiegel", 0, 0, 0, 1.76, 4.5, 0.22, F.spiegel, "Glass", true).CFrame = basisCF
+				* C.new(0, 7.15, 0.09)
+		end)
+		if i ~= 0 then -- alte Maske oben im Fries
+			k.bauteil(
+				({ "MaskePuppe", "MaskeGreis", "MaskeLacht" })[i % 3 + 1],
+				achtel(0.88, i) * C.new(0, 9.98, 3.3) * C.Angles(0.12, 0, (i % 2 - 0.5) * 0.12),
+				ersatzMaske,
+				0.92
+			)
+		end
 	end
 
 	-- ----------------------------------------------------------------
-	-- Verzierte Mittelachse mit dunklen Spiegeln & Maskenreliefs
+	-- 8 Pferde: laufen im Kreis, Hals und Maske drehen sich nach außen
 	-- ----------------------------------------------------------------
-	local kern = pipe(0, 6.4, 0, 11.2, 6.4, "y", HOLZ_DUNKEL, "Wood", false)
-	kern.Name = "Mittelachse"
-	local sockel = pipe(0, 1.35, 0, 1.0, 7.1, "y", DACH_ROT, "Wood", false)
-	sockel.Name = "Achsensockel"
-	pipe(0, 1.88, 0, 0.16, 7.35, "y", GOLD_ALT, "CorrodedMetal", true).Name = "Sockelleiste"
-	pipe(0, 4.55, 0, 0.2, 6.9, "y", GOLD_ALT, "CorrodedMetal", true).Name = "Gurtgesims"
-	pipe(0, 9.85, 0, 0.24, 7.1, "y", GOLD_ALT, "CorrodedMetal", true).Name = "Obergesims"
-	pipe(0, 11.2, 0, 1.7, 6.9, "y", DACH_ROT, "Wood", true).Name = "Fries"
+	local LAUF = {
+		-- Sorte, Höhe, Maske, Schiefstand der Maske
+		{ "PferdA", 3.25, "MaskeLacht", 0.05 },
+		{ "PferdC", 4.35, "MaskeNase", -0.1 },
+		{ "PferdB", 3.7, "MaskeSchreit", 0.04 },
+		{ "PferdA", 4.55, "MaskeTeufel", -0.06 },
+		{ "PferdC", 3.2, "MaskePuppe", 0.13 },
+		{ "PferdB", 4.3, "MaskeWeint", -0.05 },
+		{ "PferdC", 3.75, "MaskeHalb", 0.02 },
+		{ "PferdB", 4.5, "MaskeGreis", 0.09 },
+	}
 
-	-- 8 Seiten: unten Samtfeld, Mitte dunkle Glasscheibe (kein echter Spiegel!), oben Maske
-	for i = 0, 7 do
-		local a = i * (2 * pi / 8)
-		local rWand = 3.22
-		local basisCF = C.new(sin(a) * rWand, 0, cos(a) * rWand) * C.Angles(0, a, 0)
-
-		-- Vertikale Messing-Pilaster an den Ecken
-		local pA = a + pi / 8
-		local pil =
-			part("Pilaster", sin(pA) * 3.3, 6.4, cos(pA) * 3.3, 0.24, 10.6, 0.24, GOLD_ALT, "CorrodedMetal", true)
-		pil.CFrame = C.new(sin(pA) * 3.3, 6.4, cos(pA) * 3.3) * C.Angles(0, pA, 0)
-
-		-- Unteres Füllungsfeld
-		local unten = part("Kassette", 0, 0, 0, 1.9, 2.2, 0.14, DACH_ROT, "Fabric", true)
-		unten.CFrame = basisCF * C.new(0, 3.2, 0.08)
-
-		-- Dunkle Glasscheibe im Goldrahmen (wirkt wie ein blindes Spiegelglas)
-		local rahmen = part("Spiegelrahmen", 0, 0, 0, 2.1, 4.9, 0.18, GOLD_ALT, "CorrodedMetal", true)
-		rahmen.CFrame = basisCF * C.new(0, 7.15, 0.08)
-		local glas = part("Dunkelspiegel", 0, 0, 0, 1.76, 4.5, 0.22, F.spiegel, "Glass", true)
-		glas.CFrame = basisCF * C.new(0, 7.15, 0.09)
-		glas.Reflectance = 0.38
-		glas.Transparency = 0.1
-
-		-- Geschnitztes Maskenrelief im oberen Fries
-		k.holzmaske(basisCF * C.new(0, 11.15, 0.32), 0.56, (i % 2 == 0 and 0.08 or -0.08), scheibe)
-	end
-
-	-- ----------------------------------------------------------------
-	-- 8 schlank geschnitzte Holzpferde mit Holzmasken (ALLE schauen nach außen!)
-	-- ----------------------------------------------------------------
-	local function pferdMitMaske(idx)
-		local a = idx * (2 * pi / 8)
-		local radius = 9.75
-		local px, pz = sin(a) * radius, cos(a) * radius
-		-- Stange ist dünn & fest (CanCollide = true), Pferd selbst als Skulptur (Zier)
-		local stange = pipe(px, 6.5, pz, 11.4, 0.28, "y", F.messing, "Metal", false)
-		stange.Name = "Pferdestange_" .. (idx + 1)
-		local fuss = pipe(px, 0.94, pz, 0.16, 0.85, "y", GOLD_ALT, "CorrodedMetal", true)
-		fuss.Name = "Stangenfuss"
-
-		-- Abwechselnde Wellenhöhe (eingefrorene Bewegung)
-		local hoehe = idx % 2 == 0 and 3.5 or 4.5
-		local neig = idx % 2 == 0 and 0.06 or -0.05
-		-- Vorderseite (+Z) zeigt radial NACH AUSSEN!
-		local pferdCF = C.new(px, hoehe, pz) * C.Angles(0, a, 0) * C.Angles(neig, 0, 0)
+	local function ersatzPferd(gruppe, pferdCF, idx)
 		local farbe = PFERD_FARBEN[(idx % #PFERD_FARBEN) + 1]
 
-		local gruppe = k.neuesModell("Pferd_" .. (idx + 1), scheibe)
 		local function teil(name, x, y, z, sx, sy, sz, c, mat, rx, ry, rz, rund)
 			local p
 			if rund then
@@ -197,14 +165,6 @@ return function(k)
 		for _, s in { -1, 1 } do
 			teil("Ohr", s * 0.24, 2.48, 2.02, 0.16, 0.46, 0.24, farbe, "Wood", -0.18, 0, -s * 0.16, true)
 		end
-
-		-- Geschnitzte Holzmaske bündig VOR dem Gesicht (verdeckt Schnauze komplett, leicht schief!)
-		local maskSchief = (idx % 3 - 1) * 0.13
-		local maskCF = pferdCF * C.new(0, 1.86, 3.06) * C.Angles(0.32, 0, maskSchief)
-		k.holzmaske(maskCF, 0.74, 0, gruppe)
-		local riemen = part("Maskenriemen", 0, 0, 0, 0.8, 0.12, 1.05, LEDER_FARBE, "Fabric", true)
-		riemen.CFrame = pferdCF * C.new(0, 1.96, 2.52) * C.Angles(0.3, 0, 0)
-		riemen.Parent = gruppe
 
 		-- 4 schlanke gedrechselte Galopp-Beine mit dunklen Hufen
 		for _, s in { -1, 1 } do
@@ -253,31 +213,52 @@ return function(k)
 		-- Schweif
 		glied("Schweif", 0, -0.18, -2.02, 1.25, 0.3, HAAR_FARBE, "Fabric", 0.42, 0, 0)
 		glied("Schweifspitze", 0, -0.84, -2.38, 0.88, 0.22, HAAR_FARBE, "Fabric", 0.2, 0, 0)
-
-		k.setzeRaum(scheibe)
 	end
 
-	for i = 0, 7 do
-		pferdMitMaske(i)
+	for idx, p in LAUF do
+		local a = (idx - 1) * (2 * pi / 8)
+		local px, pz = sin(a) * 9.75, cos(a) * 9.75
+		k.bauteil("Pferdestange", C.new(px, 0.88, pz) * C.Angles(0, idx, 0), function()
+			local stange = pipe(px, 6.5, pz, 11.2, 0.28, "y", F.messing, "Metal", false)
+			stange.Name = "Pferdestange_" .. idx
+		end)
+		-- -X der Skulptur ist die Schauseite und zeigt nach außen; kleine Neigung wie mitten im Sprung
+		local lage = C.new(px, p[2], pz)
+			* C.Angles(0, a + pi / 2, 0)
+			* C.Angles(({ -0.05, 0.04, 0, 0.06 })[idx % 4 + 1], 0, 0)
+		k.bauteil(p[1], lage, function(g)
+			ersatzPferd(g, lage, idx - 1)
+		end, 1, "Pferd_" .. idx)
+		local m = k.MASSE.Maskenlage[p[1]]
+		k.bauteil(
+			p[3],
+			lage * C.new(table.unpack(m)) * C.Angles(0, 0, p[4]),
+			ersatzMaske,
+			k.MASSE.Maskengroesse * ({ 1, 1.04, 0.97 })[idx % 3 + 1]
+		)
+	end
+
+	-- Zwei Schwanengondeln auf der inneren Bahn
+	for i, a in { pi * 0.37, pi * 1.37 } do
+		local lage = C.new(sin(a) * 5.9, 0.88, cos(a) * 5.9) * C.Angles(0, a + pi / 2 + (i - 1.5) * 0.08, 0)
+		k.bauteil("Schwanengondel", lage, function()
+			part("Gondelsitz", 0, 0, 0, 2, 0.3, 1.2, DACH_ROT, "Fabric", true).CFrame = lage * C.new(0, 0.95, -0.5)
+			part("Gondellehne", 0, 0, 0, 2, 1.6, 0.3, DACH_ROT, "Fabric", true).CFrame = lage * C.new(0, 1.7, -1.1)
+			for _, s in { -1, 1 } do
+				part("Gondelwange", 0, 0, 0, 0.25, 1.5, 3.2, DACH_CREME, "Wood", true).CFrame = lage * C.new(s, 1, 0)
+			end
+		end)
+		-- unsichtbares Hindernis, damit man nicht durch die Gondel läuft
+		local block = part("Gondelkoerper", 0, 0, 0, 2, 2, 2.6, HOLZ_DUNKEL, "Wood")
+		block.CFrame = lage * C.new(0, 1, 0)
+		block.Transparency = 1
+		block.CastShadow = false
 	end
 
 	-- ----------------------------------------------------------------
-	-- Exakt schließendes 16-teiliges Zelt-Dach (32 WedgeParts = 0 Überlappung, 0 Lücken!)
+	-- Dach: acht Felder mit Stoff, Sparren und Kurbelwellen, dazu 16 Giebelschilder
 	-- ----------------------------------------------------------------
 	local rDach = 14.6
-	local deckeInnen = pipe(0, 12.18, 0, 0.22, 28.8, "y", HOLZ_DUNKEL, "Wood", true)
-	deckeInnen.Name = "DeckeUnten"
-	local schlossRing = pipe(0, 16.4, 0, 0.48, 3.0, "y", GOLD_ALT, "CorrodedMetal", true)
-	schlossRing.Name = "Kronenring"
-
-	-- 8 radiale Eisenträger unter dem Dach
-	for i = 0, 7 do
-		local a = i * (2 * pi / 8)
-		local bx, bz = sin(a) * 8.2, cos(a) * 8.2
-		local tr = part("Dachbalken", bx, 12.02, bz, 0.34, 0.42, 12.6, HOLZ_DUNKEL, "Wood", true)
-		tr.CFrame = C.lookAt(V(bx, 12.02, bz), V(bx * 2, 12.02, bz * 2))
-	end
-
 	local SEGS = 16
 	local breiteSeg = 2 * rDach * math.tan(pi / SEGS)
 	local dachHoch = 16.48 - 12.52
@@ -285,7 +266,7 @@ return function(k)
 	local dachNeigung = math.atan2(dachHoch, rDach)
 	local halbBreite = breiteSeg / 2 + 0.04
 
-	for i = 0, SEGS - 1 do
+	local function ersatzDach(i)
 		local a = i * (2 * pi / SEGS)
 		local rot = i % 2 == 0
 		local cDach = rot and DACH_ROT or DACH_CREME
@@ -314,92 +295,82 @@ return function(k)
 			"CorrodedMetal",
 			true
 		)
+	end
 
-		-- Außenkranz / Blende (Fascia) sauber ausgerichtet mit Goldleisten
-		local fCF = C.new(sin(a) * rDach, 11.95, cos(a) * rDach) * C.Angles(0, a, 0)
-		local blende =
-			part("Blende", 0, 0, 0, breiteSeg + 0.08, 1.12, 0.28, rot and DACH_CREME or DACH_ROT, "Wood", true)
-		blende.CFrame = fCF
-		local leisteO = part("Goldleiste", 0, 0, 0, breiteSeg + 0.16, 0.16, 0.42, GOLD_ALT, "CorrodedMetal", true)
-		leisteO.CFrame = fCF * C.new(0, 0.56, 0.04)
-		local leisteU = part("Goldleiste", 0, 0, 0, breiteSeg + 0.16, 0.16, 0.42, GOLD_ALT, "CorrodedMetal", true)
-		leisteU.CFrame = fCF * C.new(0, -0.56, 0.04)
+	for i = 0, 7 do
+		k.bauteil((i == 1 or i == 4 or i == 6) and "DachRiss" or "DachGanz", achtel(12.52, i), function()
+			ersatzDach(2 * i)
+			ersatzDach(2 * i + 1)
+			if i == 0 then
+				pipe(0, 12.18, 0, 0.22, 28.8, "y", HOLZ_DUNKEL, "Wood", true).Name = "DeckeUnten"
+			end
+		end)
+	end
+	k.bauteil("Dachkrone", C.new(0, 16.3, 0) * C.Angles(0.06, 0.7, -0.05), function()
+		pipe(0, 17.0, 0, 1.4, 0.52, "y", GOLD_ALT, "CorrodedMetal", true).Name = "Spitze"
+		w.ei("Knauf", 0, 17.4, 0, 0.85, 0.85, 0.85, GOLD_ALT, "Metal")
+	end, 0.8)
 
-		-- Zerschlissene Stoff-Zacken direkt unter der unteren Goldleiste (keine Überlappung mit Schild im Süden)
-		if i ~= 0 and i ~= 5 and i ~= 12 then
-			local schief = (i % 4 == 1) and 0.14 or 0
-			local fahne = part("Franse", 0, 0, 0, breiteSeg * 0.72, 0.68, 0.08, cDach, "Fabric", true)
-			fahne.CFrame = fCF * C.new(0, -0.96, 0.06) * C.Angles(0.06, 0, schief)
-			fahne.CastShadow = false
-		end
-
-		-- Vintage-Glühbirne (nur optisch – echte PointLights nur 3 Stück gesamt!)
-		local birne = w.ei("Birne", 0, 0, 0, 0.32, 0.38, 0.32, rgb(140, 122, 92), "Glass")
-		birne.CFrame = fCF * C.new(0, -0.02, 0.3)
-		birne.CastShadow = false
-		if i == 1 or i == 4 or i == 8 or i == 12 or i == 15 then
-			birne.Material = E.Material.Neon
-			birne.Color = F.gluehWarm
+	local GIEBEL = { "GiebelRot", "GiebelSpiegel", "GiebelCreme", "GiebelSpiegel" }
+	for i = 0, SEGS - 1 do
+		local a = i * (2 * pi / SEGS)
+		local rot = i % 2 == 0
+		k.bauteil(GIEBEL[(i * 3 + i // 4) % 4 + 1], achtel(12, i, SEGS), function()
+			-- Außenkranz / Blende (Fascia) sauber ausgerichtet mit Goldleisten
+			local fCF = C.new(sin(a) * rDach, 11.95, cos(a) * rDach) * C.Angles(0, a, 0)
+			local blende =
+				part("Blende", 0, 0, 0, breiteSeg + 0.08, 1.12, 0.28, rot and DACH_CREME or DACH_ROT, "Wood", true)
+			blende.CFrame = fCF
+			local leisteO = part("Goldleiste", 0, 0, 0, breiteSeg + 0.16, 0.16, 0.42, GOLD_ALT, "CorrodedMetal", true)
+			leisteO.CFrame = fCF * C.new(0, 0.56, 0.04)
+			local leisteU = part("Goldleiste", 0, 0, 0, breiteSeg + 0.16, 0.16, 0.42, GOLD_ALT, "CorrodedMetal", true)
+			leisteU.CFrame = fCF * C.new(0, -0.56, 0.04)
+		end)
+		if i % 8 ~= 0 then
+			k.bauteil(
+				(i * 5) % 7 < 4 and "LampenketteA" or "LampenketteB",
+				achtel(11.3, i, SEGS) * C.new(0, 0, 14.92) * C.Angles(0, 0, 0),
+				function()
+					w.ei("Birne", sin(a) * 14.9, 11.2, cos(a) * 14.9, 0.32, 0.38, 0.32, rgb(140, 122, 92), "Glass")
+				end
+			)
 		end
 	end
 
-	-- Schild sauber vor der Südblende (Blickrichtung Kassenhaus / Eingang)
-	local schildRahmen = part("Schildrahmen", 0, 11.98, rDach + 0.36, 9.2, 1.88, 0.2, GOLD_ALT, "CorrodedMetal", true)
-	schildRahmen.CastShadow = false
-	local schild = part("KarussellSchild", 0, 11.98, rDach + 0.48, 8.7, 1.48, 0.18, HOLZ_DUNKEL, "Wood", true)
-	k.sign(schild, "KARUSSELL", "Back", false, GOLD_ALT)
-
-	-- Gerissenes Birnenkabel hängt an der Südost-Kante leicht herab
-	local kA1 = 2 * pi / 16 * 1
-	local kA2 = 2 * pi / 16 * 2
-	w.strecke(
-		"Kabel",
-		sin(kA1) * rDach,
-		11.55,
-		cos(kA1) * rDach,
-		sin((kA1 + kA2) / 2) * (rDach + 0.35),
-		9.9,
-		cos((kA1 + kA2) / 2) * (rDach + 0.35),
-		0.09,
-		F.dunkel,
-		"SmoothPlastic",
-		true
-	)
-	w.strecke(
-		"Kabel",
-		sin((kA1 + kA2) / 2) * (rDach + 0.35),
-		9.9,
-		cos((kA1 + kA2) / 2) * (rDach + 0.35),
-		sin(kA2) * rDach,
-		11.55,
-		cos(kA2) * rDach,
-		0.09,
-		F.dunkel,
-		"SmoothPlastic",
-		true
-	)
-
-	-- Krumme Messingspitze bis genau Y = 18.0
-	local spitzeCF = C.new(0, 16.5, 0) * C.Angles(0.06, 0, -0.05)
-	local mast = pipe(0, 17.0, 0, 1.4, 0.52, "y", GOLD_ALT, "CorrodedMetal", true)
-	mast.CFrame = spitzeCF * C.new(0, 0.55, 0) * C.Angles(0, 0, pi / 2)
-	local kugel = w.ei("Knauf", 0, 0, 0, 0.85, 0.85, 0.85, GOLD_ALT, "Metal")
-	kugel.CFrame = spitzeCF * C.new(0, 1.15, 0)
+	-- Schriftzug: vorn Deutsch, hinten Französisch. Attribut Sprache, damit das Spiel später nur eine zeigt.
+	for i, t in { { "SchriftDeutsch", "KARUSSELL", "de" }, { "SchriftFranz", "CARROUSEL", "fr" } } do
+		local lage = achtel(12.15, i - 1, 2) * C.new(0, 0, 15.45)
+		local g = k.bauteil(t[1], lage, function()
+			local schild = part("KarussellSchild", 0, 0, 0, 9.4, 1.9, 0.2, HOLZ_DUNKEL, "Wood", true)
+			schild.CFrame = lage * C.new(0, 0.2, 0)
+			k.sign(schild, t[2], "Back", false, GOLD_ALT)
+		end)
+		g:SetAttribute("Sprache", t[3])
+	end
 
 	-- ----------------------------------------------------------------
-	-- Sparsames Licht (3 Lichter gesamt, nur 1 mit Schatten!)
+	-- Wenige warme Glühbirnen brennen noch. Nur eine davon wirft Schatten.
 	-- ----------------------------------------------------------------
-	local hauptLampe = w.ei("Zentrallampe", 0, 11.4, 4.0, 0.65, 0.72, 0.65, F.gluehWarm, "Neon")
-	hauptLampe.CastShadow = false
-	k.light(hauptLampe, F.gluehWarm, 36, 1.25, true)
-
-	local suedLampe = w.ei("Suedlampe", 0, 11.0, rDach - 0.8, 0.48, 0.52, 0.48, F.gluehWarm, "Neon")
-	suedLampe.CastShadow = false
-	k.light(suedLampe, F.gluehWarm, 24, 0.55, false)
-
-	local nordLampe = w.ei("Nordlampe", 0, 11.0, -rDach + 0.8, 0.48, 0.52, 0.48, F.gluehKalt, "Neon")
-	nordLampe.CastShadow = false
-	k.light(nordLampe, F.gluehKalt, 22, 0.35, false)
+	local function gluehbirne(name, lage, kabel, weite, hell, schatten, farbe)
+		local p = lage.Position
+		local b = w.ei(name, p.X, p.Y, p.Z, 0.22, 0.28, 0.22, farbe or F.gluehWarm, "Neon")
+		b.CastShadow = false
+		if kabel then
+			local s = pipe(p.X, p.Y + 0.14 + kabel / 2, p.Z, kabel, 0.05, "y", F.dunkel, "SmoothPlastic", true)
+			s.CastShadow = false
+			pipe(p.X, p.Y + 0.2, p.Z, 0.16, 0.16, "y", F.dunkel, "Metal", true).CastShadow = false
+		end
+		if weite then
+			k.light(b, farbe or F.gluehWarm, weite, hell, schatten)
+		end
+	end
+	gluehbirne("Zentrallampe", achtel(10.9, 0.5) * C.new(0, 0, 5.6), 0.9, 34, 1.5, true)
+	gluehbirne("Suedlampe", achtel(10.72, 15, SEGS) * C.new(0.5, 0, 14.92), nil, 26, 0.85, false)
+	gluehbirne("Westlampe", achtel(10.72, 11, SEGS) * C.new(-0.5, 0, 14.92), nil, 20, 0.5, false)
+	gluehbirne("Nordlampe", achtel(10.9, 4.4) * C.new(0, 0, 6.2), 0.9, 22, 0.55, false)
+	-- glimmen nur noch, ohne eigenes Licht
+	gluehbirne("Glimmbirne", achtel(10.78, 2, SEGS) * C.new(1.4, 0, 14.92), nil)
+	gluehbirne("Glimmbirne", achtel(10.78, 14, SEGS) * C.new(-1.4, 0, 14.92), nil)
 
 	k.setzeRaum(alt)
 	return scheibe

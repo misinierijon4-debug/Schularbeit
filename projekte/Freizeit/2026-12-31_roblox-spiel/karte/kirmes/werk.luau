@@ -164,31 +164,58 @@ return function(map)
 		return m, alt
 	end
 
+	-- Stelle für ein 3D-Teil aus modelle_kirmes/: einfache Ersatzteile und ein unsichtbarer „Platz“ mit Größe und Lage.
+	-- `lage` ist der Ursprung der Skulptur. Der Platz stößt nie an, feste Ersatzteile bleiben später als Hindernis stehen.
+	local MASSE = require("./masse")
+	local function bauteil(name, lage, ersatz, skal, gruppenname)
+		local alt = room
+		local m = MASSE[name]
+		assert(m, "3D-Teil ohne Maße: " .. name)
+		skal = skal or 1
+		local g = neuesModell(gruppenname or name, alt)
+		g:SetAttribute("Bauteil", name)
+		local s, o = m.groesse, m.mitte
+		local p = part("Platz", 0, 0, 0, s[1] * skal, s[2] * skal, s[3] * skal, FARBE.holzAlt, "Wood", true)
+		p.CFrame = lage * C.new(o[1] * skal, o[2] * skal, o[3] * skal)
+		p.Transparency = 1
+		p.CastShadow = false
+		if ersatz then
+			ersatz(g, lage)
+		end
+		room = alt
+		return g, p
+	end
+
 	-- Echte Pappfigur als Zier-/Deckungsobjekt (Attribut Nr 1..16)
 	local function pappfigur(nr, x, z, dreh)
 		local alt = room
 		local g = neuesModell("Pappfigur_" .. nr, alt)
 		local lage = C.new(x, 0, z) * C.Angles(0, dreh or 0, 0)
-		local fuss = part("Standfuss", 0, 0.1, 0, 2.2, 0.2, 1.4, FARBE.holzAlt, "Wood")
-		fuss.CFrame = lage * C.new(0, 0.1, 0)
+		local fuss = part("Standfuss", 0, 0.06, 0, 2, 0.12, 1.3, FARBE.holzAlt, "WoodPlanks")
+		fuss.CFrame = lage * C.new(0, 0.06, -0.35)
 		fuss:AddTag("Pappfigur")
 		fuss:SetAttribute("Nr", nr)
 		fuss:SetAttribute("Raum", alt and alt.Name or "")
-		-- Pappscheibe (flache Silhouette eines Jahrmarkt-Besuchers mit Maske)
-		local koerper = part("Silhouette", 0, 0, 0, 2.0, 3.8, 0.16, w.ton(FARBE.elfenbein, 0.15), "Wood", true)
-		koerper.CFrame = lage * C.new(0, 2.1, 0)
-		local kopf = part("Kopf", 0, 0, 0, 1.2, 1.35, 0.18, FARBE.maskeHolz, "Wood", true)
-		kopf.CFrame = lage * C.new(0, 4.55, 0)
-		for _, i in { -1, 1 } do
-			local auge = part("Auge", 0, 0, 0, 0.22, 0.26, 0.22, FARBE.maskeDunkel, "SmoothPlastic", true)
-			auge.CFrame = lage * C.new(i * 0.26, 4.68, 0.02)
-		end
-		local mund = part("Mund", 0, 0, 0, 0.56, 0.14, 0.22, FARBE.maskeDunkel, "SmoothPlastic", true)
-		mund.CFrame = lage * C.new(0, 4.22, 0.02)
-		-- Stütze hinten
-		local stuetze = w.strecke("Stuetze", 0, 0, 0, 0, 0, 0, 0.12, FARBE.holzAlt, "Wood", false, true)
-		stuetze.Size = V(0.14, 2.6, 0.14)
-		stuetze.CFrame = lage * C.new(0, 1.25, -0.55) * C.Angles(0.36, 0, 0)
+		fuss.CanQuery = true
+		-- 3D-Teil aus drei Sorten, leicht verschieden groß; bis zum Hochladen eine einfache Silhouette
+		local sorte = ({ "PappMann", "PappKind", "PappFrau" })[nr % 3 + 1]
+		bauteil(sorte, lage * C.new(0, 0.02, 0), function()
+			-- Pappscheibe (flache Silhouette eines Jahrmarkt-Besuchers mit Maske)
+			local koerper = part("Silhouette", 0, 0, 0, 2.0, 3.8, 0.16, w.ton(FARBE.elfenbein, 0.15), "Wood", true)
+			koerper.CFrame = lage * C.new(0, 2.1, 0)
+			local kopf = part("Kopf", 0, 0, 0, 1.2, 1.35, 0.18, FARBE.maskeHolz, "Wood", true)
+			kopf.CFrame = lage * C.new(0, 4.55, 0)
+			for _, i in { -1, 1 } do
+				local auge = part("Auge", 0, 0, 0, 0.22, 0.26, 0.22, FARBE.maskeDunkel, "SmoothPlastic", true)
+				auge.CFrame = lage * C.new(i * 0.26, 4.68, 0.02)
+			end
+			local mund = part("Mund", 0, 0, 0, 0.56, 0.14, 0.22, FARBE.maskeDunkel, "SmoothPlastic", true)
+			mund.CFrame = lage * C.new(0, 4.22, 0.02)
+			-- Stütze hinten
+			local stuetze = w.strecke("Stuetze", 0, 0, 0, 0, 0, 0, 0.12, FARBE.holzAlt, "Wood", false, true)
+			stuetze.Size = V(0.14, 2.6, 0.14)
+			stuetze.CFrame = lage * C.new(0, 1.25, -0.55) * C.Angles(0.36, 0, 0)
+		end, 0.96 + (nr * 7 % 5) * 0.025)
 		room = alt
 		return g
 	end
@@ -210,17 +237,22 @@ return function(map)
 		return p
 	end
 
-	-- Fluchtpfeil auf dem Boden (weist von Riesenrad -> Karussell -> Haupttor)
+	-- Fluchtpfeil auf dem Boden, unsichtbar bis zum Finale (die Spielregeln blenden ihn ein, Attribut Finale)
+	-- (weist von Riesenrad -> Karussell -> Haupttor)
 	local function fluchtpfeil(x, z, zielX, zielZ)
-		local lage = C.lookAt(V(x, 0.08, z), V(zielX, 0.08, zielZ))
-		local p = part("Fluchtpfeil", x, 0.08, z, 1.4, 0.06, 2.2, FARBE.goldAlt, "SmoothPlastic", true)
+		local lage = C.lookAt(V(x, 0.24, z), V(zielX, 0.24, zielZ))
+		local p = part("Fluchtpfeil", x, 0.24, z, 1.4, 0.06, 2.2, FARBE.goldAlt, "SmoothPlastic", true)
 		p.CFrame = lage
-		p.Transparency = 0.25
+		p.Transparency = 1
+		p.CastShadow = false
+		p:SetAttribute("Finale", true)
 		p:AddTag("Fluchtpfeil")
 		p:SetAttribute("Raum", room and room.Name or "")
 		-- Spitze
 		local spitze = part("Pfeilspitze", 0, 0, 0, 2.2, 0.06, 0.8, FARBE.goldAlt, "SmoothPlastic", true)
 		spitze.CFrame = lage * C.new(0, 0, -0.9)
+		spitze.Transparency = 1
+		spitze.CastShadow = false
 		return p
 	end
 
@@ -276,6 +308,8 @@ return function(map)
 		w = w,
 		rw = rw,
 		drehmodell = drehmodell,
+		bauteil = bauteil,
+		MASSE = MASSE,
 		pappfigur = pappfigur,
 		versteck = versteck,
 		fluchtpfeil = fluchtpfeil,

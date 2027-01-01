@@ -10,22 +10,95 @@ return function(k)
 	-- Bodenfläche (leicht über -1..0, damit alles exakt auf Y = 0 steht)
 	part("Boden", 0, -0.5, 0, 180, 1, 160, F.asphalt, "Slate")
 
-	-- Schmutziger Ringweg um das Karussell (Zierbelag auf Y = 0.02, kein Hindernis)
-	local ring = pipe(0, 0.02, 0, 0.04, 62, "y", F.pflaster, "Cobblestone", true)
-	ring.Name = "Ringpflaster"
-	ring.CastShadow = false
-	-- Hauptweg Nord-Süd (Riesenrad <-> Karussell <-> Haupttor)
-	local wegNS = part("WegNordSued", 0, 0.03, 12, 18, 0.04, 134, F.pflaster, "Cobblestone", true)
-	wegNS.CastShadow = false
-	-- Querweg West-Ost (Geisterbahn <-> Karussell <-> Spiegelkabinett)
-	local wegOW = part("WegOstWest", 0, 0.03, -8, 120, 0.04, 16, F.pflaster, "Cobblestone", true)
-	wegOW.CastShadow = false
-
-	-- Schmutzflecken auf dem Platz
-	for i = 1, 10 do
-		local a = i * 2.399
-		w.schmutz(k.cos(a) * 28, 0.06, k.sin(a) * 26, 12, 12, "Top", rgb(14, 11, 10), 0.25)
+	-- Rundweg ums Karussell: altes Kopfsteinpflaster mit Matsch und Pfützen (Zierbelag, man läuft auf „Boden“)
+	for i = 0, 7 do
+		k.bauteil(
+			({ "PflasterA", "PflasterB" })[(i * 3 // 2) % 2 + 1],
+			C.new(0, 0.05, 0) * C.Angles(0, i * k.pi / 4, 0),
+			function()
+				if i == 0 then
+					local ring = pipe(0, 0.02, 0, 0.04, 62, "y", F.pflaster, "Cobblestone", true)
+					ring.Name = "Ringpflaster"
+					ring.CastShadow = false
+				end
+			end
+		)
 	end
+	-- Hauptwege, sie enden am Rundweg
+	for _, weg in
+		{
+			{ "WegSued", 0, 54.5, 18, 50 },
+			{ "WegNord", 0, -42.5, 18, 25 },
+			{ "WegOst", 45, -8, 30, 16 },
+			{ "WegWest", -45, -8, 30, 16 },
+		}
+	do
+		local p = part(weg[1], weg[2], 0.03, weg[3], weg[4], 0.04, weg[5], F.pflaster, "Cobblestone", true)
+		p.CastShadow = false
+	end
+
+	-- Loser Boden und Kleinkram vor dem Karussell. Ersatz ist ein flacher Fleck.
+	local function lage(x, z, dreh, y)
+		return C.new(x, y or 0.04, z) * C.Angles(0, dreh or 0, 0)
+	end
+	local function fleck(breit, tief, farbe, material)
+		return function(_, cf)
+			local p = part("Fleck", 0, 0, 0, breit, 0.05, tief, farbe, material, true)
+			p.CFrame = cf
+			p.CastShadow = false
+		end
+	end
+	local matsch, kies = rgb(34, 26, 20), F.kies
+	for _, v in
+		{
+			{ "Matschspur", 3.4, 37, 0.12 },
+			{ "Matschspur", -1.5, 55, -0.1 + k.pi },
+			{ "Matschspur", 26, 25, 1.0 },
+			{ "Matschspur", -29, -19, 0.8 },
+		}
+	do
+		k.bauteil(v[1], lage(v[2], v[3], v[4]), fleck(7, 17, matsch, "Mud"))
+	end
+	for _, v in
+		{
+			{ -7, 33.5, 0.3, 1 },
+			{ 12.5, 32, 1.9, 1.05 },
+			{ -14, 42, 2.6, 1.1 },
+			{ 27, 8, 1.5, 1 },
+			{ -28, 12, 4.4, 1.08 },
+			{ 11, 46, 4.0, 0.95 },
+			{ -24, 31, 5.1, 1 },
+		}
+	do
+		k.bauteil("Kiesfeld", lage(v[1], v[2], v[3], 0.02), fleck(8, 6.5, kies, "Pebble"), v[4])
+	end
+	for _, v in
+		{
+			{ -6.2, 17.2, 0.2, 1.1 },
+			{ 9.6, 15.6, 1.7, 0.9 },
+			{ 14.6, 24.5, 3.1, 1.2 },
+			{ -15.8, 23, 4.2, 1 },
+			{ -2.5, 30.5, 5.3, 0.8 },
+			{ 17.3, 3.5, 2.2, 1 },
+			{ -17, -4, 0.9, 1.15 },
+			{ 5, -17.5, 3.9, 1 },
+			{ -9, -21, 1.1, 1.2 },
+		}
+	do
+		k.bauteil("Laubhaufen", lage(v[1], v[2], v[3], 0.12), fleck(2.4, 2.1, rgb(74, 40, 20), "LeafyGrass"), v[4])
+	end
+	for _, v in { { -8.5, 25.6, 1.35 }, { 21.5, 12.5, 0.1 } } do
+		k.bauteil("Kabelbruecke", lage(v[1], v[2], v[3], 0.12), fleck(5.2, 1.6, F.dunkel, "DiamondPlate"))
+	end
+	for _, v in { { 3.2, 20.4, 0.7 }, { -4.4, 27.5, 2.9 }, { 7.5, 51, 4.4 } } do
+		k.bauteil("Fahrscheine", lage(v[1], v[2], v[3], 0.16), fleck(0.6, 0.3, F.elfenbein, "Fabric"))
+	end
+	-- Ein einzelner Luftballon, seine Schnur hängt an der Stufe fest
+	k.bauteil("Luftballon", C.new(6.6, 3.75, 15.4) * C.Angles(0.06, 0.5, -0.09), function(_, cf)
+		local p = cf.Position
+		w.ei("Ballon", p.X, p.Y, p.Z, 1.2, 1.5, 1.2, rgb(130, 18, 20), "SmoothPlastic")
+		pipe(p.X, p.Y - 2, p.Z, 2.6, 0.05, "y", F.elfenbein, "Fabric", true)
+	end)
 
 	-- Hoher umlaufender Zaun (X = +-90, Z = +-80, Höhe 14), Lücke nur am Haupttor (X -10..10, Z=80)
 	local function zaunStueck(x, z, len, quer, mitDraht)
@@ -64,39 +137,22 @@ return function(k)
 
 	-- 4 dunkle Platzlaternen am Ring (sparsam mit Lichtern: nur 2 wirklich aktiv, ohne Schatten!)
 	for i, pos in { { -24, -22 }, { 24, -22 }, { -24, 24 }, { 24, 24 } } do
-		pipe(pos[1], 6, pos[2], 12, 0.55, "y", F.eisen, "CorrodedMetal", false).Name = "Laternenmast"
-		local arm = part(
-			"Ausleger",
-			pos[1] + (pos[1] < 0 and 1.2 or -1.2),
-			11.8,
-			pos[2],
-			2.4,
-			0.28,
-			0.28,
-			F.eisen,
-			"Metal",
-			true
-		)
-		arm.CastShadow = false
-		local schirm =
-			pipe(pos[1] + (pos[1] < 0 and 2.1 or -2.1), 11.4, pos[2], 0.4, 1.3, "y", F.rost, "CorrodedMetal", true)
-		local birne = w.ei(
-			"Birne",
-			pos[1] + (pos[1] < 0 and 2.1 or -2.1),
-			11.0,
-			pos[2],
-			0.55,
-			0.65,
-			0.55,
-			F.elfenbein,
-			"SmoothPlastic"
-		)
-		schirm.CastShadow = false
+		-- Der Ausleger (+X der Skulptur) zeigt zum Karussell; jeder Mast steht ein wenig schief
+		local seite = pos[1] < 0 and 1 or -1
+		local cf = C.new(pos[1], 0, pos[2])
+			* C.Angles(0.02 * (i - 2.5), pos[1] < 0 and 0 or k.pi, 0.025 * ((i * 3) % 4 - 1.5))
+		k.bauteil("Lichtmast", cf, function()
+			pipe(pos[1], 6, pos[2], 12, 0.55, "y", F.eisen, "CorrodedMetal", false).Name = "Laternenmast"
+			part("Ausleger", pos[1] + seite * 1.2, 11.8, pos[2], 2.4, 0.28, 0.28, F.eisen, "Metal", true)
+			pipe(pos[1] + seite * 2.1, 11.4, pos[2], 0.4, 1.3, "y", F.rost, "CorrodedMetal", true)
+		end)
+		local b = (cf * C.new(2.2, 11.08, 0)).Position
+		local birne = w.ei("Birne", b.X, b.Y, b.Z, 0.34, 0.44, 0.34, rgb(70, 64, 54), "Glass")
 		birne.CastShadow = false
 		if i == 1 or i == 4 then
-			birne.Material = require("@lune/roblox").Enum.Material.Neon
+			birne.Material = r.Enum.Material.Neon
 			birne.Color = F.gluehWarm
-			k.light(birne, F.gluehWarm, 24, 0.55, false)
+			k.light(birne, F.gluehWarm, 26, 0.7, false)
 		end
 	end
 
