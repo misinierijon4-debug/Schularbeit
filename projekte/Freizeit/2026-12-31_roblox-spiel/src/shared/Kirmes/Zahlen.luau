@@ -5,7 +5,7 @@ return {
 
 	-- Wie lange jeder Abschnitt höchstens dauert
 	EINLASS = { mindestens = 4, hoechstens = 50 }, -- vom Kassenhaus zur Budengasse
-	FAHRT = { hoechstens = 240, nachklang = 4 }, -- endet früher, wenn Masken und Spuren geschafft sind
+	FAHRT = { hoechstens = 260, nachklang = 4 }, -- endet früher, wenn Masken und Spuren geschafft sind
 	WEG_ZUM_ZELT = 40, -- danach stehen alle im Zelt, auch wer sich verlaufen hat
 	ANKLAGE = { mindestens = 5, hoechstens = 45, stichwahl = 20 },
 	URTEIL = 5,
@@ -18,8 +18,60 @@ return {
 	WURF = { tempo = 62, schwerkraft = 52, pause = 0.8, kopf = 1.5, dauer = 1.4, radius = 1.05 },
 
 	-- Masken, die umfallen müssen, und wie viele zugleich blinzeln (je nach Spielerzahl)
-	ZIEL = { 11, 18, 26, 32 },
+	ZIEL = { 6, 10, 14, 17 },
+	ENTE = { orte = { { 53.4, 23.9 }, { 62.6, 23.9 } }, hoehe = 4.6, bringt = 2 }, -- goldene Ente auf der Schießbude
 	BLINZELN = { zugleich = { 1, 1, 2, 2 }, dauer = { 10, 14 }, liegt = 14, takt = 1.6 },
+
+	-- Glücksrad. Winkel in Grad, sechs Bilder zu je 60. Nach dem Loslassen rollt es aus
+	RAD = {
+		ort = { 44.3, 51.2 },
+		nah = 6.5,
+		bilder = 4,
+		tempo = 110,
+		anlauf = 160,
+		bremse = 100,
+		lesen = 7, -- so nah muss man an einer Bildtafel sein
+		tafeln = { { 36, 32.6 }, { 58, 47.4 }, { 75, 47.4 }, { 42, 32.6 }, { 74.5, 33 }, { 59, 32.6 } },
+	},
+	-- Zuckermaschine
+	ZUCKER = {
+		ort = { 72.5, 29.1 },
+		nah = 6.5,
+		saecke = { 2, 3, 4, 4 },
+		greifen = 3.6,
+		dauer = 0.6,
+		ruehren = 9, -- Sekunden je Sack
+		toleranz = 35, -- Grad neben dem Licht
+		anbrennen = 0.35,
+		verlust = 15, -- Prozent je Rückschlag
+		verstecke = {
+			{ 33, 33 },
+			{ 33, 47.5 },
+			{ 51.5, 47.5 },
+			{ 65.5, 47.8 },
+			{ 48, 32.5 },
+			{ 58, 40 },
+			{ 76, 46 },
+			{ 40, 47 },
+			{ 76, 40 },
+		},
+	},
+	-- Nebenbei zu entdecken
+	FUNDE = {
+		nah = 5,
+		dauer = 1.4,
+		zettel = 3,
+		orte = { { 50.5, 48 }, { 32.5, 43 }, { 64, 32.5 }, { 36.5, 47.8 }, { 68, 48 } },
+	},
+	-- Grusel in drei Stufen
+	GRUSEL = {
+		beginn = { 14, 22 },
+		dann = { 6, 11 },
+		ruhe = { 22, 34 },
+		hoechstens = 3,
+		vorboten = { "Koepfe", "Lampen", "Kichern" },
+		schrecken = { "Bude", "Ring", "Masken", "Gesicht" },
+	},
 
 	-- Hasan selbst
 	HASAN = {
@@ -30,7 +82,7 @@ return {
 		blick = 0.9, -- Kosinus: So genau muss man ihn anschauen
 		blickdauer = 1.1,
 		geduld = 16, -- kommt er so lange nicht an, geht er wieder
-		klaut = 2, -- so viele Masken stehen wieder auf
+		klaut = 3, -- so viele Masken stehen wieder auf
 	},
 
 	-- Der Tausch
@@ -51,7 +103,7 @@ return {
 	},
 	LICHTER = { { 46, 40 }, { 58, 40 }, { 70, 40 } },
 	PAPPPLAETZE = { { 34, 40 }, { 52, 46.5 }, { 68, 33.5 }, { 43, 33.5 }, { 62, 46.5 }, { 75, 40 } },
-	SPUR = { nah = 8, blick = 0.55, dauer = 2, bleibt = 50, zeugen = 14 },
+	SPUR = { nah = 8, blick = 0.55, dauer = 2, bleibt = 50, zeugen = 11 },
 
 	-- Besucher im Einzelspiel. Nummer = Bild auf dem Ballon (Zeichen.luau): Hase, Ei, Mond, Schlüssel, Auge, Herz
 	BESUCHER = {

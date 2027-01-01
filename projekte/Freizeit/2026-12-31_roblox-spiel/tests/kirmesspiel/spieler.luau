@@ -103,6 +103,111 @@ function M.neu(s, p, o)
 		end
 	end
 
+	local Bahn = s.welt.lade("src/shared/Kirmes/Bahn")
+	local function spielzeug(art)
+		local liste = {}
+		for _, x in s.welt.workspace.KirmesSpiel:GetChildren() do
+			if x:GetAttribute(art) then
+				table.insert(liste, x)
+			end
+		end
+		return liste
+	end
+	local function hin(ort, weit, dt)
+		if ((ort - s.ort(p)) * flach).Magnitude > weit then
+			gehe(ort.X, ort.Z, dt)
+			return false
+		end
+		schau(ort)
+		return true
+	end
+	local R, Z = Zahlen.RAD, Zahlen.ZUCKER
+	local radort, zuckerort = V(R.ort[1], 0, R.ort[2] - 3.5), V(Z.ort[1], 0, Z.ort[2] + 3.9)
+	-- s.gelesen: Was die Gruppe sich schon zugerufen hat (Nummer -> Bild)
+	local function station(dt)
+		local jetzt = s.welt.zeit
+		if s.a("Station") == "Rad" then
+			s.gelesen = s.gelesen and s.gelesen.runde == s.a("Runde") and s.gelesen or { runde = s.a("Runde") }
+			local tafeln, fehlt = spielzeug("Bildtafel"), nil
+			for nr, x in tafeln do
+				local offen = false
+				for stueck in string.gmatch(x:GetAttribute("Bilder"), "%d:%d") do
+					offen = offen or not s.gelesen[tonumber(string.sub(stueck, 1, 1))]
+				end
+				if offen and (#s.leute == 1 or (o.nr or 1) == nr + 1 or (nr % #s.leute + 1) == (o.nr or 1)) then
+					fehlt = x
+				end
+			end
+			if fehlt then
+				if hin(fehlt:GetAttribute("Ort"), 5, dt) then
+					b.liest = b.liest or jetzt + zufall(1.5, 3.5)
+					if jetzt > b.liest then
+						b.liest = nil
+						for nr, bild in string.gmatch(fehlt:GetAttribute("Bilder"), "(%d):(%d)") do
+							s.gelesen[tonumber(nr)] = tonumber(bild)
+						end
+					end
+				end
+				return
+			end
+			if (o.nr or 1) ~= 1 then
+				return -- steht Wache
+			end
+			if gehe(radort.X, radort.Z, dt) then
+				schau(V(R.ort[1], 0, R.ort[2]))
+				local soll = s.gelesen[s.a("Treffer") + 1]
+				if not soll then
+					return
+				end
+				if b.dreht and jetzt > b.dreht + 1 and not s.a("RadDreht") then
+					b.dreht = nil -- erwischt worden, der Griff ist weg: noch einmal drücken
+				elseif b.dreht then
+					-- Loslassen, wenn das Bild nach dem Ausrollen oben steht, auf etwa eine Zehntelsekunde genau
+					local w = (s.a("RadWinkel") + R.tempo ^ 2 / (2 * R.bremse) + b.daneben) % 360
+					if jetzt > b.dreht + 1 and Bahn.abstand(w, -(soll - 1) * 60) < 6 then
+						b.dreht = nil
+						b.naechstes = jetzt + zufall(2, 3.5)
+						s.sage(p, "Drehen", false)
+					end
+				elseif jetzt > (b.naechstes or 0) and not s.a("RadDreht") then
+					b.dreht, b.daneben = jetzt, (wuerfel() + wuerfel() - 1) * 48
+					s.sage(p, "Drehen", true)
+				end
+			end
+		elseif s.a("Station") == "Zucker" then
+			local saecke = spielzeug("Sack")
+			if p:GetAttribute("Sack") then
+				b.sucht = nil
+				if gehe(zuckerort.X, zuckerort.Z, dt) then
+					schau(V(Z.ort[1], 0, Z.ort[2]))
+				end
+				return
+			end
+			-- Einer rührt, sobald Zucker da ist. Allein sucht man erst alles zusammen
+			local genug = s.a("Saecke") > 0 and (#s.leute > 1 or #saecke == 0)
+			if (o.nr or 1) == 1 and genug or #saecke == 0 then
+				if (o.nr or 1) == 1 and gehe(zuckerort.X, zuckerort.Z, dt) then
+					schau(V(Z.ort[1], 0, Z.ort[2]))
+					b.hand = b.hand or 0
+					if jetzt > (b.ruehrt or 0) then
+						b.ruehrt = jetzt + 0.1
+						-- Der Daumen hängt dem Licht ein Stück hinterher und zittert
+						local t = jetzt - s.a("LichtSeit") - 0.3
+						s.sage(p, "Ruehren", Bahn.licht(t) + (wuerfel() + wuerfel() - 1) * 30)
+					end
+				end
+				return
+			end
+			b.sucht = b.sucht or jetzt + zufall(3, 9) -- so lange schaut man in falsche Ecken
+			if jetzt < b.sucht then
+				gehe(54 + 14 * math.sin(jetzt * 0.5 + (o.nr or 1)), 40, dt)
+				return
+			end
+			local x = saecke[((o.nr or 1) - 1) % #saecke + 1]
+			hin(x:GetAttribute("Ort"), 2.6, dt)
+		end
+	end
+
 	local function faul(dt)
 		s.sage(p, "Trick")
 		s.sage(p, "Maske")
@@ -115,6 +220,24 @@ function M.neu(s, p, o)
 		local phase = s.a("Phase")
 		if phase == "Einlass" then
 			gehe(52, 35, dt)
+		elseif phase == "Fahrt" and s.a("Station") ~= "Masken" then
+			-- Läuft zum Gerät und drückt alles: dreht immer wieder kurz, rührt irgendwo, nimmt Säcke im Vorbeigehen mit
+			if s.a("Station") == "Rad" then
+				if gehe(radort.X, radort.Z, dt) then
+					schau(V(R.ort[1], 0, R.ort[2]))
+				end
+				s.sage(p, "Drehen", s.welt.zeit % 4 < 1.5)
+			elseif s.a("Station") == "Zucker" then
+				local sack = spielzeug("Sack")[1]
+				if p:GetAttribute("Sack") or not sack then
+					if gehe(zuckerort.X, zuckerort.Z, dt) then
+						schau(V(Z.ort[1], 0, Z.ort[2]))
+					end
+					s.sage(p, "Ruehren", o.kreist and s.welt.zeit * 90 or 0)
+				else
+					hin(sack:GetAttribute("Ort"), 2.6, dt)
+				end
+			end
 		elseif phase == "Fahrt" then
 			if o.faul == 3 then
 				for _, x in s.welt.workspace.KirmesSpiel:GetChildren() do
@@ -220,6 +343,10 @@ function M.neu(s, p, o)
 			end
 		end
 		if s.a("Fertig") then
+			return
+		end
+		if s.a("Station") ~= "Masken" then
+			station(dt)
 			return
 		end
 		if (p:GetAttribute("Baelle") or 0) == 0 then

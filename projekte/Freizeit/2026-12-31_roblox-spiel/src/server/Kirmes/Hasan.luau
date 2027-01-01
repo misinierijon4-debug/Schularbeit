@@ -58,6 +58,16 @@ function M.neu(figur, o)
 		geh(0)
 		zeige(name or "Ruhe")
 	end
+	-- Steht kurz am Ende der Gasse, verbeugt sich und ist weg. Tut niemandem etwas
+	function api.auftritt(cf, dauer)
+		wurzel.Anchored = true
+		figur:PivotTo(cf + Vector3.new(0, HOEHE, 0))
+		wechsle("Verbeugung")
+		seit = uhr + dauer - DAUER.Verbeugung
+	end
+	function api.ruht()
+		return zustand == "Weg" and not ruht
+	end
 	function api.zeige(name)
 		zeige(name)
 	end

@@ -36,6 +36,21 @@ function M.treffer(von, richtung, ziele)
 	return nil, W.dauer
 end
 
+-- Welches Bild (1 bis 6) oben unter dem Zeiger steht. Das Rad dreht im Uhrzeigersinn
+function M.radbild(winkel)
+	return math.floor((-winkel + 30) % 360 / 60) + 1
+end
+
+-- Wo das Licht im Kessel t Sekunden nach dem Beginn steht, in Grad. Es wird mal schneller, mal langsamer und kehrt um
+function M.licht(t)
+	return (150 * math.sin(t * 0.55) + 75 * math.sin(t * 0.23 + 1)) % 360
+end
+
+-- Kleinster Abstand zweier Winkel in Grad
+function M.abstand(a, b)
+	return math.abs((a - b + 180) % 360 - 180)
+end
+
 -- weg: { von, nach, seit, tempo }. Ergebnis: Ort am Boden und ob er gerade geht
 function M.gang(weg, jetzt)
 	local strecke = weg.nach - weg.von
