@@ -159,7 +159,7 @@ part("Leiste", -34.1, 4.25, 17, 0.2, 0.25, 12, HOLZ_D, "Wood", true)
 part("Podest", -48, 0.16, 2.7, 20, 0.32, 4.6, rgb(70, 48, 32), "WoodPlanks")
 part("Podestkante", -48, 0.16, 5.05, 20.2, 0.34, 0.2, HOLZ_D, "Wood", true)
 local t = Z.Tafel
-local tafel = part("Tafel", t.X, t.Y, t.Z - 0.1, t.Breite, t.Hoehe, 0.2, TAFEL, "Slate")
+local tafel = part("Tafel", t.X, t.Y, t.Z - 0.1, t.Breite, t.Hoehe, 0.2, TAFEL, "SmoothPlastic")
 tafel:AddTag("Tafel")
 tafel:SetAttribute("Raum", "Klassenzimmer 1a")
 part("Tafelrücken", t.X, t.Y, 0.45, t.Breite + 0.5, t.Hoehe + 0.5, 0.9, HOLZ_D, "Wood")
@@ -190,7 +190,7 @@ schmutz(t.X, 0.36, 2.2, 10, 2.2, "Top", rgb(196, 194, 184), 0.7)
 -- Seitenflügel mit dem Strafsatz, immer wieder
 for _, s in { -1, 1 } do
 	local lage = C.new(t.X + s * 6.1, t.Y, 1.1) * C.Angles(0, -s * 0.24, 0) * C.new(s * 1.75, 0, 0)
-	part("Flügel", 0, 0, 0, 3.4, 4.9, 0.16, TAFEL, "Slate", true).CFrame = lage
+	part("Flügel", 0, 0, 0, 3.4, 4.9, 0.16, TAFEL, "SmoothPlastic", true).CFrame = lage
 	part("Flügelrahmen", 0, 0, 0, 3.7, 5.2, 0.12, HOLZ, "Wood", true).CFrame = lage * C.new(0, 0, -0.06)
 	local zeilen = {}
 	for _ = 1, 9 do

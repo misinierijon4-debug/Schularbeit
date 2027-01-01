@@ -73,7 +73,7 @@ function M.neu(sprache, welt)
 		for _, masze in { { 844, 390 }, { 667, 375 }, { 1180, 820 } } do
 			h.groesse(masze[1], masze[2])
 			local liste = {}
-			for _, o in gui:GetChildren() do
+			for _, o in gui:GetDescendants() do
 				if o.ClassName == "TextButton" and o.Visible then
 					local p, g = o.AbsolutePosition, o.AbsoluteSize
 					assert(g.X >= 44 and g.Y >= 44, o.Name .. " ist zu klein")
@@ -81,6 +81,8 @@ function M.neu(sprache, welt)
 						p.X >= 0 and p.Y >= 0 and p.X + g.X <= h.breit and p.Y + g.Y <= h.hoch,
 						o.Name .. " ragt hinaus"
 					)
+					-- Links oben sitzen die Knöpfe von Roblox (Menü, Chat, Mikrofon)
+					assert(p.X > 300 or p.Y >= 58, o.Name .. " liegt unter den Knöpfen von Roblox")
 					for _, q in liste do
 						local a, b = q.AbsolutePosition, q.AbsoluteSize
 						assert(

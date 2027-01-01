@@ -1,5 +1,6 @@
 -- Malen an der Tafel: Die Kamera fährt heran, der Finger malt. Nach kurzem Warten geht das Bild an den Server.
 -- Der eigene Strich ist nur auf diesem Bildschirm zu sehen und verschwindet, sobald die saubere Zeichnung da ist.
+local ProximityPromptService = game:GetService("ProximityPromptService")
 local UserInputService = game:GetService("UserInputService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Zahlen = require(Shared.Kunststunde.Zahlen)
@@ -64,10 +65,11 @@ function M.neu(k)
 		Text = "",
 	})
 
+	-- Nicht ganz am Rand: Dort liegen Daumen, Kameraloch und bei einem Mitspieler ein kaputtes Stück Bildschirm
 	local function knopf(name, x, y)
 		local b = neu("TextButton", name, rand, {
 			AnchorPoint = Vector2.new(1, y),
-			Position = UDim2.new(1, x, y, y == 0 and 14 or -14),
+			Position = UDim2.new(x, 0, y, y == 0 and 14 or -14),
 			Size = UDim2.fromOffset(60, 60),
 			BackgroundColor3 = Linien.DUNKEL,
 			BackgroundTransparency = 0.2,
@@ -77,10 +79,10 @@ function M.neu(k)
 		neu("UICorner", "Ecke", b, { CornerRadius = UDim.new(1, 0) })
 		return b
 	end
-	local zu = knopf("Zurueck", -14, 0)
+	local zu = knopf("Zurueck", 0.86, 0)
 	Linien.strich(zu, 20, 20, 40, 40, 4)
 	Linien.strich(zu, 40, 20, 20, 40, 4)
-	local schwamm = knopf("Wischen", -14, 1)
+	local schwamm = knopf("Wischen", 0.86, 1)
 	local block = neu("Frame", "Schwamm", schwamm, {
 		AnchorPoint = Vector2.one / 2,
 		Position = UDim2.fromScale(0.5, 0.5),
@@ -93,6 +95,17 @@ function M.neu(k)
 
 	-- Die Formen als kleine Bilder. Antippen zeigt sie blass zum Nachfahren
 	local felder = {}
+	-- Die Leiste beginnt unter den Knöpfen von Roblox und schrumpft, bis alle Bilder auf ein flaches Handy passen
+	local leiste = neu("Frame", "Leiste", rand, {
+		Position = UDim2.fromOffset(14, 62),
+		Size = UDim2.new(0, 68, 1, -72),
+		BackgroundTransparency = 1,
+	})
+	local leistenhoehe = #Zahlen.Reihenfolge * 78 - 10
+	local mass = neu("UIScale", "Mass", leiste, { Scale = 1 })
+	local function passend()
+		mass.Scale = math.clamp((rand.AbsoluteSize.Y - 72) / leistenhoehe, 0.4, 1)
+	end
 	local function zeigeHilfe(art)
 		hilfe:ClearAllChildren()
 		if art then
@@ -107,8 +120,8 @@ function M.neu(k)
 		schwamm.Visible = false
 	end
 	for i, art in Zahlen.Reihenfolge do
-		local f = neu("TextButton", art, rand, {
-			Position = UDim2.new(0, 14, 0.5, (i - 3) * 78 + 5),
+		local f = neu("TextButton", art, leiste, {
+			Position = UDim2.fromOffset(0, (i - 1) * 78),
 			Size = UDim2.fromOffset(68, 68),
 			BackgroundColor3 = Linien.DUNKEL,
 			BackgroundTransparency = 0.25,
@@ -143,6 +156,7 @@ function M.neu(k)
 		end
 		offen, gesendet = false, nil
 		leinwand.Enabled, rand.Enabled = false, false
+		ProximityPromptService.Enabled = true
 		leeren()
 		zeigeHilfe(nil)
 		k.zurueck()
@@ -163,6 +177,7 @@ function M.neu(k)
 		end
 		worte.Text = sag("Mal mit dem Finger.")
 		leinwand.Enabled, rand.Enabled = true, true
+		ProximityPromptService.Enabled = false -- sonst klebt „Tafel · Malen“ mitten auf dem Bild und fängt den Finger ab
 	end
 	function api.offen()
 		return offen
@@ -245,6 +260,7 @@ function M.neu(k)
 		if not offen then
 			return
 		end
+		passend()
 		local kamera = workspace.CurrentCamera
 		local t, u = Zahlen.Tafel, math.clamp((os.clock() - seit) / 0.45, 0, 1)
 		u = u * u * (3 - 2 * u)
