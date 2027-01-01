@@ -15,3 +15,21 @@ Karte, Figur, Film und Musik bleiben. Merken, Vergleichen, Bildrufe und Anklage 
 - **Allein:** Feste Scheinwerfer, die man einschaltet, halten ihn eine Weile fest.
 - Höchstens ein kurzer Satz Anzeige je Fahrgeschäft. Kein neuer Abschnitt, bevor der vorige auf echten Handys Spaß macht.
 - Reihenfolge: zuerst Karussell mit Hasan (Testfassung), dann Urteil der Spieler, dann der Rest.
+
+## Entscheidungen nach `hasan-plan-gemini.md` (dieser Abschnitt gilt vor beiden Plänen)
+
+**Übernommen:** „Die Kirmes lässt euch blinzeln“ (Pferde, Flackern, Streben schneiden die Sicht) · die ersten 60 Sekunden ohne Text ·
+Gefangene schauen durch die Maske, halten Hasan beim Vorbeidrehen kurz fest und läuten die Glocke · 15 s Selbstbefreiung ·
+falscher Freund mit eigenem Aussehen im Einzelspiel · Atempausen · wandernder Luftballon · leerer Sitz im Wagen · 2 s goldene Kirmes vor dem Finale.
+
+**Geändert:**
+- Finale: 17 gegen 25 Studs/s macht keine Angst. Hasan muss so schnell sein, dass man ihn hinter sich hört und Fehler bestraft werden.
+- Karussell: Der Kurbler steht fest an einem Pult am Rand und dreht sich nicht mit (Übelkeit, und Roblox nimmt Figuren auf einer
+  verankerten Scheibe nicht mit). Nur Pferde und Scheibe drehen sich.
+- Die Scheinwerfer im Einzelspiel sind knapp, sonst wird Hasan harmlos.
+- Spiegel: Hinter dem Glas steht die Trennwand X = 66. Erst mit einer einzelnen Scheibe auf dem Handy ausprobieren.
+- Anzeige: keine Aufgabe als Satz, solange Licht und Ton reichen.
+
+**Zurückgestellt bis das Hauptspiel Spaß macht:** Zettel, „Vorstellung der Nacht“, „Zugabe“, wechselnde Reihenfolge, Extras für 3 und 4 Spieler.
+
+**Testfassung zuerst:** die ersten 60 Sekunden, Karussell, Hasans Blickregel, Gefangen und Retten. Sonst nichts.
