@@ -403,12 +403,12 @@ function M.neu(o)
 		if not api.bereit() then
 			return nil
 		end
-		local nr, nah = nil, nil
+		local nr, weit = nil, nil
 		for i = 1, 4 do
 			local d = ort and ((S.ort(2, i) - ort) * flach).Magnitude or i == vorn and 0 or 99
 			-- Beim Nachmachen zählt nur der Spiegel mit der Puppe
-			if (api.fertig or aufgabe == 1 or i == 2) and (not ort or d <= weite) and (not nah or d < nah) then
-				nr, nah = i, d
+			if (api.fertig or aufgabe == 1 or i == 2) and (not ort or d <= weite) and (not weit or d < weit) then
+				nr, weit = i, d
 			end
 		end
 		return nr and { art = "Spiegel", ort = S.ort(2, nr) * flach, nr = nr } or nil
