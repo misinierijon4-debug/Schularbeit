@@ -272,6 +272,10 @@ def shadow():
         for i in [-1,1]:
             rod((i*7,-2,0),(i*7,-2,13),.21,gold)
             for j in range(10):ball((i*7,-2.21,j+1),(.14,)*3,ruby)
+if '--runde' in args:
+    import runde
+    args.remove('--runde')
+    shots=runde.kameras()
 for N in map(int,args[1:]):
     random.seed(98)
     b.ops.wm.read_factory_settings(use_empty=True)
@@ -288,13 +292,16 @@ for N in map(int,args[1:]):
     wood=mat('dfb67c',grain=28);black=mat('040102');screen=mat('c53628',.12,grain=120)
     black.node_tree.nodes.get('Principled BSDF').inputs['Specular IOR Level'].default_value=0
     bulb=mat('ffba51' if N<7 else 'ff1905',8);ruby=mat('ff1704',3)
-    box((0,0,-2 if N==5 else -.105),(180,160,.2),mat('45211b' if N<7 else '232327',0,.18,.21,270))
+    box((0,0,-2 if N==5 and "runde" not in globals() else -.105),(180,160,.2),mat('45211b' if N<7 else '232327',0,.18,.21,270))
     t,x,z,y,a,c,d,f=shots[N-1]
     cam=obj(B.cameras.new('Kamera'),(x,-y,z));S.camera=cam
     cam.rotation_euler=(V((a,-d,c))-cam.location).to_track_quat('-Z','Y').to_euler()
     cam.data.sensor_fit='VERTICAL';cam.data.lens=cam.data.sensor_height/(2*math.tan(radians(f)/2));cam.data.clip_end=250
-    build()
+    if 'runde' in globals():
+        runde.stellen(globals())
+    else:
+        build()
     S.use_nodes=True;nt=S.node_tree;g=nt.nodes.new('CompositorNodeGlare');g.glare_type='FOG_GLOW';g.threshold=1.2;g.size=7;g.quality='HIGH'
     nt.links.new(nt.nodes.get('Render Layers').outputs[0],g.inputs[0]);nt.links.new(g.outputs[0],nt.nodes.get('Composite').inputs[0])
-    S.render.filepath=os.path.abspath('bild%02d.png'%N)
+    S.render.filepath=os.path.abspath(('Runde-%02d.png' if 'runde' in globals() else 'bild%02d.png')%N)
     b.ops.render.render(write_still=True)
