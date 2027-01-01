@@ -69,7 +69,10 @@ function M.frei(s, winkel)
 		local richtung = (cf.Position * Vector3.new(1, 0, 1)).Unit
 		local ort = richtung * 19.8 + Vector3.new(0, 3.2, 0)
 		s.p.Character:PivotTo(CFrame.lookAt(ort, ort - richtung))
-		s.p.Character.Humanoid.Sit = false
+		local hum = s.p.Character:FindFirstChildOfClass("Humanoid")
+		if hum then
+			hum.Sit = false
+		end
 		s.w.AssemblyLinearVelocity = Vector3.zero
 		s.w.Anchored = false
 	end

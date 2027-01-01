@@ -14,6 +14,7 @@ xargs -P 4 -I{} sh -c 'lune run tests/{}' <<'LISTE'
 kirmes/karte
 kirmesspiel/texte
 kirmesspiel/blick
+kirmesspiel/wache
 kirmesspiel/nacht
 kirmesspiel/runde 1
 kirmesspiel/runde 2

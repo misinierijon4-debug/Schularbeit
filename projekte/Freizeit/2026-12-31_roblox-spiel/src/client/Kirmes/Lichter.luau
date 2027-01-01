@@ -31,7 +31,20 @@ function M.neu(karte, figur)
 	local kurbel, griff = werk:WaitForChild("Kurbel"), werk:WaitForChild("Griff")
 	local birne = werk:WaitForChild("Birne")
 	local w, winkel = 0, 0
+	local startwinkel = achse.CFrame
 	local kreise, weg, strahler = {}, {}, {}
+	-- Glühbirnen an der festen Traufe: vier Bögen à acht Birnen, ohne zusätzliche Lichtquellen.
+	local kranz = {}
+	for i = 1, 32 do
+		local p = Instance.new("Part")
+		p.Name = "Kranz"
+		p.Anchored, p.CanTouch, p.CanCollide, p.CanQuery, p.CastShadow = true, false, false, false, false
+		p.Shape = Enum.PartType.Ball
+		p.Size = V(0.32, 0.4, 0.32)
+		p.CFrame = CFrame.Angles(0, (i - 4.5) * math.pi / 16, 0) * CFrame.new(0, 11.28, 15)
+		p.Parent = werk
+		kranz[i] = p
+	end
 	for i = 1, 4 do
 		kreise[i] = werk:WaitForChild("Viertel" .. i)
 	end
@@ -59,12 +72,22 @@ function M.neu(karte, figur)
 		sammle(o)
 	end
 	local puls, platz = licht(griff, 17), licht(birne, 23)
-	local glanz = licht(figur:WaitForChild("Glut"), 6, Color3.fromRGB(255, 94, 24))
+	local glut = figur:WaitForChild("Glut")
+	local glanz = glut:WaitForChild("PointLight")
+	glanz.Range = 6
 	local orgel = Ton.fest("Lobby", griff)
 	orgel.Looped, orgel.Volume, orgel.PlaybackSpeed = true, 0, 0.8
 	orgel.RollOffMinDistance, orgel.RollOffMaxDistance = 15, 72
 	orgel.RollOffMode = Enum.RollOffMode.Linear
 	local taschen = {}
+	local blitz, klack = 0, 0
+	local bimmel = Instance.new("Part")
+	bimmel.Name = "Glockenlicht"
+	bimmel.Anchored, bimmel.CanCollide, bimmel.CanQuery, bimmel.CanTouch, bimmel.Transparency =
+		true, false, false, false, 1
+	bimmel.Parent = workspace
+	local ruflicht = licht(bimmel, 12)
+	local laeutet
 	local function leuchte(an)
 		for _, p in Players:GetPlayers() do
 			local root = p.Character and p.Character.PrimaryPart
@@ -72,7 +95,7 @@ function M.neu(karte, figur)
 				taschen[p] = { lampe() }
 			end
 			local l = taschen[p]
-			l[2].Enabled = an and root ~= nil and p:GetAttribute("Lampe") == true and not p:GetAttribute("Gefangen")
+			l[2].Enabled = an and root ~= nil and p:GetAttribute("Lampe") == true
 			if root then
 				l[1].CFrame = if p == me
 					then workspace.CurrentCamera.CFrame * CFrame.new(0.28, -0.28, -0.1)
@@ -86,7 +109,7 @@ function M.neu(karte, figur)
 			end
 		end
 	end
-	local blitz, klack = 0, 0
+
 	local function klang(d)
 		local name, ort = d.name, d.ort
 		if name == "Platzen" then
@@ -99,6 +122,15 @@ function M.neu(karte, figur)
 			Ton.spiele("Knopf", ort, 0.65, 0.7)
 		elseif name == "Glocke" then
 			blitz = os.clock() + 1.1
+			laeutet = nil
+			local nah = math.huge
+			for _, p in Players:GetPlayers() do
+				local root = p.Character and p.Character.PrimaryPart
+				if root and p:GetAttribute("Gefangen") and (root.Position - ort).Magnitude < nah then
+					laeutet = p
+					nah = (root.Position - ort).Magnitude
+				end
+			end
 			Ton.spiele("Geschafft", ort, 0.85, 1.35, 100, 1.6)
 		elseif name == "Fang" then
 			Ton.spiele("Statue", ort, 0.6, 0.7)
@@ -123,13 +155,20 @@ function M.neu(karte, figur)
 		end
 		if math.abs(w - winkel) > 0.0001 then
 			winkel = w
-			scheibe:PivotTo(CFrame.Angles(0, w, 0) * CFrame.new(achse.Position))
+			scheibe:PivotTo(CFrame.Angles(0, w, 0) * startwinkel)
 		end
 		local cf = CFrame.new(K.pult) * CFrame.new(0, -0.4, 0.78) * CFrame.Angles(0, 0, -w * 7)
 		kurbel.CFrame = cf
 		griff.CFrame = cf * CFrame.new(0, 0.72, 0.27)
 		leuchte(fahrt and not dunkel)
 		local ruf = math.max(0, blitz - os.clock())
+		local reiter = laeutet and laeutet.Character and laeutet.Character.PrimaryPart
+		if reiter and ruf > 0 then
+			bimmel.CFrame = reiter.CFrame
+			ruflicht.Brightness = 6 * ruf
+		else
+			ruflicht.Brightness = 0
+		end
 		glanz.Brightness = if not fahrt or dunkel then 0 elseif os.clock() < klack then 4 else 0.68
 		for l, d in lampen do
 			if not l.Parent then
@@ -141,6 +180,13 @@ function M.neu(karte, figur)
 			l.Brightness = d.hell * (ende and 2.6 or 1) + ruf * 2
 		end
 		local an = fahrt and t >= 9 and not dunkel
+		local fortschritt = (karte:GetAttribute("Stand") or 0) * 32
+		for i, p in kranz do
+			local hell = ende
+				or (an and (i <= fortschritt or (n == 0 and not aktiv and math.abs((i - 4.5)) < 1.5 + math.cos(4 * t))))
+			p.Material = hell and Enum.Material.Neon or Enum.Material.Glass
+			p.Color = hell and gold or aus
+		end
 		if an and not orgel.IsPlaying then
 			orgel:Play()
 		end
@@ -152,6 +198,7 @@ function M.neu(karte, figur)
 		puls.Brightness = ende and 3 or (an and (1.8 + math.sin(t * 4) * 0.65 + ruf * 4) or 0)
 		platz.Brightness = fahrt and (t < 4.7 and 0.6 or (t < 5.05 and 6 or 0)) or 0
 		birne.Color = t < 5.05 and gold or aus
+		birne.Transparency = if fahrt and t >= 5.05 then 1 else 0
 		for i, p in kreise do
 			local hell = n >= i or (an and i == n + 1 and math.sin(t * 4) > 0.45)
 			p.Material = hell and Enum.Material.Neon or Enum.Material.Metal

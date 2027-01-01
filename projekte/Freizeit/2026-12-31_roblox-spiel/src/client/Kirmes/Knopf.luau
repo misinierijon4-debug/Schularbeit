@@ -44,7 +44,7 @@ function M.neu(gui, me, remote)
 			Visible = false,
 			BorderSizePixel = 0,
 		})
-		bau.rund(o, 17)
+		bau.rund(o)
 		neu("UIStroke", "Rand", o, { Color = gold, Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
 		return o
 	end
@@ -60,7 +60,7 @@ function M.neu(gui, me, remote)
 			BackgroundColor3 = i == 3 and gold or creme,
 			BorderSizePixel = 0,
 		})
-		bau.rund(f, 2)
+		bau.rund(f)
 	end
 	local nochmal = knopf("Nochmal", UDim2.new(0.5, 0, 1, -24), Vector2.new(0.5, 1), 230, 58)
 	nochmal.Modal = true
@@ -100,7 +100,9 @@ function M.neu(gui, me, remote)
 	end
 	local function halte(e)
 		if not finger and aktion.Visible and worte[was] then
-			finger = e
+			if was == "Kurbeln" or was == "Retten" then
+				finger = e
+			end
 			remote:FireServer("Halten", was)
 			erneuern = os.clock() + 0.16
 		end
@@ -141,9 +143,12 @@ function M.neu(gui, me, remote)
 			los()
 		end
 	end)
+	if Eingabe.WindowFocusReleased then
+		Eingabe.WindowFocusReleased:Connect(los)
+	end
 	local spruch, bis, vorher = "", 0, nil
 	local function bild(karte, phase, zeit, ende, dunkelheit)
-		local fahrt = phase == "Fahrt"
+		local fahrt = phase == "Fahrt" and karte:GetAttribute("Beginn") ~= nil
 		local gefangen = fahrt and me:GetAttribute("Gefangen") == true
 		schwarz.Visible = fahrt and dunkelheit
 		augen(gefangen and 0.95 or 0)
@@ -165,7 +170,9 @@ function M.neu(gui, me, remote)
 		end
 		lampe.Visible = fahrt and not gefangen
 		lampe.Form3.Visible = me:GetAttribute("Lampe") == true
-		nochmal.Visible = phase == "Ende" and ende >= 3 and not me:GetAttribute("Reise")
+		nochmal.Visible = phase == "Ende"
+			and ende >= 3
+			and (not me:GetAttribute("Reise") or me:GetAttribute("Reise") == "fehler")
 		nochmal.Text = t("Noch einmal")
 		local hinweis = ""
 		if phase == "Ende" and ende >= 1.2 then

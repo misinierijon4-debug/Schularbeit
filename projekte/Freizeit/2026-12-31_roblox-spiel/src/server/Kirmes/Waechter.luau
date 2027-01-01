@@ -101,7 +101,11 @@ function M.neu(figur, frei, ton, weg)
 			halt(false)
 			return true
 		end
-		local strahl = k.strahlBis > t and frei(k.licht, figur.PrimaryPart.Position + V(0, 1.9, 0) - k.licht)
+		local strahl = false
+		if k.strahlBis > t then
+			local richtung = figur.PrimaryPart.Position + V(0, 1.9, 0) - k.licht
+			strahl = richtung.Magnitude <= 48 and frei(k.licht, richtung)
+		end
 		local blick = not dunkel and gesehen(liste, t)
 		-- Nach langem Starren fällt tatsächlich das Licht aus. Ein Strahler überbrückt das Flackern.
 		if t >= 18 and t >= h.ruhe and blick and not strahl then
@@ -109,25 +113,30 @@ function M.neu(figur, frei, ton, weg)
 		else
 			h.starr = 0
 		end
-		if h.starr >= 6.5 then
+		if h.starr >= 6 then
 			h.starr = 0
-			h.blitz = t + 0.46
+			h.blitz = t + 0.76
+			h.flanke = abstand < 7.6
+			h.seite = if h.ort.X >= ziel.X then -1 else 1
 			ton("Schalter", h.ort)
 		end
 		dunkel = dunkel or t < (h.blitz or 0)
 		halt(strahl or (blick and not dunkel))
-		if h.fest or not opfer or t < h.ruhe or t < 5 then
+		if h.fest or not opfer or t < h.ruhe or t < 5 or (dunkel and h.blitz and h.blitz - t > 0.63) then
 			return dunkel
 		end
 		local minimum = t < 16 and 7 or (t < 60 and 5.5 or 2.7)
-		if abstand <= minimum + 0.05 then
+		-- Im Dunkeln geht er in einem Bogen an die Schulter. Ein festgeklemmter Blick
+		-- aufs Pult reicht dann nicht mehr. Die Wache kann ihn von der Seite abfangen.
+		local bogen = dunkel and h.flanke and abstand > 1
+		if not bogen and abstand <= minimum + 0.05 then
 			if t >= 60 and not dunkel and weg(h.ort + V(0, 4.25, 0), ziel - h.ort) then
 				return false, opfer
 			end
 			return dunkel
 		end
 		local tempo = t < 16 and 10 or (#liste == 1 and 6 or 9)
-		local schritt = math.min(dt * tempo, abstand - minimum)
+		local schritt = bogen and dt * tempo or math.min(dt * tempo, abstand - minimum)
 		if t < 16 then
 			schritt = math.min(schritt, math.max(0, 13 - (h.anlauf or 0)))
 		end
@@ -135,6 +144,10 @@ function M.neu(figur, frei, ton, weg)
 			return dunkel
 		end
 		local hin = (ziel - h.ort).Unit
+		if bogen then
+			local drehung = CFrame.Angles(0, h.seite * schritt / abstand, 0)
+			hin = (hin - drehung:VectorToWorldSpace(hin)).Unit
+		end
 		-- Um die Orgel herum. Keine Schritte durch geschlossene Buden und Wände.
 		local ort = h.ort
 		local function offen(r)

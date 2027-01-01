@@ -72,8 +72,7 @@ function M.start(karte)
 		end
 		return nil
 	end
-	local funktion = me:GetAttributeChangedSignal("Sprache")
-	funktion:Connect(function()
+	me:GetAttributeChangedSignal("Sprache"):Connect(function()
 		local wahl = me:GetAttribute("Sprache")
 		if wahl == "de" or wahl == "fr" then
 			sprache(wahl)
@@ -146,7 +145,7 @@ function M.start(karte)
 		if fahrt then
 			if vorher ~= karte:GetAttribute("Beginn") then
 				vorher = karte:GetAttribute("Beginn")
-				if t < 3 then
+				if t < 3 and root.Position.Y > 0 then
 					kamera.CFrame = CFrame.lookAt(kamera.CFrame.Position, root.Position + Vector3.new(0, 2, 0))
 				end
 			end

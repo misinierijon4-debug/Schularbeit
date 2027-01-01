@@ -57,16 +57,16 @@ function M.start(karte, opt)
 			local c = p.Character
 			local w = c and c.PrimaryPart
 			local hum = c and c:FindFirstChildOfClass("Humanoid")
-			if s.w ~= w and s.w then
+			if s.w and (s.w ~= w or not hum or hum.Health <= 0) then
 				Sattel.frei(s, k.winkel)
-				s.w = nil
+				s.w, s.blick, s.angebot, s.aktion = nil, nil, nil, nil
 			end
 			if w and hum and hum.Health > 0 then
 				if not s.w then
 					s.w = w
 					hum.WalkSpeed, hum.JumpHeight, hum.JumpPower = 13, 0, 0
 					w.AssemblyLinearVelocity = Vector3.zero
-					local pos = V((i - 2.5) * 3.1, 3.2, 56)
+					local pos = V(0.6 + ((i - 1) % 2) * 3.6, 3.2, 55 + math.floor((i - 1) / 2) * 3.5)
 					c:PivotTo(CFrame.lookAt(pos, V(0, 3.2, 22)))
 					w.Anchored = phase == "Ankunft"
 				end
@@ -132,7 +132,7 @@ function M.start(karte, opt)
 			elseif name == "Lampe" and (not s.schalter or t - s.schalter > 0.2) then
 				s.schalter, s.lampe = t, not s.lampe
 				p:SetAttribute("Lampe", s.lampe)
-			elseif name == "Los" then
+			elseif name == "Los" and (s.aktion == "Retten" or s.aktion == "Kurbeln") then
 				s.aktion = nil
 			elseif name == "Halten" and typeof(wert) == "string" and wert ~= "" and wert == s.angebot then
 				if s.taste and t - s.taste < 0.04 then
@@ -187,6 +187,9 @@ function M.start(karte, opt)
 		sende("FilmAus", {})
 		for _, s in liste() do
 			s.w.Anchored = false
+			-- Selbst mit voll gedrücktem Stick bleibt der erste Schritt auf dem Südweg im Bild.
+			s.p.Character.Humanoid.WalkSpeed = 2.4
+			s.schleicht = true
 		end
 	end
 
@@ -195,6 +198,10 @@ function M.start(karte, opt)
 		for _, s in da do
 			if s.sitz then
 				sitze += 1
+			end
+			if s.schleicht and t >= 7.5 then
+				s.p.Character.Humanoid.WalkSpeed = 13
+				s.schleicht = nil
 			end
 			if s.aktion and t > s.bis then
 				s.aktion = nil
@@ -221,12 +228,14 @@ function M.start(karte, opt)
 			elseif s.aktion == "Glocke" and (not s.glocke or t - s.glocke > 2) then
 				s.glocke = t
 				ton("Glocke", s.w.Position)
+				s.aktion = nil
 			elseif s.aktion == "Licht" then
 				k.verbraucht[ziel] = true
 				k.licht, k.strahlBis = K.strahler[ziel], t + 5
 				set("Strahler", ziel)
 				set("Licht" .. ziel, false)
 				ton("Strom", k.licht)
+				s.aktion = nil
 			end
 			if was == "Retten" and s.rettet ~= ziel then
 				s.hilfe = 0
