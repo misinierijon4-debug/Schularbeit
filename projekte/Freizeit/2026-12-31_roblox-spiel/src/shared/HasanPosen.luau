@@ -621,13 +621,289 @@ function bauen.Enttarnt(t: number): Haltung
 	return h
 end
 
+-- Hilfsfunktion für stehende Haltungen an den Fäden (ruhige Basis ohne Fußrutschen)
+local function stehend(
+	rumpf: Dreh,
+	huefte: vector,
+	kopf: Dreh,
+	kiefer: number,
+	schoesse: Dreh,
+	armR: { Dreh },
+	armL: { Dreh },
+	fussL: Fuss?,
+	fussR: Fuss?
+): Haltung
+	return {
+		rumpf = rumpf,
+		hals = halsUeber(huefte, rumpf),
+		kopf = kopf,
+		kiefer = kiefer,
+		schoesse = schoesse,
+		schulterR = armR[1],
+		ellbogenR = armR[2],
+		schulterL = armL[1],
+		ellbogenL = armL[2],
+		ellbogenL2 = armL[3],
+		fussL = fussL or fussFest(-0.38, -0.05, 0, 8),
+		fussR = fussR or fussFest(0.38, 0.08, 0, -10),
+	}
+end
+
+-- Ruhe (Schleife 5 s): Steht schief an den Fäden. Auf jede vierte Eins klappt ein Gelenk weg und fängt sich wieder.
+function bauen.Ruhe(zeit: number): Haltung
+	local t = zeit % 5
+	local takt = (t / SCHLAG) % 12
+	local fall = if takt >= 9 and takt < 10.6 then pendeln((takt - 9) * SCHLAG) else 1
+	local schief = 5 + 3 * math.sin(t * 2 * math.pi / 5)
+	return stehend(
+		dreh(-12, 6 * math.sin(t * 1.2), schief),
+		V(0, 3.35, 0.08),
+		dreh(0, 0, -9),
+		-3 * (1 - fall),
+		dreh(8, 0, schief * 0.6),
+		{ dreh(10 * fall, 0, 12 + 8 * fall), um(X, 24 * fall) },
+		{ dreh(6 + 18 * fall, 0, -14 - 16 * fall), um(X, 22), um(X, -28 * fall) }
+	)
+end
+
+-- Horchen (Schleife 4 s): Hält mitten im Schritt an, ein Bein in der Luft. Nur der Kopf dreht sich in drei Rucken.
+function bauen.Horchen(zeit: number): Haltung
+	local t = zeit % 4
+	local ruck = folge(t, { { -1, -28 }, { SCHLAG, 26 }, { 3 * SCHLAG, -18 }, { 5 * SCHLAG, 8 } }, 2)
+	return stehend(
+		dreh(-16, -8, 6),
+		V(0, 3.32, 0.05),
+		dreh(-4, ruck, -10),
+		-14,
+		dreh(10, 0, 5),
+		{ dreh(24, 0, 26), um(X, 42) },
+		{ dreh(16, 0, -28), um(X, 34), um(X, -38) },
+		fussFest(-0.38, -0.08, 0, 8),
+		{ ort = V(0.42, 0.55, -0.45), nick = -18, gier = -12 }
+	)
+end
+
+-- Suche (Schleife 6 s): Schaut hinter jede Bude wie hinter einen Vorhang: langer Hals, eine Hand schiebt Luft weg.
+function bauen.Suche(zeit: number): Haltung
+	local t = zeit % 6
+	local w = math.sin(t * 2 * math.pi / 6)
+	local schieb = rasten((t % 3), 0.9)
+	return stehend(
+		dreh(-24, 26 * w, -6 * w),
+		V(0, 3.25, -0.15),
+		dreh(6, 18 * w, -8),
+		-6,
+		dreh(14, 0, -8 * w),
+		{ dreh(52, 24 * schieb, 28), um(X, 36 - 18 * schieb) },
+		{ dreh(14, 0, -22), um(X, 26), um(X, -24) }
+	)
+end
+
+-- Umziehen (2,4 s): Wickelt sich kurz in den Frack ein und setzt die neue Maske im Takt auf.
+function bauen.Umziehen(t: number): Haltung
+	local zu = weich(t / 0.8) * (1 - weich((t - 1.5) / 0.7))
+	return stehend(
+		dreh(-18 - 22 * zu, 25 * zu, 0),
+		V(0, 3.35 - 0.35 * zu, 0.15 * zu),
+		dreh(-14 * zu, 0, -7 + 14 * zu),
+		-12 * zu,
+		dreh(18 + 38 * zu, 0, 12 * zu),
+		{ dreh(72 * zu + 14, -46 * zu, 18), um(X, 74 * zu + 20) },
+		{ dreh(68 * zu + 12, 42 * zu, -18), um(X, 62 * zu + 18), um(X, -34) }
+	)
+end
+
+-- Verkleidet (Schleife): Computer-Kopie mit ruhigem Kopf und subtilen Marionetten-Fehlern beim Gehen.
+function bauen.Verkleidet(phase: number, tempo: number, kurve: number): Haltung
+	local h = bauen.Streife(phase, tempo, kurve)
+	h.rumpf = mischeDreh(h.rumpf, dreh(-6, 0, 0), 0.65)
+	h.kopf = kopfRuhig(0) -- Kopf absolut starr (Signatur 2 Fehler)
+	h.kiefer = 0
+	return h
+end
+
+-- Zucken (1,0 s): Warnung vor dem Zuschnappen – bleibt stehen, Kopf kippt zur Seite, Maske drückt durch.
+function bauen.Zucken(t: number): Haltung
+	local k = rasten(t, 1.4)
+	return stehend(
+		dreh(-10 - 12 * k, 0, 6 * k),
+		V(0, 3.34, 0.05),
+		dreh(8 * k, 0, 34 * k),
+		-22 * k,
+		dreh(8, 0, 4 * k),
+		{ dreh(28 * k + 8, 0, 18), um(X, 34) },
+		{ dreh(24 * k + 8, 0, -18), um(X, 28), um(X, -32) }
+	)
+end
+
+-- Benommen (4,0 s): Alle Fäden hängen durch. Sackt zusammen, sucht am Boden das Gesicht, setzt es schief auf.
+function bauen.Benommen(t: number): Haltung
+	local tief = weich(t / 0.5) * (1 - weich((t - 2.6) / 1.1))
+	local such = math.sin(t * 4.5) * tief
+	return stehend(
+		dreh(-14 - 58 * tief, 14 * such, 8 * such),
+		V(0, 3.35 - 1.15 * tief, 0.45 * tief),
+		dreh(-28 * tief, 12 * such, 22 * tief - 12),
+		-18 * tief,
+		dreh(26 * tief + 6, 0, 0),
+		{ dreh(42 * tief, 0, 14), um(X, 24 + 44 * tief) },
+		{ dreh(38 * tief, 0, -14), um(X, 20 + 38 * tief), um(X, -18) },
+		fussFest(-0.46, -0.1, 0, 14),
+		fussFest(0.46, 0.15, 0, -14)
+	)
+end
+
+-- Verschwinden (1,2 s): Zieht den Frack wie einen Vorhang vor sich zu und dreht sich auf der Ferse.
+function bauen.Verschwinden(t: number): Haltung
+	local s = weich(t / 1.1)
+	return stehend(
+		dreh(-10 - 16 * s, 165 * s, 0),
+		V(0, 3.38, 0),
+		dreh(0, 140 * s, -6),
+		0,
+		dreh(24 + 44 * s, 0, 18 * s),
+		{ dreh(64 * s + 12, -32 * s, 32), um(X, 58 * s + 16) },
+		{ dreh(64 * s + 12, 32 * s, -32), um(X, 46 * s + 14), um(X, -28) }
+	)
+end
+
+-- Pappfigur (Standbild): Völlig starr, nach 6 Sekunden ruckt nur minimal der Kopf/das Auge.
+function bauen.Pappfigur(zeit: number): Haltung
+	local auge = if zeit >= 6 then 6 * weich((zeit - 6) / 0.35) else 0
+	return stehend(
+		dreh(-4, 0, 0),
+		V(0, 3.4, 0),
+		dreh(0, auge, -4),
+		0,
+		dreh(4, 0, 0),
+		{ dreh(8, 0, 10), um(X, 16) },
+		{ dreh(8, 0, -10), um(X, 14), um(X, -14) }
+	)
+end
+
+-- Fang (2,2 s): Kopf schief (0–0,5), Hände rahmen Bild ein (0,5–0,9), Maske vors Bild (0,9–1,5), Klatsch 1-2-3 (1,5–2,2).
+function bauen.Fang(t: number): Haltung
+	local rahmen = weich((t - 0.5) / 0.35)
+	local maske = weich((t - 0.9) / 0.5)
+	local klatsch = if t >= 1.5 then math.abs(math.sin((t - 1.5) / 0.28 * math.pi)) else 0
+	return stehend(
+		dreh(-12 - 18 * rahmen, 0, 4 * (1 - rahmen)),
+		V(0, 3.32, -0.25 * rahmen),
+		dreh(4, 0, 18 * (1 - maske) - 6),
+		-8 - 22 * klatsch,
+		dreh(10, 0, 0),
+		{ dreh(95 * rahmen + 12, -26 * klatsch - 14 * maske, 24 - 18 * klatsch), um(X, 34 + 30 * klatsch) },
+		{
+			dreh(95 * rahmen + 12, 26 * klatsch + 14 * maske, -24 + 18 * klatsch),
+			um(X, 30 + 26 * klatsch),
+			um(X, -20),
+		}
+	)
+end
+
+-- Herablassen (5,0 s): Kommt an unsichtbaren Fäden aus dem Karusselldach, erst Füße, zuletzt ruckt der Kopf gerade.
+function bauen.Herablassen(t: number): Haltung
+	local landen = weich(t / 3.2)
+	local kopfRuck = rasten(t - 4.0, 1.2)
+	local hoch = (1 - landen) * 1.4
+	return stehend(
+		dreh(-16 * (1 - landen) - 8, 0, 10 * (1 - landen)),
+		V(0, 3.38 + hoch * 0.4, 0),
+		dreh(-24 * (1 - kopfRuck), 0, 18 * (1 - kopfRuck) - 6),
+		0,
+		dreh(22 * (1 - landen) + 6, 0, 0),
+		{ dreh(18 + 46 * (1 - landen), 0, 22), um(X, 24) },
+		{ dreh(18 + 46 * (1 - landen), 0, -22), um(X, 22), um(X, -24) },
+		{ ort = V(-0.36, hoch * 0.5, 0), nick = -25 * (1 - landen), gier = 8 },
+		{ ort = V(0.36, hoch * 0.45, 0.08), nick = -25 * (1 - landen), gier = -8 }
+	)
+end
+
+-- MaskeAnbieten (3,0 s): Hält eine Maske nach vorn hin und dreht sie langsam um.
+function bauen.MaskeAnbieten(t: number): Haltung
+	local vor = weich(t / 0.8)
+	local drehen = weich((t - 1.0) / 1.4)
+	return stehend(
+		dreh(-14 * vor - 6, -8 * vor, 0),
+		V(0, 3.35, 0),
+		dreh(-4, 0, 12 * vor),
+		-4,
+		dreh(8, 0, 0),
+		{ dreh(76 * vor + 10, -14 * drehen, 12), um(X, 28 + 18 * drehen) },
+		{ dreh(14, 0, -16), um(X, 22), um(X, -22) }
+	)
+end
+
+-- Winken (Schleife): Nur die Hand winkt im Walzertakt.
+function bauen.Winken(zeit: number): Haltung
+	local schlag = (zeit / SCHLAG) % 3
+	local wink = math.sin(schlag * 2 * math.pi / 3) * 24
+	return stehend(
+		dreh(-8, 0, 0),
+		V(0, 3.38, 0),
+		dreh(0, 0, -8),
+		-4,
+		dreh(6, 0, 0),
+		{ dreh(118, 0, 26 + wink), um(X, 34) },
+		{ dreh(10, 0, -12), um(X, 20), um(X, -18) }
+	)
+end
+
+-- Beifall (3,0 s): Klatscht langsam auf jede Eins.
+function bauen.Beifall(t: number): Haltung
+	local p = (t / (3 * SCHLAG)) % 1
+	local zusammen = math.exp(-14 * p)
+	return stehend(
+		dreh(-10, 0, 0),
+		V(0, 3.36, 0),
+		dreh(2, 0, -6),
+		-6 * zusammen,
+		dreh(8, 0, 0),
+		{ dreh(64, -26 * zusammen - 8, 12 - 10 * zusammen), um(X, 54) },
+		{ dreh(64, 26 * zusammen + 8, -12 + 10 * zusammen), um(X, 46), um(X, -22) }
+	)
+end
+
+-- ZweitesGesicht (4,0 s): Kopf dreht sich halb herum bis das Gesicht am Hinterkopf vorn ist.
+function bauen.ZweitesGesicht(t: number): Haltung
+	local umkehr = weich((t - 0.5) / 2.6)
+	return stehend(
+		dreh(-14, 0, 0),
+		V(0, 3.36, 0),
+		dreh(0, 180 * umkehr, -4 * (1 - umkehr)),
+		-16 * umkehr,
+		dreh(10, 0, 0),
+		{ dreh(18 + 20 * umkehr, 0, 16), um(X, 28) },
+		{ dreh(18 + 20 * umkehr, 0, -16), um(X, 24), um(X, -26) }
+	)
+end
+
+-- MaskeAbnehmen (6,0 s): Gutes Ende – die Schultern sinken, zum ersten Mal hängt kein Faden mehr.
+function bauen.MaskeAbnehmen(t: number): Haltung
+	local griff = weich(t / 1.4) * (1 - weich((t - 2.6) / 1.6))
+	local los = weich((t - 2.8) / 2.4)
+	return stehend(
+		dreh(-8 - 10 * los, 0, 0),
+		V(0, 3.38 - 0.14 * los, 0),
+		dreh(-12 * los, 0, 0),
+		0,
+		dreh(4, 0, 0),
+		{ dreh(98 * griff + 6 * (1 - griff), -16 * griff, 12), um(X, 68 * griff + 10) },
+		{ dreh(94 * griff + 6 * (1 - griff), 16 * griff, -12), um(X, 60 * griff + 10), um(X, -12) }
+	)
+end
+
 -- Was Hasan in diesem Augenblick tut. `zeit` in Sekunden seit Beginn des Zustands, `phase` in Schlägen (siehe schlaege),
 -- `tempo` in Studs je Sekunde, `kurve` in Radiant je Stud (positiv = links herum). Unbekannter Zustand = Streife.
 function Hasan.haltung(zustand: string, zeit: number, phase: number, tempo: number, kurve: number?): Haltung
 	if Bewegung.DAUER[zustand] then
 		return bauen[zustand](math.clamp(zeit, 0, Bewegung.DAUER[zustand]), tempo, 0)
+	elseif Bewegung.TEMPO[zustand] then
+		return bauen[zustand](phase, tempo, math.clamp(kurve or 0, -0.2, 0.2))
+	elseif bauen[zustand] then
+		return bauen[zustand](zeit, tempo, 0)
 	end
-	return (bauen[zustand] or bauen.Streife)(phase, tempo, math.clamp(kurve or 0, -0.2, 0.2))
+	return bauen.Streife(phase, tempo, math.clamp(kurve or 0, -0.2, 0.2))
 end
 
 local function mischeFuss(a: Fuss, b: Fuss, s: number, von: number, bis: number): Fuss

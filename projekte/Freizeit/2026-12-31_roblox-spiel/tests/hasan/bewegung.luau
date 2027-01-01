@@ -5,8 +5,29 @@ local Bewegung = require("../../src/shared/Level/HasanBewegung")
 
 local V = vector.create
 local DT = 1 / 60
-local ALLE = { "Streife", "Verbeugung", "Jagd", "Enttarnt" }
-local TEMPO = { Streife = { 5, 7, 8.5, 10 }, Jagd = { 12, 15, 18 } }
+local ALLE = {
+	"Ruhe",
+	"Streife",
+	"Horchen",
+	"Suche",
+	"Umziehen",
+	"Verkleidet",
+	"Zucken",
+	"Enttarnt",
+	"Benommen",
+	"Verbeugung",
+	"Jagd",
+	"Verschwinden",
+	"Pappfigur",
+	"Fang",
+	"Herablassen",
+	"MaskeAnbieten",
+	"Winken",
+	"Beifall",
+	"ZweitesGesicht",
+	"MaskeAbnehmen",
+}
+local TEMPO = { Streife = { 5, 7, 8.5, 10 }, Jagd = { 12, 15, 18 }, Verkleidet = { 6, 8 } }
 
 local function gueltig(haltung, wo)
 	for name, g in Hasan.gelenke(haltung) do
