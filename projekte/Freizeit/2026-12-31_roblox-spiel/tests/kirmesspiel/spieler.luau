@@ -3,6 +3,7 @@
 local r = require("@lune/roblox")
 local V = r.Vector3.new
 local flach = V(1, 0, 1)
+local Akte = require("./akte")
 local M = {}
 
 -- Richtung, in die man werfen muss, um ziel zu treffen
@@ -43,6 +44,8 @@ function M.neu(s, p, o)
 					s.sage(p, "Weiter")
 				end)
 			end
+		elseif name == "Spiegel" then
+			b.akte.post(daten)
 		elseif name == "Ruf" then
 			b.ruf = daten.bild
 		elseif name == "Rad" then
@@ -76,6 +79,11 @@ function M.neu(s, p, o)
 		if hin.Magnitude > 0.1 and not p.Character.PrimaryPart.Anchored then
 			s.setze(p, ort, hin.Unit)
 		end
+	end
+	local hilfen = { gehe = gehe, schau = schau, zufall = zufall }
+	b.akte = Akte.neu(s, p, o, hilfen)
+	local function drinnen()
+		return s.a("Ort") ~= "Budengasse"
 	end
 	local function naechste(liste, wo)
 		local beste, nah
@@ -333,7 +341,14 @@ function M.neu(s, p, o)
 		end
 		local phase = s.a("Phase")
 		if phase == "Einlass" then
-			gehe(52, 35, dt)
+			if drinnen() then
+				local start = Zahlen.AKTE[s.a("Ort")].start
+				gehe(start.X, start.Z, dt)
+			else
+				gehe(52, 35, dt)
+			end
+		elseif phase == "Fahrt" and drinnen() then
+			Akte.faul(s, p, hilfen, dt)
 		elseif phase == "Fahrt" and s.a("Station") ~= "Masken" then
 			-- Läuft zum Gerät und drückt alles: dreht immer wieder kurz, rührt irgendwo, nimmt Säcke im Vorbeigehen mit
 			if s.a("Station") == "Rad" then
@@ -390,7 +405,11 @@ function M.neu(s, p, o)
 		end
 		local jetzt, phase = s.welt.zeit, s.a("Phase")
 		local ort = s.ort(p)
-		if phase == "Einlass" then
+		if phase == "Einlass" and drinnen() then
+			local start = Zahlen.AKTE[s.a("Ort")].start
+			gehe(start.X, start.Z + (o.nr or 1), dt)
+			return
+		elseif phase == "Einlass" then
 			gehe(48 + (o.nr or 1) * 3, 36 + (o.nr or 1), dt)
 			return
 		elseif phase == "Zelt" then
@@ -442,7 +461,12 @@ function M.neu(s, p, o)
 		-- Hasan: hören, umdrehen, anschauen
 		local figur = s.welt.workspace.Hasan
 		local wo = figur.PrimaryPart.Position
-		if figur:GetAttribute("Zustand") == "Streife" and (wo - ort).Magnitude < 17 and not o.blind then
+		if
+			not drinnen()
+			and figur:GetAttribute("Zustand") == "Streife"
+			and (wo - ort).Magnitude < 17
+			and not o.blind
+		then
 			erschrocken = erschrocken == 0 and jetzt + zufall(0.5, 1.4) or erschrocken
 			if jetzt >= erschrocken then
 				schau(wo)
@@ -458,11 +482,22 @@ function M.neu(s, p, o)
 		-- Wer Hasan ist, stört, sobald er an etwas vorbeikommt
 		if b.tricks > 0 and o.stoert ~= false then
 			s.sage(p, "Trick")
+			b.schleicht = drinnen() and (b.schleicht or jetzt + zufall(12, 25)) or nil
+			if b.schleicht and jetzt > b.schleicht and jetzt < b.schleicht + 8 then
+				b.akte.stoere(dt)
+				return
+			end
+		else
+			b.schleicht = nil
 		end
 		-- Spuren: die ersten beiden Spieler suchen
 		if (o.nr or 1) <= 2 then
 			for _, x in s.welt.workspace.KirmesSpiel:GetChildren() do
-				if x:GetAttribute("Spur") and x:GetAttribute("Anteil") < 1 then
+				if
+					x:GetAttribute("Spur")
+					and x:GetAttribute("Anteil") < 1
+					and b.akte.erreichbar(x:GetAttribute("Ort"))
+				then
 					spurAb[x] = spurAb[x] or jetzt + zufall(3, 7)
 					if jetzt >= spurAb[x] then
 						local z = x:GetAttribute("Ort")
@@ -478,6 +513,14 @@ function M.neu(s, p, o)
 			end
 		end
 		if s.a("Fertig") then
+			return
+		end
+		if drinnen() then
+			if s.a("Station") == "Geisterbahn" then
+				b.akte.geisterbahn(dt)
+			else
+				b.akte.spiegel(dt)
+			end
 			return
 		end
 		-- Wer neugierig ist, schaut sich unterwegs Automat und Zettel an

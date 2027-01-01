@@ -465,6 +465,22 @@ function M.neu(gui, touch, melde)
 		hilfe.Visible = wort ~= nil
 		hilfe.Text = wort or ""
 	end
+	local tafelbild = neu("Frame", "Fahrkarte", schirm, {
+		AnchorPoint = mitte,
+		Position = UDim2.fromScale(0.83, 0.28),
+		Size = UDim2.fromOffset(54, 54),
+		BackgroundColor3 = DUNKEL,
+		Visible = false,
+	})
+	rund(tafelbild)
+	rand(tafelbild, BERNSTEIN, 2)
+	local motiv = Zeichen.bild(bau, tafelbild, 1, 0.78)
+	function api.fahrkarte(nr)
+		tafelbild.Visible = nr ~= nil and nr > 0
+		if tafelbild.Visible then
+			Zeichen.wechsle(motiv, nr)
+		end
+	end
 	local balken = neu("Frame", "Untersuchen", schirm, {
 		AnchorPoint = Vector2.new(0.5, 1),
 		Position = UDim2.new(0.5, 0, 1, -18),
@@ -501,6 +517,9 @@ function M.neu(gui, touch, melde)
 		end
 	end
 	local beweis, beweistitel = tafel("Beweis", 0.25)
+	function api.verdeckeBeweis(an)
+		beweis.Visible = not an and beweistitel.Text ~= ""
+	end
 	function api.beweis(titel, liste)
 		leere(beweis)
 		if titel then

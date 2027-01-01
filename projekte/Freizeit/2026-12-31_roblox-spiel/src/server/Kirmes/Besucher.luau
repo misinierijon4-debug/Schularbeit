@@ -23,6 +23,7 @@ end
 -- o.zufall(a, b), o.eltern: Ordner in Workspace
 function M.neu(karte, o)
 	local api = { liste = {} }
+	local orte = o.orte or B
 	local sorten = vorlagen(karte)
 	local function jetzt()
 		return workspace:GetServerTimeNow()
@@ -50,7 +51,7 @@ function M.neu(karte, o)
 			end
 		end
 		local b = { nr = nr, modell = modell }
-		local ort = platz(B.innen[nr + 1])
+		local ort = platz(orte.innen[nr + 1])
 		setze(b, ort, ort, jetzt())
 		modell.Parent = o.eltern
 		api.liste[nr] = b
@@ -66,11 +67,11 @@ function M.neu(karte, o)
 		for nr, b in api.liste do
 			if draussen[nr] and not b.draussen then
 				b.draussen = true
-				schicke(b, B.aussen)
+				schicke(b, orte.aussen)
 			elseif jetzt() >= b.bis and not draussen[nr] then
 				b.draussen = false
 				-- Ab und zu geht jeder einmal hinaus, damit es nicht auffällt
-				schicke(b, nr ~= drin and o.zufall(0, 1) < 0.22 and B.aussen or B.innen)
+				schicke(b, nr ~= drin and o.zufall(0, 1) < 0.22 and orte.aussen or orte.innen)
 			end
 		end
 	end

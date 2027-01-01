@@ -14,10 +14,11 @@ local Client = script.Parent.Parent
 local Film = require(Client:WaitForChild("FilmKirmes"))
 local Sprachwahl = require(Client:WaitForChild("Sprachwahl"))
 local Geraeusch = require(Client:WaitForChild("Geraeusch"))
+local Spiegel = require(script.Parent:WaitForChild("Spiegel"))
 local Welt = require(script.Parent:WaitForChild("Welt"))
 local Schirm = require(script.Parent:WaitForChild("Schirm"))
 local flach = Vector3.new(1, 0, 1)
-local G, Z = Zahlen.GASSE, Zahlen.ZELT
+local Z = Zahlen.ZELT
 local M = {}
 
 function M.start(karte)
@@ -26,6 +27,7 @@ function M.start(karte)
 	local remote = ReplicatedStorage:WaitForChild("Kirmes")
 	local touch = UserInputService.TouchEnabled
 	local welt = Welt.neu(karte)
+	local spiegel = Spiegel.neu(karte)
 	local film -- Nummer des laufenden Films
 	local zuletzt = -9
 	local schirm
@@ -178,7 +180,12 @@ function M.start(karte)
 				or "",
 		}
 	end
-	local post = {}
+	local post = {
+		Spiegel = spiegel.post,
+		Spiegelschreck = function(d)
+			spiegel.schreck(d.nr)
+		end,
+	}
 	function post.Film(d)
 		filmAn(d)
 	end
@@ -195,6 +202,16 @@ function M.start(karte)
 		end
 		tricks = d.tricks
 	end
+	local wagenbild = 0
+	function post.Wagenbild(d)
+		wagenbild = d.bild
+	end
+	function post.Bahnspuk(d)
+		Geraeusch.spiele(d.art == 1 and "Statue" or "Kichern2", d.ort, 0.8, 0.78, 50)
+	end
+	function post.Bahnwarnung()
+		schirm.warne(sag("Lichtsignal! Prüft die Weiche."), 2, true)
+	end
 	function post.Ball(d)
 		welt.ball(d, workspace:GetServerTimeNow())
 	end
@@ -205,7 +222,13 @@ function M.start(karte)
 	function post.Trick(d)
 		spuren += 1
 		welt.trick(d, workspace:GetServerTimeNow())
-		schirm.warne(sag("Die Pappfiguren klatschen. Sucht die Spur!"), 5)
+		if d.art == "Spiegel" then
+			schirm.warne(sag("Ein Spiegel ist verdreht!"), 2, true)
+		elseif d.art == "Weiche" then
+			schirm.warne(sag("Die Weiche ist verstellt!"), 2, true)
+		else
+			schirm.warne(sag("Die Pappfiguren klatschen. Sucht die Spur!"), 5)
+		end
 	end
 	function post.Zugriff(d)
 		Geraeusch.spiele("Schreck", d.ort, 0.9, 1, 120)
@@ -305,7 +328,8 @@ function M.start(karte)
 	function post.Urteil(d)
 		local satz
 		if d.art == "richtig" then
-			satz = d.niemand and "Richtig, es war niemand von euch!" or "Die Maske fällt! Ihr habt ihn."
+			satz = d.niemand and "Richtig, es war niemand von euch!"
+				or (d.geschafft and "Die Maske fällt! Das gibt einen Fahrchip." or "Die Maske fällt! Ihr habt ihn.")
 		elseif d.art == "geraten" then
 			satz = "Nur geraten. Ohne Spuren glaubt euch keiner."
 		else
@@ -326,10 +350,11 @@ function M.start(karte)
 	end)
 
 	------------------------------------------------------------------ Jedes Bild: Was ist gerade zu tun?
-	local phase, runde
+	local phase, runde, akt
 	local gefahr, warnung = 0, 0
 	local function neueRunde()
 		runde = karte:GetAttribute("Runde")
+		akt = karte:GetAttribute("Akt")
 		tricks, spuren, privatBis, beweisBis, aufloesung = 0, 0, 0, 0, nil
 		zettelBis, ruf, auftrag = 0, nil, nil
 		schirm.zettel(nil)
@@ -445,6 +470,166 @@ function M.start(karte)
 		end
 	end
 	-- Ergebnis: Überschrift, Aufgabe, Hinweis, Wegweiser
+	local WEGE = {
+		Budengasse = "Geht nach rechts in die Budengasse.",
+		Geisterbahn = "Folgt dem Licht zur Geisterbahn.",
+		Spiegelkabinett = "Folgt dem Licht zum Spiegelkabinett.",
+	}
+	local function geisterbahn(ort, jetzt)
+		local b = Zahlen.GEIST
+		local function a(k)
+			return karte:GetAttribute("Bahn" .. k)
+		end
+		local nr = a("Nr") or 1
+		local rolle = me:GetAttribute("Bahndienst") or 1
+		local bild = a("Bild") or 0
+		local richtig = a("Frei")
+		local eingabe = a("Eingabe") or 0
+		local jagd = a("Jagd")
+		local laden = a("Laden")
+		local wache = rolle == 2 or a("Solo")
+		local griff = Vector3.new(b.x, 3, (a("Z") or b.start) + (nr % 2 == 1 and 4 or -4))
+		local spur, weit, anteil = welt.spur(ort)
+		local nah = spur and weit <= Zahlen.SPUR.nah
+		schirm.untersuchen(nah and anteil or nil)
+		local fertig = karte:GetAttribute("Fertig")
+		local kann = (
+			fertig
+			or not a("Halt")
+				and richtig
+				and not jagd
+				and not laden
+				and not a("Strom")
+				and (nr ~= 3 or (a("Z") or 0) >= b.start - 5)
+		)
+			and tricks > 0
+			and jetzt >= trickAb
+			and ((ort - b.hebel) * flach).Magnitude <= Zahlen.TRICK.nah
+		schirm.trick(kann and sag("Weiche verstellen") or nil)
+		schirm.verdeckeBeweis(a("Halt") or jagd ~= nil or nr == 2 and bild > 0)
+		gefahr = a("Halt") and 0.65 or 0
+		local function ziel(text, p)
+			return `GEISTERBAHN  {nr}/{b.fahrten}`, text, nil, p
+		end
+		if a("Halt") then
+			return ziel("Wem schauen sie nach?")
+		end
+		if fertig then
+			if spur then
+				return ziel("Schau dir die Spur genau an.", spur)
+			end
+			return ziel(
+				karte:GetAttribute("Alles") and "Alles gefunden. Gleich geht es ins Zelt."
+					or "Geschafft! Sucht noch Spuren."
+			)
+		end
+		if a("Strom") then
+			local weg = a("Weg" .. rolle)
+			local licht = a("Ziellicht" .. rolle)
+			if licht and weg and (ort - weg).Magnitude < 4 then
+				return ziel("Leuchte auf die Laterne.", licht)
+			end
+			if weg then
+				return ziel("Folge deinem Licht um die Wand.", weg)
+			end
+			return ziel("Zeig deinem Team den Rückweg.", griff)
+		end
+		if ort.X >= -44 or ort.X <= -68 then
+			return ziel("Geh zum Wagen.", Vector3.new(-44, 4, 2))
+		end
+		if rolle >= 3 then
+			local i = rolle - 2
+			if not a("Licht" .. i) then
+				return ziel("Leuchte auf die markierte Maske.", b.lichter[i])
+			end
+			if jagd then
+				return ziel("Halte Abstand und warne dein Team.", jagd + Vector3.new(0, 4, 0))
+			end
+			if spur then
+				return ziel("Schau dir die Spur genau an.", spur)
+			end
+			return ziel("Behalte den Hebel im Blick.", b.hebel + Vector3.new(0, 3, 0))
+		end
+		if nr == 3 and richtig then
+			if jagd then
+				local fortschritt = a("Geblendet") or 0
+				gefahr = (1 - fortschritt) * 0.6
+				schirm.untersuchen(fortschritt)
+				if wache then
+					return ziel(`Halte Hasan im Licht!  {a("Angriff") or 1}/{#b.jagd}`, jagd + Vector3.new(0, 4, 0))
+				end
+				return ziel("Schieb weiter, solange Hasan geblendet ist.", griff)
+			end
+			if laden and wache then
+				return ziel("Lade die Lampe an der Maske auf.", laden)
+			end
+			if rolle == 2 then
+				return ziel("Geh neben den Wagen und schau zurück.", griff + Vector3.new(5, 0, 4))
+			end
+			if laden then
+				return ziel("Zeig auf die Maske für die Lampe.", laden)
+			end
+		end
+		if nr == 2 and not richtig then
+			if bild > 0 then
+				schirm.fahrkarte(bild)
+				return ziel("Merk dir die Bilder der Reihe nach.")
+			end
+			if rolle == 1 and a("Suche") then
+				return ziel("Geh nah an die Maske und leuchte darauf.", a("Suche"))
+			end
+			if eingabe > 0 and wache then
+				if not a("Hebel") then
+					return ziel("Geh zum Weichenhebel.", b.hebel + Vector3.new(0, 3, 0))
+				end
+				return ziel(
+					`Stell die Bilder aus dem Kopf ein.  {eingabe}/{a("Laenge") or 1}`,
+					b.felder[2] + Vector3.new(0, 3, 0)
+				)
+			end
+			if eingabe > 0 then
+				return ziel("Zurück zum Griff. Hilf beim Erinnern.", griff)
+			end
+			if rolle == 2 and a("Hebel") then
+				return ziel("Merk dir die Bilder der Reihe nach.")
+			end
+		end
+		if rolle == 2 or a("Solo") and eingabe > 0 and not richtig then
+			if richtig then
+				if spur then
+					return ziel("Schau dir die Spur genau an.", spur)
+				end
+				return ziel("Weiche steht. Achte auf Hasan.", b.hebel + Vector3.new(0, 3, 0))
+			end
+			if bild > 0 then
+				schirm.fahrkarte(bild)
+			end
+			if not a("Hebel") then
+				return ziel("Geh zum Weichenhebel.", b.hebel + Vector3.new(0, 3, 0))
+			end
+			if bild == 0 then
+				return ziel("Warte auf das Bild vom Wagen.")
+			end
+			return ziel("Bleib auf dem passenden Bild stehen.", b.felder[2] + Vector3.new(0, 3, 0))
+		end
+		if a("Kontakt") then
+			schirm.fahrkarte(wagenbild)
+			return ziel("Bleib am Griff und sende das Bild.", griff)
+		end
+		if bild > 0 and not richtig then
+			schirm.fahrkarte(bild)
+			return ziel("Zeig deinem Team das Bild.", griff)
+		end
+		for i = 1, a("Helfer") or 0 do
+			if richtig and not a("Licht" .. i) then
+				return ziel("Noch fehlt Licht an der Wand.", b.lichter[i])
+			end
+		end
+		if a("Fehler") then
+			return ziel("Falsches Bild! Schieb noch mal an.", griff)
+		end
+		return ziel("Lauf vom Punkt aus gegen den Wagen.", griff)
+	end
 	local function fahrt(ort, jetzt)
 		local kamera = workspace.CurrentCamera.CFrame
 		local hinweis
@@ -549,11 +734,36 @@ function M.start(karte)
 		end
 		schirm.muenze(phase == "Fahrt" and karte:GetAttribute("Muenze") == true)
 		local kopf, aufgabe, hinweis, marke
+		local bahn = phase == "Fahrt" and karte:GetAttribute("Station") == "Geisterbahn"
+		local kabinett = phase == "Fahrt" and karte:GetAttribute("Station") == "Spiegelkabinett"
+		if not kabinett then
+			spiegel.aus()
+		end
+		welt.bahn(bahn)
+		schirm.fahrkarte(nil)
 		if phase == "Einlass" then
-			kopf, aufgabe = "AUFGABE", "Geht nach rechts in die Budengasse."
-			marke = Vector3.new(G.x1 + 3, 5, (G.z1 + G.z2) / 2)
+			local nr, wo = karte:GetAttribute("Akt") or 1, karte:GetAttribute("Ort") or "Budengasse"
+			kopf = `AKT {nr} VON {karte:GetAttribute("Akte") or 3}`
+			aufgabe = WEGE[wo]
+			if nr > 1 then
+				hinweis = `Fahrchips: {karte:GetAttribute("Chips") or 0} von {Zahlen.CHIPS_GUT}`
+			end
+			marke = Zahlen.AKTE[wo].tor
+			if (ort - marke).Magnitude < 9 then
+				marke = Zahlen.AKTE[wo].start + Vector3.new(0, 2, 0)
+			end
+		elseif kabinett then
+			local spur, weit, anteil = welt.spur(ort)
+			schirm.untersuchen(spur and weit <= Zahlen.SPUR.nah and anteil or nil)
+			schirm.trick(tricks > 0 and jetzt >= trickAb and spiegel.kann(ort) and sag("Spiegel verdrehen") or nil)
+			kopf, aufgabe, hinweis, marke = spiegel.zeige(ort, dt)
+		elseif bahn then
+			kopf, aufgabe, hinweis, marke = geisterbahn(ort, jetzt)
 		elseif phase == "Fahrt" then
 			kopf, aufgabe, hinweis, marke = fahrt(ort, jetzt)
+		end
+		if (bahn or kabinett) and jetzt < privatBis then
+			kopf, aufgabe, hinweis = "NUR DU SIEHST DAS", "Stör die anderen. Lass dich nicht erwischen.", nil
 		end
 		if phase ~= "Fahrt" then
 			gefahr = 0
@@ -577,7 +787,7 @@ function M.start(karte)
 		if phase == "Ende" and aufloesung then
 			local keiner = aufloesung == "niemand"
 			schirm.ende({
-				titel = sag(keiner and "Hasan war diesmal niemand von euch." or "Das war Hasan:"),
+				titel = sag(keiner and "Hasan war diesmal niemand von euch." or "Im letzten Akt war das Hasan:"),
 				wer = person(aufloesung),
 				chips = karte:GetAttribute("Chips") or 0,
 				zahl = sag(`Fahrchips: {karte:GetAttribute("Chips") or 0} von {Zahlen.CHIPS_GUT}`),
@@ -596,10 +806,10 @@ function M.start(karte)
 	end
 
 	RunService.PreSimulation:Connect(function(dt)
-		welt.physik(dt, workspace:GetServerTimeNow())
+		welt.physik(dt, workspace:GetServerTimeNow(), film ~= nil)
 	end)
 	RunService.RenderStepped:Connect(function(dt)
-		if karte:GetAttribute("Runde") ~= runde then
+		if karte:GetAttribute("Runde") ~= runde or karte:GetAttribute("Akt") ~= akt then
 			neueRunde() -- auch mitten im Film
 		end
 		welt.schritt(dt, workspace:GetServerTimeNow(), film ~= nil)

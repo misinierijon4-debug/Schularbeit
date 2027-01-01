@@ -22,6 +22,7 @@ local function spiele(name, o)
 		handy = true,
 		sprache = o.sprache,
 		tausch = o.tausch,
+		akte = o.akte,
 	})
 	local me, gui = s.leute[1], s.h.gui
 	local schirm, vorn = gui.Kirmes, gui.KirmesVorn
@@ -149,6 +150,7 @@ local function spiele(name, o)
 		})
 	end
 	local seit = {}
+	local alterSatz, satzSeit, saetze = nil, 0, 0
 	local grusel, gruselZeit, gelesen = nil, 0, 0
 	local function dauert(was, an, zeit)
 		seit[was] = an and (seit[was] or s.welt.zeit) or nil
@@ -178,6 +180,17 @@ local function spiele(name, o)
 			return
 		end
 		local ziel, hinweis = schirm.Aufgabe.Ziel.Text, schirm.Hinweis.Text
+		-- In Geisterbahn und Spiegelkabinett ist jeder Satz ein eigener Bildschirm
+		local satz = s.a("Ort") ~= "Budengasse"
+				and (phase == "Fahrt" or phase == "Einlass")
+				and string.gsub(string.gsub(ziel, "%d+/?%d*", ""), "[^%w]+", "_")
+			or nil
+		if satz ~= alterSatz then
+			alterSatz, satzSeit = satz, s.welt.zeit
+		elseif satz and s.welt.zeit - satzSeit > 0.4 then
+			zustand(`{s.a("Ort") == "Geisterbahn" and "G" or "S"}_{satz}`)
+			saetze += 1
+		end
 		dauert("Einlass", phase == "Einlass")
 		dauert("Korb", ziel == Texte.sag("Hol dir Bälle aus dem Korb."))
 		dauert("Tafel", schirm.Bilder.Visible, 0.6)
@@ -217,7 +230,8 @@ local function spiele(name, o)
 		assert(f.bilder > 20 or f.nr == 2 or f.grund == "übersprungen", `Film {f.nr} war nicht zu sehen`)
 	end
 	assert(filme[1].nr == 0 and filme[2].nr == 1 and filme[#filme].nr >= 5)
-	assert(wuerfe > (o.anzahl > 2 and 0 or 2), `Kaum geworfen: {wuerfe}, {table.concat(folge, " ")}`)
+	assert(not o.akte or saetze > 20)
+	assert(o.akte or wuerfe > (o.anzahl > 2 and 0 or 2), `Kaum geworfen: {wuerfe}, {table.concat(folge, " ")}`)
 	assert(not o.film or filme[#filme - 1].nr == o.film, "Der Film zur richtigen Anklage fehlt")
 	for _, was in o.braucht do
 		assert(gesehen[was], `{name}: Der Bildschirm „{was}“ kam nie vor. Gesehen: {table.concat(folge, " ")}`)
@@ -318,3 +332,26 @@ spiele("zwei-fr", {
 	tausch = immer(false, 0.4),
 	braucht = dazu("Festhalten", "Gefangen", "Gerufen", "Rufen", "Leuchten", "Auftrag", "SackSuchen", "Zettel"),
 })
+-- Akt 2 und 3, wieder zu zweit als Maßstab, dazu allein und zu viert
+local AKTE = { "Geisterbahn", "Spiegelkabinett" }
+local KURZ = { "Spur", "Beweis", "Zelt", "Anklage", "Ende" }
+spiele("zwei-akte-de", {
+	anzahl = 2,
+	saat = 3,
+	sprache = "de",
+	schnell = true,
+	akte = AKTE,
+	tausch = immer(false, 0.1),
+	braucht = { "Maske", "Privat", "Trick", "Spur", "Beweis", "Zelt", "Anklage", "Ende" },
+})
+spiele("zwei-akte-fr", {
+	anzahl = 2,
+	saat = 9,
+	sprache = "fr",
+	schnell = true,
+	akte = AKTE,
+	tausch = immer(false, 0.4),
+	braucht = KURZ,
+})
+spiele("allein-akte-de", { anzahl = 1, saat = 6, sprache = "de", schnell = true, akte = AKTE, braucht = KURZ })
+spiele("vier-akte-fr", { anzahl = 4, saat = 2, sprache = "fr", schnell = true, akte = AKTE, braucht = KURZ })

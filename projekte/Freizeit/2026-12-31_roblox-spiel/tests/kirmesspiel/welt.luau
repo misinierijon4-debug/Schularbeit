@@ -167,6 +167,7 @@ function M.neu(namen, o)
 			zufall = M.zufall(o.saat or 1),
 			tausch = o.tausch,
 			reihe = o.reihe,
+			akte = o.akte ~= "alle" and (o.akte or { "Budengasse" }) or nil, -- ohne Angabe nur der erste Akt
 			geschafft = function(gut)
 				table.insert(s.geschafft, gut)
 			end,
