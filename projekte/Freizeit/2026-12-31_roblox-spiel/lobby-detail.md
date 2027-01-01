@@ -1,5 +1,7 @@
 # Neue Lobby: vier Aufzüge, vier Nächte
 
+**Ergänzung:** Die Nächte werden nacheinander freigeschaltet. `plan-freischalten.md` geht vor.
+
 Vom Nutzer am 01.01.2027 entschieden. Zuerst lesen: `CLAUDE.md` (auch die in diesem Ordner), `plan-lobby-und-duo.md`, `plan-vier-naechte.md`,
 `level-regeln.md`, dazu `karte/lobby.luau`, `src/server/Lobby.luau`, `Reise.luau`, `Reisedaten.luau`, `Betriebsart.luau`, `Ankunft.luau`,
 `src/shared/Portalregeln.luau`, `src/client/Lobby.luau`, `tests/lobby.luau`, `tests/lobbybild.luau`. Für die Testtür die PR #40 (`erijon/kunststunde`).
