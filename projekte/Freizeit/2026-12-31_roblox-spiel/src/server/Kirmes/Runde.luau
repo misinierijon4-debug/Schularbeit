@@ -1,4 +1,4 @@
--- Hasans Kirmes, ein Akt: Ankunft, Budengasse mit Tausch und zwei Tricks, Anklage im Zelt, Ende. Der Server entscheidet alles.
+-- Hasans Kirmes. Eine einzelne Fahrt oder drei Akte mit Tausch und Anklage im Zelt.
 -- GEHEIM ist nur die Variable „taeter“: Sie steht in keinem Attribut, und jeder bekommt zur selben Zeit gleich aussehende Post.
 -- Läuft nicht von selbst los: Erst start() beginnt etwas.
 local Players = game:GetService("Players")
@@ -618,16 +618,13 @@ function M.start(karte, opt)
 		setze("Station", name)
 		bahngaeste = #alle() == 2
 		if #alle() <= 2 then
-			besucher = Besucher.neu(
-				karte,
-				{
-					zufall = zufall,
-					eltern = ordner,
-					orte = spiegel and Spiegel.daten or nil,
-					bahn = true,
-					anzahl = bahngaeste and 2 or nil,
-				}
-			)
+			besucher = Besucher.neu(karte, {
+				zufall = zufall,
+				eltern = ordner,
+				orte = spiegel and Spiegel.daten or nil,
+				bahn = true,
+				anzahl = bahngaeste and 2 or nil,
+			})
 		end
 		bahn = (spiegel and Spiegel or Geisterbahn).neu(karte, {
 			eltern = ordner,

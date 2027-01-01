@@ -340,6 +340,15 @@ function M.neu(karte, o)
 			end
 		end
 	end
+	-- Erst die nächste Reihe öffnen, wenn jede Person auf dieser Seite den Hinweis genutzt hat.
+	local function wartet(p)
+		for _, q in team do
+			if seite(p) == seite(q) and (position[q] or 0) < (position[p] or 0) then
+				return true
+			end
+		end
+		return false
+	end
 	local function gang(dt, liste)
 		ruhe = math.max(0, ruhe - dt)
 		local spur = 1 + math.floor(patrouille / 50) % 2
@@ -380,9 +389,7 @@ function M.neu(karte, o)
 				pruefzeit[p] = 0
 				continue
 			end
-			if not alle(liste, function(q)
-				return seite(q.p) ~= k or (position[q.p] or 0) >= n
-			end) then
+			if wartet(p) then
 				continue
 			end
 			local falsch = S.feld(k, ziel, -wege[k][ziel])
@@ -421,7 +428,7 @@ function M.neu(karte, o)
 		return true
 	end
 	function api.verdrehe(p)
-		if S.drin(p) and p.X > 52 then
+		if S.drin(p) and p.X > 52 and modus ~= "Blick" then
 			return sabotieren()
 		end
 		return false
@@ -465,6 +472,7 @@ function M.neu(karte, o)
 			verdreht = verdreht,
 			fehler = fehler > 0,
 			freigabe = freigabe,
+			warte = aufgabe == 3 and wartet(p),
 			zeile = aufgabe == 3 and (position[p] or 0) + 1 or 0,
 			andere = andere,
 			ziel = ziel,
@@ -489,6 +497,13 @@ function M.neu(karte, o)
 		end
 		if modus == "Ziel" then
 			return true
+		end
+		if aufgabe < 3 then
+			for _, s in liste do
+				if not S.drin(s.ort) then
+					versetze(s.p, S.pult, V(1, 0, 0))
+				end
+			end
 		end
 		if verdreht == 0 and aufgabe == 2 and o.stoeren(2 + anzahl) and modus == "Bereit" then
 			sabotieren()

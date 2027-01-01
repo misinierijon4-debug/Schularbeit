@@ -2,8 +2,28 @@
 local Welt = require("./welt")
 local V = require("@lune/roblox").Vector3.new
 local namen = { "Anna", "Ben", "Cleo", "Dani" }
+local function text(wert)
+	if type(wert) == "table" then
+		local namen = {}
+		for name in wert do
+			table.insert(namen, name)
+		end
+		table.sort(namen, function(a, b)
+			return tostring(a) < tostring(b)
+		end)
+		local teile = {}
+		for _, name in namen do
+			table.insert(teile, `{name}={text(wert[name])}`)
+		end
+		return "{" .. table.concat(teile, ",") .. "}"
+	end
+	return `{typeof(wert)}:{tostring(wert)}`
+end
+local vergleich = {}
 local function spiel(n, fall, saat)
 	local s = Welt.neu({ table.unpack(namen, 1, n) }, {
+		handy = n == 2 and fall ~= "blind" and fall ~= "show",
+		sprache = fall == "niemand" and "fr" or "de",
 		saat = saat or 1,
 		tausch = function()
 			return fall == "niemand", 0
@@ -14,7 +34,20 @@ local function spiel(n, fall, saat)
 	local start, ende, spuk, tricks, akt = nil, nil, 0, 0, 0
 	local zeiten = {}
 	local zuletzt = nil
+	local index, beweise = 0, 0
 	s.empfang = function(p, name, d)
+		if n == 2 and p == s.leute[2] and s.a("Phase") == "Fahrt" and (fall == "team" or fall == "niemand") then
+			index += 1
+			local paket = `{s.welt.zeit} {name} {text(d)}`
+			if fall == "team" then
+				vergleich[index] = paket
+			else
+				assert(vergleich[index] == paket, `Fremdes Handy unterscheidet sich bei {name}`)
+			end
+		end
+		if name == "Beweis" and p == s.leute[1] and s.a("Akt") == 3 then
+			beweise += 1
+		end
 		if name == "Film" then
 			s.sage(p, d.nr == 2 and "Maske" or "Weiter")
 		elseif name == "Rolle" and d.tricks > 0 then
@@ -22,10 +55,14 @@ local function spiel(n, fall, saat)
 		elseif name == "Spiegelschreck" and p == s.leute[1] then
 			assert(spuk == 0)
 			spuk = d.nr
-		elseif name == "Trick" and p == s.leute[1] then
+		elseif name == "Trick" and p == s.leute[1] and s.a("Akt") == 3 then
 			assert(d.art == "Spiegel")
 			tricks += 1
 		elseif name == "Spiegel" then
+			if n == 2 then
+				local erste = d.teil == 2 and 2 or 1
+				assert(d.rolle == (p == s.leute[1] and erste or 3 - erste))
+			end
 			nachricht[p] = d
 			seiten[d.rolle] = d
 			if d.teil == 1 then
@@ -62,21 +99,25 @@ local function spiel(n, fall, saat)
 			s.setze(p, ziel, blick or V(1, 0, 0))
 		end
 	end
-	s.laufe(480, function()
+	local akte = {}
+	s.laufe(1100, function()
 		local phase = s.a("Phase")
 		if phase == "Ende" then
 			return true
 		end
-		if phase == "Fahrt" and not start then
+		if phase == "Fahrt" then
+			akte[s.a("Akt")] = true
+		end
+		if phase == "Fahrt" and not start and s.a("Akt") == 3 then
 			start = s.welt.zeit
 			akt = s.a("Akt")
 		end
-		if phase == "Zelt" and not ende then
+		if phase == "Zelt" and start and not ende then
 			ende = s.welt.zeit - start
 		end
 		for _, p in s.leute do
 			if phase == "Einlass" then
-				s.setze(p, V(52, 3, -6), V(1, 0, 0))
+				s.setze(p, fall == "show" and S.mitte or V(52, 3, -6), V(1, 0, 0))
 			elseif phase == "Zelt" or phase == "Anklage" then
 				s.setze(p, V(58, 3, -62), V(1, 0, 0))
 				s.sage(p, "Stimme", p.Name == "Anna" and "niemand" or "s:Anna")
@@ -139,9 +180,19 @@ local function spiel(n, fall, saat)
 	else
 		assert(s.a("Fertig") and spuk > 0 and tricks > 0)
 	end
+	if fall == "show" then
+		assert(akte[1] and akte[2] and akte[3])
+	end
+	if fall == "niemand" then
+		assert(index > 100 and index == #vergleich)
+	end
+	if fall == "team" then
+		assert(beweise > 0)
+	end
 	return spuk
 end
-spiel(2, "team")
+local erste = spiel(2, "team")
+assert(spiel(2, "show") ~= erste)
 spiel(2, "blind")
 spiel(2, "niemand")
 spiel(1, "team", 3)
