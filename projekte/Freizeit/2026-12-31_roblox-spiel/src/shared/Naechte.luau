@@ -28,6 +28,7 @@ local M = {
 			offen = true,
 			karte = "Kunststunde",
 			start = "Kunststunde",
+			tuer = true, -- eine Tür im Hof statt eines Aufzugs
 		},
 	},
 }
@@ -51,6 +52,11 @@ end
 function M.offen(nr)
 	local nacht = M.LISTE[nr]
 	return nacht ~= nil and nacht.offen == true
+end
+
+function M.tuer(nr)
+	local nacht = M.LISTE[nr] :: any
+	return nacht ~= nil and nacht.tuer == true
 end
 
 return M

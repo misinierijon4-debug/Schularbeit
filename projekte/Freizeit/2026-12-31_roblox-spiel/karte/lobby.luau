@@ -512,6 +512,9 @@ for _, i in { -1, 1 } do
 	zier("Mauersockel", i * 41.95, 1.2, -2, 0.4, 2.4, 57, BETON, "Concrete")
 	for k = 0, 3 do
 		local z = -23 + k * 15
+		if i == -1 and k == 2 and Naechte.offen(5) then
+			continue -- hier ist die Testtür
+		end
 		zier("Pfeiler", i * 41.9, 5, z, 0.9, 10, 2.2, ton(ZIEGEL, 0.12), "Brick")
 	end
 	for k = 0, 2 do
@@ -574,6 +577,12 @@ for i, v in { { -34, 36 }, { -19, 41 }, { 21, 38 }, { 37, 43 }, { 8, 52 }, { -47
 			true
 		)
 	end
+end
+
+------------------------------------------------------------------ Testtür in der linken Hofmauer, nur solange sie offen ist
+abschnitt("Testtür")
+if Naechte.offen(5) then
+	require("./hof/testtuer")(hof, 5, -42, 7.5)
 end
 
 ------------------------------------------------------------------ Laternen

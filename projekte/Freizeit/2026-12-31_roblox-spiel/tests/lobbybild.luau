@@ -13,7 +13,12 @@ for _, o in echt:GetDescendants() do
 	local rolle = o:GetAttribute("Rolle")
 	if rolle then
 		local nr = o:GetAttribute("Nr")
-		local p = neu("Part", { Name = o.Name, Color = o.Color })
+		local p = neu("Part", { Name = o.Name })
+		if o:IsA("BasePart") then
+			p.Color, p.CFrame = o.Color, o.CFrame
+		elseif o.PrimaryPart then
+			p.CFrame = o.PrimaryPart.CFrame
+		end
 		p:SetAttribute("Rolle", rolle)
 		p:SetAttribute("Nr", nr)
 		if o:FindFirstChild("Hoflicht") then
@@ -46,6 +51,9 @@ ich.PlayerGui = gui
 ich.LocaleId = "fr-fr"
 ich.CameraMode = r.Enum.CameraMode.LockFirstPerson
 welt.dienste.Players.LocalPlayer = ich
+-- Aufzug 2 dient hier als Beispiel für einen offenen, 3 und 4 bleiben geschlossen
+local Naechte = welt.lade("src/shared/Naechte")
+Naechte.LISTE[2].offen = true
 local B = welt.lade("src/client/Betriebsart")
 -- Vorab laden: Das Lesen der Dateien würde sonst die künstliche Uhr anhalten
 for _, m in { "Reisebild", "Lobby", "Sprachwahl", "Nachrunde", "Heft" } do
@@ -96,6 +104,39 @@ ich:SetAttribute("PortalVoll", 2)
 laufe(0.3)
 assert(string.find(h.Text, "plein"))
 ich:SetAttribute("PortalVoll", nil)
+-- Abgefahren: Die Anzeige zählt bis zur Rückkehr, die Kabine ist dunkel
+do
+	local licht = teil.Kabine2:FindFirstChild("Hoflicht")
+	local hell = licht.Brightness
+	lobby:SetAttribute("Zahl2", 0)
+	lobby:SetAttribute("Ende2", nil)
+	lobby:SetAttribute("Zurueck2", welt.zeit + 4)
+	ich:SetAttribute("PortalVoll", 2)
+	laufe(0.5)
+	assert(teil.Anzeige2.Aufschrift.Text.Text == "RETOUR DANS 4 s", teil.Anzeige2.Aufschrift.Text.Text)
+	assert(string.find(h.Text, "revient dans 4 s", 1, true) and licht.Brightness < hell / 2)
+	ich:SetAttribute("PortalVoll", nil)
+	laufe(4)
+	assert(teil.Anzeige2.Aufschrift.Text.Text == "LIBRE" and licht.Brightness == hell)
+	-- Geschlossene Aufzüge: Der Client fasst die Anzeige nicht an, auch wenn jemand Werte fälscht
+	local vorher = teil.Anzeige3.Aufschrift.Text.Text
+	lobby:SetAttribute("Zahl3", 2)
+	lobby:SetAttribute("Ende3", welt.zeit + 9)
+	laufe(0.3)
+	assert(teil.Anzeige3.Aufschrift.Text.Text == vorher)
+	lobby:SetAttribute("Zahl3", nil)
+	lobby:SetAttribute("Ende3", nil)
+	-- Hasans Hut steht still und dreht sich, sobald jemand näher kommt
+	local hut = teil.Hut
+	local ort, lage = ich.Character.PrimaryPart.CFrame, hut.CFrame
+	laufe(1)
+	assert(hut.CFrame == lage, "Der Hut dreht sich nur, wenn jemand da ist")
+	ich.Character.PrimaryPart.CFrame = lage * r.CFrame.new(0, 0, 6)
+	laufe(1)
+	assert(hut.CFrame ~= lage and (hut.CFrame.Position - lage.Position).Magnitude < 0.01)
+	ich.Character.PrimaryPart.CFrame = ort
+	laufe(4)
+end
 lobby:SetAttribute("Zahl2", 0)
 lobby:SetAttribute("Ende2", nil)
 laufe(0.3)

@@ -5,26 +5,42 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local shared = ReplicatedStorage:WaitForChild("Shared")
 local t = require(shared:WaitForChild("Sprache")).t
-local GROESSE = require(shared:WaitForChild("Portalregeln")).GROESSE
+local regeln = require(shared:WaitForChild("Portalregeln"))
+local GROESSE, RUECKKEHR = regeln.GROESSE, regeln.RUECKKEHR
+local Naechte = require(shared:WaitForChild("Naechte"))
 local Geraeusch = require(script.Parent:WaitForChild("Geraeusch"))
 
 local BERNSTEIN, GRUEN = Color3.fromRGB(255, 176, 74), Color3.fromRGB(96, 214, 128)
 local ROT, AUS = Color3.fromRGB(236, 74, 40), Color3.fromRGB(52, 36, 20)
-local CREME = Color3.fromRGB(243, 227, 200)
+local CREME, MATT = Color3.fromRGB(243, 227, 200), Color3.fromRGB(150, 110, 84)
+-- PLATZHALTER: Hasans Drehorgel aus einem Ton, den Roblox mitbringt. Tonhöhen einer kleinen Walzermelodie, 0 = Pause
+local DREHORGEL =
+	{ 0.5, 0.63, 0.75, 1, 0.75, 0.63, 0.56, 0.67, 0.84, 0.75, 0, 0, 0.5, 0.63, 0.75, 0.94, 0.75, 0.56, 0.5, 0, 0 }
 local M = {}
 
--- Text und Farbe über einem Aufzug. zahl = Spieler darin, rest = Sekunden bis zur Abfahrt
-function M.tafel(zahl, rest)
-	if zahl == 0 or not rest then
+-- Text und Farbe über einem offenen Aufzug. zahl = Spieler darin, rest = Sekunden bis zur Abfahrt,
+-- wieder = Sekunden, bis er nach einer Abfahrt zurück ist
+function M.tafel(zahl, rest, wieder)
+	if wieder then
+		return `WIEDER DA IN {wieder} s`, MATT
+	elseif zahl == 0 or not rest then
 		return "FREI", BERNSTEIN
+	elseif zahl >= GROESSE then
+		-- Kein Platz mehr: Für alle davor zählt, wann er wieder da ist
+		return `VOLL · {rest + RUECKKEHR} s`, ROT
 	end
 	return `{zahl}/{GROESSE} · {rest} s`, rest <= 3 and ROT or GRUEN
 end
 
--- Zeile oben im Bild, nur für den, der im Aufzug steht
-function M.hinweis(zahl, rest, voll)
-	if voll then
-		return "Dieser Aufzug ist voll. Nimm einen anderen."
+-- Zeile oben im Bild, nur für den, der im Aufzug steht (oder vor der Testtür, dann tuer = true)
+function M.hinweis(zahl, rest, voll, wieder, tuer)
+	if voll and wieder then
+		return tuer and `Die Tür geht in {wieder} s wieder auf.` or `Der Aufzug ist in {wieder} s wieder da.`
+	elseif voll and rest then
+		return tuer and `Die Tür ist voll. In {rest + RUECKKEHR} s geht sie wieder auf.`
+			or `Der Aufzug ist voll. In {rest + RUECKKEHR} s ist er wieder da.`
+	elseif voll then
+		return "Der Aufzug ist voll. Gleich ist er wieder da."
 	elseif not rest then
 		return nil
 	elseif zahl == 1 then
@@ -127,11 +143,49 @@ function M.zeigen(me, warten)
 		end)
 	end
 
+	-- Hasans Zylinder dreht sich, wenn jemand näher kommt, und ganz leise leiert dazu eine Drehorgel
+	local hut = rollen.Hut and rollen.Hut[1]
+	local hutlage = hut and hut:GetPivot()
+	local hutdrehung, huttempo = 0, 0
+	local orgel
+	if hut then
+		orgel = Instance.new("Sound")
+		orgel.Name = "Drehorgel"
+		orgel.SoundId = "rbxasset://sounds/electronicpingshort.wav"
+		orgel.Volume = 0.1
+		orgel.RollOffMode = Enum.RollOffMode.InverseTapered
+		orgel.RollOffMinDistance, orgel.RollOffMaxDistance = 5, 34
+		orgel.Parent = hut:IsA("Model") and hut.PrimaryPart or hut
+	end
+	local note, naechsteNote = 0, 0
+	local function kirmes(uhr, dt)
+		if not hut then
+			return
+		end
+		local c = me.Character
+		local ich = c and c.PrimaryPart
+		local abstand = ich and (ich.Position - hutlage.Position).Magnitude or math.huge
+		huttempo += ((abstand < 14 and 1 or 0) - huttempo) * (1 - math.exp(-1.3 * dt))
+		if huttempo > 0.02 then
+			hutdrehung += huttempo * 1.6 * dt
+			hut:PivotTo(hutlage * CFrame.Angles(0, hutdrehung, 0))
+		end
+		if abstand < 34 and uhr >= naechsteNote then
+			note = note % #DREHORGEL + 1
+			naechsteNote = uhr + 0.34 + 0.08 * math.sin(uhr * 0.9) -- sie eiert
+			if DREHORGEL[note] > 0 then
+				orgel.PlaybackSpeed = DREHORGEL[note] * (1 + 0.015 * math.sin(uhr * 2.3))
+				orgel:Play()
+			end
+		end
+	end
+
 	local gewaehltSeit
 	local naechstes = 0
 	local letzteReise
-	local schritt = RunService.Heartbeat:Connect(function()
+	local schritt = RunService.Heartbeat:Connect(function(dt)
 		local uhr = os.clock()
+		kirmes(uhr, dt)
 		if uhr < naechstes then
 			return
 		end
@@ -139,10 +193,16 @@ function M.zeigen(me, warten)
 		heft.schritt()
 		local jetzt = workspace:GetServerTimeNow()
 		local meins, meinRest, meineZahl = me:GetAttribute("Portal"), nil, 0
-		for i = 1, 4 do
+		local volles, meinWieder = me:GetAttribute("PortalVoll"), nil
+		for i, nacht in Naechte.LISTE do
+			if not nacht.offen then
+				continue -- „Bald geöffnet“ steht schon in der Karte, hier ändert sich nichts
+			end
 			local zahl, ende = modell:GetAttribute("Zahl" .. i) or 0, modell:GetAttribute("Ende" .. i)
 			local rest = ende and math.max(0, math.ceil(ende - jetzt))
-			local wort, farbe = M.tafel(zahl, rest)
+			local zurueckUm = modell:GetAttribute("Zurueck" .. i)
+			local wieder = zurueckUm and zurueckUm > jetzt and math.ceil(zurueckUm - jetzt) or nil
+			local wort, farbe = M.tafel(zahl, rest, wieder)
 			je("Anzeige" .. i, function(o)
 				local text = o:FindFirstChild("Aufschrift") and o.Aufschrift:FindFirstChild("Text")
 				if text then
@@ -160,11 +220,15 @@ function M.zeigen(me, warten)
 			je("Kabine" .. i, function(o)
 				local licht = o:FindFirstChild("Hoflicht")
 				if licht then
-					licht.Brightness = flackert and 0.3 or 1.5
+					-- Ist er unterwegs, bleibt es dunkel
+					local hell = o:GetAttribute("Hell") or 1.5
+					licht.Brightness = (flackert or wieder) and hell * 0.2 or hell
 				end
 			end)
 			if meins == i then
 				meinRest, meineZahl = rest, zahl
+			elseif volles == i then
+				meinRest, meinWieder = rest, wieder
 			end
 		end
 
@@ -172,7 +236,7 @@ function M.zeigen(me, warten)
 		if me:GetAttribute("Sprache") and not gui:FindFirstChild("SpracheFenster") then
 			gewaehltSeit = gewaehltSeit or uhr
 		end
-		local satz = M.hinweis(meineZahl, meinRest, me:GetAttribute("PortalVoll") ~= nil)
+		local satz = M.hinweis(meineZahl, meinRest, volles ~= nil, meinWieder, Naechte.tuer(volles or meins))
 		if not satz and gewaehltSeit and uhr - gewaehltSeit < 10 then
 			satz = "Geht zusammen in einen Aufzug"
 		end
