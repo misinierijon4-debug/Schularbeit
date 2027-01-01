@@ -1,0 +1,8 @@
+{
+  "standard": {"art": "objekte", "dauer": 1.25},
+  "6": {"dauer": 1.6},
+  "11": {"dauer": 2.0},
+  "12": {"dauer": 1.8},
+  "13": {"dauer": 1.6},
+  "14": {"art": "ueberblenden", "dauer": 0.8}
+}
