@@ -45,6 +45,10 @@ return {
 		Lampenplatz = 4,
 		Zettelplatz = 6,
 		FluchtpfeilMin = 20,
+		Anklageplatz = 4,
+		Logenplatz = 20,
+		Besucherweg = 16,
+		Szene = 9,
 	},
 	-- Alle Räume direkt unter dem Model Kirmes (Planmaße)
 	Raeume = {

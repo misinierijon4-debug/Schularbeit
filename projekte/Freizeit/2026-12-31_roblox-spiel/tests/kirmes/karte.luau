@@ -82,6 +82,10 @@ local exakt = {
 	Maskenplatz = daten.Marken.Maskenplatz,
 	Lampenplatz = daten.Marken.Lampenplatz,
 	Zettelplatz = daten.Marken.Zettelplatz,
+	Anklageplatz = daten.Marken.Anklageplatz,
+	Logenplatz = daten.Marken.Logenplatz,
+	Besucherweg = daten.Marken.Besucherweg,
+	Szene = daten.Marken.Szene,
 }
 for tag, soll in exakt do
 	local ist = #(marken[tag] or {})
@@ -160,6 +164,8 @@ for _, tag in
 		"Lampenplatz",
 		"Zettelplatz",
 		"Fluchtpfeil",
+		"Anklageplatz",
+		"Besucherweg",
 	}
 do
 	for _, v in marken[tag] or {} do
@@ -265,6 +271,33 @@ pruefe(
 	math.max(sekBreite, sekTiefe) <= daten.Tempo.MaxDurchquerungSek,
 	`Karte zu groß: {math.max(sekBreite, sekTiefe)} s > {daten.Tempo.MaxDurchquerungSek} s`
 )
+
+-- 9. 3D-Teile: jede Gruppe mit Bauteil hat einen Platz, kennt ihr Maß und enthält nur, was der Tausch verträgt
+local masse = require("../../karte/kirmes/masse")
+local dreiecke, stellen = 0, 0
+for _, v in map:GetDescendants() do
+	local name = v:GetAttribute("Bauteil")
+	if name then
+		stellen += 1
+		local m = masse[name]
+		pruefe(m ~= nil, `Bauteil {name} steht nicht in masse.luau`)
+		pruefe(string.match(name, "^%a+$") ~= nil, `Bauteil {name}: nur Buchstaben erlaubt`)
+		if m then
+			pruefe(m.dreiecke <= 20000, `{name}: {m.dreiecke} Dreiecke`)
+			dreiecke += m.dreiecke
+		end
+		if v:IsA("Model") then
+			local platz = v:FindFirstChild("Platz")
+			pruefe(platz ~= nil and not platz.CanCollide, `{name}: Platz fehlt oder stößt an`)
+			for _, p in v:GetChildren() do
+				pruefe(p:IsA("BasePart"), `{name}: {p.Name} würde den Tausch stören`)
+				pruefe(#p:GetTags() == 0, `{name}: Marke {p.Name} ginge beim Tausch verloren`)
+			end
+		end
+	end
+end
+pruefe(dreiecke < 600000, `Zu viele Dreiecke: {dreiecke}`)
+print(`{stellen} Stellen mit 3D-Teilen, zusammen {dreiecke} Dreiecke`)
 
 for i = 1, math.min(#fehler, 40) do
 	print("FEHLER:", fehler[i])
