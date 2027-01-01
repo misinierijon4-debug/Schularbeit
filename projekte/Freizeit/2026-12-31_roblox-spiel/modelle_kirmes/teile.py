@@ -119,7 +119,7 @@ BLATT = [stoff(c, 0.38, 0, 0, tuch=1) for c in ((0.16, 0.05, 0.014), (0.2, 0.1, 
 SCHEIN = [stoff(c, 0.8, 0, 0, tuch=1) for c in ((0.42, 0.33, 0.2), (0.38, 0.16, 0.12), (0.2, 0.28, 0.25), (0.06, 0.03, 0.025))]
 dazu("PflasterA", lambda: pt.pflaster(0), "Platzboden", STEINE, 1400, 2048, saat=41, massstab=1.5)
 dazu("PflasterB", lambda: pt.pflaster(1), "Platzboden", STEINE, 1400, 2048, saat=42, massstab=1.5)
-dazu("Matschspur", pt.matschspur, "Platzboden", STEINE, 1200, 2048, saat=43)
+dazu("Matschspur", pt.matschspur, "Platzboden", STEINE, 1800, 2048, saat=43)
 dazu("Kiesfeld", pt.kiesfeld, "Platzboden", STEINE, 900, 2048, saat=44)
 dazu("Laubhaufen", pt.laub, "Platzsachen", BLATT, 1200, 1024, saat=45, massstab=0.6)
 dazu("Kabelbruecke", pt.kabelbruecke, "Platzsachen", GUMMI, 2200, 1024, saat=46)
@@ -164,9 +164,9 @@ dazu("Schaltpult", bt.schaltpult, "Riesenrad", BAU, 1900, 1024, saat=81, faser=2
 # Schilder: Lack weniger abgeplatzt und helle Buchstaben, damit man sie im Dunkeln lesen kann
 TAFELFARBE = [stoff((0.13, 0.014, 0.012), 0.45, 0, 0.36) if i == bt.ROT else stoff((0.62, 0.52, 0.34), 0.5, 0, 0.2) if i == bt.CREME else BAU[i] for i in range(19)]
 TAFELN = {
-    "Kasse": ("KASSE", "CAISSE"), "Rad": ("RIESENRAD", "GRANDE ROUE"), "Geister": ("GEISTERBAHN", "TRAIN FANTÔME"), "Spiegel": ("SPIEGELKABINETT", "PALAIS DES GLACES"),
-    "Scooter": ("AUTOSCOOTER", "AUTO-TAMPONNEUSES"), "Schiess": ("SCHIESSBUDE", "STAND DE TIR"), "Los": ("LOSBUDE", "LOTERIE"), "Zucker": ("ZUCKERWATTE", "BARBE À PAPA"),
-    "Zelt": ("ZIRKUSZELT", "CHAPITEAU"), "Wagen": ("WAGENBURG", "CAMPEMENT"), "Tor": ("HASANS KIRMES", "LA FÊTE FORAINE DE HASAN"),
+    "Kasse": ("KASSE", "CAISSE"), "Rad": ("RIESENRAD", "GRANDE ROUE"), "Geister": ("GEISTERBAHN", "TRAIN|FANTÔME"), "Spiegel": ("SPIEGEL-|KABINETT", "PALAIS|DES GLACES"),
+    "Scooter": ("AUTOSCOOTER", "AUTO-|TAMPONNEUSES"), "Schiess": ("SCHIESSBUDE", "STAND DE TIR"), "Los": ("LOSBUDE", "LOTERIE"), "Zucker": ("ZUCKERWATTE", "BARBE À PAPA"),
+    "Zelt": ("ZIRKUSZELT", "CHAPITEAU"), "Wagen": ("WAGENBURG", "CAMPEMENT"), "Tor": ("HASANS KIRMES", "LA FÊTE FORAINE|DE HASAN"),
 }  # fmt: skip
 for i_, (n_, t_) in enumerate(TAFELN.items()):
     for j_, sp_ in enumerate(("Deutsch", "Franz")):

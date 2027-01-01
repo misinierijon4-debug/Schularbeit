@@ -10,6 +10,10 @@ return function(k)
 	-- Bodenfläche (leicht über -1..0, damit alles exakt auf Y = 0 steht)
 	part("Boden", 0, -0.5, 0, 180, 1, 160, F.asphalt, "Slate")
 
+	-- Vorplatz hinter dem Haupttor, nur zum Hinausschauen
+	local vorplatz = part("Vorplatz", 0, -0.3, 105, 70, 0.5, 50, F.asphalt, "Slate", true)
+	vorplatz.CastShadow = false
+
 	-- Rundweg ums Karussell: altes Kopfsteinpflaster mit Matsch und Pfützen (Zierbelag, man läuft auf „Boden“)
 	for i = 0, 7 do
 		k.bauteil(
@@ -111,6 +115,9 @@ return function(k)
 				local p = part("Aussenzaun", 0, 0, 0, b, 14, 1.2, rgb(48, 36, 32), "CorrodedMetal")
 				p.CFrame = cf * C.new(0, 7, 0)
 			end, { b / 20, 1 + 0.02 * (i * 7 % 3), 1 })
+			-- dunkles Blech dicht dahinter, damit man nirgends durch die Ritzen nach draußen sieht
+			local hinten = part("Zaunblech", 0, 0, 0, b, 13.4, 0.1, rgb(30, 28, 27), "CorrodedMetal", true)
+			hinten.CFrame = cf * C.new(0, 6.7, -0.4)
 			for d = 0, 1 do
 				local draht = part("Stacheldraht", 0, 0, 0, b, 0.07, 0.07, F.eisen, "Metal", true)
 				draht.CFrame = cf * C.new(0, 14.7 + d * 0.5, 0.3) * C.Angles(0, 0, 0.012 * (i % 3 - 1))

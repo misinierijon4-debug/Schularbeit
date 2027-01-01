@@ -156,7 +156,7 @@ return function(k)
 		local quelle = part("Lichtquelle", 58, 9.3, -62, 0.3, 0.2, 0.3, F.gluehWarm, "SmoothPlastic", true)
 		quelle.Transparency = 1
 		quelle.CastShadow = false
-		k.light(quelle, F.gluehWarm, 42, 2.2, true, "Bottom", 80)
+		k.light(quelle, F.gluehWarm, 44, 4.5, true, "Bottom", 95)
 		k.setzeRaum(alt)
 		w.strecke("Halteseil", 58, 14, -62, 58, 25, -62, 0.14, F.eisen, "Metal", true)
 		for i = 1, 3 do

@@ -76,8 +76,8 @@ return function(k)
 			"Geister",
 			"GEISTERBAHN",
 			"TRAIN FANTÔME",
-			lage(-43.1, 9.4, -7.6, pi / 2),
-			lage(-43.1, 6.8, -7.6, pi / 2),
+			lage(-43.1, 10, -7.6, pi / 2),
+			lage(-43.1, 7.1, -7.6, pi / 2),
 			{ 0.72, 0.95, 1 }
 		)
 		for i = 0, 2 do
@@ -157,8 +157,8 @@ return function(k)
 			"Spiegel",
 			"SPIEGELKABINETT",
 			"PALAIS DES GLACES",
-			lage(43.1, 7.4, -14, -pi / 2),
-			lage(43.1, 5, -14, -pi / 2),
+			lage(43.1, 7.2, -14, -pi / 2),
+			lage(43.1, 3.7, -14, -pi / 2),
 			{ 0.66, 0.95, 1 }
 		)
 		-- Dunkle Spiegel. In manchen schwimmt ein Gesicht, das mitläuft.

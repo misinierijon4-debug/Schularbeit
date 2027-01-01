@@ -140,9 +140,31 @@ return function(k)
 			end, nil, "Gondel_" .. (i + 1))
 			if i == 10 then
 				-- Hier sitzt jemand und schaut zum Karussell
-				k.puppe(true, 1, cf * C.new(0, -3.9, -0.95), 0.9)
+				k.puppe(true, 1, cf * C.new(0, -3.6, -0.75), 0.68)
 			end
 		end
+		-- Ein paar Birnen am Radkranz glimmen noch, die übrigen sind durchgebrannt
+		for i = 0, 23 do
+			if i * 7 % 5 < 3 then
+				local a = (i + 0.35) * pi / 12
+				local seite = i % 3 == 0 and -1 or 1
+				local b = w.ei(
+					"Radbirne",
+					seite * 3.5,
+					34 + k.sin(a) * 23,
+					-56 + k.cos(a) * 23,
+					0.5,
+					0.5,
+					0.5,
+					F.gluehWarm,
+					"Neon"
+				)
+				b.CastShadow = false
+			end
+		end
+		local nabe = w.ei("Nabenlampe", 2.9, 35.6, -53.4, 0.6, 0.6, 0.6, F.gluehWarm, "Neon")
+		nabe.CastShadow = false
+		k.light(nabe, F.gluehWarm, 44, 1.4, false)
 		k.setzeRaum(alt)
 		k.bauteil("Schaltpult", lage(0, 0.1, -47.2), function()
 			local kasten = w.kasten("Chipkasten", -2.2, 2.2, 0, 4.6, -48, -46.4, F.eisen, "Metal")

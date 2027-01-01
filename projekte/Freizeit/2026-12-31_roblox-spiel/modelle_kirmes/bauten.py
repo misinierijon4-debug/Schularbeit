@@ -295,25 +295,29 @@ def zaun():
 
 
 def tafel(text):
-    """Schild 10 breit, 2,2 hoch: geschnitzter Rahmen, erhabene Buchstaben, Birnen. Mitte im Ursprung."""
-    s = Skulptur((-5.3, -0.4, -1.35), (5.3, 0.22, 1.35), 0.024)
+    """Schild 10 breit, 2,2 hoch (mit | im Text zwei Zeilen, 3,6 hoch): Rahmen, erhabene Buchstaben, Birnen. Mitte im Ursprung."""
+    zeilen = text.split("|")
+    h = 1.05 if len(zeilen) == 1 else 1.75
+    s = Skulptur((-5.3, -0.4, -h - 0.3), (5.3, 0.22, h + 0.3), 0.024)
 
     def brett(p):
-        ende = 5.0 - 0.4 * np.cos(np.clip(p[..., 2], -1.05, 1.05) * 3) ** 2
-        return np.maximum(np.maximum(np.abs(p[..., 2]) - 1.05, np.abs(p[..., 0]) - ende) * 0.9, np.abs(p[..., 1]) - 0.1)
+        ende = 5.0 - 0.4 * np.cos(np.clip(p[..., 2] / h, -1, 1) * 3.15) ** 2
+        return np.maximum(np.maximum(np.abs(p[..., 2]) - h, np.abs(p[..., 0]) - ende) * 0.9, np.abs(p[..., 1]) - 0.1)
 
     def leiste(p):
-        d = np.maximum(np.abs(p[..., 2]) - 1.03, np.abs(p[..., 0]) - 5.0 + 0.4 * np.cos(np.clip(p[..., 2], -1.05, 1.05) * 3) ** 2)
+        d = np.maximum(np.abs(p[..., 2]) - h + 0.02, np.abs(p[..., 0]) - 5.0 + 0.4 * np.cos(np.clip(p[..., 2] / h, -1, 1) * 3.15) ** 2)
         return np.hypot(d, p[..., 1] + 0.1) - 0.1
 
-    s.plus(frei(brett, s.lo, (5.3, 0.2, 1.3)), ROT)
-    s.plus(frei(leiste, s.lo, (5.3, 0.1, 1.3)), GOLD)
-    schrift(s, text, 0.95, (0, -0.14, 0), CREME, 0.1, 8.5, schief=len(text) * 2 // 3)
+    s.plus(frei(brett, s.lo, (5.3, 0.2, h + 0.25)), ROT)
+    s.plus(frei(leiste, s.lo, (5.3, 0.1, h + 0.25)), GOLD)
+    for k, zeile in enumerate(zeilen):
+        z = 0 if len(zeilen) == 1 else 0.68 - 1.36 * k
+        schrift(s, zeile, 0.95 if len(zeilen) == 1 else 1.05, (0, -0.14, z), CREME, 0.1, 8.5, schief=len(zeile) * 2 // 3 if k == len(zeilen) - 1 else None)
     for j, x in enumerate(np.linspace(-4.4, 4.4, 14)):
         for a in (-1, 1):
-            s.plus(ellipsoid((x, -0.2, a * 1.03), (0.07, 0.06, 0.07)), DUNKEL)
+            s.plus(ellipsoid((x, -0.2, a * (h - 0.02)), (0.07, 0.06, 0.07)), DUNKEL)
             if (j * 5 + a) % 3:
-                s.plus(ellipsoid((x, -0.28, a * 1.03), (0.085, 0.09, 0.085)), LICHT)
+                s.plus(ellipsoid((x, -0.28, a * (h - 0.02)), (0.085, 0.09, 0.085)), LICHT)
     return s
 
 
