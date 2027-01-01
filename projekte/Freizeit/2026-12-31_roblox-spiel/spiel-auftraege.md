@@ -36,6 +36,15 @@ Ein fremder Versuch wurde verworfen, siehe `aufraeumen-2027-01-01.md`. Er hatte 
 - Die Nacht bleibt in `Naechte.luau` geschlossen. Öffnen, Hochladen und Veröffentlichen macht die Hauptsitzung.
 - **Sparsam arbeiten:** keine weiteren Agenten, kein Rendern ganzer Filme, kurze Zwischenberichte. Nach dem Prototyp anhalten, pushen und melden. Weitergebaut wird nach dem Spieltest.
 
+## Zu zweit zuerst (Wunsch vom 01.01.2027, gilt für jede Nacht)
+
+- **Zwei Spieler sind der Maßstab.** Alles wird zuerst für zwei entworfen, gemessen und getestet. Allein, zu dritt und zu viert muss es gehen, darf aber einfacher sein.
+- Jede Aufgabe hat **zwei Rollen, die einander brauchen** (einer sieht etwas, der andere tut es). Beide sind gleichzeitig beschäftigt, nach jeder Aufgabe wird getauscht.
+- Grusel für zwei: kurz getrennt werden, nur einer sieht etwas, man muss sich aufeinander verlassen.
+- Wird einer gefangen, hat der andere eine echte Chance, ihn zu befreien, und der Gefangene kann dabei helfen.
+- **Hasan zu zweit:** Die Anklage darf nicht 50 zu 50 sein. Besucher mischen sich auch hier unter die Spieler, zur Wahl stehen der Freund, die Besucher und „Niemand“. Dazu kommen die geheimen Bildaufträge aus
+  `plan-kirmes.md`, damit sich auch ein Unschuldiger mal komisch benimmt. Wer getauscht ist, hat trotzdem bis zum Schluss Spaß.
+
 ## Abwechslung und Grusel (Wunsch vom 01.01.2027, gilt für jede Nacht)
 
 - **Nie zweimal dasselbe:** Jede Aufgabe hat eine eigene Handlung (werfen, schieben, lenken, suchen, malen, merken). Zwei gleiche hintereinander gibt es nicht.
