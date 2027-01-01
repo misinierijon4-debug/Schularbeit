@@ -281,7 +281,9 @@ function M.neu(karte)
 			return
 		end
 		-- Die Bahn führt die verankerte Figur auf dem Gleis. Für echte Schritte gilt ihre Bahngeschwindigkeit.
-		local v = karte:GetAttribute("BahnTempo") or (not w.Anchored and w.AssemblyLinearVelocity or Vector3.zero)
+		local v = karte:GetAttribute("SpiegelTempo")
+			or karte:GetAttribute("BahnTempo")
+			or (not w.Anchored and w.AssemblyLinearVelocity or Vector3.zero)
 		laeufer:schritt(dt, jetzt, v, (w.Position - workspace.CurrentCamera.CFrame.Position).Magnitude)
 		local ort = w.Position
 		if w.Position.Y > -20 then

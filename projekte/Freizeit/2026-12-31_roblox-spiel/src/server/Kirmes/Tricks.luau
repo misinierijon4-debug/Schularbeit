@@ -69,7 +69,7 @@ function M.neu(o)
 		anzahl += 1
 		local modell = Instance.new("Model")
 		modell.Name = "Spur" .. anzahl
-		if art == "Licht" or art == "Weiche" then
+		if art == "Licht" or art == "Weiche" or art == "Spiegel" then
 			for i = 1, 36 do
 				local a, r = o.zufall(0, 6.28), 2.6 * math.sqrt(o.zufall(0, 1))
 				fleck(

@@ -14,6 +14,7 @@ local Client = script.Parent.Parent
 local Film = require(Client:WaitForChild("FilmKirmes"))
 local Sprachwahl = require(Client:WaitForChild("Sprachwahl"))
 local Geraeusch = require(Client:WaitForChild("Geraeusch"))
+local Spiegel = require(script.Parent:WaitForChild("Spiegel"))
 local Welt = require(script.Parent:WaitForChild("Welt"))
 local Schirm = require(script.Parent:WaitForChild("Schirm"))
 local flach = Vector3.new(1, 0, 1)
@@ -26,6 +27,7 @@ function M.start(karte)
 	local remote = ReplicatedStorage:WaitForChild("Kirmes")
 	local touch = UserInputService.TouchEnabled
 	local welt = Welt.neu(karte)
+	local spiegel = Spiegel.neu(karte)
 	local film -- Nummer des laufenden Films
 	local zuletzt = -9
 	local schirm
@@ -175,7 +177,12 @@ function M.start(karte)
 				or "",
 		}
 	end
-	local post = {}
+	local post = {
+		Spiegel = spiegel.post,
+		Spiegelschreck = function(d)
+			spiegel.schreck(d.nr)
+		end,
+	}
 	function post.Film(d)
 		filmAn(d)
 	end
@@ -212,7 +219,9 @@ function M.start(karte)
 	function post.Trick(d)
 		spuren += 1
 		welt.trick(d, workspace:GetServerTimeNow())
-		if d.art == "Weiche" then
+		if d.art == "Spiegel" then
+			schirm.warne(sag("Ein Spiegel ist verdreht!"), 2, true)
+		elseif d.art == "Weiche" then
 			schirm.warne(sag("Die Weiche ist verstellt!"), 2, true)
 		else
 			schirm.warne(sag("Die Pappfiguren klatschen. Sucht die Spur!"), 5)
@@ -276,10 +285,11 @@ function M.start(karte)
 	end)
 
 	------------------------------------------------------------------ Jedes Bild: Was ist gerade zu tun?
-	local phase, runde
+	local phase, runde, akt
 	local gefahr, warnung = 0, 0
 	local function neueRunde()
 		runde = karte:GetAttribute("Runde")
+		akt = karte:GetAttribute("Akt")
 		tricks, spuren, privatBis, beweisBis, aufloesung = 0, 0, 0, 0, nil
 		schirm.ende(nil)
 		schirm.beweis(nil)
@@ -511,13 +521,30 @@ function M.start(karte)
 		end
 		local kopf, aufgabe, hinweis, marke
 		local bahn = phase == "Fahrt" and karte:GetAttribute("Station") == "Geisterbahn"
+		local kabinett = phase == "Fahrt" and karte:GetAttribute("Station") == Spiegel.daten.name
+		if not kabinett then
+			spiegel.aus()
+		end
 		welt.bahn(bahn)
 		schirm.fahrkarte(nil)
 		if phase == "Einlass" then
 			kopf, aufgabe = "AUFGABE", "Links zur Geisterbahn, rechts zu den Buden."
-			marke = Vector3.new(G.x1 + 3, 5, (G.z1 + G.z2) / 2)
+			marke = Spiegel.daten.mitte
+			if math.abs(ort.X) < 22 then
+				hinweis = "Alle zum Punkt für drei Akte."
+			elseif ort.X > 22 then
+				marke = Vector3.new(G.x1 + 3, 5, (G.z1 + G.z2) / 2)
+			end
 			if ort.X < -22 then
 				marke = Vector3.new(-44, 4, 2)
+			end
+		elseif kabinett then
+			local spur, weit, anteil = welt.spur(ort)
+			schirm.untersuchen(spur and weit <= Zahlen.SPUR.nah and anteil or nil)
+			schirm.trick(tricks > 0 and jetzt >= trickAb and spiegel.kann(ort) and sag("Spiegel verdrehen") or nil)
+			kopf, aufgabe, hinweis, marke = spiegel.zeige(ort, dt)
+			if jetzt < privatBis then
+				hinweis = "Stör die anderen. Lass dich nicht erwischen."
 			end
 		elseif bahn then
 			kopf, aufgabe, hinweis, marke = geisterbahn(ort, jetzt)
@@ -566,7 +593,7 @@ function M.start(karte)
 		welt.physik(dt, workspace:GetServerTimeNow(), film ~= nil)
 	end)
 	RunService.RenderStepped:Connect(function(dt)
-		if karte:GetAttribute("Runde") ~= runde then
+		if karte:GetAttribute("Runde") ~= runde or karte:GetAttribute("Akt") ~= akt then
 			neueRunde() -- auch mitten im Film
 		end
 		welt.schritt(dt, workspace:GetServerTimeNow(), film ~= nil)

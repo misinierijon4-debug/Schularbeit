@@ -1,4 +1,4 @@
--- Hasans Kirmes, ein Akt: Ankunft, Budengasse mit Tausch und zwei Tricks, Anklage im Zelt, Ende. Der Server entscheidet alles.
+-- Hasans Kirmes. Eine einzelne Fahrt oder drei Akte mit Tausch und Anklage im Zelt.
 -- GEHEIM ist nur die Variable „taeter“: Sie steht in keinem Attribut, und jeder bekommt zur selben Zeit gleich aussehende Post.
 -- Läuft nicht von selbst los: Erst start() beginnt etwas.
 local Players = game:GetService("Players")
@@ -11,6 +11,7 @@ local HasanKI = require(script.Parent.Hasan)
 local Besucher = require(script.Parent.Besucher)
 local Tricks = require(script.Parent.Tricks)
 local Anklage = require(script.Parent.Anklage)
+local Spiegel = require(script.Parent.Spiegel)
 local Geisterbahn = require(script.Parent.Geisterbahn)
 local Stationen = require(script.Parent.Stationen)
 local Funde = require(script.Parent.Funde)
@@ -452,7 +453,7 @@ function M.start(karte, opt)
 				end
 			end
 		end
-		if was.art ~= "Weiche" then
+		if was.art ~= "Weiche" and was.art ~= "Spiegel" then
 			rueckschlag(1)
 		end
 		rollen()
@@ -521,6 +522,12 @@ function M.start(karte, opt)
 		then
 			return
 		end
+		if bahn and bahn.verdrehe then
+			if not fertig then
+				bahn.verdrehe(r.Position)
+			end
+			return
+		end
 		if bahn then
 			if
 				not fertig
@@ -586,12 +593,16 @@ function M.start(karte, opt)
 		wechsle("Einlass", Zahlen.EINLASS.hoechstens)
 		while seit() < Zahlen.EINLASS.hoechstens do
 			local links, drin, liste = 0, 0, sicht()
+			local wahlort = Spiegel.einlass(liste)
+			if wahlort and seit() > Zahlen.EINLASS.mindestens then
+				return wahlort
+			end
 			for _, s in liste do
 				links += Geisterbahn.drin(s.ort) and 1 or 0
 				drin += inGasse(s.ort) and 1 or 0
 			end
 			if seit() > Zahlen.EINLASS.mindestens and links > 0 and links == #liste then
-				return true
+				return "Geisterbahn"
 			end
 			if seit() > Zahlen.EINLASS.mindestens and #liste > 0 and drin == #liste then
 				break
@@ -599,17 +610,23 @@ function M.start(karte, opt)
 			task.wait(0.1)
 		end
 	end
-	local function geisterfahrt()
+	local function sonderfahrt(name)
+		local spiegel = name == Spiegel.daten.name
 		local G = Zahlen.GEIST
-		station, reihe, ziel, uhr = 1, { "Geisterbahn" }, G.fahrten, 0
+		station, reihe, ziel, uhr = 1, { name }, spiegel and 3 or G.fahrten, 0
 		setze("Ziel", ziel)
-		setze("Station", "Geisterbahn")
+		setze("Station", name)
 		bahngaeste = #alle() == 2
 		if #alle() <= 2 then
-			besucher =
-				Besucher.neu(karte, { zufall = zufall, eltern = ordner, bahn = true, anzahl = bahngaeste and 2 or nil })
+			besucher = Besucher.neu(karte, {
+				zufall = zufall,
+				eltern = ordner,
+				orte = spiegel and Spiegel.daten or nil,
+				bahn = true,
+				anzahl = bahngaeste and 2 or nil,
+			})
 		end
-		bahn = Geisterbahn.neu(karte, {
+		bahn = (spiegel and Spiegel or Geisterbahn).neu(karte, {
 			eltern = ordner,
 			zufall = zufall,
 			sende = sende,
@@ -625,8 +642,8 @@ function M.start(karte, opt)
 					and n >= 2 + trickzahl
 					and uhr - letzterTrick >= (trickzahl == 0 and Zahlen.TRICK.zuerst or Zahlen.TRICK.pause)
 			end,
-			spur = function()
-				trick({ art = "Weiche", ort = G.hebel })
+			spur = function(ort)
+				trick({ art = spiegel and "Spiegel" or "Weiche", ort = ort or G.hebel })
 			end,
 		})
 		wechsle("Fahrt")
@@ -815,7 +832,7 @@ function M.start(karte, opt)
 				})
 			end
 			-- Ist der Getauschte gegangen, bleibt sein Bild stehen
-			if reihe[1] == "Geisterbahn" then
+			if reihe[1] == "Geisterbahn" or reihe[1] == Spiegel.daten.name then
 				-- Ausstieg darf die Maske nicht verraten. Alle früheren Teilnehmer gleich behandeln.
 				for _, wer in ausgestiegen do
 					if not spielerVon(wer) then
@@ -842,7 +859,7 @@ function M.start(karte, opt)
 		urteil = richtig and (bewiesen and "richtig" or "geraten") or "falsch"
 		return wer
 	end
-	local function schlussakt(chips)
+	local function schlussakt(chips, weiter)
 		local weg = urteil == "falsch" and chips > 0
 		if urteil == "richtig" then
 			chips += 1
@@ -858,6 +875,9 @@ function M.start(karte, opt)
 		else
 			hasan.zeige("Beifall")
 			task.wait(Zahlen.URTEIL)
+		end
+		if weiter then
+			return chips
 		end
 		local gut = chips >= Zahlen.CHIPS_GUT
 		setze("Gut", gut)
@@ -891,11 +911,8 @@ function M.start(karte, opt)
 			baelle(p, 0)
 		end
 	end
-	local function spiele()
-		runde += 1
-		nochmal, loesung = false, nil
+	local function vorbereiten()
 		raeume()
-		setze("Runde", runde)
 		stationen = Stationen.neu({
 			eltern = ordner,
 			zufall = zufall,
@@ -909,24 +926,43 @@ function M.start(karte, opt)
 		})
 		tricks = Tricks.neu({ karte = karte, eltern = ordner, zufall = zufall, sende = sende, orte = orte })
 		hasan.weg()
+	end
+	local function spiele()
+		runde += 1
+		nochmal, loesung = false, nil
+		vorbereiten()
+		setze("Runde", runde)
+		setze("Akt", 0)
 		for i, p in alle() do
 			versetze(p, i, "Start")
 		end
 		wechsle("Ankunft")
 		zeige(0, { kurz = runde > 1 })
-		local links = einlass()
+		local ort = einlass() or "Budengasse"
 		zeige(1)
-		if links then
-			geisterfahrt()
-		else
-			fahrt()
+		local akte = ort == "Show" and { "Budengasse", "Geisterbahn", Spiegel.daten.name } or { ort }
+		local chips = 0
+		for i, name in akte do
+			if i > 1 then
+				vorbereiten()
+				setze("Chips", chips)
+			end
+			setze("Akt", name == Spiegel.daten.name and 3 or i)
+			if ort == "Show" then
+				Spiegel.ankunft(i, alle())
+			end
+			if name == "Budengasse" then
+				fahrt()
+			else
+				sonderfahrt(name)
+			end
+			zumZelt()
+			anklage()
+			chips = schlussakt(chips + (fertig and 1 or 0), i < #akte)
 		end
-		zumZelt()
-		anklage()
-		schlussakt(fertig and 1 or 0)
 	end
-
-	------------------------------------------------------------------ Post vom Handy: alles nur Wünsche
+	------------------------------------------------------------------
+	-- Post vom Handy: alles nur Wünsche
 	remote.OnServerEvent:Connect(function(p, name, wert)
 		if p.Parent == nil then
 			return
@@ -963,7 +999,7 @@ function M.start(karte, opt)
 	end)
 	Players.PlayerRemoving:Connect(function(p)
 		if
-			reihe[1] == "Geisterbahn"
+			(reihe[1] == "Geisterbahn" or reihe[1] == Spiegel.daten.name)
 			and (phase == "Fahrt" or phase == "Zelt")
 			and not table.find(ausgestiegen, id(p))
 		then

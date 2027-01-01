@@ -23,7 +23,7 @@ end
 -- o.zufall(a, b), o.eltern: Ordner in Workspace
 function M.neu(karte, o)
 	local api = { liste = {} }
-	local orte = o.bahn and Zahlen.GEIST or B
+	local orte = o.orte or o.bahn and Zahlen.GEIST or B
 	local sorten = vorlagen(karte)
 	local function jetzt()
 		return workspace:GetServerTimeNow()
