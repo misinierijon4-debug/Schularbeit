@@ -29,6 +29,8 @@ KERNLISTE
     end
     local box, size = source:GetBoundingBox()
     local base = CFrame.new(box.Position + V(size.X/2 + 3, -size.Y/2, 0))
+    -- ACHTUNG: Diese Drehung gilt nur für einen Import, der die Geometrie NICHT umrechnet. Beim Hochladen über die
+    -- Schnittstelle dreht Roblox sie schon selbst, dann turn = CFrame.new() (siehe src/server/Kirmes/Figur.luau).
     local turn = CFrame.Angles(0,math.pi,0)
     -- Das Modell blickt in der glTF-Datei nach +Z, in Roblox nach -Z.
     local function cf(v)

@@ -121,7 +121,7 @@ local function spiele(name, o)
 			error(`Keine Karte für {wert}`)
 		elseif was == "Weiter" then
 			for _, g in gui:GetChildren() do
-				local knopf = g.DisplayOrder == 900 and g:FindFirstChildOfClass("TextButton")
+				local knopf = g.DisplayOrder == 901 and g:FindFirstChildOfClass("TextButton")
 				if knopf and knopf.Visible then
 					knopf.Activated.feuere()
 				end

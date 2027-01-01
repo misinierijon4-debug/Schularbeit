@@ -145,7 +145,8 @@ function M.start(o)
 	local wahl = o.wahl or 1
 	local aktiv = true
 	local wurzel = Instance.new("Folder")
-	local gui = Instance.new("ScreenGui")
+	local gui = Instance.new("ScreenGui") -- Blenden und Lider: die ganze Fläche, auch neben der Kamerakerbe
+	local vorne = Instance.new("ScreenGui") -- Text und Knopf: nur wo nichts verdeckt ist
 	local effekt = Instance.new("ColorCorrectionEffect")
 	local bindung
 	local function stopp(grund)
@@ -159,6 +160,7 @@ function M.start(o)
 		lauf = nil
 		effekt:Destroy()
 		gui:Destroy()
+		vorne:Destroy()
 		wurzel:Destroy()
 		if kamera.Parent then
 			for k, v in pairs(vorher) do
@@ -184,14 +186,20 @@ function M.start(o)
 		gui.ResetOnSpawn = false
 		gui.DisplayOrder = 900
 		gui.IgnoreGuiInset = true
+		gui.ScreenInsets = Enum.ScreenInsets.None
 		gui.Parent = o.gui
+		vorne.ResetOnSpawn = false
+		vorne.DisplayOrder = 901
+		vorne.IgnoreGuiInset = true
+		vorne.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+		vorne.Parent = o.gui
 		effekt.Parent = kamera
 		local ursprung = o.ursprung or CFrame.new(0, 3800, 0)
 		local function text(s)
 			return o.fr and assert(o.texte[s], s) or s
 		end
 		local augen = plan and function() end or auge(gui)
-		local titel = neu("TextLabel", gui, {
+		local titel = neu("TextLabel", vorne, {
 			AnchorPoint = mitte,
 			Position = UDim2.fromScale(0.5, 0.87),
 			Size = UDim2.fromScale(0.9, 0.08),
@@ -209,7 +217,7 @@ function M.start(o)
 			gui,
 			{ Size = UDim2.fromScale(1, 1), BackgroundColor3 = schwarz, BorderSizePixel = 0, ZIndex = 4 }
 		)
-		local skip = neu("TextButton", gui, {
+		local skip = neu("TextButton", vorne, {
 			AnchorPoint = Vector2.new(1, 0),
 			Position = UDim2.fromScale(0.97, 0.08),
 			Size = UDim2.fromOffset(132, 42),

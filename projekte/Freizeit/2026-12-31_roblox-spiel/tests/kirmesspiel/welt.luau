@@ -137,6 +137,7 @@ function M.neu(namen, o)
 	end
 	s.karte = baue(modell, welt.workspace)
 	s.karte.DescendantAdded = welt.signal()
+	welt.lade("src/server/Kirmes/Figur").MODELL = 0 -- das 3D-Modell gibt es nur bei Roblox
 	if not o.nacht then
 		welt.lade("src/server/Kirmes/Buden").oeffne(s.karte)
 	end

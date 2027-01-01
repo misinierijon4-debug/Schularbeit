@@ -1,10 +1,10 @@
 -- Setzt Hasan mit allen 15 Gelenken zusammen. Dieselben Maße wie figuren/hasan/Studio/Montage.luau.
--- Solange sein 3D-Modell nicht hochgeladen ist (MODELL = 0), steht an jeder Stelle ein einfaches ERSATZTEIL
+-- Lädt sein 3D-Modell nicht (oder MODELL = 0), steht an jeder Stelle ein einfaches ERSATZTEIL
 -- in der richtigen Größe. Bewegungen und Filme laufen damit schon genauso.
 local InsertService = game:GetService("InsertService")
 local v3 = Vector3.new
 local M = {
-	MODELL = 0, -- Nummer von figuren/hasan/Studio/Hasan.gltf bei Roblox (17 Meshes, Namen behalten)
+	MODELL = 111700244321051, -- figuren/hasan/Studio/Hasan.gltf bei Roblox (17 Meshes, Namen behalten)
 }
 
 -- Name = Mitte, Größe, Kern
@@ -127,7 +127,8 @@ function M.bauen(vorlagen)
 		p.Anchored, p.Massless = false, true
 		p.CanCollide, p.CanTouch, p.CanQuery = false, false, false
 		p.Size = v3(d[4], d[5], d[6])
-		p.CFrame = stelle(d[1], d[2], d[3]) * CFrame.Angles(0, math.pi, 0)
+		-- Roblox hat die Geometrie beim Hochladen schon gedreht: Die Meshes blicken ohne eigene Drehung nach -Z
+		p.CFrame = stelle(d[1], d[2], d[3])
 		p.CastShadow = not (name == "Trophaeen" or name == "Kiefer" or name == "Glut")
 		local naht = Instance.new("WeldConstraint")
 		naht.Part0, naht.Part1 = kerne[d[7]], p
