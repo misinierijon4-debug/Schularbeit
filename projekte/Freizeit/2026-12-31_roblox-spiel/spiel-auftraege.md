@@ -36,6 +36,16 @@ Ein fremder Versuch wurde verworfen, siehe `aufraeumen-2027-01-01.md`. Er hatte 
 - Die Nacht bleibt in `Naechte.luau` geschlossen. Öffnen, Hochladen und Veröffentlichen macht die Hauptsitzung.
 - **Sparsam arbeiten:** keine weiteren Agenten, kein Rendern ganzer Filme, kurze Zwischenberichte. Nach dem Prototyp anhalten, pushen und melden. Weitergebaut wird nach dem Spieltest.
 
+## Abwechslung und Grusel (Wunsch vom 01.01.2027, gilt für jede Nacht)
+
+- **Nie zweimal dasselbe:** Jede Aufgabe hat eine eigene Handlung (werfen, schieben, lenken, suchen, malen, merken). Zwei gleiche hintereinander gibt es nicht.
+- **Immer etwas zu tun:** Bei 4 Spielern hat jeder in jeder Aufgabe eine Rolle. Höchstens 20 Sekunden ohne Ziel, Entdeckung oder Gefahr.
+- **Nebenbei zu entdecken:** je Gebiet mindestens zwei freiwillige Dinge, die reagieren (Automat, Zettel, Versteck, Abkürzung), eines davon hilft in der Runde.
+- **Jede Runde anders:** Reihenfolge, Orte, Hinweise und Schreckmomente wechseln.
+- **Grusel in drei Stufen:** erst stimmt etwas nicht (eine Figur steht woanders), dann ist er nah (Schritte, Licht, Musik eiert), dann der Schreck. Auf jeden Schreck folgt Ruhe. Derselbe Schreck kommt
+  nicht zweimal in einer Runde, und manchmal passiert nach dem Aufbau nichts.
+- **Hasan ganz:** drei Akte mit drei verschiedenen Fahrten, dazwischen Wagenburg und Wahrsagerin, danach das Finale, zusammen 12 bis 15 Minuten.
+
 ## Hasans Kirmes
 
 - Zweig `erijon/spiel-kirmes`, Start und PR-Ziel `erijon/kirmes-detail`. Davor `erijon/eloquent-planck-vxrxfa` hineinholen.

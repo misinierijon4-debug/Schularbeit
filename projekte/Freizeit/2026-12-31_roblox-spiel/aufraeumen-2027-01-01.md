@@ -16,7 +16,8 @@ Zwei andere KI-Werkzeuge hatten alle Zweige zusammengeführt und als Revision 24
 
 ## Eigene Fehler, die dabei aufgefallen sind
 - **Alle Kirmes-Modelle waren auf links gedreht** (Flächen nach innen), auch der Schulbaum. In Blender sieht man das nicht, in Roblox war alles durchsichtig. Ursache war `formwerk.netz`. Die GLB-Dateien
-  sind jetzt richtig, `werkzeug/flaechen.py` und `tests/flaechen.luau` passen auf. **Die Nummern in `Ausstattung.luau` zeigen noch auf die alten, falschen Hochladungen.** Vor dem Öffnen der Nächte
-  neu hochladen und die Nummern tauschen.
+  sind jetzt richtig, `werkzeug/flaechen.py` und `tests/flaechen.luau` passen auf. **Alle 19 Kirmes-Dateien und `Schulteile.glb` sind seit
+  dem 1. Januar als Fassung 2 neu hochgeladen, die Nummern in `Ausstattung.luau` gelten unverändert.** Auf dem echten Server geladen: 134 Teile, alle mit Textur, alles von Roblox zugelassen. Die
+  Flächenrichtung ließ sich dort nicht auslesen, ein Blick im Spiel fehlt noch.
 - Die `Bodenplatte` der Fabrik und Alans rechter Schuh sind ebenfalls auf links. Beim nächsten Hochladen mit beheben.
 - Lobby: Von der Bank kam man ohne Springen nicht herunter, die Dose flog nicht, verriegelte Aufzüge konnte man betreten.

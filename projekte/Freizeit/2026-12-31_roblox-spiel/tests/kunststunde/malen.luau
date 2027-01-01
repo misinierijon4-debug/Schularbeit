@@ -41,6 +41,8 @@ for _, sprache in { "de", "fr" } do
 	malen.auf()
 	laufe(0.6)
 	assert(malen.offen() and not steuerung and h.gui.Leinwand.Enabled)
+	local knoepfe = welt.dienste.ProximityPromptService
+	assert(knoepfe.Enabled == false, "Der Knopf „Tafel · Malen“ klebt auf dem Bild")
 	assert((welt.workspace.CurrentCamera.CFrame.Position - r.Vector3.new(-48, 6.2, 6.6)).Magnitude < 0.01)
 	-- Während man malt, geht nichts weg. Erst nach der Wartezeit, und nur einmal
 	local striche = krakel.male("Sonne", 5)
@@ -81,6 +83,7 @@ for _, sprache in { "de", "fr" } do
 	assert(malen.offen())
 	laufe(0.6)
 	assert(not malen.offen() and steuerung and zurueck == 1 and not h.gui.Leinwand.Enabled)
+	assert(knoepfe.Enabled == true, "Nach dem Malen müssen die Knöpfe der Karte wieder da sein")
 	-- Abbrechen geht immer
 	malen.auf()
 	laufe(0.1)
