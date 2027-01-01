@@ -219,7 +219,7 @@ def saeule(art):
     if not orgel:
         # Spiegel mit Schnitzrahmen
         s.minus(quader((0, vor, 6.45), (0.86, 0.1, 2.0)), None)
-        s.plus(quader((0, vor + 0.02, 6.45), (0.86, 0.035, 2.0)), GLAS)
+        s.plus(quader((0, vor + 0.065, 6.45), (0.88, 0.08, 2.02)), GLAS)  # ohne Hohlraum dahinter
         if art == 1:
             o = np.array([0.25, 6.9])
 
@@ -231,13 +231,14 @@ def saeule(art):
                 kreis = np.abs(((r + 0.1 * np.sin(w * 7)) % 0.55) - 0.27)
                 return np.where(r < 2.0, np.minimum(strahl, np.where(r < 1.4, kreis, 1)) - 0.009, 1)
 
-            s.minus(frei(lambda p: np.maximum(splitter(p), np.abs(p[..., 1] - vor) - 0.06), (-0.85, vor - 0.1, 4.5), (0.85, vor + 0.1, 8.5)), DUNKEL)
+            # Risse nur als flache Rille: durchgehende Splitter zerknittern beim Vereinfachen
+            s.minus(frei(lambda p: np.maximum(splitter(p) - 0.006, p[..., 1] - vor + 0.003), (-0.85, vor - 0.1, 4.5), (0.85, vor + 0.1, 8.5)), DUNKEL)
 
             def fehlt(p):
                 x, z = p[..., 0] - o[0], p[..., 2] - o[1]
                 w = np.arctan2(z, x)
                 i = np.floor(w * 11 / (2 * np.pi) + 0.25 * np.sin(np.hypot(x, z) * 5))
-                return np.where(np.isin(i, (-4, -3, 1)) & (np.hypot(x, z) < 1.15 + 0.3 * zufall(i)), np.abs(p[..., 1] - vor) - 0.07, 1)
+                return np.where(np.isin(i, (-4, -3, 1)) & (np.hypot(x, z) < 1.15 + 0.3 * zufall(i)), p[..., 1] - vor - 0.04, 1)
 
             s.minus(frei(fehlt, (-0.85, vor - 0.1, 4.5), (0.85, vor + 0.1, 8.5)), HOLZ)
         s.plus(rahmen_profil(0.9, 2.04, 6.45, vor - 0.06, 0.085), GOLD)

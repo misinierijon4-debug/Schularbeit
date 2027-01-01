@@ -237,7 +237,7 @@ def vereinfachen(hoch, name, dreiecke):
         m.ratio = dreiecke / ist
         bpy.ops.object.modifier_apply(modifier=m.name)
     # An langen Kanten bleiben manchmal Splitterdreiecke stehen: eng Beieinanderliegendes verschmelzen, dann weiter
-    for weite in (0.02, 0.035, 0.05, 0.07):
+    for weite in (0.02, 0.035, 0.05):
         ist = len(o.data.polygons)
         if ist <= dreiecke * 1.15:
             break
