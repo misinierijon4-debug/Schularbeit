@@ -106,6 +106,32 @@ local function baueTaschenlampe(me: Player)
 	end)
 end
 
+-- Die Meshes werden serverseitig aus der unveränderten Karte nachgeladen.
+-- Der Client hat das Fahrgeschäft zu diesem Zeitpunkt bereits gedreht. Ein
+-- neuer MeshPart muss deshalb einmal aus der Ruhelage in den aktuellen Pivot.
+-- Die Korrektur ist absolut (auch zweimal aufgerufen kein Versatz).
+function M.bindeBauteilNachlauf(modell, basis)
+	if not modell or not basis then
+		return
+	end
+	modell.DescendantAdded:Connect(function(d)
+		if not d:IsA("MeshPart") then
+			return
+		end
+		local function ausrichten()
+			local ruhe = d:GetAttribute("BauteilRuhe")
+			if typeof(ruhe) == "CFrame" and d.Anchored and d:IsDescendantOf(modell) then
+				d.CFrame = modell:GetPivot() * basis:ToObjectSpace(ruhe)
+			end
+		end
+		-- Attribute können zusammen mit oder kurz nach dem Mesh eintreffen.
+		if typeof(d:GetAttribute("BauteilRuhe")) ~= "CFrame" then
+			d:GetAttributeChangedSignal("BauteilRuhe"):Once(ausrichten)
+		end
+		ausrichten()
+	end)
+end
+
 local function animiereWelt(karte: Instance, me: Player)
 	local karussell = karte:FindFirstChild("Karussell")
 	local scheibe = karussell and karussell:FindFirstChild("KarussellScheibe")
@@ -122,6 +148,12 @@ local function animiereWelt(karte: Instance, me: Player)
 	local basisTorL = torL and torL:GetPivot()
 	local basisTorR = torR and torR:GetPivot()
 	local basisKassierer = kassierer and kassierer:GetPivot()
+
+	M.bindeBauteilNachlauf(scheibe, basisScheibe)
+	M.bindeBauteilNachlauf(rad, basisRad)
+	M.bindeBauteilNachlauf(torL, basisTorL)
+	M.bindeBauteilNachlauf(torR, basisTorR)
+	M.bindeBauteilNachlauf(kassierer, basisKassierer)
 
 	local scheibenWinkel = 0
 	local radWinkel = 0

@@ -137,7 +137,7 @@ local function neuerSpieler(id: number, name: string, pos: any)
 	}
 end
 
-local function neueSitzung(anzahl: number)
+local function neueSitzung(anzahl: number, fangAmStart: boolean?)
 	local zeit = 50.0
 	local kartenAttr: { [string]: any } = {}
 	local karte = {
@@ -237,6 +237,11 @@ local function neueSitzung(anzahl: number)
 		},
 	}
 
+	if fangAmStart then
+		local startOrt = marken.SpielerStart[1].Position
+		marken.MonsterStart = { { Position = startOrt } }
+		marken.MonsterWeg = { { Position = startOrt } }
+	end
 	local srv = ServerNachsitzen.neu({
 		karte = karte,
 		remote = remote,
@@ -418,6 +423,7 @@ do
 	s.vorspulen(3.2)
 	s.srv.schritt(3.2)
 	assert(s.spieler[2]:GetAttribute("Gefangen") == false, "Nach 3s ist P2 frei")
+	assert(not s.srv.fange(s.spieler[2]), "Auch die Freundbefreiung gibt P2 Zeit zum Weglaufen")
 	assert(s.spieler[2]:GetAttribute("Welt") == "Schule", "P2 zurück in der Schule")
 
 	-- 3 Brücken malen -> Notausgang öffnet sich -> Gesichtsende!
@@ -658,3 +664,27 @@ do
 	assert(not mesh:FindFirstChildOfClass("ProximityPrompt"), "Keine unerwartete Interaktion in Import")
 end
 print("✓ Rev24: sichere Nah-Prompts, Kreidequelle und passive vollständige Roan-Vorlage geprüft")
+
+-- Roan kann im Klassenzimmer stehen, in dem befreite Figuren wieder erscheinen.
+do
+	local s = neueSitzung(1, true)
+	local p = s.spieler[1]
+	s.srv.starteRunde()
+	s.srv.starteStundeDirekt(2)
+	assert(s.srv.fange(p), "Erster Fang")
+	for _ = 1, 22 do
+		s.vorspulen(0.2)
+		s.srv.schritt(0.2)
+	end
+	assert(
+		not p:GetAttribute("Gefangen"),
+		"Roan darf die soeben zurückgekehrte Figur nicht im selben Takt wieder fangen"
+	)
+	for _ = 1, 16 do
+		s.vorspulen(0.2)
+		s.srv.schritt(0.2)
+	end
+	assert(p:GetAttribute("Gefangen"), "Nach Ablauf des Schutzes gilt normaler Fang")
+end
+
+print("Roan: Solo/Sicherheitsnetz und Freundbefreiung geben 2,5 Sekunden Fangschutz.")

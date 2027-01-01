@@ -432,6 +432,18 @@ do
 	ich.PlayerGui = gui
 	welt.dienste.Players.LocalPlayer = ich
 	ich:SetAttribute("Angekommen", true)
+	-- Auf dem echten Client können die beiden Attribute zu verschiedenen Zeiten ankommen.
+	-- Nacht/Fabrik existiert gar nicht: Der Client darf bei fehlendem Nachtschlüssel nicht dahin springen.
+	welt.shared:SetAttribute("Betriebsart", "Nacht")
+	local modus
+	welt.task.spawn(function()
+		modus = welt.lade("src/client/Betriebsart").start()
+	end)
+	welt.laufe(0.2)
+	assert(modus == nil, "Bei verspätetem Nacht-Attribut hat der Client voreilig das falsche Modul gewählt")
+	welt.shared:SetAttribute("Nacht", "Kirmes")
+	welt.laufe(0.2)
+	assert(modus == "Kirmes", "Sobald der Schlüssel repliziert ist, startet die gewählte Nacht")
 	welt.shared:SetAttribute("Nacht", "Kunststunde")
 	welt.shared:SetAttribute("Betriebsart", "Nacht")
 	assert(welt.lade("src/client/Betriebsart").start() == "Kunststunde")

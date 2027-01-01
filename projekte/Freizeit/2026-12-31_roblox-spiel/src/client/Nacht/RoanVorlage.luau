@@ -28,9 +28,14 @@ function M.neu(modell: Model)
 	modell:ScaleTo(modell:GetScale() / mass)
 	-- Die Importachsen können verdreht sein. Die Skelettbasis aus vorhandenen
 	-- Gelenkpunkten bestimmen statt eine feste Z-/Y-Drehung zu erraten.
-	local rechts = (punkt("Oberschenkel.R") - punkt("Oberschenkel.L")).Unit
+	local function richtung(v)
+		local d = v.Magnitude
+		assert(d > 0.0001 and d < math.huge, "Roan: unplausible Skelettachse")
+		return v.Unit
+	end
+	local rechts = richtung(punkt("Oberschenkel.R") - punkt("Oberschenkel.L"))
 	local hoch = punkt("Huefte") - (punkt("Fuss.R") + punkt("Fuss.L")) / 2
-	hoch = (hoch - rechts * hoch:Dot(rechts)).Unit
+	hoch = richtung(hoch - rechts * hoch:Dot(rechts))
 	local eigen = (Posen.ORT["Fuss.R"] + Posen.ORT["Fuss.L"]) / 2 - Posen.ORT.Huefte
 	local basis = CFrame.fromMatrix(punkt("Wurzel"), rechts, hoch, rechts:Cross(hoch))
 		* CFrame.Angles(math.atan2(eigen.Z, -eigen.Y), 0, 0)
@@ -39,6 +44,16 @@ function M.neu(modell: Model)
 	-- Ausschließlich vorhandene Gelenke und deren geprüfte RoanPosen verwenden.
 	-- Keine physischen Spieler- oder Serverbewegungen auf dem Client.
 	local knochen, ruhe, groesse = Roan.skelett(modell)
+	assert(groesse > 0.001 and groesse < 100, "Roan: unplausible Gelenkproportion")
+	local function gueltig(cf)
+		for _, n in { cf:GetComponents() } do
+			assert(math.abs(n) < math.huge, "Roan: undefinierte Ruhehaltung")
+		end
+	end
+	gueltig(versatz)
+	for _, cf in ruhe do
+		gueltig(cf)
+	end
 	local merk = Posen.gedaechtnis()
 	local figur = setmetatable({ teile = teile, sichtbar = {} }, Roan)
 	local strecke, seit = 0, 0

@@ -5,6 +5,7 @@ local luau = require("@lune/luau")
 local r = require("@lune/roblox")
 local Drehbuch = require("../src/shared/Drehbuch")
 local Sprache = require("../src/shared/Sprache")
+local HandyStart = require("../src/shared/HandyStart")
 local FilmZeiten = require("../src/shared/FilmZeiten") :: any
 local ToeneZeiten = require("../src/shared/ToeneZeiten") :: any
 local cfg = require("../src/shared/Level/Fabrik") :: any
@@ -146,6 +147,9 @@ local function spiele(plan, runden, kaputt)
 			self.werte[name] = wert
 			if name == "Film" then
 				table.insert(self.filme, wert)
+				if wert ~= "aus" then
+					self.ersterStart = self.ersterStart or uhr
+				end
 				self.seit = uhr
 			end
 		end
@@ -167,6 +171,18 @@ local function spiele(plan, runden, kaputt)
 			if s.da and s.plan.sprache and uhr >= s.plan.sprache then
 				s.werte.Sprache = "de"
 			end
+			if s.plan.wurzelAb and uhr < s.plan.wurzelAb then
+				s.Character.PrimaryPart = nil
+			elseif not s.Character.PrimaryPart then
+				s.Character.PrimaryPart = { Anchored = false }
+			end
+			if s.da and s.plan.bereit ~= false and uhr >= (s.plan.bereitAb or 0) then
+				for _, f in remote.hoerer do
+					f(s, "FilmBereit")
+					-- Fremde Bereitschaft ist kein zusätzlicher Spieler.
+					f({ Parent = players, Character = { PrimaryPart = {} } }, "FilmBereit")
+				end
+			end
 			local film = s.werte.Film
 			if
 				s.da
@@ -184,7 +200,7 @@ local function spiele(plan, runden, kaputt)
 	local dienste = {
 		Players = players,
 		ReplicatedStorage = {
-			Shared = { Drehbuch = Drehbuch },
+			Shared = { Drehbuch = Drehbuch, HandyStart = HandyStart },
 			FindFirstChild = function()
 				return nil
 			end,
@@ -254,6 +270,25 @@ end
 local d, s = spiele({ { kommt = 0, sprache = 0, schaut = 100 } }, 3)
 assert(nahe(d[1], 57) and nahe(d[2], 4.6) and nahe(d[3], 4.6))
 assert(table.concat(s[1].filme, " ") == "lang aus kurz aus kurz aus")
+-- Ein Gerät ist schon sprachlich bekannt, hat aber die Benutzeroberfläche noch nicht
+-- aufgebaut. Der komplette lange Film soll für beide erst danach beginnen.
+d, s = spiele({
+	{ kommt = 0, sprache = 0, schaut = 100 },
+	{ kommt = 0, sprache = 0, schaut = 100, bereitAb = 12 },
+})
+assert(
+	s[1].ersterStart >= 12 and s[2].ersterStart >= 12 and nahe(d[1], 12 + 57),
+	"Intro startet vor dem langsamen Gerät"
+)
+-- Ein verfrühtes Bereitschaftspaket einer noch nicht gespawnten Figur reicht nicht.
+d, s = spiele({
+	{ kommt = 0, sprache = 0, schaut = 3 },
+	{ kommt = 0, sprache = 0, schaut = 100, wurzelAb = 11 },
+})
+assert(s[1].ersterStart >= 11 and s[2].ersterStart >= 11 and nahe(d[1], 11 + 57), "Bereitschaft ohne Figur zählt mit")
+-- Fehlendes Gerät: exakt begrenzte Startwartezeit, danach gilt die normale Filmfrist.
+d, s = spiele({ { kommt = 0, sprache = 0, bereit = false } })
+assert(nahe(s[1].ersterStart, HandyStart.WARTEZEIT) and nahe(d[1], HandyStart.WARTEZEIT + Drehbuch.GRENZE))
 -- Überspringen
 d = spiele({ { kommt = 0, sprache = 0, schaut = 3 } })
 assert(nahe(d[1], 3))
@@ -299,4 +334,4 @@ assert(a and b and a < b, "Die Runde darf erst nach dem Vorspann beginnen")
 
 local client = spiel.StarterPlayer.StarterPlayerScripts.Client
 assert(client.Film:IsA("ModuleScript") and client.Film.Buehne:IsA("ModuleScript"))
-print(`Film geprüft: {teile} Teile, Zeitplan lückenlos, 11 Abläufe auf dem Server enden immer in der Runde.`)
+print(`Film geprüft: {teile} Teile, Zeitplan lückenlos, 14 Abläufe auf dem Server enden immer in der Runde.`)

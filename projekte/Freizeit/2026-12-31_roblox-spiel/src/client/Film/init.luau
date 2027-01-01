@@ -14,6 +14,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local shared = ReplicatedStorage:WaitForChild("Shared")
 local Drehbuch = require(shared:WaitForChild("Drehbuch"))
+local HandyStart = require(shared:WaitForChild("HandyStart"))
 local Posen = require(shared:WaitForChild("MonsterPosen"))
 local Toene = require(shared:WaitForChild("Toene"))
 local Sprache = require(shared:WaitForChild("Sprache"))
@@ -482,8 +483,10 @@ function M.neu(map, me, remote, guis)
 		local buehne = Buehne.neu(kulisse, URSPRUNG)
 		kulisse.Parent = ordner
 		if figur then
-			pcall(function()
-				ContentProvider:PreloadAsync({ figur.modell })
+			-- PreloadAsync wartet auf alle Modell-Assets. Ein langsamer Import darf
+			-- niemals das erste Bild, den Skip oder die Serverfrist blockieren.
+			task.spawn(function()
+				pcall(ContentProvider.PreloadAsync, ContentProvider, { figur.modell })
 			end)
 		end
 		local spur = tonspur(art, ordner)
@@ -748,6 +751,28 @@ function M.neu(map, me, remote, guis)
 		end
 	end)
 	pruefe()
+	-- Die Sprache allein sagt dem Server nichts über Replikation, Kamera oder
+	-- die eben verbundenen Film-Signale. Ein frühes verlorenes Ereignis wiederholen.
+	task.spawn(function()
+		local ende = os.clock() + Drehbuch.SPRACHWAHL + HandyStart.WARTEZEIT + 5
+		while
+			spielerGui.Parent
+			and me:GetAttribute("Film") == nil
+			and not me:GetAttribute("FilmBereit")
+			and os.clock() < ende
+		do
+			local c = me.Character
+			if
+				workspace.CurrentCamera
+				and c
+				and c:FindFirstChild("HumanoidRootPart")
+				and ReplicatedStorage:FindFirstChild("Kulisse")
+			then
+				remote:FireServer("FilmBereit")
+			end
+			task.wait(0.35)
+		end
+	end)
 	return api
 end
 

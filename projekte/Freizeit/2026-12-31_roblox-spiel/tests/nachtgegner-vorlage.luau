@@ -82,6 +82,37 @@ fehler = false
 vorlage = neueVorlage()
 tick(0.1)
 assert(karte.RoanSpielbild.ImportMesh and #karte:GetChildren() == 1)
+-- Ein Model kommt vor seinen Kindern (Roblox garantiert keine
+-- Reihenfolge der Netzwerk-Replikation). Ein später fertiger Rig muss
+-- seine Ersatzfigur wirklich ersetzen, auch wenn der Model-Zeiger gleich bleibt.
+fehler = true
+vorlage = r.Instance.new("Model")
+tick(0.1)
+assert(karte.RoanSpielbild.Tafel)
+fehler = false
+local mesh = r.Instance.new("Part")
+mesh.Name = "ImportMesh"
+mesh.Parent = vorlage
+tick(0.6)
+assert(karte.RoanSpielbild.ImportMesh, "Vollständig repliziertes Original bleibt dauerhaft Ersatz")
+assert(#karte:GetChildren() == 1)
+-- Roblox Instance:Clone() liefert nil, wenn Archivable=false. Lune
+-- verhält sich hier anders; der Mock bildet den dokumentierten Vertrag ab.
+vorlage = {
+	Archivable = false,
+	IsA = function(_, art)
+		return art == "Model"
+	end,
+	GetDescendants = function()
+		return {}
+	end,
+	Clone = function()
+		return nil
+	end,
+}
+tick(0.6)
+assert(karte.RoanSpielbild.Tafel, "Nicht klonbare Vorlage muss Ersatz zeigen")
+assert(#karte:GetChildren() == 1)
 spieler:SetAttribute("Welt", "Schule")
 tick(0.1)
 assert(#karte:GetChildren() == 0, "Andere Welt")

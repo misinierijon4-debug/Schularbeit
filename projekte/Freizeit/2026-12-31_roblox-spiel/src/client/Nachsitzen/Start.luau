@@ -514,7 +514,7 @@ function M.start(karte: Instance)
 	-- Optionaler Originalfilm, andernfalls die in Revision 24 eingeführte Kamerafahrt.
 	local filmStop: (() -> ())? = nil
 	local filmNr = 0
-	local letzteFilmId = ""
+	local letzteFilmId, letzteFilmZeit = "", -math.huge
 	local kreideKamera, typDavor
 	local function beendeSeitenblick()
 		if
@@ -544,12 +544,18 @@ function M.start(karte: Instance)
 	skipKnopf.Modal = true
 	skipKnopf.Activated:Connect(stoppeFilm)
 	local function spieleFilm(filmName: string, startZeit: number, dauer: number)
-		local id = `{filmName}:{math.floor(startZeit)}`
-		if id == letzteFilmId or dauer <= 0 then
+		local id = `{filmName}:{startZeit}`
+		if
+			id == letzteFilmId
+			or startZeit < letzteFilmZeit
+			or dauer <= 0
+			or workspace:GetServerTimeNow() >= startZeit + dauer
+		then
 			return
 		end
-		letzteFilmId = id
+		letzteFilmId, letzteFilmZeit = id, startZeit
 		stoppeFilm()
+		skipKnopf.Visible = true
 		local dieseNr = filmNr
 		beendeSeitenblick()
 		malSchliessen()
@@ -590,8 +596,7 @@ function M.start(karte: Instance)
 			zeigeMeldung(istFr(me) and info.fr or info.de, math.min(dauer, 8))
 			return
 		end
-		local t0 = os.clock()
-		local laenge = math.min(dauer, 12)
+		local laenge = dauer
 		local vorher = { Kamera = kamera.CameraType, Ort = kamera.CFrame }
 		local verbindung
 		local aktiv = true
@@ -614,12 +619,12 @@ function M.start(karte: Instance)
 		kino.Enabled = true
 		untertitel.Text = istFr(me) and info.fr or info.de
 		verbindung = RunService.RenderStepped:Connect(function()
-			local vergangen = os.clock() - t0
+			local vergangen = workspace:GetServerTimeNow() - startZeit
 			if vergangen >= laenge or workspace.CurrentCamera ~= kamera then
 				stoppeFilm()
 				return
 			end
-			local u = vergangen / laenge
+			local u = math.clamp(vergangen / laenge, 0, 1)
 			kamera.CameraType = Enum.CameraType.Scriptable
 			local pos = info.von:Lerp(info.nach + (info.von - info.nach).Unit * 6, u)
 			kamera.CFrame = CFrame.lookAt(pos, info.nach)
@@ -630,10 +635,7 @@ function M.start(karte: Instance)
 		local startZeit = karte:GetAttribute("FilmStart")
 		local dauer = karte:GetAttribute("FilmDauer")
 		if type(name) == "string" and type(startZeit) == "number" and type(dauer) == "number" then
-			local rest = (startZeit + dauer) - workspace:GetServerTimeNow()
-			if rest > 1.5 then
-				spieleFilm(name, startZeit, rest)
-			end
+			spieleFilm(name, startZeit, dauer)
 		end
 	end
 	for _, a in { "FilmName", "FilmStart", "FilmDauer" } do
@@ -653,6 +655,7 @@ function M.start(karte: Instance)
 			phase == "Gesicht"
 			or phase == "Ende"
 			or filmStop
+			or me:GetAttribute("FilmLaeuft")
 			or malOffen()
 			or me:GetAttribute("Welt") ~= "Schule"
 			or me:GetAttribute("Gefangen")
@@ -723,7 +726,11 @@ function M.start(karte: Instance)
 		local art = paket.art
 		if art == "TafelOeffnen" then
 			local phase = karte:GetAttribute("Phase")
-			if not filmStop and (phase == "Kunst" or phase == "Mathe" or phase == "Sport") then
+			if
+				not filmStop
+				and not me:GetAttribute("FilmLaeuft")
+				and (phase == "Kunst" or phase == "Mathe" or phase == "Sport")
+			then
 				malOeffnen()
 			end
 		elseif art == "StundeStart" then
@@ -847,6 +854,36 @@ function M.start(karte: Instance)
 		beendeSeitenblick()
 		malEnde()
 	end)
+
+	-- Während die anderen Handys laden bleibt das gewohnte Kinobild stehen;
+	-- das eigentliche Intro hat weiterhin seinen normalen Überspringen-Knopf.
+	local wartend = false
+	local function wartebild()
+		if karte:GetAttribute("WarteAufHandy") == true and not filmStop and not karte:GetAttribute("FilmStart") then
+			wartend = true
+			rennEnde()
+			me:SetAttribute("FilmLaeuft", true)
+			gui.Enabled = false
+			kino.Enabled = true
+			skipKnopf.Visible = false
+			untertitel.Text = istFr(me) and "En attente des joueurs…" or "Warte auf alle Handys …"
+		elseif wartend then
+			wartend = false
+			if not filmStop then
+				stoppeFilm()
+			end
+			skipKnopf.Visible = true
+		end
+	end
+	karte:GetAttributeChangedSignal("WarteAufHandy"):Connect(wartebild)
+	karte:GetAttributeChangedSignal("FilmStart"):Connect(wartebild)
+	wartebild()
+
+	-- Das erste Intro startet erst, wenn Film, Kamera und Eingabe verbunden sind.
+	local HandyStart = require(Shared:WaitForChild("HandyStart"))
+	task.spawn(HandyStart.meldeHandy, karte, gui, me, remote, function()
+		return workspace.CurrentCamera
+	end, os.clock, task.wait)
 
 	return gui
 end

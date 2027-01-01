@@ -43,6 +43,7 @@
       }
     },
     "Workspace": {
+      "$properties": { "StreamingEnabled": false },
       "Nachsitzen": { "$path": "karte/Nachsitzen.rbxm" }
     }
   }

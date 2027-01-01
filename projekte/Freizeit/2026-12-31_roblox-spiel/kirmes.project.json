@@ -43,6 +43,7 @@
       }
     },
     "Workspace": {
+      "$properties": { "StreamingEnabled": false },
       "Kirmes": { "$path": "karte/Kirmes.rbxm" }
     }
   }

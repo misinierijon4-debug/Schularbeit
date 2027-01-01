@@ -105,6 +105,9 @@ function M.neu(env: {
 	end
 
 	local spielerNachId: { [number]: any } = {}
+	-- Zeit zum Weglaufen: Der Server darf Befreit nicht im nächsten Augenblick
+	-- mit Gefangen überschreiben, wenn der Gegner noch am Rückkehrort steht.
+	local fangschutzBis: { [number]: number } = {}
 	local aktionsSperre: { [number]: number } = {}
 	local wahrsagerinBekommen: { [number]: boolean } = {}
 	local wahrsagerinAkt: { [number]: any } = {}
@@ -243,6 +246,7 @@ function M.neu(env: {
 		end
 		local id = p.UserId
 		spielerNachId[id] = nil
+		fangschutzBis[id] = nil
 		aktionsSperre[id] = nil
 		nochmalStimmen[id] = nil
 		regeln.spielerWeg(id)
@@ -280,6 +284,7 @@ function M.neu(env: {
 		local liste = sortierteSpieler()
 		beendetGemeldet = false
 		table.clear(nochmalStimmen)
+		table.clear(fangschutzBis)
 		table.clear(aktionsSperre)
 		table.clear(wahrsagerinBekommen)
 		table.clear(wahrsagerinAkt)
@@ -495,6 +500,11 @@ function M.neu(env: {
 			return false
 		end
 		local id = p.UserId
+		-- Nachrichten der vorherigen Player-Instanz können nach einem Reconnect noch eintreffen.
+		-- Wie beim Starttor zählt ausschließlich die aktuell angemeldete Verbindung.
+		if spielerNachId[id] ~= p then
+			return false
+		end
 		local art = daten.art
 		if type(art) ~= "string" then
 			return false
@@ -659,7 +669,7 @@ function M.neu(env: {
 			return false
 		end
 		local jetzt = uhr()
-		if not regeln.fangeSpieler(p.UserId, jetzt) then
+		if jetzt < (fangschutzBis[p.UserId] or 0) or not regeln.fangeSpieler(p.UserId, jetzt) then
 			return false
 		end
 		local g = regeln.zustand().gefangene[p.UserId]
@@ -690,6 +700,7 @@ function M.neu(env: {
 		end
 		local befreit = regeln.pruefeBefreien(jetzt)
 		for _, pid in befreit do
+			fangschutzBis[pid] = jetzt + 2.5
 			local sp = spielerNachId[pid]
 			if sp then
 				setzeSpieler(sp, "Gefangen", false)
@@ -731,7 +742,11 @@ function M.neu(env: {
 			if jetzt >= filmPauseBis then
 				local zielSpieler, besteWeite = nil, math.huge
 				for _, p in sortierteSpieler() do
-					if not z.gefangene[p.UserId] and not z.entkommen[p.UserId] then
+					if
+						not z.gefangene[p.UserId]
+						and not z.entkommen[p.UserId]
+						and jetzt >= (fangschutzBis[p.UserId] or 0)
+					then
 						local pos = spielerPos(p)
 						if pos then
 							local d = abstand(hasanOrt, pos)
@@ -782,6 +797,14 @@ end
 -- leuchtende Zielmarkierungen hinzu; Gegnerbild zeigt den laufenden Hasan über HasanOrt.
 function M.start(karte, stufe: string?)
 	local Speicher = require(script.Parent.Parent.Speicher)
+	local HandyStart = require(Shared:WaitForChild("HandyStart"))
+	local startTor = HandyStart.neu(function()
+		return Players:GetPlayers()
+	end, function()
+		return workspace:GetServerTimeNow()
+	end, task.wait)
+	local spielBegonnen = false
+	karte:SetAttribute("WarteAufHandy", true)
 	local remote = Instance.new("RemoteEvent")
 	remote.Name = "Kirmes"
 	remote.Parent = ReplicatedStorage
@@ -838,7 +861,9 @@ function M.start(karte, stufe: string?)
 		pr.Enabled = false
 		pr.Parent = anker
 		pr.Triggered:Connect(function(p)
-			steuerung.empfange(p, { art = "FahrtAktion", stoeren = false })
+			if spielBegonnen then
+				steuerung.empfange(p, { art = "FahrtAktion", stoeren = false })
+			end
 		end)
 		fahrtPrompts[fInfo.id] = pr
 	end
@@ -862,7 +887,9 @@ function M.start(karte, stufe: string?)
 	wahrPrompt.Enabled = false
 	wahrPrompt.Parent = wahrAnker
 	wahrPrompt.Triggered:Connect(function(p)
-		steuerung.empfange(p, { art = "Wahrsagerin" })
+		if spielBegonnen then
+			steuerung.empfange(p, { art = "Wahrsagerin" })
+		end
 	end)
 
 	-- Finale-Prompts am Riesenrad und am Haupttor
@@ -884,7 +911,9 @@ function M.start(karte, stufe: string?)
 	radPrompt.Enabled = false
 	radPrompt.Parent = radAnker
 	radPrompt.Triggered:Connect(function(p)
-		steuerung.empfange(p, { art = "Riesenrad" })
+		if spielBegonnen then
+			steuerung.empfange(p, { art = "Riesenrad" })
+		end
 	end)
 
 	local torAnker = Instance.new("Part")
@@ -905,11 +934,17 @@ function M.start(karte, stufe: string?)
 	torPrompt.Enabled = false
 	torPrompt.Parent = torAnker
 	torPrompt.Triggered:Connect(function(p)
-		steuerung.empfange(p, { art = "Haupttor" })
+		if spielBegonnen then
+			steuerung.empfange(p, { art = "Haupttor" })
+		end
 	end)
 
 	remote.OnServerEvent:Connect(function(p, daten)
-		steuerung.empfange(p, daten)
+		if type(daten) == "table" and daten.art == "HandyBereit" then
+			startTor.melden(p)
+		elseif spielBegonnen then
+			steuerung.empfange(p, daten)
+		end
 	end)
 	for _, p in Players:GetPlayers() do
 		steuerung.spielerKommt(p)
@@ -922,7 +957,10 @@ function M.start(karte, stufe: string?)
 	end)
 
 	-- Kurz warten, damit Handys RemoteEvent verbunden haben, dann Intro starten!
-	task.wait(0.6)
+	-- Eine langsame Handy-Oberfläche darf nicht das ganze Intro verpassen.
+	startTor.warte()
+	karte:SetAttribute("WarteAufHandy", false)
+	spielBegonnen = true
 	steuerung.starteEinlass()
 
 	task.spawn(function()

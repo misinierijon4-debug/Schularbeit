@@ -87,7 +87,8 @@ end
 function M.binde(karte, spieler, name, takt, quelle, aufbauen)
 	local m, teile, pos, schritt, stelle, zuletztVersucht, letzterQuelle
 	local richtung = V(0, 0, -1)
-	local zeit = 0
+	local zeit, pruefZeit = 0, 0.5
+	local letzteAnzahl, zuletztKlonbar
 	local verbindung
 	local function weg()
 		if m then
@@ -111,11 +112,25 @@ function M.binde(karte, spieler, name, takt, quelle, aufbauen)
 		if vorlage ~= letzterQuelle then
 			weg()
 			letzterQuelle, zuletztVersucht = vorlage, nil
+			letzteAnzahl, zuletztKlonbar, pruefZeit = nil, nil, 0.5
 		end
 		local ziel = M.ziel(karte, spieler, name)
 		if not ziel then
 			weg()
 			return
+		end
+		-- Roblox repliziert das Model und seine Kinder nicht garantiert gemeinsam.
+		-- Falls der Rig zuerst unvollständig ankam, bei neu eingetroffenen
+		-- Teilen einmal neu versuchen. Unverändert kaputte Modelle bleiben Ersatz.
+		pruefZeit += dt
+		if vorlage and vorlage:IsA("Model") and aufbauen and pruefZeit >= 0.5 then
+			pruefZeit = 0
+			local anzahl, klonbar = #vorlage:GetDescendants(), vorlage.Archivable ~= false
+			if anzahl ~= letzteAnzahl or klonbar ~= zuletztKlonbar then
+				weg()
+				zuletztVersucht = nil
+				letzteAnzahl, zuletztKlonbar = anzahl, klonbar
+			end
 		end
 		zeit += dt
 		if pos and zeit < 1 / 30 then
@@ -124,14 +139,25 @@ function M.binde(karte, spieler, name, takt, quelle, aufbauen)
 		dt, zeit = zeit, 0
 		if not m then
 			if vorlage and vorlage:IsA("Model") and aufbauen and zuletztVersucht ~= vorlage then
-				local kopie = vorlage:Clone()
-				local ok, bewegen = pcall(aufbauen, kopie)
-				if ok and type(bewegen) == "function" then
+				local kopie
+				local ok, bewegen = pcall(function()
+					if vorlage.Archivable == false then
+						return nil
+					end
+					kopie = vorlage:Clone()
+					if not kopie then
+						return nil
+					end
+					return aufbauen(kopie)
+				end)
+				if kopie and ok and type(bewegen) == "function" then
 					m, stelle = kopie, bewegen
 					m.Name = name .. "Spielbild"
 				else
 					zuletztVersucht = vorlage
-					kopie:Destroy()
+					if kopie then
+						kopie:Destroy()
+					end
 					warn(name .. ": Importdarstellung fehlgeschlagen; Ersatz bleibt sichtbar")
 				end
 			end

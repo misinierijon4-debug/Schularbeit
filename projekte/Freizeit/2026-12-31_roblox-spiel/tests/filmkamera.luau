@@ -18,13 +18,25 @@ local function erlaubt(klasse, name)
 	return false
 end
 local module = {}
-for _, name in { "Drehbuch", "MonsterPosen", "Toene", "ToeneZeiten", "FilmZeiten", "MusikZeiten", "Zettel", "Sprache" } do
+for _, name in
+	{
+		"Drehbuch",
+		"HandyStart",
+		"MonsterPosen",
+		"Toene",
+		"ToeneZeiten",
+		"FilmZeiten",
+		"MusikZeiten",
+		"Zettel",
+		"Sprache",
+	}
+do
 	module[name] = require("../src/shared/" .. name)
 end
 
 local function handy(o)
 	local uhr, faeden, spaeter = 0, {}, {}
-	local welt = { gesendet = {}, warnungen = {} }
+	local welt = { gesendet = {}, bereit = 0, warnungen = {} }
 	local function signal()
 		local s = { f = {} }
 		function s:Connect(f)
@@ -204,6 +216,11 @@ local function handy(o)
 	welt.dienste = dienste
 	rawset(dienste.ContentProvider, "PreloadAsync", function(_, dinge)
 		for _, d in dinge do
+			-- Die Roblox-Methode wartet auf alle HTTP-Assets. Auf dem Handy kann
+			-- ein Mesh lange fehlen, ohne dass die Methode sofort einen Fehler wirft.
+			if d.ClassName == "Model" and o.ladeFigur then
+				coroutine.yield("warte", uhr + o.ladeFigur)
+			end
 			d.IsLoaded, d.TimePosition = true, 0
 		end
 	end)
@@ -238,7 +255,9 @@ local function handy(o)
 	end
 	local workspace = neu("Workspace")
 	local kamera = neu("Camera", "Camera", workspace, { CameraType = "Enum.Custom", FieldOfView = 70 })
-	workspace.CurrentCamera = kamera
+	if not o.keineKamera then
+		workspace.CurrentCamera = kamera
+	end
 
 	local shared = neu("Folder", "Shared", dienste.ReplicatedStorage)
 	local echt = {}
@@ -289,6 +308,10 @@ local function handy(o)
 	local map = neu("Model", "Fabrik", workspace)
 	local remote = {
 		FireServer = function(_, befehl)
+			if befehl == "FilmBereit" then
+				welt.bereit += 1
+				return
+			end
 			table.insert(welt.gesendet, { befehl, uhr })
 			if o.server ~= false then
 				table.insert(spaeter, {
@@ -372,6 +395,7 @@ local function handy(o)
 	local film = luau.load(fs.readFile("src/client/Film/init.luau"), { debugName = "Film", environment = umgebung })()
 	welt.film = film.neu(map, me, remote, { screen, flaeche })
 	welt.me, welt.map, welt.kamera, welt.screen = me, map, kamera, screen
+	welt.workspace = workspace
 
 	function welt.vor(sekunden)
 		local ende = uhr + sekunden
@@ -436,6 +460,27 @@ local function handy(o)
 	return welt
 end
 
+-- Wirklich verbunden sein: Mit noch fehlender Kamera darf das HUD nicht
+-- vorgeben, bereit zu sein. Nach dem falschen verlorenen Startpaket wird es wiederholt.
+do
+	local w = handy({ keineKamera = true })
+	w.vor(5)
+	assert(w.bereit == 0, "Ohne Kamera wurde die Bereitschaft gemeldet")
+	w.workspace.CurrentCamera = w.kamera
+	w.vor(1.25)
+	assert(w.bereit >= 2, "Fehlender Retry eines frühen RemoteEvents")
+	w.me:SetAttribute("FilmBereit", true)
+	local vorher = w.bereit
+	w.vor(2)
+	assert(w.bereit == vorher, "Nach der Bestätigung weiter gemeldet")
+	w.me:SetAttribute("Film", "lang")
+	w.vor(9)
+	assert(w.kamera.CameraType == "CameraType.Scriptable")
+	w.knopf()
+	w.vor(4)
+	w.frei("bereit nach Replikation")
+end
+
 -- Ganzer Film, mit und ohne Tonspur
 for _, mitTon in { false, true } do
 	local w = handy({ film = mitTon })
@@ -456,6 +501,30 @@ for _, mitTon in { false, true } do
 	assert(#w.gesendet == 1 and w.gesendet[1][1] == "FilmFertig" and #w.warnungen == 0, w.warnungen[1])
 	assert((w.toene or 0) >= (mitTon and 2 or 1), "Ton oder Filmmusik fehlt")
 	w.frei("ganzer Film")
+end
+-- Externer Modellimport hängt länger als selbst die Serverfrist: Das darf
+-- weder den Introfilm noch den Skip blockieren, und nachher bleibt nichts hängen.
+for _, skip in { false, true } do
+	local w = handy({ ladeFigur = 120, film = true })
+	w.waehle()
+	w.me:SetAttribute("Film", "lang")
+	w.vor(9)
+	assert(
+		w.film.laeuft() and w.kamera.CameraType == "CameraType.Scriptable",
+		"Ein einziges Modell blockiert das ganze Intro"
+	)
+	assert(w.kamera.CFrame.Position.Z > 2900, "Erstes Bild fehlt bei langsamem Modellimport")
+	if skip then
+		w.knopf()
+		w.vor(4)
+	else
+		w.vor(60)
+	end
+	assert(#w.gesendet == 1 and #w.warnungen == 0, "FilmFertig fehlt, weil das Modell noch lädt")
+	w.frei("langsamer Modellimport")
+	w.vor(125)
+	assert(#w.gesendet == 1)
+	w.frei("verspätet geladenes Modell")
 end
 -- Überspringen, und danach kommt ein Film nach dem anderen
 do

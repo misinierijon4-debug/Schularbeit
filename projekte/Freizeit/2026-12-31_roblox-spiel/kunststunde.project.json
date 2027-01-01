@@ -47,6 +47,7 @@
     },
     "Workspace": {
       "$properties": { "StreamingEnabled": false },
+      "$properties": { "StreamingEnabled": false },
       "Kunststunde": { "$path": "karte/kunststunde/Kunststunde.rbxm" }
     }
   }

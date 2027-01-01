@@ -99,6 +99,8 @@ for _, namen in DATEIEN do
 	for i, name in namen do
 		local m = r.Instance.new("MeshPart")
 		m.Name = i % 2 == 0 and name or name .. "_1"
+		-- Nur eine synthetische URI für den lokalen Test: es wird keine Roblox-Datei geladen.
+		m.MeshId = "rbxassetid://1"
 		m.CanCollide = true
 		m.Parent = vorlagen
 	end
@@ -116,6 +118,7 @@ assert(fest == fest2, "Hindernisse müssen beim Tausch gleich bleiben")
 assert(tags == tags2, "Spielpunkte müssen beim Tausch gleich bleiben")
 local function pruefe(neu, v)
 	assert(neu and not neu.CanCollide and neu.CFrame == v[2] and neu.Size == v[3])
+	assert(neu:GetAttribute("BauteilRuhe") == v[2], "Spät geladenes Teil braucht seine unveränderte Ruheposition")
 end
 for _, v in gruppen do
 	local neu = v[1]:FindFirstChildOfClass("MeshPart")
@@ -140,3 +143,25 @@ for tuer, blatt in spinde do
 	assert(tuer.PrimaryPart == blatt, "Spindtür ohne Drehpunkt")
 end
 print(#gruppen + #einzeln, "austauschbare Bauteile geprüft.")
+
+-- Revision24 lädt auch die beschrifteten 3D-Schilder der Kirmes. Eine leere
+-- MeshPart-Instanz mit richtigem Namen ist KEIN erfolgreicher Import.
+do
+	local kirmes = r.deserializeModel(fs.readFile("karte/Kirmes.rbxm"))[1]
+	local gruppe = assert(kirmes:FindFirstChild("TafelTorDeutsch", true))
+	local schild = assert(gruppe:FindFirstChild("Schild"))
+	local zeile = schild.Aufschrift.Text
+	assert(zeile.Text == "HASANS KIRMES")
+	local vorlage = r.Instance.new("Model")
+	local ungueltig = r.Instance.new("MeshPart")
+	ungueltig.Name, ungueltig.Parent = "TafelTorDeutsch", vorlage
+	assert(ungueltig.MeshId == "")
+	assert(tausch.einrichten(kirmes, vorlage) == 0, "Kein Mesh-Inhalt, kein Tausch")
+	assert(schild:IsDescendantOf(kirmes) and schild.Transparency < 1 and zeile.Text == "HASANS KIRMES")
+	-- Ein gültig referenziertes (im Test nicht heruntergeladenes) Mesh ersetzt
+	-- weiterhin das Schild, weil seine Buchstaben bereits Teil des Modells sind.
+	ungueltig.MeshId = "rbxassetid://1"
+	assert(tausch.einrichten(kirmes, vorlage) == 1)
+	assert(not gruppe:FindFirstChild("Schild") and gruppe:FindFirstChildOfClass("MeshPart"))
+	print("Kirmes-Schild: Bei leerer Mesh-ID bleibt das Original, bei Mesh-URI kein doppelter Schriftzug.")
+end

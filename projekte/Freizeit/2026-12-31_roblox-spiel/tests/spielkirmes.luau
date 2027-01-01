@@ -72,7 +72,13 @@ end
 -- Nachgebaute Kirmes-Umgebung mit lückenloser Paket- und Attribut-Aufzeichnung
 local function neueSitzung(
 	anzahl: number,
-	opt: { saat: number?, stufe: string?, erstFahrt: string?, keinTauschRunde: boolean? }?
+	opt: {
+		saat: number?,
+		stufe: string?,
+		erstFahrt: string?,
+		keinTauschRunde: boolean?,
+		fangAmKarussell: boolean?,
+	}?
 )
 	local zeit = 100.0
 	local kartenAttr: { [string]: any } = {}
@@ -183,6 +189,11 @@ local function neueSitzung(
 	}
 
 	local o = opt or {}
+	if o.fangAmKarussell then
+		local maskenort = marken.Maskenplatz[1].Position
+		marken.MonsterStart = { { Position = maskenort } }
+		marken.MonsterWeg = { { Position = maskenort } }
+	end
 	local srv = ServerKirmes.neu({
 		karte = karte,
 		remote = remote,
@@ -468,6 +479,7 @@ do
 	s.vorspulen(1.2)
 	s.srv.schritt(1.2)
 	assert(s.spieler[1]:GetAttribute("Gefangen") == false, "Nach 3s ist P1 frei")
+	assert(not s.srv.fange(s.spieler[1]), "Auch die Freundbefreiung gibt P1 Zeit zum Weglaufen")
 
 	-- Alle fahren Riesenrad -> Tor öffnet sich -> alle rennen zum Haupttor -> Gutes Ende!
 	s.spieler[1].Character.PrimaryPart.Position = r.Vector3.new(0, 4, -56)
@@ -613,6 +625,26 @@ do
 	assert(Texte.t("UnbekannterText", true) == "UnbekannterText", "Fallback gibt Original zurück")
 end
 
+-- Eine spät ausgelieferte Nachricht der alten Verbindung darf den wiederverbundenen Spieler nicht beeinflussen.
+do
+	local s = neueSitzung(2)
+	s.srv.starteEinlass()
+	s.srv.starteAkt(1)
+	s.vorspulen(20)
+	local alt = s.spieler[2]
+	table.remove(s.spieler, 2)
+	s.srv.spielerGeht(alt)
+	local neu = neuerSpieler(alt.UserId, "Wieder da")
+	table.insert(s.spieler, neu)
+	s.srv.spielerKommt(neu)
+	s.bewegeZurFahrt(alt)
+	s.bewegeZurFahrt(neu)
+	local vor = s.srv.regeln().zustand().fahrtStand
+	assert(not s.srv.empfange(alt, { art = "FahrtAktion" }), "Veraltete Verbindung wurde als Wiederkehrer behandelt")
+	assert(s.srv.regeln().zustand().fahrtStand == vor)
+	assert(s.srv.empfange(neu, { art = "FahrtAktion" }), "Aktuelle Verbindung wird durch altes Paket nicht ausgebremst")
+end
+
 print("Spiel Kirmes OK: Datenschutz (0 Lecks), 1-4 Spieler, alle 5 Fahrten, 4 Tricks, beide Enden, Abbruch sicher.")
 
 -- Ein echter Rejouer am Handy: Finale ausspielen, Zustimmung sammeln und dieselbe Gruppe neu einlassen.
@@ -655,3 +687,30 @@ for _, n in { 1, 2 } do
 	)
 end
 print("✓ Kirmes-Neustart solo/Duo, Abreise beim Schlussfilm und neuer erster Akt")
+
+-- Hasan steht beim Karussell in der Nähe der ersten Maske (eine reguläre Spielsituation).
+-- Selbst wenn der Freund bzw. der Computer den Gefangenen befreit, darf Hasan
+-- nicht im selben 0,2s-Server-Takt sofort wieder fangen.
+do
+	local s = neueSitzung(1, { fangAmKarussell = true })
+	local p = s.spieler[1]
+	s.srv.starteEinlass()
+	s.srv.starteFinale()
+	s.vorspulen(8)
+	assert(s.srv.fange(p), "Erster Fang")
+	for _ = 1, 22 do
+		s.vorspulen(0.2)
+		s.srv.schritt(0.2)
+	end
+	assert(
+		not p:GetAttribute("Gefangen"),
+		"Hasan darf den gerade Befreiten am Karussell nicht im selben Takt erneut fangen"
+	)
+	for _ = 1, 16 do
+		s.vorspulen(0.2)
+		s.srv.schritt(0.2)
+	end
+	assert(p:GetAttribute("Gefangen"), "Nach Ablauf des Fangschutzes ist der stehengebliebene Spieler normal fangbar")
+end
+
+print("Hasan: Solo/Sicherheitsnetz und Freundbefreiung geben 2,5 Sekunden Fangschutz.")

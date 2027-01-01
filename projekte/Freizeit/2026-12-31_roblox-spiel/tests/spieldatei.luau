@@ -4,6 +4,17 @@ local roblox = require("@lune/roblox")
 
 local datei = require("@lune/process").args[1] or "spiel.rbxlx"
 local spiel = roblox.deserializePlace(fs.readFile(datei))
+-- Die Welt ist nach Nacht-Auswahl klein genug, aber Client-Logik erwartet alle Marken.
+-- Nicht auf Roblox-Defaults oder eine Studio-Vorlage verlassen.
+assert(spiel.Workspace.StreamingEnabled == false, "Streaming muss nach level-regeln.md aus bleiben")
+local serde = require("@lune/serde")
+for _, projekt in { "default", "kirmes", "nachsitzen", "kunststunde" } do
+	local daten = serde.decode("json", fs.readFile(projekt .. ".project.json"))
+	assert(
+		daten.tree.Workspace["$properties"].StreamingEnabled == false,
+		projekt .. ": Streaming nicht ausdrücklich aus"
+	)
+end
 
 local function erwarte(klasse: string, ...: string)
 	local objekt: any = spiel

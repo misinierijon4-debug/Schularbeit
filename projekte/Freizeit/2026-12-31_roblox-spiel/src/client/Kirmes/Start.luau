@@ -266,8 +266,12 @@ function M.start(karte: Instance)
 	end
 	rennKnopf.InputBegan:Connect(function(finger)
 		if
-			finger.UserInputType == Enum.UserInputType.Touch
-			or finger.UserInputType == Enum.UserInputType.MouseButton1
+			not rennFinger
+			and gui.Enabled
+			and (
+				finger.UserInputType == Enum.UserInputType.Touch
+				or finger.UserInputType == Enum.UserInputType.MouseButton1
+			)
 		then
 			rennFinger = finger
 			me:SetAttribute("KirmesRennt", true)
@@ -305,6 +309,22 @@ function M.start(karte: Instance)
 
 	local binHasan = false
 	local tricksUebrig = 0
+	local trickAntwortBis, trickAb = 0, 0
+	local trickKnoepfe = {}
+	local function aktualisiereTricks()
+		local jetzt = os.clock()
+		local sichtbar = binHasan and tricksUebrig > 0 and karte:GetAttribute("Phase") == "Akt"
+		trickLeiste.Visible = sichtbar
+		local dauer = math.max(trickAb, trickAntwortBis) - jetzt
+		local frei = sichtbar and dauer <= 0 and gui.Enabled
+		for trickId, b in trickKnoepfe do
+			b.Active = frei
+			b.AutoButtonColor = frei
+			b.BackgroundTransparency = frei and 0.1 or 0.4
+			b.Text = tr(Regeln.TRICKS[trickId].name)
+				.. (dauer > 0 and ("\n" .. tostring(math.ceil(dauer)) .. " s") or "")
+		end
+	end
 
 	for i, trickId in Regeln.TRICK_REIHE do
 		local info = Regeln.TRICKS[trickId]
@@ -316,12 +336,21 @@ function M.start(karte: Instance)
 			UDim2.new(0.25, -4, 1, 0),
 			Color3.fromRGB(122, 22, 34)
 		)
+		trickKnoepfe[trickId] = b
 		b.Activated:Connect(function()
-			if binHasan and tricksUebrig > 0 then
-				remote:FireServer({ art = "Trick", trick = trickId })
-				tricksUebrig = math.max(0, tricksUebrig - 1)
-				trickLeiste.Visible = binHasan and tricksUebrig > 0
+			if
+				not gui.Enabled
+				or not trickLeiste.Visible
+				or not b.Active
+				or os.clock() < math.max(trickAntwortBis, trickAb)
+			then
+				return
 			end
+			-- Der Server kann einen Tipp ablehnen (z. B. kurz nach einer Fahraktion).
+			-- Weder ein solcher Versuch noch ein Doppeltipp verbraucht einen Trick im HUD.
+			trickAntwortBis = os.clock() + 1.25
+			aktualisiereTricks()
+			remote:FireServer({ art = "Trick", trick = trickId })
 		end)
 	end
 
@@ -459,6 +488,7 @@ function M.start(karte: Instance)
 		end
 		letzteFilmId, letzteFilmZeit = filmId, startZeit
 		stoppeFilm()
+		skipKnopf.Visible = true
 
 		local basisCF = findeSzeneKamera(karte, info.kamera)
 			or CFrame.lookAt(Vector3.new(0, 7, 38), Vector3.new(0, 8, 0))
@@ -502,9 +532,11 @@ function M.start(karte: Instance)
 			spieleFilm(rundeNr, startZeit, dauer)
 		end
 	end
-	karte:GetAttributeChangedSignal("FilmStart"):Connect(function()
-		task.defer(pruefeFilmAttribut)
-	end)
+	for _, name in { "FilmRunde", "FilmStart", "FilmDauer" } do
+		karte:GetAttributeChangedSignal(name):Connect(function()
+			task.defer(pruefeFilmAttribut)
+		end)
+	end
 	task.defer(pruefeFilmAttribut)
 
 	-- Das Karussell meldet Fänge öffentlich; nur der Server entscheidet über die Befreiung.
@@ -588,6 +620,7 @@ function M.start(karte: Instance)
 		if art == "AktStart" then
 			binHasan = false
 			tricksUebrig = 0
+			trickAntwortBis, trickAb = 0, 0
 			trickLeiste.Visible = false
 			anklageBox.Visible = false
 			zeigeMeldung(tr(paket.fahrt or "") .. " — " .. tr(paket.aufgabe or ""), 6)
@@ -600,7 +633,8 @@ function M.start(karte: Instance)
 			tauschBox.Visible = false
 			binHasan = (paket.status == 1)
 			tricksUebrig = paket.tricks or 0
-			trickLeiste.Visible = binHasan and tricksUebrig > 0
+			trickAntwortBis, trickAb = 0, 0
+			aktualisiereTricks()
 			if binHasan then
 				zeigeMeldung(tr("Du bist jetzt Hasan") .. " — " .. tr("Störe heimlich die Fahrt"), 5)
 			end
@@ -614,6 +648,14 @@ function M.start(karte: Instance)
 		elseif art == "Hinweis" then
 			zeigeMeldung(tr("Wahrsagerin") .. ": " .. tr(paket.text or ""), 6)
 		elseif art == "TrickEffekt" then
+			-- Dieser bereits öffentliche, rollenlose Effekt bestätigt genau einen
+			-- erfolgreichen Trick. Nur das örtliche Hasan-Handy zieht einen ab.
+			if binHasan and Regeln.TRICKS[paket.trick] and karte:GetAttribute("Phase") == "Akt" then
+				tricksUebrig = math.max(0, tricksUebrig - 1)
+				trickAntwortBis = 0
+				trickAb = os.clock() + Regeln.DAUER.TrickSperre
+				aktualisiereTricks()
+			end
 			local spurText = tr(paket.spur or "")
 			if paket.klatschen then
 				zeigeMeldung(tr("Die Pappfiguren klatschen!") .. " (" .. spurText .. ")", 4)
@@ -647,6 +689,7 @@ function M.start(karte: Instance)
 		elseif art == "Film" then
 			spieleFilm(paket.runde or 1, paket.start or workspace:GetServerTimeNow(), paket.dauer or 8)
 		elseif art == "Ende" then
+			binHasan = false
 			trickLeiste.Visible = false
 			anklageBox.Visible = false
 			lichtLeiste.Visible = false
@@ -708,6 +751,7 @@ function M.start(karte: Instance)
 			if aktionKnopf.Visible and input.KeyboardEnabled and not input.TouchEnabled then
 				aktionKnopf.Text ..= "  [Q]"
 			end
+			aktualisiereTricks()
 			lichtLeiste.Visible = gefangen and phase == "Finale"
 			if meldung.Visible and os.clock() > meldungBis then
 				meldung.Visible = false
@@ -718,6 +762,36 @@ function M.start(karte: Instance)
 		stoppeFilm()
 		binding:UnbindAction(tasteName)
 	end)
+
+	-- Während die anderen Handys laden bleibt das gewohnte Kinobild stehen;
+	-- das eigentliche Intro hat weiterhin seinen normalen Überspringen-Knopf.
+	local wartend = false
+	local function wartebild()
+		if karte:GetAttribute("WarteAufHandy") == true and not filmConn and not karte:GetAttribute("FilmStart") then
+			wartend = true
+			rennenEnde()
+			me:SetAttribute("FilmLaeuft", true)
+			gui.Enabled = false
+			kino.Enabled = true
+			skipKnopf.Visible = false
+			untertitel.Text = istFr(me) and "En attente des joueurs…" or "Warte auf alle Handys …"
+		elseif wartend then
+			wartend = false
+			if not filmConn then
+				stoppeFilm()
+			end
+			skipKnopf.Visible = true
+		end
+	end
+	karte:GetAttributeChangedSignal("WarteAufHandy"):Connect(wartebild)
+	karte:GetAttributeChangedSignal("FilmStart"):Connect(wartebild)
+	wartebild()
+
+	-- Das erste Intro startet erst, wenn Film, Kamera und Eingabe verbunden sind.
+	local HandyStart = require(Shared:WaitForChild("HandyStart"))
+	task.spawn(HandyStart.meldeHandy, karte, gui, me, remote, function()
+		return workspace.CurrentCamera
+	end, os.clock, task.wait)
 
 	return gui
 end

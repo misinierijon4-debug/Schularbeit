@@ -32,7 +32,22 @@ function M.start()
 		require(script.Parent:WaitForChild("Lobby")).zeigen(me, bisNacht)
 	end
 	if shared:GetAttribute("Betriebsart") == "Nacht" then
-		return require(shared:WaitForChild("Shared"):WaitForChild("Naechte")).pruefe(shared:GetAttribute("Nacht")).start
+		local naechte = require(shared:WaitForChild("Shared"):WaitForChild("Naechte"))
+		local frist = os.clock() + 12
+		local gewarnt = false
+		while true do
+			local nacht = naechte.finde(shared:GetAttribute("Nacht"))
+			if nacht and nacht.offen and nacht.schluessel ~= naechte.STANDARD then
+				return nacht.start
+			end
+			-- Beide Attribute werden separat repliziert. Nie voreilig zu Nacht/Fabrik wechseln
+			-- (dieses Modul existiert nicht). Bei einer langsamen Verbindung bleibt die Wahl wiederholbar.
+			if not gewarnt and os.clock() >= frist then
+				gewarnt = true
+				warn("Warte auf den Nachtschlüssel vom Server")
+			end
+			task.wait(gewarnt and 0.25 or 0.05)
+		end
 	end
 	return nil
 end

@@ -23,6 +23,6 @@ tests=(
 	roanposen roan/skelett hasan/figur kirmes/karte nachsitzen/karte schule/dinge schule/pickup-integration
 	kunststunde/karte kunststunde/erkennen kunststunde/malen kunststunde/stunde kunststunde/tafel kunststunde/handyrunde
 	filmkirmes/ablauf filmkirmes/kamera filmkirmes/runde filmkirmes/rundenbilder filmkirmes/standbilder
-	fabrikklang monsterdebug nachtgegner handydurchlauf handyrettung nachtpfad nachtpfad-api rev24-kirmes-client rev24-nachsitzen nachtgegner-vorlage
+	fabrikklang monsterdebug nachtgegner handydurchlauf handyrettung nachtpfad nachtpfad-api rev24-kirmes-client rev24-nachsitzen nachtgegner-vorlage handystart meshnachlauf handytricks roanvorlage handystart-wrapper
 )
 printf '%s\n' "${tests[@]}" | xargs -P 4 -I{} lune run tests/{}

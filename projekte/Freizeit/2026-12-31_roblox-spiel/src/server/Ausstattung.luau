@@ -36,6 +36,9 @@ local function setze(vorlage, platz, ziel)
 	local neu = vorlage:Clone()
 	neu.Size = platz.Size
 	neu.CFrame = platz.CFrame
+	-- Bewegliche Kirmesgruppen drehen sich beim Client bereits, wenn das Mesh
+	-- später eintrifft. Er braucht die unveränderte serverseitige Ruhelage.
+	neu:SetAttribute("BauteilRuhe", platz.CFrame)
 	neu.Anchored = true
 	neu.CanCollide = false
 	neu.CanTouch = false
@@ -87,10 +90,27 @@ local function teilTauschen(teil, vorlage)
 		neu.Anchored = false
 	end
 end
+local function hatMeshUri(v)
+	local function belegt(uri)
+		return type(uri) == "string" and uri ~= "" and uri ~= "rbxassetid://0"
+	end
+	if belegt(v.MeshId) then
+		return true
+	end
+	-- Moderne Content-URIs gelten ebenso. Objekt-Content (EditableMesh)
+	-- repliziert aktuell nicht als brauchbares Mesh vom Server.
+	local ok, uri = pcall(function()
+		return v.MeshContent.Uri
+	end)
+	return ok and belegt(uri)
+end
+
 function M.einrichten(karte, vorlagen)
 	local teile = {}
 	for _, v in vorlagen and vorlagen:GetDescendants() or {} do
-		if v:IsA("MeshPart") then
+		if v:IsA("MeshPart") and hatMeshUri(v) then
+			-- Ohne eine Mesh-URI ist der Import keine brauchbare, zum Client
+			-- replizierbare Geometrie. In diesem Fall bleibt der Platzhalter sichtbar.
 			-- Studio hängt beim Import manchmal etwas an den Namen an
 			local name = string.match(v.Name, "^%a+") or v.Name
 			teile[name] = teile[name] or v

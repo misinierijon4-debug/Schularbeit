@@ -77,6 +77,9 @@ function M.neu(env: {
 	}
 
 	local spielerNachId: { [number]: any } = {}
+	-- Zeit zum Weglaufen: Der Server darf Befreit nicht im nächsten Augenblick
+	-- mit Gefangen überschreiben, wenn der Gegner noch am Rückkehrort steht.
+	local fangschutzBis: { [number]: number } = {}
 	local roanOrt = Vector3.new(0, 4, -55)
 	local roanWegIndex = 1
 	local roanFangAb = 0
@@ -230,6 +233,7 @@ function M.neu(env: {
 			return
 		end
 		spielerNachId[p.UserId] = nil
+		fangschutzBis[p.UserId] = nil
 		letzterTon[p.UserId] = nil
 		regeln.spielerWeg(p.UserId)
 		if schule and schule.weg then
@@ -243,6 +247,7 @@ function M.neu(env: {
 			weg.leeren()
 		end
 		beendetGemeldet = false
+		table.clear(fangschutzBis)
 		table.clear(letzterTon)
 		local info = regeln.starteStunde(1)
 		local liste = sortierteSpieler()
@@ -283,7 +288,7 @@ function M.neu(env: {
 	function api.weiterNachStunde(stundeNr: number)
 		local jetzt = uhr()
 		if stundeNr == 1 then
-			sendeAlle({ art = "Film", film = "Kunst", dauer = 8 })
+			sendeAlle({ art = "Film", film = "Kunst", dauer = 8, start = uhr() })
 			regeln.startePause(jetzt, 2)
 		elseif stundeNr == 2 then
 			regeln.startePause(jetzt, 3)
@@ -308,7 +313,7 @@ function M.neu(env: {
 			schule.alltag.setzeStunde(nr)
 		end
 		if nr == 4 then
-			sendeAlle({ art = "Film", film = "Sport", dauer = 8 })
+			sendeAlle({ art = "Film", film = "Sport", dauer = 8, start = uhr() })
 		end
 		aktualisiereOeffentlich()
 		sendeAlle({
@@ -328,6 +333,7 @@ function M.neu(env: {
 		sendeAlle({
 			art = "Film",
 			film = gutesEnde and "Gut" or "Schlecht",
+			start = uhr(),
 			dauer = gutesEnde and 22 or 15,
 		})
 		for _, p in sortierteSpieler() do
@@ -467,7 +473,7 @@ function M.neu(env: {
 			local neueWelt = regeln.zustand().welt[id]
 			versetzeInWelt(p, neueWelt)
 			if neueWelt == "Kreide" then
-				remote:FireClient(p, { art = "Film", film = "Kreidewelt", dauer = 6 })
+				remote:FireClient(p, { art = "Film", film = "Kreidewelt", dauer = 6, start = uhr() })
 			end
 			aktualisiereOeffentlich()
 			return true
@@ -590,7 +596,8 @@ function M.neu(env: {
 		if not p or type(p.UserId) ~= "number" then
 			return false
 		end
-		if not regeln.fangeSpieler(p.UserId, uhr()) then
+		local jetzt = uhr()
+		if jetzt < (fangschutzBis[p.UserId] or 0) or not regeln.fangeSpieler(p.UserId, jetzt) then
 			return false
 		end
 		versetzeInWelt(p, "Kreide")
@@ -626,6 +633,7 @@ function M.neu(env: {
 			sendeAlle({ art = "FormGewischt", id = malId })
 		end
 		for _, pid in ereignisse.befreit do
+			fangschutzBis[pid] = jetzt + 2.5
 			local sp = spielerNachId[pid]
 			if sp then
 				versetzeInWelt(sp, "Schule")
@@ -640,7 +648,7 @@ function M.neu(env: {
 				schule.alltag.setzeStunde(z.stundeNr)
 			end
 			if z.stundeNr == 4 then
-				sendeAlle({ art = "Film", film = "Sport", dauer = 8 })
+				sendeAlle({ art = "Film", film = "Sport", dauer = 8, start = uhr() })
 			end
 			sendeAlle({ art = "StundeStart", nr = z.stundeNr, id = info.id, aufgabe = info.aufgabe })
 		end
@@ -687,7 +695,11 @@ function M.neu(env: {
 				else
 					local beste = math.huge
 					for _, p in sortierteSpieler() do
-						if z.welt[p.UserId] == z.roanWelt and not z.gefangene[p.UserId] then
+						if
+							z.welt[p.UserId] == z.roanWelt
+							and not z.gefangene[p.UserId]
+							and jetzt >= (fangschutzBis[p.UserId] or 0)
+						then
 							local pos = spielerPos(p)
 							if pos then
 								local d = abstand(roanOrt, pos)
@@ -803,6 +815,14 @@ end
 function M.start(karte, stufe: string?)
 	local Speicher = require(script.Parent.Parent.Speicher)
 	local Schule = require(script.Parent.Parent.Schule.Start)
+	local HandyStart = require(Shared:WaitForChild("HandyStart"))
+	local startTor = HandyStart.neu(function()
+		return Players:GetPlayers()
+	end, function()
+		return workspace:GetServerTimeNow()
+	end, task.wait)
+	local spielBegonnen = false
+	karte:SetAttribute("WarteAufHandy", true)
 	local remote = Instance.new("RemoteEvent")
 	remote.Name = "Nachsitzen"
 	remote.Parent = ReplicatedStorage
@@ -838,7 +858,7 @@ function M.start(karte, stufe: string?)
 			return griff
 		end,
 		bereit = function(p)
-			return p and p:GetAttribute("Gefangen") ~= true
+			return spielBegonnen and p and p:GetAttribute("Gefangen") ~= true
 		end,
 		nimmKreide = steuerung.nimmSchulKreide,
 		spieler = function()
@@ -863,7 +883,9 @@ function M.start(karte, stufe: string?)
 			pr.RequiresLineOfSight = false
 			pr.Parent = tafel
 			pr.Triggered:Connect(function(p)
-				steuerung.tafelOeffnen(p, tafel)
+				if spielBegonnen then
+					steuerung.tafelOeffnen(p, tafel)
+				end
 			end)
 		end
 	end
@@ -876,7 +898,9 @@ function M.start(karte, stufe: string?)
 			pr.RequiresLineOfSight = false
 			pr.Parent = kreideOrt
 			pr.Triggered:Connect(function(p)
-				steuerung.empfange(p, { art = "NimmKreide" })
+				if spielBegonnen then
+					steuerung.empfange(p, { art = "NimmKreide" })
+				end
 			end)
 		end
 	end
@@ -885,7 +909,11 @@ function M.start(karte, stufe: string?)
 	task.spawn(ladeRoanFigur, karte)
 
 	remote.OnServerEvent:Connect(function(p, daten)
-		steuerung.empfange(p, daten)
+		if type(daten) == "table" and daten.art == "HandyBereit" then
+			startTor.melden(p)
+		elseif spielBegonnen then
+			steuerung.empfange(p, daten)
+		end
 	end)
 	for _, p in Players:GetPlayers() do
 		steuerung.spielerKommt(p)
@@ -897,7 +925,10 @@ function M.start(karte, stufe: string?)
 		steuerung.spielerGeht(p)
 	end)
 
-	task.wait(0.6)
+	-- Eine langsame Handy-Oberfläche darf nicht das ganze Intro verpassen.
+	startTor.warte()
+	karte:SetAttribute("WarteAufHandy", false)
+	spielBegonnen = true
 	-- Intro-Szene über Attribute auslösen, damit jedes Handy sie sicher sieht
 	karte:SetAttribute("FilmName", "Intro")
 	karte:SetAttribute("FilmDauer", 8)

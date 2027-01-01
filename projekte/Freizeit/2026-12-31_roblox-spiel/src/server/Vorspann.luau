@@ -1,5 +1,5 @@
 -- Entscheidet, wer welchen Film sieht und wann die Runde beginnt. Der Film selbst läuft bei den Spielern
--- (src/client/Film), sie melden nur „FilmFertig“. Oben die Regeln (ohne Studio testbar), unten die Verbindung zum Spiel.
+-- (src/client/Film), sie melden „FilmBereit“ und „FilmFertig“. Oben die Regeln (ohne Studio testbar), unten die Verbindung zum Spiel.
 local M = {}
 
 function M.neu(grenze, nachzuegler, sprachwahl)
@@ -64,7 +64,7 @@ function M.vorbei(s, jetzt)
 end
 
 ------------------------------------------------------------------ Verbindung zum Spiel
-local stand
+local stand, startTor
 local laeuft = false
 local function halte(p, fest)
 	local c = p.Character
@@ -96,14 +96,24 @@ end
 function M.zeigen(remote, vorbereiten)
 	local players = game:GetService("Players")
 	if not stand then
-		local drehbuch = require(game:GetService("ReplicatedStorage").Shared.Drehbuch)
+		local shared = game:GetService("ReplicatedStorage").Shared
+		local drehbuch = require(shared.Drehbuch)
+		local HandyStart = require(shared.HandyStart)
+		startTor = HandyStart.neu(function()
+			return gewaehlt(players:GetPlayers())
+		end, os.clock, task.wait)
 		stand = M.neu(drehbuch.GRENZE, drehbuch.NACHZUEGLER, drehbuch.SPRACHWAHL)
 		for _, e in drehbuch.Filme.lang.einstellungen do
 			-- Zwei Sekunden Reserve, weil der Film beim Spieler etwas später beginnt
 			anzeigeEnde = e.name == "Anzeige" and e.bis + 2 or anzeigeEnde
 		end
 		remote.OnServerEvent:Connect(function(p, befehl)
-			if befehl == "FilmFertig" then
+			if befehl == "FilmBereit" then
+				local c = p.Character
+				if startTor and p.Parent == players and c and c.PrimaryPart and startTor.melden(p) then
+					p:SetAttribute("FilmBereit", true)
+				end
+			elseif befehl == "FilmFertig" then
 				merke(p)
 				M.fertig(stand, p)
 			end
@@ -129,6 +139,15 @@ function M.zeigen(remote, vorbereiten)
 		local seit = os.clock()
 		while M.wartet(stand, seit, os.clock(), players:GetPlayers(), gewaehlt(players:GetPlayers())) do
 			task.wait(0.1)
+		end
+		-- Die Sprache kommt meist schon aus der Lobby. Sie beweist noch nicht,
+		-- dass Kamera und Film-Oberfläche tatsächlich bereit sind. Nur der erste
+		-- Vorspann bekommt dieselbe begrenzte Startbarriere wie die anderen Nächte.
+		if startTor then
+			if #gewaehlt(players:GetPlayers()) > 0 then
+				startTor.warte()
+			end
+			startTor = nil
 		end
 		local spieler = gewaehlt(players:GetPlayers())
 		local art = M.beginne(stand, os.clock(), spieler)
