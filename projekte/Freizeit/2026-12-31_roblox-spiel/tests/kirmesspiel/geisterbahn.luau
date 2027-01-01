@@ -18,13 +18,14 @@ local function spiel(n, faul, fall)
 	local post, urteil = {}, false
 	local ende, weg, falsch, manuell = false, false, false, false
 	local wer = fall == "zweite" and 0.5 or 0
-	local handy = n == 2 and not faul and (not fall or fall == "niemand")
-	local s = Welt.neu({ table.unpack(namen, 1, n) }, {
+	local wache = fall == "wache"
+	local handy = n == 2 and not faul and (not fall or fall == "niemand" or wache)
+	local s = Welt.neu(wache and { "Ben", "Anna" } or { table.unpack(namen, 1, n) }, {
 		handy = handy,
 		saat = fall == "falsch" and 4 or 1,
-		sprache = "fr",
+		sprache = wache and "de" or "fr",
 		tausch = function()
-			return fall == "niemand", wer
+			return wache or fall == "niemand", wer
 		end,
 	})
 	-- Wie Ausstattung: Nach dem Laden gibt es bei diesen Masken keinen „Platz“ mehr.
@@ -107,12 +108,18 @@ local function spiel(n, faul, fall)
 			if phase == "Fahrt" and a("BahnNr") then
 				local typ = if a("BahnHalt")
 					then "Halt"
+					elseif a("BahnStrom") then "Laterne"
+					elseif a("BahnJagd") and a("BahnGeblendet") > 0.25 then "Jagd"
+					elseif a("BahnLaden") then "Laden"
+					elseif a("BahnNr") == 2 and a("BahnBild") > 0 then "Merken"
+					elseif a("BahnNr") == 2 and a("BahnEingabe") > 0 and a("BahnHebel") then "Erinnern"
+					elseif a("BahnSuche") then "Suchen"
 					elseif a("BahnKontakt") then "Kontakt"
 					elseif a("BahnFehler") then "Fehler"
 					elseif a("BahnBild") > 0 and a("BahnHebel") then "Bild"
 					else "Wagen"
 				local name = typ .. me:GetAttribute("Bahndienst")
-				if ordner and not bilder[name] then
+				if ordner and fall ~= "niemand" and not bilder[name] then
 					bilder[name] = true
 					require("./bild").speichere(s, ordner .. "/" .. name .. ".json")
 				end
@@ -282,6 +289,7 @@ local function spiel(n, faul, fall)
 end
 local duo = spiel(2, false)
 assert(duo == spiel(2, false, "niemand"), "Ben erkennt Annas Rolle an der Post")
+spiel(2, false, "wache")
 spiel(2, true)
 spiel(2, false, "ausstieg")
 spiel(2, false, "falsch")

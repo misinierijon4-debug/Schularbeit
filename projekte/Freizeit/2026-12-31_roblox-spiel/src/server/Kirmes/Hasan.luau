@@ -51,12 +51,15 @@ function M.neu(figur, o)
 		weg(dauer)
 	end
 	-- Steht irgendwo und tut nur etwas vor (Zelt)
-	function api.stelle(cf, name)
+	function api.stelle(cf, name, weiterlaufen)
 		zustand, seit, ziel = "Auftritt", uhr, nil
 		wurzel.Anchored = true
 		figur:PivotTo(cf + Vector3.new(0, HOEHE, 0))
 		geh(0)
-		zeige(name or "Ruhe")
+		-- Positionsschritte auf dem Gleis dürfen die laufende Animation nicht neu starten.
+		if not weiterlaufen or figur:GetAttribute("Zustand") ~= name then
+			zeige(name or "Ruhe")
+		end
 	end
 	-- Steht kurz am Ende der Gasse, verbeugt sich und ist weg. Tut niemandem etwas
 	function api.auftritt(cf, dauer)

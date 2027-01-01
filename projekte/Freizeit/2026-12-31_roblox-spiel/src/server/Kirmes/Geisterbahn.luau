@@ -292,7 +292,7 @@ function M.neu(karte, o)
 			if laedt[i] >= G.halten and not licht[i] then
 				licht[i] = true
 				setze("Licht" .. i, true)
-				if gestoert then
+				if gestoert and not frei then
 					o.sende("Bahnwarnung", { nr = i })
 				end
 			end
@@ -454,7 +454,7 @@ function M.neu(karte, o)
 		local hin = ziel - verfolger
 		local v = hin.Magnitude > 0.1 and hin.Unit * math.min(3.6, hin.Magnitude / dt) or Vector3.zero
 		verfolger += v * dt
-		o.hasan.stelle(CFrame.lookAt(verfolger, V(G.x, 0, z)), "Jagd")
+		o.hasan.stelle(CFrame.lookAt(verfolger, V(G.x, 0, z)), "Jagd", true)
 		setze("Jagd", verfolger)
 		setze("Angriff", angriff)
 		setze("Tempo", v)

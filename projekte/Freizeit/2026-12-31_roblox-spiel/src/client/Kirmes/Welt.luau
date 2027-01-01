@@ -59,7 +59,13 @@ function M.neu(karte)
 	halter.Transparency = 1
 	local lampen = { [me] = { teil = halter, lichter = kegel(halter) } }
 	local function leuchten(jetzt)
-		halter.CFrame = workspace.CurrentCamera.CFrame * CFrame.new(0.5, -0.5, 0)
+		local wurzel = me.Character and me.Character.PrimaryPart
+		-- An der Bahn folgt auch die eigene Lampe der Blickrichtung der Figur, die der Server prüft.
+		if wurzel and karte:GetAttribute("Station") == "Geisterbahn" and karte:GetAttribute("Phase") == "Fahrt" then
+			halter.CFrame = wurzel.CFrame * CFrame.new(0.4, 1, -0.7)
+		else
+			halter.CFrame = workspace.CurrentCamera.CFrame * CFrame.new(0.5, -0.5, 0)
+		end
 		for _, p in Players:GetPlayers() do
 			local w = p.Character and p.Character.PrimaryPart
 			if p ~= me and w and not (lampen[p] and lampen[p].teil == w) then
@@ -253,12 +259,29 @@ function M.neu(karte)
 		return figur
 	end
 	-- Vor der Physik, damit die Gelenke im selben Bild stimmen
-	function api.physik(dt, jetzt)
+	function api.physik(dt, jetzt, film)
+		-- Im Stand reicht ein Schwenk mit dem Daumen zum Zielen. Beim Laufen bleibt die normale Steuerung aktiv.
+		if not film and karte:GetAttribute("Phase") == "Fahrt" and karte:GetAttribute("Station") == "Geisterbahn" then
+			local rolle = me:GetAttribute("Bahndienst") or 1
+			local zielen = rolle >= 3
+				or karte:GetAttribute("BahnZiellicht" .. rolle)
+				or rolle == 1 and karte:GetAttribute("BahnSuche")
+				or (rolle == 2 or karte:GetAttribute("BahnSolo"))
+					and (karte:GetAttribute("BahnJagd") or karte:GetAttribute("BahnLaden"))
+			local root = me.Character and me.Character.PrimaryPart
+			if zielen and root and not root.Anchored and (root.AssemblyLinearVelocity * flach).Magnitude < 0.5 then
+				local blick = workspace.CurrentCamera.CFrame.LookVector * flach
+				if blick.Magnitude > 0.1 then
+					root.CFrame = CFrame.lookAt(root.Position, root.Position + blick)
+				end
+			end
+		end
 		local w = laeufer and figur.PrimaryPart
 		if not w then
 			return
 		end
-		local v = not w.Anchored and w.AssemblyLinearVelocity or Vector3.zero
+		-- Die Bahn führt die verankerte Figur auf dem Gleis. Für echte Schritte gilt ihre Bahngeschwindigkeit.
+		local v = karte:GetAttribute("BahnTempo") or (not w.Anchored and w.AssemblyLinearVelocity or Vector3.zero)
 		laeufer:schritt(dt, jetzt, v, (w.Position - workspace.CurrentCamera.CFrame.Position).Magnitude)
 		local ort = w.Position
 		if w.Position.Y > -20 then

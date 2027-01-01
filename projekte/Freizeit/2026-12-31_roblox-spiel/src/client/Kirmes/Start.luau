@@ -196,6 +196,9 @@ function M.start(karte)
 	function post.Wagenbild(d)
 		wagenbild = d.bild
 	end
+	function post.Bahnspuk(d)
+		Geraeusch.spiele(d.art == 1 and "Statue" or "Kichern2", d.ort, 0.8, 0.78, 50)
+	end
 	function post.Bahnwarnung()
 		schirm.warne(sag("Lichtsignal! Prüft die Weiche."), 2, true)
 	end
@@ -306,7 +309,12 @@ function M.start(karte)
 		local nr = a("Nr") or 1
 		local rolle = me:GetAttribute("Bahndienst") or 1
 		local bild = a("Bild") or 0
-		local richtig = bild > 0 and bild == a("Wahl")
+		local richtig = a("Frei")
+		local eingabe = a("Eingabe") or 0
+		local jagd = a("Jagd")
+		local laden = a("Laden")
+		local wache = rolle == 2 or a("Solo")
+		local griff = Vector3.new(b.x, 3, (a("Z") or b.start) + (nr % 2 == 1 and 4 or -4))
 		local spur, weit, anteil = welt.spur(ort)
 		local nah = spur and weit <= Zahlen.SPUR.nah
 		schirm.untersuchen(nah and anteil or nil)
@@ -314,11 +322,15 @@ function M.start(karte)
 		local kann = not fertig
 			and not a("Halt")
 			and richtig
+			and not jagd
+			and not laden
+			and not a("Strom")
+			and (nr ~= 3 or (a("Z") or 0) >= b.start - 5)
 			and tricks > 0
 			and jetzt >= trickAb
 			and ((ort - b.hebel) * flach).Magnitude <= Zahlen.TRICK.nah
 		schirm.trick(kann and sag("Weiche verstellen") or nil)
-		schirm.verdeckeBeweis(a("Halt"))
+		schirm.verdeckeBeweis(a("Halt") or jagd ~= nil or nr == 2 and bild > 0)
 		gefahr = a("Halt") and 0.65 or 0
 		local function ziel(text, p)
 			return `GEISTERBAHN  {nr}/{b.fahrten}`, text, nil, p
@@ -332,6 +344,17 @@ function M.start(karte)
 			end
 			return ziel("Alles gefunden. Gleich geht es ins Zelt.")
 		end
+		if a("Strom") then
+			local weg = a("Weg" .. rolle)
+			local licht = a("Ziellicht" .. rolle)
+			if licht and weg and (ort - weg).Magnitude < 4 then
+				return ziel("Leuchte auf die Laterne.", licht)
+			end
+			if weg then
+				return ziel("Folge deinem Licht um die Wand.", weg)
+			end
+			return ziel("Zeig deinem Team den Rückweg.", griff)
+		end
 		if ort.X >= -44 or ort.X <= -68 then
 			return ziel("Geh zum Wagen.", Vector3.new(-44, 4, 2))
 		end
@@ -340,12 +363,59 @@ function M.start(karte)
 			if not a("Licht" .. i) then
 				return ziel("Leuchte auf die markierte Maske.", b.lichter[i])
 			end
+			if jagd then
+				return ziel("Halte Abstand und warne dein Team.", jagd + Vector3.new(0, 4, 0))
+			end
 			if spur then
 				return ziel("Schau dir die Spur genau an.", spur)
 			end
 			return ziel("Behalte den Hebel im Blick.", b.hebel + Vector3.new(0, 3, 0))
 		end
-		if rolle == 2 or a("Solo") and bild > 0 and not richtig then
+		if nr == 3 and richtig then
+			if jagd then
+				local fortschritt = a("Geblendet") or 0
+				gefahr = (1 - fortschritt) * 0.6
+				schirm.untersuchen(fortschritt)
+				if wache then
+					return ziel(`Halte Hasan im Licht!  {a("Angriff") or 1}/{#b.jagd}`, jagd + Vector3.new(0, 4, 0))
+				end
+				return ziel("Schieb weiter, solange Hasan geblendet ist.", griff)
+			end
+			if laden and wache then
+				return ziel("Lade die Lampe an der Maske auf.", laden)
+			end
+			if rolle == 2 then
+				return ziel("Geh neben den Wagen und schau zurück.", griff + Vector3.new(5, 0, 4))
+			end
+			if laden then
+				return ziel("Zeig auf die Maske für die Lampe.", laden)
+			end
+		end
+		if nr == 2 and not richtig then
+			if bild > 0 then
+				schirm.fahrkarte(bild)
+				return ziel("Merk dir die Bilder der Reihe nach.")
+			end
+			if rolle == 1 and a("Suche") then
+				return ziel("Geh nah an die Maske und leuchte darauf.", a("Suche"))
+			end
+			if eingabe > 0 and wache then
+				if not a("Hebel") then
+					return ziel("Geh zum Weichenhebel.", b.hebel + Vector3.new(0, 3, 0))
+				end
+				return ziel(
+					`Stell die Bilder aus dem Kopf ein.  {eingabe}/{a("Laenge") or 1}`,
+					b.felder[2] + Vector3.new(0, 3, 0)
+				)
+			end
+			if eingabe > 0 then
+				return ziel("Zurück zum Griff. Hilf beim Erinnern.", griff)
+			end
+			if rolle == 2 and a("Hebel") then
+				return ziel("Merk dir die Bilder der Reihe nach.")
+			end
+		end
+		if rolle == 2 or a("Solo") and eingabe > 0 and not richtig then
 			if richtig then
 				if spur then
 					return ziel("Schau dir die Spur genau an.", spur)
@@ -363,7 +433,6 @@ function M.start(karte)
 			end
 			return ziel("Bleib auf dem passenden Bild stehen.", b.felder[2] + Vector3.new(0, 3, 0))
 		end
-		local griff = Vector3.new(b.x, 3, (a("Z") or b.start) + (nr % 2 == 1 and 4 or -4))
 		if a("Kontakt") then
 			schirm.fahrkarte(wagenbild)
 			return ziel("Bleib am Griff und sende das Bild.", griff)
@@ -494,7 +563,7 @@ function M.start(karte)
 	end
 
 	RunService.PreSimulation:Connect(function(dt)
-		welt.physik(dt, workspace:GetServerTimeNow())
+		welt.physik(dt, workspace:GetServerTimeNow(), film ~= nil)
 	end)
 	RunService.RenderStepped:Connect(function(dt)
 		if karte:GetAttribute("Runde") ~= runde then
