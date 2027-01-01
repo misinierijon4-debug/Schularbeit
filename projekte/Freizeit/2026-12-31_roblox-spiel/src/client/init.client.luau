@@ -3,8 +3,13 @@ local tags = game:GetService("CollectionService")
 local input = game:GetService("UserInputService")
 local shared = game:GetService("ReplicatedStorage")
 local binding = game:GetService("ContextActionService")
--- Zeigt die Lobby und kehrt erst zurück, wenn dieser Server das Spiel ist
-require(script:WaitForChild("Betriebsart")).start()
+-- Zeigt die Lobby und kehrt erst zurück, wenn auf diesem Server eine Nacht läuft
+local andere = require(script:WaitForChild("Betriebsart")).start()
+if andere then
+	-- Nicht die Fabrik: Taschenlampe, Anzeigen und Aufgaben von hier unten gibt es dort nicht
+	require(script:WaitForChild("Nacht"):WaitForChild(andere)).start()
+	return
+end
 local cfg = require(shared:WaitForChild("Shared"):WaitForChild("Config"))
 local t = require(shared.Shared:WaitForChild("Sprache")).t
 local Lauf = require(shared.Shared:WaitForChild("Lauf"))

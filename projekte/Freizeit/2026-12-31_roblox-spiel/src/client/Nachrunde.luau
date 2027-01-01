@@ -2,11 +2,24 @@
 -- Wer nichts antippt, spielt nochmal (server/Nachrunde.luau). Haben alle schon einmal gewonnen, steht darunter
 -- noch die freiwillige Herausforderung.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local t = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Sprache")).t
+local shared = ReplicatedStorage:WaitForChild("Shared")
+local t = require(shared:WaitForChild("Sprache")).t
+local Naechte = require(shared:WaitForChild("Naechte"))
 local BERNSTEIN, CREME = Color3.fromRGB(240, 185, 90), Color3.fromRGB(243, 227, 200)
 local DUNKEL, ROT = Color3.fromRGB(20, 12, 8), Color3.fromRGB(176, 54, 34)
 local players = game:GetService("Players")
 local M = {}
+
+function M.freischaltText(nachtSchluessel)
+	local aktuell = Naechte.finde(nachtSchluessel or Naechte.STANDARD) :: any
+	local weiter, nr = Naechte.naechste(nachtSchluessel or Naechte.STANDARD)
+	if not weiter then
+		return nil, aktuell and aktuell.fundstueck or nil
+	end
+	local meldung = weiter.offen and `Nacht {nr} freigeschaltet`
+		or `Nacht {nr} kommt bald. Dein Fortschritt ist gespeichert.`
+	return meldung, aktuell and aktuell.fundstueck or nil
+end
 
 local function neu(klasse, name, eltern, werte)
 	local o = Instance.new(klasse)
@@ -19,7 +32,7 @@ local function neu(klasse, name, eltern, werte)
 end
 
 -- schicht: die eine Zeile über diese Runde (server/Schichtzettel.luau)
-local function fenster(me, schicht, gewaehlt)
+local function fenster(me, schicht, gewaehlt, sieg)
 	local gui = neu("ScreenGui", "Nachrunde", me:WaitForChild("PlayerGui"), {
 		ResetOnSpawn = false,
 		IgnoreGuiInset = true,
@@ -47,9 +60,19 @@ local function fenster(me, schicht, gewaehlt)
 		})
 		neu("UITextSizeConstraint", "Schrift", l, { MaxTextSize = groesse, MinTextSize = 9 })
 	end
-	zeile("Titel", "Noch eine Nacht?", schicht and -98 or -72, 22, CREME)
+	local freiText, fund = nil, nil
+	if sieg then
+		freiText, fund = M.freischaltText(ReplicatedStorage:GetAttribute("Nacht"))
+	end
+	zeile("Titel", "Noch eine Nacht?", freiText and -134 or schicht and -98 or -72, 22, CREME)
+	if freiText then
+		zeile("Freigeschaltet", freiText, -100, 15, BERNSTEIN)
+		if fund then
+			zeile("Fundstueck", `Fundstück: {fund}`, -76, 13, CREME)
+		end
+	end
 	if schicht then
-		zeile("Schicht", schicht, -62, 16, BERNSTEIN)
+		zeile("Schicht", schicht, freiText and -52 or -62, 16, BERNSTEIN)
 	end
 	zeile("Unter", "Ohne Wahl geht es gleich weiter", 72, 13, BERNSTEIN)
 	for i, w in { { "Nochmal", "Nochmal" }, { "Lobby", "Zur Lobby" } } do
@@ -157,7 +180,7 @@ function M.neu(map, me, film)
 		_, offen = fenster(me, map:GetAttribute("Schichtzettel"), function(wahl)
 			schliessen()
 			remote:FireServer(wahl)
-		end)
+		end, phase == "Sieg")
 	end)
 	-- Der kurze Vorspann beginnt, während die alte Phase noch gilt
 	me:GetAttributeChangedSignal("Film"):Connect(function()
