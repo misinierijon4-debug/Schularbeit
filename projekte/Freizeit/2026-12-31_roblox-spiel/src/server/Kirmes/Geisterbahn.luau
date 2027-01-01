@@ -13,7 +13,7 @@ function M.neu(karte, o)
 	local raum = karte.Geisterbahn
 	local wagen, hebel = raum.Geisterbahnwagen, raum.Weiche
 	local basis, null = wagen:GetPivot(), hebel:GetPivot()
-	local koepfe, lampen = {}, {}
+	local koepfe, lampen, wand = {}, {}, {}
 	for _, teil in raum:GetDescendants() do
 		local name = teil:GetAttribute("Bauteil") or ""
 		if string.match(name, "^Maske") then
@@ -32,6 +32,9 @@ function M.neu(karte, o)
 			end
 			local platz = anker.CFrame
 			local sitzt = teil:IsDescendantOf(wagen)
+			if not sitzt and platz.Position.X < -66 then
+				table.insert(wand, { modell = teil, basis = teil:GetPivot(), ort = platz.Position })
+			end
 			-- Die neun Wandmasken bleiben an der Wand. Die drei vorgeschnallten Gesichter drehen um den Hals.
 			if sitzt or platz.Position.Z < -28 or platz.Position.Z > 7 then
 				local schimmer = Instance.new("PointLight")
@@ -82,12 +85,22 @@ function M.neu(karte, o)
 	local nr, z, richtung = 0, G.start, -1
 	local team, rollen = {}, {}
 	local kontakt = 0
-	local bild, wahl, signal, gezogen, feld, zeit, gestoert
+	local bild, signal, gezogen, feld, zeit, gestoert
 	local licht, laedt = {}, {}
-	local schreckfahrt = math.floor(o.zufall(3, 4.999))
+	table.sort(wand, function(a, b)
+		return a.ort.Z < b.ort.Z
+	end)
+	local variante = math.floor(o.zufall(1, 2.999))
+	local spuk, schon = 0, false
+	local abschnitt, folge, lesen, eingabe, blitz, suche, fokus, frei
+	local ladung, ausweichen
+	local angriff, verfolger, blendung, seite
+	local function status(an)
+		frei = an
+		setze("Frei", an)
+	end
 	local halt, schreck, ort = 0, false, nil
 	local function drehe(i)
-		wahl = i
 		hebel:PivotTo(null * CFrame.Angles(0, i == 0 and 0 or (i - 2) * 0.88 + 0.25, 0))
 		setze("Wahl", i)
 		for j, p in felder do
@@ -123,18 +136,50 @@ function M.neu(karte, o)
 			setze("Licht" .. i, false)
 		end
 	end
+	local function naechstesBild()
+		local neu = math.floor(o.zufall(1, 2.999))
+		bild = bild and (bild + neu - 1) % 3 + 1 or math.floor(o.zufall(1, 3.999))
+		return bild
+	end
+	local function aufgabe(i)
+		abschnitt = i
+		setze("Abschnitt", i)
+		folge, lesen, eingabe, blitz, suche, fokus = {}, 1, 1, 0, nil, 0
+		local laenge = nr == 2 and (#team == 1 and 2 or G.merken[i]) or 1
+		for j = 1, laenge do
+			folge[j] = naechstesBild()
+		end
+		signal, kontakt, gezogen, zeit = false, 0, false, 0
+		status(false)
+		setze("Laenge", laenge)
+		setze("Eingabe", 0)
+		setze("Suche", nil)
+		setze("Kontakt", false)
+		setze("Hebel", false)
+		setze("Bild", 0)
+		setze("Fehler", false)
+		drehe(0)
+		for j = 1, 2 do
+			licht[j], laedt[j] = false, 0
+			setze("Licht" .. j, false)
+		end
+	end
 	local function start(liste)
 		nr += 1
 		richtung = nr % 2 == 1 and -1 or 1
-		local neu = math.floor(o.zufall(1, 2.999))
-		bild = bild and (bild + neu - 1) % 3 + 1 or math.floor(o.zufall(1, 3.999))
-		signal, gestoert = false, false
+		gestoert = false
+		angriff, verfolger, seite = 1, nil, 1
 		setze("Nr", nr)
-		setze("Bild", 0)
-		setze("Fehler", false)
 		setze("Halt", false)
-		drehe(0)
+		setze("Spuk", 0)
+		setze("Jagd", nil)
+		setze("Angriff", 0)
+		setze("Geblendet", 0)
 		verteile(liste)
+		aufgabe(1)
+	end
+	local function sperre()
+		return G.sperren[nr][abschnitt]
 	end
 	local function weg()
 		return math.abs(z - (richtung < 0 and G.start or G.ende))
@@ -144,10 +189,13 @@ function M.neu(karte, o)
 		return M.drin(p) and math.abs(p.X - G.x) < 2.35 and d >= 2.8 and d < 5.7
 	end
 	function api.trick()
-		if not signal or halt > 0 or wahl ~= bild or gestoert then
+		if not frei or halt > 0 or gestoert or verfolger or nr == 3 and weg() > G.sperren[3][1] + 1 then
 			return false
 		end
 		gestoert = true
+		status(false)
+		eingabe = #folge
+		setze("Eingabe", eingabe)
 		drehe(bild % 3 + 1)
 		for i = 1, 2 do
 			licht[i], laedt[i] = false, 0
@@ -159,7 +207,7 @@ function M.neu(karte, o)
 		return true
 	end
 	local function stelle(s, dt)
-		if wahl == bild or not M.drin(s.ort) then
+		if frei or not M.drin(s.ort) then
 			zeit = 0
 			return
 		end
@@ -185,15 +233,56 @@ function M.neu(karte, o)
 		drehe(hier)
 		gezogen, zeit = false, 0
 		setze("Hebel", false)
-		setze("Fehler", hier ~= bild)
-		if hier ~= bild then
-			-- Falsche Stellung: Wagen rollt zum Ausgangspunkt, neues Bild gegen Durchprobieren.
-			fahre(richtung < 0 and G.start or G.ende)
-			signal = false
-			kontakt = 0
-			bild = (bild + math.floor(o.zufall(1, 2.999)) - 1) % 3 + 1
+		if hier ~= folge[eingabe] then
+			-- Nur die aktuelle Sperre zurücksetzen. Das gelöste Stück bleibt erhalten.
+			local rueck = G.sperren[nr][abschnitt - 1] or 0
+			fahre((richtung < 0 and G.start or G.ende) + richtung * rueck)
+			aufgabe(abschnitt)
+			setze("Fehler", true)
+		elseif eingabe < #folge then
+			eingabe += 1
+			setze("Eingabe", eingabe)
+		else
+			status(true)
+			setze("Fehler", false)
+			setze("Eingabe", 0)
+		end
+	end
+	local function maske()
+		-- Abwechselnde Enden der echten Maskenwand. Jede Runde beginnt an einer anderen Maske.
+		local seiteA = (lesen + abschnitt) % 2 == 0
+		local index = math.floor(o.zufall(1, 3.999))
+		suche = wand[seiteA and index or #wand - index + 1].ort
+		setze("Suche", suche)
+	end
+	local function merke(s, dt)
+		if blitz > 0 then
+			blitz = math.max(0, blitz - dt)
+			if blitz > 0 then
+				return
+			end
 			setze("Bild", 0)
-			drehe(0)
+			if lesen == #folge then
+				signal = true
+				setze("Eingabe", 1)
+				return
+			end
+			lesen += 1
+			maske()
+		end
+		if not suche or not s then
+			return
+		end
+		local hin = (suche - s.ort) * flach
+		if M.drin(s.ort) and hin.Magnitude < 6 and hin.Magnitude > 0.5 and s.blick:Dot(hin.Unit) > 0.87 then
+			fokus += dt
+			if fokus >= G.halten then
+				setze("Bild", folge[lesen])
+				setze("Suche", nil)
+				suche, blitz, fokus = nil, G.blitz, 0
+			end
+		else
+			fokus = 0
 		end
 	end
 	local function leuchte(s, i, dt)
@@ -234,9 +323,177 @@ function M.neu(karte, o)
 			k.modell:PivotTo(cf * k.lokal)
 		end
 	end
+	-- Genau eine zusätzliche Szene. Die Masken schlagen wie Dominosteine um
+	-- oder Hasan steht plötzlich dort, wo eben noch die letzte Wandmaske hing.
+	local function szene(dt)
+		if spuk <= 0 then
+			return
+		end
+		spuk = math.max(0, spuk - dt)
+		if variante == 1 then
+			for i, k in wand do
+				local t = math.clamp((3 - spuk - (i - 1) * 0.17) / 1.2, 0, 1)
+				local winkel = t == 1 and 0 or math.sin(t * math.pi)
+				k.modell:PivotTo(k.basis * CFrame.Angles(0, 0, winkel * math.pi) + V(winkel * 2, 0, 0))
+			end
+		elseif spuk == 0 then
+			o.hasan.weg()
+		end
+		if spuk == 0 then
+			setze("Spuk", 0)
+		end
+	end
+	local strom
+	-- Zwei Laternen treffen sich hinter der Trennwand und werden zur jeweils anderen Seite getragen.
+	local function leitung(an)
+		if strom then
+			for _, l in strom do
+				l.kugel:Destroy()
+				setze("Weg" .. l.nr, nil)
+				setze("Ziellicht" .. l.nr, nil)
+			end
+			strom = nil
+		end
+		setze("Strom", an)
+		if not an then
+			return
+		end
+		strom = {}
+		for i = 1, math.min(#team, 2) do
+			local a = i == 1 and 10 or -30
+			local b = i == 1 and -30 or 10
+			local anschluss = i == 1 and G.hebel + V(0, 3, 0) or V(G.x, 3, z + 4)
+			local route = { V(-61, 3, a), V(-73, 3, a), V(-73, 3, -10), V(-73, 3, b), V(-61, 3, b), anschluss }
+			local kugel = teil("Laterne", route[1], Vector3.one * 1.1, gruppe)
+			kugel.Shape = Enum.PartType.Ball
+			if i == 2 then
+				kugel.Color = Color3.fromRGB(94, 210, 247)
+			end
+			local l = Instance.new("PointLight")
+			l.Color, l.Range, l.Brightness, l.Parent = kugel.Color, 9, 1.6, kugel
+			strom[i] = { nr = i, route = route, kugel = kugel, schritt = 1 }
+			setze("Weg" .. i, route[1])
+		end
+	end
+	local function relais(liste, dt)
+		local fertig = true
+		for i, l in strom do
+			local ziel = l.route[l.schritt]
+			if not ziel then
+				continue
+			end
+			fertig = false
+			-- Beide Laternen müssen am selben Ort sein. Wer allein ist, schließt den Kreis selbst.
+			if l.schritt == 4 and #strom == 2 and strom[3 - i].schritt < 4 then
+				continue
+			end
+			for _, s in liste do
+				if s.p ~= rollen[i] then
+					continue
+				end
+				local dist = (ziel - s.ort).Magnitude
+				-- Die beiden Lampen an den Ecken werden mit dem eigenen Licht gezündet.
+				if l.schritt == 2 or l.schritt == 4 then
+					local punkt = ziel + V(-4, 1, 0)
+					setze("Ziellicht" .. i, punkt)
+					local hin = (punkt - s.ort) * flach
+					if dist < 4 and hin.Magnitude > 0.5 and s.blick:Dot(hin.Unit) > 0.86 then
+						l.fokus = (l.fokus or 0) + dt
+					else
+						l.fokus = 0
+					end
+					if l.fokus < G.halten then
+						continue
+					end
+					l.fokus = 0
+					setze("Ziellicht" .. i, nil)
+					dist = 0
+				end
+				if dist < 3 and (l.schritt < 3 or l.schritt > 4 or s.ort.X < -69) then
+					l.schritt += 1
+					setze("Weg" .. i, l.route[l.schritt])
+					if not l.route[l.schritt] then
+						l.kugel.CFrame = CFrame.new(ziel)
+					end
+				end
+			end
+		end
+		if fertig then
+			leitung(false)
+			return
+		end
+		for i, l in strom do
+			local warten = l.schritt == 4 and #strom == 2 and strom[3 - i].schritt < 4
+			local zielpunkt = warten and l.route[3] or l.route[l.schritt]
+			if zielpunkt then
+				setze("Weg" .. i, zielpunkt)
+				l.kugel.CFrame = CFrame.new(karte:GetAttribute("BahnZiellicht" .. i) or zielpunkt)
+			end
+		end
+	end
+	local function jagd(dt, wache)
+		-- Beim Schieben nähert er sich von wechselnden Seiten. Bleibt er am Griff,
+		-- klemmt der Wagen, bis die Wache ihn mit dem Licht zurückdrängt.
+		if not verfolger then
+			if not G.jagd[angriff] or weg() < G.jagd[angriff] - 2.8 then
+				return
+			end
+			seite = angriff % 2 == 1 and -1 or 1
+			verfolger = V(G.x + seite * 5, 0, math.min(10, z + 15))
+			blendung = 0
+			ausweichen = false
+		end
+
+		if angriff > 1 and not ausweichen and blendung >= G.blenden * (angriff % 2 == 1 and 0.45 or 0.65) then
+			ausweichen = true
+			seite = -seite
+		end
+		local seitlich = ausweichen and (angriff >= 4 and 6 or 4.5) or 1.5
+		local abstand = ausweichen and (angriff == 4 and 10 or 8) or 6.3
+		local ziel = V(G.x + seite * seitlich, 0, math.min(10, z + abstand))
+		local hin = ziel - verfolger
+		local v = hin.Magnitude > 0.1 and hin.Unit * math.min(3.6, hin.Magnitude / dt) or Vector3.zero
+		verfolger += v * dt
+		o.hasan.stelle(CFrame.lookAt(verfolger, V(G.x, 0, z)), "Jagd")
+		setze("Jagd", verfolger)
+		setze("Angriff", angriff)
+		setze("Tempo", v)
+		local lichtstrahl = wache and (verfolger - wache.ort) * flach
+		if
+			wache
+			and M.drin(wache.ort)
+			and not wache.dunkel
+			and lichtstrahl.Magnitude < 13
+			and lichtstrahl.Magnitude > 1
+			and wache.blick:Dot(lichtstrahl.Unit) > 0.91
+		then
+			blendung += dt
+		else
+			blendung = math.max(0, blendung - dt * 0.55)
+		end
+		setze("Geblendet", math.min(blendung / G.blenden, 1))
+		if blendung >= G.blenden and hin.Magnitude < 1.5 then
+			angriff += 1
+			if G.jagd[angriff] and #team > 1 then
+				for i = 1, 2 do
+					licht[i], laedt[i] = false, 0
+					setze("Licht" .. i, false)
+				end
+				-- Die Lampe bekommt ihre nächste Ladung an einer der beleuchteten Wandmasken.
+				ladung = wand[angriff % 2 == 0 and 1 or #wand].ort
+				setze("Laden", ladung)
+			end
+			verfolger = nil
+			setze("Jagd", nil)
+			setze("Tempo", nil)
+			o.hasan.weg()
+		end
+	end
 	function api.schritt(dt, liste)
 		dt = math.min(dt, 0.2)
 		if nr == 0 then
+			setze("Strom", false)
+			setze("Laden", nil)
 			start(liste)
 		end
 		if halt > 0 then
@@ -244,6 +501,7 @@ function M.neu(karte, o)
 			blicke(math.clamp(math.min(G.stopp - halt - 0.45, halt) * 1.6, 0, 1))
 			if halt == 0 then
 				dunkel(false)
+				leitung(true)
 				o.hasan.weg()
 			end
 			return
@@ -254,13 +512,22 @@ function M.neu(karte, o)
 		end
 		if neu then
 			verteile(liste)
+			if strom then
+				leitung(true)
+			end
 		end
-		local schieber
+		if strom then
+			relais(liste, dt)
+			return
+		end
+		szene(dt)
+		local schieber, wache
 		for _, s in liste do
 			if s.p == rollen[1] then
 				schieber = s
 			end
 			if s.p == (rollen[2] or rollen[1]) then
+				wache = s
 				stelle(s, dt)
 			end
 			for i = 1, 2 do
@@ -269,8 +536,26 @@ function M.neu(karte, o)
 				end
 			end
 		end
-		if wahl == bild and not gestoert and o.stoeren(nr) and api.trick() then
+		if nr == 2 and not signal then
+			merke(schieber, dt)
+		end
+		if frei and not gestoert and (nr ~= 2 or abschnitt >= 2) and o.stoeren(nr) and api.trick() then
 			o.spur()
+		end
+		if nr == 3 and frei then
+			if ladung and wache then
+				local d = (ladung - wache.ort) * flach
+				if d.Magnitude < 6 and d.Magnitude > 0.1 and M.drin(wache.ort) and wache.blick:Dot(d.Unit) > 0.86 then
+					ladung = nil
+					setze("Laden", nil)
+				end
+			else
+				if ladung then
+					ladung = nil
+					setze("Laden", nil)
+				end
+				jagd(dt, wache)
+			end
 		end
 		if not schieber or not amGriff(schieber.ort) or schieber.blick.Z * richtung < 0.68 then
 			if kontakt > 0 then
@@ -279,7 +564,14 @@ function M.neu(karte, o)
 			end
 			return
 		end
-		if not signal and weg() >= G.bremse - 0.01 then
+		if not signal and weg() >= sperre() - 0.01 then
+			if nr == 2 then
+				if not suche and blitz == 0 then
+					maske()
+					setze("Fehler", false)
+				end
+				return
+			end
 			if kontakt == 0 then
 				-- Nur am Griff erscheint das Bild zuerst. Beim Halten wird es zur Weiche übertragen.
 				o.sende("Wagenbild", nil, function(p)
@@ -290,14 +582,23 @@ function M.neu(karte, o)
 			kontakt += dt
 			if kontakt >= G.senden or #team == 1 then
 				signal = true
+				setze("Eingabe", 1)
 				setze("Kontakt", false)
 				setze("Fehler", false)
 				setze("Bild", bild)
 			end
 			return
 		end
-		local frei = wahl == bild and (not rollen[3] or licht[1]) and (not rollen[4] or licht[2])
-		local rest = (frei and G.start - G.ende or G.bremse) - weg()
+		local bereit = frei and (not rollen[3] or licht[1]) and (not rollen[4] or licht[2])
+		local grenze = bereit and (G.sperren[nr][abschnitt + 1] or G.start - G.ende) or sperre()
+		if nr == 3 and bereit then
+			grenze = ladung and G.jagd[angriff - 1] or G.jagd[angriff] or grenze
+		end
+		local rest = grenze - weg()
+		if bereit and G.sperren[nr][abschnitt + 1] and rest < 0.01 then
+			aufgabe(abschnitt + 1)
+			return
+		end
 		-- Der Griff bleibt stehen, sobald der Spieler nicht mehr nachrückt.
 		local schub = math.min(rest, G.tempo * dt, 4.85 - (z - schieber.ort.Z) * richtung)
 		if schub <= 0 then
@@ -305,7 +606,14 @@ function M.neu(karte, o)
 		end
 		fahre(z + richtung * schub)
 
-		if not schreck and nr == schreckfahrt and weg() >= 11 then
+		if not schon and nr == 2 and weg() >= 8 then
+			schon, spuk = true, 3
+			setze("Spuk", variante)
+			o.sende("Bahnspuk", { art = variante, ort = V(-64, 3, z + 3) })
+			if variante == 2 then
+				o.hasan.stelle(CFrame.lookAt(V(-64, 0, z + 3), V(G.x, 0, z)), "Beifall")
+			end
+		elseif not schreck and nr == 1 and weg() >= 13 then
 			schreck, halt = true, G.stopp
 			ort = V(G.x, 0, math.clamp(schieber.ort.Z - richtung * 8, -30, 10))
 			dunkel(true)
@@ -321,6 +629,12 @@ function M.neu(karte, o)
 		return false
 	end
 	function api.ende()
+		leitung(false)
+		szene(5)
+		setze("Tempo", nil)
+		setze("Laden", nil)
+		setze("Jagd", nil)
+		o.hasan.weg()
 		dunkel(false)
 		blicke(0)
 		for _, k in koepfe do

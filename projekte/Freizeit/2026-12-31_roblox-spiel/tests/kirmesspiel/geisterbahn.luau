@@ -13,6 +13,7 @@ local function text(v)
 	table.sort(felder)
 	return "{" .. table.concat(felder, ",") .. "}"
 end
+local varianten = {}
 local function spiel(n, faul, fall)
 	local post, urteil = {}, false
 	local ende, weg, falsch, manuell = false, false, false, false
@@ -20,6 +21,7 @@ local function spiel(n, faul, fall)
 	local handy = n == 2 and not faul and (not fall or fall == "niemand")
 	local s = Welt.neu({ table.unpack(namen, 1, n) }, {
 		handy = handy,
+		saat = fall == "falsch" and 4 or 1,
 		sprache = "fr",
 		tausch = function()
 			return fall == "niemand", wer
@@ -60,6 +62,10 @@ local function spiel(n, faul, fall)
 	local bilder = {}
 	local vorher, stopps, tricks, wechsel = false, 0, 0, 0
 	local alt, start
+	local folge, letztes, abschnitt = {}, 0, 0
+	local angriffe, spuk, aktiv, blitze, vorherJagd = 0, 0, false, 0, false
+	local zeiten = {}
+	local blockiert = 0
 	s.empfang = function(p, name, d)
 		if name == "Urteil" then
 			urteil = true
@@ -125,6 +131,24 @@ local function spiel(n, faul, fall)
 				end
 			elseif phase == "Fahrt" and a("BahnNr") then
 				start = start or s.welt.zeit
+				local nr = a("BahnNr")
+				zeiten[nr] = zeiten[nr] or math.floor(s.welt.zeit - start)
+				local jagd = a("BahnJagd")
+				if jagd and not vorherJagd then
+					assert(nr == 3)
+					angriffe += 1
+				end
+				vorherJagd = jagd ~= nil
+				if a("BahnSpuk") > 0 and not aktiv then
+					assert(spuk == 0 and nr == 2)
+					spuk = a("BahnSpuk")
+					varianten[spuk] = true
+				end
+				aktiv = a("BahnSpuk") > 0
+				if abschnitt ~= a("BahnAbschnitt") or a("BahnFehler") and a("BahnEingabe") == 0 then
+					abschnitt = a("BahnAbschnitt")
+					folge = {}
+				end
 				local halt = a("BahnHalt")
 				if halt then
 					for j, m in koepfe do
@@ -142,11 +166,30 @@ local function spiel(n, faul, fall)
 				vorher = halt
 				local rolle = p:GetAttribute("Bahndienst")
 				local bild = a("BahnBild")
+				local eingabe = a("BahnEingabe")
+				if nr == 2 then
+					if bild > 0 and letztes == 0 then
+						table.insert(folge, bild)
+						blitze += 1
+					end
+					letztes = bild
+					if eingabe > 0 then
+						assert(bild == 0 and folge[eingabe], "Hinweis war nicht verdeckt oder wurde nie gezeigt")
+					end
+					bild = folge[eingabe] or folge[#folge] or 0
+				end
 				if fall == "falsch" and not falsch and a("BahnFehler") and bild == 0 then
 					assert(a("Treffer") == 0 and a("BahnZ") == G.start)
 					falsch = true
 				end
-				if fall == "falsch" and not manuell and a("BahnNr") == 2 and bild > 0 and a("BahnWahl") == bild then
+				if
+					fall == "falsch"
+					and not manuell
+					and a("BahnNr") == 2
+					and bild > 0
+					and a("BahnFrei")
+					and a("BahnWahl") == bild
+				then
 					s.sage(s.leute[2], "Trick")
 					assert(a("BahnWahl") == bild)
 					s.sage(s.leute[1], "Trick")
@@ -165,7 +208,24 @@ local function spiel(n, faul, fall)
 				elseif rolle >= 3 then
 					ziel = G.lichter[rolle - 2] + V(6, -2, 0)
 					blick = V(-1, 0, 0)
-				elseif (rolle == 2 or #s.leute == 1) and bild > 0 and a("BahnWahl") ~= bild then
+				elseif a("BahnStrom") then
+					ziel = a("BahnWeg" .. rolle) or s.ort(p)
+					blick = V(-1, 0, 0)
+				elseif a("BahnLaden") and (rolle == 2 or #s.leute == 1) then
+					ziel = a("BahnLaden") * V(1, 0, 1) + V(4, 3, 0)
+					blick = V(-1, 0, 0)
+				elseif jagd and (rolle == 2 or #s.leute == 1) then
+					ziel = V(-54, 3, jagd.Z + 5)
+					blick = (jagd * V(1, 0, 1) - ziel * V(1, 0, 1)).Unit
+					if fall == "falsch" and angriffe == 1 and blockiert < 250 then
+						blockiert += 1
+						blick = V(1, 0, 0)
+						assert(a("BahnGeblendet") == 0 and a("BahnZ") >= G.start - G.jagd[1] - 0.01)
+					end
+				elseif rolle == 1 and a("BahnSuche") then
+					ziel = a("BahnSuche") * V(1, 0, 1) + V(4, 3, 0)
+					blick = V(-1, 0, 0)
+				elseif (rolle == 2 or #s.leute == 1) and eingabe > 0 then
 					ziel = (a("BahnHebel") and G.felder[bild] or G.hebel) + V(0, 3, 0)
 					blick = V(-1, 0, 0)
 				elseif rolle == 2 or a("Fertig") then
@@ -205,6 +265,8 @@ local function spiel(n, faul, fall)
 	if faul then
 		assert(not s.a("Gut") and s.a("Treffer") == 0)
 	else
+		print("Beginn", zeiten, "Jagd", angriffe, "Spuk", spuk, "Blitze", blitze)
+		assert(angriffe == #G.jagd and spuk > 0 and blitze >= 8 and G.fahrten == 3)
 		for j, m in koepfe do
 			assert(gedreht[j] and (anfang[j] - m:GetPivot().LookVector).Magnitude < 0.01, "Kopf " .. j)
 		end
@@ -226,3 +288,4 @@ spiel(2, false, "falsch")
 spiel(1, false)
 assert(spiel(3, false) == spiel(3, false, "zweite"), "Cleo erkennt den Täter an der Post")
 spiel(4, false)
+assert(varianten[1] and varianten[2], "Beide Varianten müssen vorkommen")

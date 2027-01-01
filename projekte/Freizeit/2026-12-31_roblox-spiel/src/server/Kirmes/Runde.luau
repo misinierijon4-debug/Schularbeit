@@ -622,7 +622,7 @@ function M.start(karte, opt)
 				-- Derselbe automatische Eingriff für jede Maske, einschließlich „Niemand“.
 				return taeter ~= nil
 					and trickzahl < Zahlen.TRICK.anzahl
-					and n >= 3 + 2 * trickzahl
+					and n >= 2 + trickzahl
 					and uhr - letzterTrick >= (trickzahl == 0 and Zahlen.TRICK.zuerst or Zahlen.TRICK.pause)
 			end,
 			spur = function()
