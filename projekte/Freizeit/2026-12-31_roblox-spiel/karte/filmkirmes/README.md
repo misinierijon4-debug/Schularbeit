@@ -1,6 +1,71 @@
-# Die letzte Vorstellung – Standproben
+# Die letzte Vorstellung – Vorspann
 
-Schritt 1 zur Bildfreigabe. Die zehn Einzelbilder entstehen in Blender aus den Kamerawerten in
+Schritt 2. Lang 46 s, kurz 6 s. Beide Vorschauen sind stumm, 1280 × 720 bei 24 Bildern pro Sekunde.
+Die MP4-Dateien haben auswählbare deutsche und französische Untertitel. Keine Video- oder Tondatei im Spiel.
+Tonmarken stehen in KirmesFilm.toene und KirmesFilm.kurztoene. Das Becken liegt bei 41,20 s.
+Die Bewegung beginnt analytisch genau dort. Bei 24 fps ist das erste bewegte Bild bei 41,2083 s.
+
+## Lokale Vorschau
+
+Aus dem Projektordner arbeiten. Nur lokale Kopien anlegen. Zusätzlich zu den Hasan-Dateien unten benötigt die
+Animation die folgenden Eingaben aus erijon/kirmes-detail (69dfebd).
+
+- karte/Kirmes.rbxm als Detail.rbxm
+- modelle_kirmes/formwerk.py, masken.py und pferde.py unter detail/
+
+Die geschnitzten Formen werden lokal mit VTK aus den Abstandsfeldern berechnet. Keine fremden Dateien bearbeiten.
+Linux mit NumPy, SciPy, VTK, g++ mit C++20, liblua5.4, libGL, libEGL (Mesa), liblz4, libzstd,
+ImageMagick mit DejaVu Serif Bold und FFmpeg mit libx264.
+
+~~~sh
+bash pruefen-filmkirmes.sh
+OPENBLAS_NUM_THREADS=1 python karte/filmkirmes/netze.py
+bash karte/filmkirmes/film.sh
+bash karte/filmkirmes/bogen.sh
+~~~
+
+Bei neuen Eingabemodellen einen frischen Arbeitsordner verwenden, da netze.py bereits erzeugte Schnitzereien
+wiederverwendet. Die Ausgabedateien, lokalen Kopien, Texturen und Zwischenstände bleiben außerhalb des Commits.
+
+## Anschluss durch die Hauptsitzung
+
+Das Client-Modul FilmKirmes liefert start(optionen) und gibt eine Stop-Funktion zurück. Vor Beginn alle
+Vorlagen bereitstellen. Der Aufrufer hält Gruppe, Spielsteuerung und Uhren an und gibt sie in fertig wieder frei.
+Optionen für start sind
+
+- film und texte als geladene Module aus shared/Level/KirmesFilm und KirmesFilmTexte, fr als Sprachwahl
+- start als Serverzeit, los als gemeinsame unabhängige Zufallszahl, kurz nach dem ersten Ansehen
+- gui als PlayerGui, gaeste als gleich sortierte Liste der 1 bis 4 Charaktermodelle
+- karussell als Karussell-Modell mit Mittelpunkt im lokalen Kartenursprung und kartenNull als Welt-CFrame dieses Ursprungs
+- hasan als montierte Figur, maske als skaliertes MeshPart der MaskeLacht in Originalgröße, Vorderseite +Z
+- optional ursprung als freier Ort der Filmkopie, ueberspringen als Meldung an die Gruppenlogik,
+  fertig(grund) zum Aufräumen. Bei gemeinsamem Überspringen ruft die Gruppenlogik auf allen Handys die Stop-Funktion auf.
+
+Die Kamera wird nach Ende, Abbruch oder Fehler zurückgestellt. Vier lokale Lampen ohne Schatten. Die
+Schatten sind dunkle Silhouetten, damit der Schreck auch ohne Geräteschatten lesbar bleibt.
+Keine Änderungen an den Hauptskripten, keine neuen Uploads, noch kein automatischer Start im Hauptspiel.
+
+## Abweichungen und Prüfung
+
+Die Vorschau verwendet KirmesFilm.bild und FilmKirmes/Buehne direkt. OpenGL ersetzt das Roblox-Licht.
+Das Karussell verwendet die Platzierung der Detailkarte, die geschnitzten Pferde und vereinfachte
+Dach- und Plattformteile. Die maskierte Holzfigur im Publikum und die große Maske stammen aus demselben
+Schnitzmodell. Hasans Körper ist das echte Modell mit lokalen Filmposen. Kopf und Kiefer werden nie geladen.
+Haar, Handschuhe, Hut, Publikum, Zelt, Riesenrad und Kassenrahmen sind Filmrequisiten. Die zwei Spieler sind
+in der Vorschau Ersatzfiguren. Im Client werden die übergebenen Avatare kopiert. Die Karte im Film
+zeigt in der Vorschau beide Sprachen, im Client nur die gewählte. Die Bildblende durch die Augen ist stilisiert.
+
+Geprüft unter Lua 5.4 mit umgeleiteten Modulpfaden. Der Test zählt maximal 1421 Objekte einschließlich
+319 Vorschauobjekten des Karussells. Die Kamera wird gegen die Hüllkörper und der Blickstrahl gegen
+Bühnenwände geprüft. Das ist keine exakte Prüfung der Mesh-Dreiecke, der endgültigen Roblox-Teilezahl
+oder beliebiger Avatar-Accessoires. Studio, Geräteperformance, Spielanschluss, Ton und Gruppensynchronisation
+sind offen. Die Filme während der Runde und die Enden warten auf die nächste Freigabe.
+
+---
+
+## Die letzte Vorstellung – Standproben
+
+Archiv zu Schritt 1. Die zehn Einzelbilder entstehen in Blender aus den Kamerawerten in
 `src/shared/Level/KirmesFilm.luau`. Die Standproben legen noch keine Kamerafahrten oder Schnitte im Spiel fest.
 Es gibt weder ein eingebettetes Video noch ein hochgeladenes Asset.
 
@@ -26,16 +91,3 @@ Kartenkopie. Die Positionen der Karussellteile bleiben erhalten. Materialien, Da
 sind Annäherungen. Die Vorschau für zwei Gäste zeigt die rechte Silhouette mit Zylinder (Los 1).
 Die Kopfdrehung setzt bei 41,20 s ein. Das Standbild bei 41,36 s zeigt das fertige Profil.
 
-## Platzhalter und offene Punkte
-
-- 1–2: Vorhang, Lichter, Gäste, Buden und beleuchtetes Riesenrad sind Filmdekoration. Das Karussell kommt aus der Karte.
-- 3: Hasans Körper in Ruhehaltung. Der komplette Kopf, Kiefer, leuchtendes Auge und die Masken am Gürtel
-  sind ausgeblendet. Haare und Hut ersetzen den Kopf. Kein Gesicht oder Foto wird gezeigt.
-- 4–6: Hand, Zylinder, geschnitzte Maske, Publikum und Blick durch die Maske sind eigene Bühnenmodelle für die Bildprobe.
-- 7–9: Schuhe, nasser Boden, Karte, Rahmen der Kasse, Vorhangwand, Spieler und Silhouetten sind Vorschauobjekte.
-  Die Eintrittskarte zeigt beide Sprachen zusammen. Im Spiel soll die gewählte Sprache erscheinen.
-- 10: Dieselbe Karussellgeometrie wie in Bild 2 mit hervorgehobener Einzelbirne.
-- Noch offen nach Freigabe: bewegte Bühne in Luau, echte Spieler, Kamerabahnen, Farbübergänge, Tonliste,
-  Untertitelsteuerung, Überspringen und kurze Fassung. Keine Verknüpfung mit dem Hauptspiel.
-  Dann erst Sichtlinien, Kamerafreiheit, Teile- und Lichtgrenzen der Spielkulisse sowie Synchronität prüfen.
-  Noch kein Studio- oder Handytest.
