@@ -1,0 +1,250 @@
+-- Fertig gestalteter Raum: Klassenzimmer 1a (Startraum, X -62..-34, Z 0..34, Y 0..14).
+-- Nutzt 3D-Bauteile aus Schulteile.glb: Schultisch, Schulstuhl, Schulranzen.
+-- Enthält 1 Maltuer + 4 Szene-Kameramarken (ErstesBild, EndeKunst, GangInTafel, GutesEnde).
+local r = require("@lune/roblox")
+local C, E = r.CFrame, r.Enum
+local rgb = r.Color3.fromRGB
+local pi = math.pi
+
+return function(S)
+	local b, w = S.b, S.w
+	local part, pipe, schmutz, strecke, zufall, ton = b.part, b.pipe, w.schmutz, w.strecke, w.zufall, w.ton
+	local EG, DECK = 0, 14
+
+	local HOLZ_D = S.HOLZ_DUNKEL
+	local HOLZ_H = S.HOLZ_HELL
+	local HOLZ_T = rgb(98, 72, 46)
+	local METALL_G = rgb(52, 58, 56)
+	local KREIDE = S.KREIDE
+
+	-- 1. Holzdielenboden mit Fugen, Kreidestaub und dezenter Abnutzung
+	for i = 0, 6 do
+		local x = -60 + i * 4
+		part("Dielenstreifen", x, 0.02, 17, 3.88, 0.04, 33, ton(rgb(88, 62, 40), 0.14), "WoodPlanks", true)
+	end
+	for i = 1, 8 do
+		local x, z = zufall(-59, -37), zufall(4, 31)
+		schmutz(x, 0.06 + i * 0.001, z, zufall(6, 10), zufall(6, 10), "Top", rgb(34, 28, 22), 0.65)
+	end
+	for _, x in { -53, -48, -43 } do
+		schmutz(x, 0.075, 2.3, 6.5, 3.2, "Top", rgb(196, 194, 184), 0.62)
+	end
+
+	-- 2. Decke: Querträger, Kabelrohr, 2 Lichter (1 Schatten) + 1 schief hängende kaputte Leuchte
+	for _, z in { 7, 17, 27 } do
+		part("Deckenbalken", -48, DECK - 0.35, z, 27.2, 0.7, 0.85, rgb(92, 90, 82), "Concrete", true)
+	end
+	pipe(-36.2, DECK - 0.9, 17, 32.5, 0.24, "z", METALL_G)
+	pipe(-60.2, DECK - 0.9, 17, 32.5, 0.24, "z", METALL_G)
+	S.leuchte(-48, 12.6, 10.5, DECK, true, true, rgb(206, 224, 196), 0)
+	S.leuchte(-48, 12.5, 24.0, DECK, true, false, rgb(196, 212, 188), 0.03)
+	S.leuchte(-55, 11.4, 17.5, DECK, false, false, nil, -0.28)
+	for _, z in { 0.62, 33.38 } do
+		part("Deckenleiste", -48, DECK - 0.22, z, 27.2, 0.36, 0.22, HOLZ_D, "Wood", true)
+	end
+	for _, x in { -61.38, -34.62 } do
+		part("Deckenleiste", x, DECK - 0.22, 17, 0.22, 0.36, 33.2, HOLZ_D, "Wood", true)
+	end
+
+	-- 3. HINGUCKER: Podest & dreiteilige Flügeltafel voller Strafsätze
+	part("Podest", -48, 0.16, 2.9, 20.5, 0.32, 4.4, rgb(70, 48, 32), "WoodPlanks", true)
+	part("Podestkante", -48, 0.16, 5.15, 20.7, 0.34, 0.18, HOLZ_D, "Wood", true)
+	local strafsatz = "Ich darf im Flur nicht rennen.\n"
+		.. "Ich darf im Flur nicht rennen.\n"
+		.. "Ich darf im Flur nicht rennen.\n"
+		.. "Ich darf im Flur nicht rennen.\n"
+		.. "Ich darf im Flur nicht rennen.\n"
+		.. "Ich darf im Flur nicht rennen.\n"
+		.. "Ich darf im Flur nicht rennen."
+	S.tafel(-48, 6.2, 0.8, 11.4, 5.0, "N", strafsatz)
+	local kopf = part("Tafelkopf", -48, 9.65, 0.72, 11.8, 1.15, 0.14, rgb(24, 40, 32), "Slate", true)
+	b.sign(kopf, "Nachsitzen bis 6 Uhr.", "Back", false).TextColor3 = KREIDE
+	part("TafelkopfRahmen", -48, 9.65, 0.68, 12.2, 1.4, 0.1, HOLZ_D, "Wood", true)
+	for _, s in { -1, 1 } do
+		local lageF = C.new(-48 + s * 5.95, 6.2, 0.85) * C.Angles(0, -s * 0.18, 0) * C.new(s * 1.85, 0, 0)
+		local fl = part("Tafelflügel", 0, 0, 0, 3.6, 4.9, 0.16, rgb(26, 45, 36), "Slate", true)
+		fl.CFrame = lageF
+		local fr = part("Flügelrahmen", 0, 0, 0, 3.85, 5.15, 0.12, HOLZ_D, "Wood", true)
+		fr.CFrame = lageF * C.new(0, 0, -0.05)
+		b.sign(
+			fl,
+			s == -1 and "A  B  C  D\nE  F  G  H\nI  J  K  L  M" or "N  O  P  Q\nR  S  T  U\nV  W  X  Y  Z",
+			"Back",
+			false
+		).TextColor3 =
+			rgb(196, 194, 180)
+		for _, hy in { 4.3, 8.1 } do
+			part("Scharnier", -48 + s * 5.9, hy, 0.9, 0.24, 0.55, 0.22, METALL_G, "Metal", true)
+		end
+	end
+	local lineal = part("Tafellineal", -37.2, 6.1, 0.72, 0.35, 3.8, 0.08, rgb(146, 114, 56), "Wood", true)
+	lineal.CFrame *= C.Angles(0, 0, 0.08)
+	strecke("Zeigestock", -36.5, 3.6, 0.9, -35.8, 7.2, 0.75, 0.09, HOLZ_H, "Wood", true)
+
+	-- 4. Lehrerpult mit Schubladen, Heftstapel, Kaffeetasse, Lehrerglocke und Heftplatz (Kreide)
+	local LX, LZ = -48.0, 6.4
+	part("Lehrerpult", LX, 1.55, LZ, 6.0, 3.1, 3.0, HOLZ_D, "Wood")
+	part("Pultplatte", LX, 3.18, LZ, 6.5, 0.2, 3.4, HOLZ_T, "Wood")
+	part("Pultblende", LX - 0.8, 1.6, LZ + 1.52, 3.6, 2.3, 0.1, rgb(48, 32, 20), "Wood", true)
+	for j = 0, 2 do
+		part("Schublade", LX + 1.9, 0.75 + j * 0.88, LZ + 1.52, 1.7, 0.74, 0.12, rgb(54, 36, 24), "Wood", true)
+		part("Griff", LX + 1.9, 0.75 + j * 0.88, LZ + 1.62, 0.55, 0.1, 0.12, S.MESSING, "Metal", true)
+	end
+	part("Unterlage", LX - 0.4, 3.3, LZ, 2.8, 0.04, 1.8, rgb(38, 48, 42), "Fabric", true)
+	for k = 0, 3 do
+		local h = part(
+			"Heft",
+			LX + 1.9,
+			3.34 + k * 0.11,
+			LZ - 0.4,
+			1.25,
+			0.09,
+			1.65,
+			ton(rgb(148, 126, 98), 0.2),
+			"Fabric",
+			true
+		)
+		h.CFrame *= C.Angles(0, (k - 1.5) * 0.14, 0)
+	end
+	local tasse = pipe(LX - 2.1, 3.46, LZ + 0.6, 0.52, 0.4, "x", rgb(172, 168, 156))
+	tasse.Material = E.Material.SmoothPlastic
+	pipe(LX + 2.3, 3.38, LZ + 0.9, 0.28, 0.44, "y", S.MESSING)
+	pipe(LX + 2.3, 3.66, LZ + 0.9, 0.34, 0.12, "y", HOLZ_D).Material = E.Material.Wood
+	S.stuhl(LX - 0.4, EG, LZ - 2.6, pi + 0.22, HOLZ_D)
+	S.marke("Heftplatz", LX + 1.9, 3.9, LZ - 0.4)
+
+	-- 5. Vier 3D-Doppelschultische (Schultisch + Schulstuhl) mit 4 Lampenplätzen im Fach
+	local function doppeltisch(tx, tz, mitLampeLinks, mitLampeRechts, stuhlKippt)
+		S.schultisch(tx, EG, tz, pi, true)
+		if mitLampeLinks then
+			local l1 = pipe(tx - 1.2, 2.36, tz + 0.2, 1.1, 0.28, "z", S.DUNKEL)
+			l1.Material = E.Material.Metal
+			S.marke("Lampenplatz", tx - 1.2, 2.5, tz + 0.2)
+		end
+		if mitLampeRechts then
+			local l2 = pipe(tx + 1.2, 2.36, tz + 0.2, 1.1, 0.28, "z", S.DUNKEL)
+			l2.Material = E.Material.Metal
+			S.marke("Lampenplatz", tx + 1.2, 2.5, tz + 0.2)
+		end
+		S.stuhl(tx - 1.3, EG, tz + 1.85, zufall(-0.15, 0.15), HOLZ_H)
+		S.stuhl(tx + 1.3, EG, tz + 1.85, stuhlKippt and 0.42 or zufall(-0.18, 0.18), HOLZ_H)
+		if stuhlKippt then
+			-- Umgekippter 3D-Schulstuhl im Gang (mit kleinem festem Kern)
+			local lage = C.new(tx + 3.4, 0.95, tz + 0.8) * C.Angles(0, 0.65, pi / 2)
+			S.setze("Schulstuhl", lage, 1, function(an)
+				an(part("StuhlSitz", 0, 1.84, 0, 1.88, 0.14, 1.72, HOLZ_H, "Wood", false))
+			end)
+		end
+	end
+	doppeltisch(-55.2, 12.2, true, false, false)
+	doppeltisch(-46.4, 12.2, false, true, false)
+	doppeltisch(-55.2, 21.6, true, false, false)
+	doppeltisch(-46.4, 21.6, false, true, true)
+
+	-- Zwei 3D-Leder-Schulranzen + zerstreute Blätter
+	S.ranzen(-58.3, EG, 12.4, 0.7, 1.0, 0.1)
+	S.ranzen(-58.2, EG, 21.8, -0.5, 0.95, -0.08)
+	for i = 1, 6 do
+		local bl =
+			part("Blatt", zufall(-58, -38), 0.055, zufall(9, 28), 0.85, 0.02, 1.15, ton(S.PAPIER, 0.15), "Fabric", true)
+		bl.CFrame *= C.Angles(0, i * 1.1, 0)
+	end
+
+	-- 6. Westwand: Rippenheizkörper, Jalousien, tote Topfpflanze + Zettelplatz
+	for _, mz in { 8, 18, 28 } do
+		part("HeizungKern", -61.0, 1.55, mz, 0.7, 2.3, 6.2, rgb(134, 132, 122), "Metal", true)
+		for k = -3, 3 do
+			part("Heizrippe", -60.95, 1.55, mz + k * 0.85, 0.82, 2.45, 0.22, rgb(124, 122, 112), "CorrodedMetal", true)
+		end
+		local jal = part("Jalousie", -61.2, 10.65, mz, 0.3, 0.65, 8.1, rgb(144, 138, 122), "Wood", true)
+		if mz == 18 then
+			jal.CFrame *= C.Angles(0.08, 0, 0)
+		end
+	end
+	pipe(-60.8, 7, 2.4, 14, 0.26, "y", rgb(118, 114, 104))
+	pipe(-60.8, 7, 32.0, 14, 0.26, "y", rgb(118, 114, 104))
+	pipe(-61.0, 4.05, 18.8, 0.75, 0.72, "y", rgb(128, 66, 42)).Material = E.Material.Brick
+	for k = 0, 3 do
+		strecke(
+			"Stängel",
+			-61.0,
+			4.4,
+			18.8,
+			-60.8 + k * 0.08,
+			5.4 - k * 0.15,
+			18.3 + k * 0.35,
+			0.06,
+			rgb(76, 62, 40),
+			"Wood",
+			true
+		)
+	end
+	S.marke("Zettelplatz", -60.7, 3.85, 17.0)
+
+	-- 7. Südwand: Klassenschrank (Versteck), Pinnwand, Garderobe, Waschbecken
+	S.versteck(-58.8, EG, 31.8, 0, HOLZ_D, "Klassenschrank1a")
+	part("Kiste", -59.5, 8.3, 31.8, 1.5, 1.0, 1.4, rgb(112, 86, 56), "Cardboard", true)
+	pipe(-57.6, 8.15, 31.8, 0.7, 0.22, "y", S.MESSING)
+	w.ei("Globus", -57.6, 9.0, 31.8, 1.25, 1.25, 1.25, rgb(66, 94, 88), "SmoothPlastic")
+
+	part("PinnwandRahmen", -49.5, 6.6, 33.36, 9.8, 4.6, 0.16, HOLZ_D, "Wood", true)
+	part("Kork", -49.5, 6.6, 33.26, 9.3, 4.1, 0.1, rgb(124, 92, 60), "Fabric", true)
+	local aushang1 = part("Plakat", -51.8, 6.7, 33.18, 3.6, 3.4, 0.04, S.PAPIER, "Fabric", true)
+	aushang1.CFrame *= C.Angles(0, 0, 0.04)
+	b.sign(
+		aushang1,
+		"SCHULORDNUNG\n\n1. Nicht rennen!\n2. Auf den Platz!\n3. Licht aus!\n4. Still bleiben!",
+		"Front",
+		false
+	).TextColor3 =
+		rgb(36, 26, 22)
+	local aushang2 = part("Plakat", -47.2, 6.5, 33.18, 3.5, 3.2, 0.04, rgb(166, 162, 146), "Fabric", true)
+	aushang2.CFrame *= C.Angles(0, 0, -0.05)
+	b.sign(aushang2, "STUNDENPLAN 1a\nMo: Ruhe\nDi: Ruhe\nMi: Ruhe\nDo: Ruhe\nFr: Nachsitzen", "Front", false).TextColor3 =
+		rgb(34, 34, 38)
+
+	part("Garderobenleiste", -49.5, 3.6, 33.3, 10.5, 0.45, 0.18, HOLZ_D, "Wood", true)
+	for i = 0, 4 do
+		local gx = -53.5 + i * 2.0
+		part("Haken", gx, 3.45, 33.12, 0.1, 0.3, 0.25, S.MESSING, "Metal", true)
+		if i == 1 or i == 3 then
+			local jacke = part(
+				"Jacke",
+				gx,
+				2.0,
+				32.95,
+				1.35,
+				2.5,
+				0.38,
+				i == 1 and rgb(58, 72, 60) or rgb(84, 42, 36),
+				"Fabric",
+				true
+			)
+			jacke.CFrame *= C.Angles(0.06, 0, i == 1 and 0.08 or -0.06)
+		end
+	end
+
+	part("Becken", -38.5, 2.85, 32.65, 2.4, 0.85, 1.5, rgb(168, 168, 160), "Concrete", false)
+	part("BeckenMulde", -38.5, 3.22, 32.65, 1.9, 0.16, 1.1, rgb(104, 108, 104), "Concrete", true)
+	pipe(-38.5, 1.4, 32.9, 2.4, 0.28, "y", METALL_G)
+	pipe(-38.5, 3.65, 33.2, 0.6, 0.12, "y", rgb(138, 140, 138))
+	part("Spiegel", -38.5, 5.6, 33.35, 2.2, 2.8, 0.08, rgb(86, 96, 94), "Glass", true).Reflectance = 0.25
+	part("Spender", -40.7, 5.0, 33.18, 1.1, 1.5, 0.45, rgb(124, 122, 114), "Concrete", true)
+
+	-- 8. Ostwand: Lautsprecher, 3-Uhr-Uhr, Hinweisplakat + Maltuer #1 (neben vorderer Ecke Nordwand)
+	S.lautsprecher(-34.85, 11.8, 17, "O")
+	-- Ostwand bei Z = 17 bleibt frei für die gemalte Tür aus der Kunststunde
+	local hinweis = part("Plakat", -34.62, 6.4, 22.5, 0.06, 2.2, 4.2, S.PAPIER, "Fabric", true)
+	b.sign(hinweis, "HEFTABGABE\nIM LEHRERZIMMER", "Left", false).TextColor3 = rgb(94, 24, 20)
+	pipe(-34.72, 11.9, 7, 0.24, 2.1, "x", HOLZ_D)
+	pipe(-34.84, 11.9, 7, 0.06, 1.85, "x", rgb(188, 182, 164)).Material = E.Material.SmoothPlastic
+	part("Zeiger", -34.9, 12.25, 7, 0.04, 0.72, 0.08, S.DUNKEL, "Metal", true)
+	part("Zeiger", -34.9, 11.9, 7.26, 0.04, 0.09, 0.52, S.DUNKEL, "Metal", true)
+
+	-- Neue Marken: Maltuer #1 + 4 Szene-Kameras in 1a
+	S.maltuer(-37.8, EG, 0.65, "N")
+	S.szene("ErstesBild", -48, 5.2, 26, -48, 5.5, 1)
+	S.szene("EndeKunst", -42, 5.8, 29, -50, 5.2, 2)
+	S.szene("GangInTafel", -48, 5.2, 9.5, -48, 6.0, 0.8)
+	S.szene("GutesEnde", -54, 5.2, 24, -38, 5.5, 6)
+end
