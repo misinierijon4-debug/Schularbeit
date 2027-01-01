@@ -46,3 +46,4 @@ lune run tests/musik
 lune run tests/zettel
 lune run tests/speicher
 lune run tests/herausforderung
+lune run tests/schwierigkeit

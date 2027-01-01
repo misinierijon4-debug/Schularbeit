@@ -1,8 +1,10 @@
 -- Begrüßt jeden, der auf dem Server ankommt: liest die mitgebrachte Sprache und wartet im Spiel auf die Gruppe.
 -- Attribut „Angekommen“ am Spieler heißt: Die Daten sind gelesen, der Client darf nach der Sprache sehen.
 local Reisedaten = require(script.Parent.Reisedaten)
+local stufen = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Schwierigkeit"))
 local M = {}
 local soll, seit = 1, nil
+local stufe -- gewählte Schwierigkeit: Die erste gültige gilt für alle, damit Nachzügler nichts ändern
 local wartet = false
 
 local function zeigeGruppe()
@@ -15,7 +17,8 @@ local function begruesse(p)
 	local ok, daten = pcall(function()
 		return p:GetJoinData().TeleportData
 	end)
-	local sprache, anzahl = Reisedaten.lesen(ok and daten or nil, p.UserId)
+	local sprache, anzahl, mitgebracht = Reisedaten.lesen(ok and daten or nil, p.UserId)
+	stufe = stufe or stufen.pruefe(mitgebracht)
 	if sprache and not p:GetAttribute("Sprache") then
 		p:SetAttribute("Sprache", sprache)
 	end
@@ -34,6 +37,11 @@ function M.start()
 	for _, p in players:GetPlayers() do
 		begruesse(p)
 	end
+end
+
+-- nil, wenn niemand eine mitgebracht hat
+function M.stufe()
+	return stufe
 end
 
 -- Ab jetzt sehen alle das ruhige Wartebild statt der leeren Fabrik

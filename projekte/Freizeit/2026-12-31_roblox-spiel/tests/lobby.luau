@@ -6,6 +6,7 @@ local luau = require("@lune/luau")
 local r = require("@lune/roblox")
 local regeln = require("../src/shared/Portalregeln")
 local Sprache = require("../src/shared/Sprache")
+local stufen = require("../src/shared/Schwierigkeit")
 local cfg = require("../src/shared/Level/Fabrik")
 
 -- Lädt ein Modul aus dem Spiel und gibt ihm nachgebaute Dienste
@@ -203,6 +204,11 @@ do
 		assert(sprache == nil and anzahl == 1, "Gefälschte Daten müssen abgelehnt werden")
 	end
 	assert(select(2, Reisedaten.lesen(nil, 7)) == 1)
+	-- Die Schwierigkeit reist mit, nur bekannte Stufen zählen
+	assert(select(3, Reisedaten.lesen(Reisedaten.packen({ a }, "Schwer"), 11)) == "Schwer")
+	for _, wert in { "schwer", "Albtraum", 3, true, {} } do
+		assert(stufen.pruefe(select(3, Reisedaten.lesen({ Anzahl = 1, Stufe = wert }, 7))) == nil)
+	end
 	assert(not Reisedaten.bereit(nil, 100, 0, 1) and not Reisedaten.bereit(0, 24, 1, 2))
 	assert(Reisedaten.bereit(0, 1, 2, 2) and Reisedaten.bereit(0, 25, 1, 2) and not Reisedaten.bereit(0, 25, 0, 2))
 	leeren()
@@ -357,7 +363,8 @@ do
 			unterwegs = function(p)
 				return unterwegs[p]
 			end,
-			schicke = function(gruppe)
+			schicke = function(gruppe, ziel, stufe)
+				assert(ziel == "Spiel" and stufe == "Mittel", "Die gewählte Stufe fährt nicht mit")
 				table.insert(geschickt, gruppe)
 				for _, p in gruppe do
 					unterwegs[p] = true
@@ -365,6 +372,12 @@ do
 			end,
 		},
 		Ausstattung = { laden = function() end },
+		Stufenwahl = {
+			fuer = function(gruppe)
+				assert(#gruppe > 0)
+				return "Mittel"
+			end,
+		},
 	}
 	local dienste = { Players = players, ReplicatedStorage = attribute() }
 	local Lobby = lade("src/server/Lobby.luau", {
@@ -381,7 +394,7 @@ do
 				return jetzt
 			end,
 		},
-		script = { Parent = { Reise = "Reise", Ausstattung = "Ausstattung" } },
+		script = { Parent = { Reise = "Reise", Ausstattung = "Ausstattung", Stufenwahl = "Stufenwahl" } },
 		require = function(name)
 			return assert(module[name], name)
 		end,
@@ -454,8 +467,8 @@ local function ankunft()
 			end,
 		},
 		script = { Parent = { Reisedaten = 1 } },
-		require = function()
-			return Reisedaten
+		require = function(name)
+			return name == "Schwierigkeit" and stufen or Reisedaten
 		end,
 		task = task,
 		os = os,
@@ -473,7 +486,7 @@ do
 		end)
 		return stand
 	end
-	local zuZweit = { Sprachen = { ["1"] = "de", ["2"] = "fr" }, Anzahl = 2 }
+	local zuZweit = { Sprachen = { ["1"] = "de", ["2"] = "fr" }, Anzahl = 2, Stufe = "Mittel" }
 	-- Beide kommen an
 	local A, lager = ankunft()
 	local stand = warte(A)
@@ -487,7 +500,8 @@ do
 	vor(3)
 	assert(stand.los and a.werte.Reise == nil and b.werte.Reise == nil and b.werte.Sprache == "fr")
 	-- Ein Nachzügler sieht kein Wartebild mehr
-	local spaet = mensch(3, {}, nil)
+	local spaet = mensch(3, {}, { Anzahl = 1, Stufe = "Schwer" })
+	assert(A.stufe() == "Mittel", "Ein Nachzügler darf die Stufe nicht ändern")
 	assert(spaet.werte.Reise == nil and spaet.werte.Angekommen and spaet.werte.Sprache == nil)
 	-- Einer kommt nie an: nach 25 Sekunden trotzdem los
 	A = ankunft()

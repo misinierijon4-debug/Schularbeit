@@ -5,6 +5,7 @@
 local players = game:GetService("Players")
 local regeln = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Portalregeln"))
 local Reise = require(script.Parent.Reise)
+local Stufenwahl = require(script.Parent.Stufenwahl)
 local M = {}
 
 local function hinstellen(p, ziele)
@@ -26,6 +27,7 @@ local function startpunkte(modell)
 end
 
 -- Kehrt nur in Studio zurück. Dort geht der Wechsel des Servers nicht, also beginnt die Runde gleich hier.
+-- Ergebnis: die gewählte Schwierigkeit
 function M.start(studio)
 	local lobby = workspace:WaitForChild("Lobby")
 	local fabrik = workspace:WaitForChild("Fabrik")
@@ -109,6 +111,7 @@ function M.start(studio)
 			p:SetAttribute("PortalVoll", voll[p])
 		end
 		for _, a in abfahrt do
+			local stufe = Stufenwahl.fuer(a.gruppe)
 			if studio then
 				for _, p in players:GetPlayers() do
 					p:SetAttribute("Reise", "los")
@@ -122,9 +125,9 @@ function M.start(studio)
 				for _, p in players:GetPlayers() do
 					hinstellen(p, fabrikstarts)
 				end
-				return
+				return stufe
 			end
-			Reise.schicke(a.gruppe, "Spiel")
+			Reise.schicke(a.gruppe, "Spiel", stufe)
 		end
 		task.wait(0.2)
 	end

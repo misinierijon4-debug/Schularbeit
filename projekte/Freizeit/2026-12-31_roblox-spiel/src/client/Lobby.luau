@@ -103,6 +103,8 @@ function M.zeigen(me, warten)
 
 	local heft = require(script.Parent:WaitForChild("Heft")).neu(gui, me, modell)
 
+	local stufenwahl = require(script.Parent:WaitForChild("Stufenwahl")).neu(gui, me)
+
 	local rollen = {}
 	local function sammeln()
 		table.clear(rollen)
@@ -137,6 +139,7 @@ function M.zeigen(me, warten)
 		end
 		naechstes = uhr + 0.1
 		heft.schritt()
+		stufenwahl()
 		local jetzt = workspace:GetServerTimeNow()
 		local meins, meinRest, meineZahl = me:GetAttribute("Portal"), nil, 0
 		for i = 1, 4 do

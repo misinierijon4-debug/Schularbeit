@@ -76,9 +76,14 @@ function M.neu(d)
 	end
 
 	-- ziel: „Spiel“ (eigener Server für die Gruppe) oder „Lobby“ (öffentlicher Server)
-	function api.schicke(gruppe, ziel)
+	-- stufe: gewählte Schwierigkeit, nur für „Spiel“
+	function api.schicke(gruppe, ziel, stufe)
 		-- Alle Versuche benutzen dieselbe Nummer, damit Nachzügler bei ihrer Gruppe ankommen
-		local reise = { ziel = ziel, server = ziel == "Spiel" and d.nummer() or nil, daten = Reisedaten.packen(gruppe) }
+		local reise = {
+			ziel = ziel,
+			server = ziel == "Spiel" and d.nummer() or nil,
+			daten = Reisedaten.packen(gruppe, stufe),
+		}
 		local liste = {}
 		for _, p in gruppe do
 			if not unterwegs[p] and d.da(p) then
@@ -160,8 +165,8 @@ local function holen()
 	return dienst
 end
 
-function M.schicke(gruppe, ziel)
-	holen().schicke(gruppe, ziel)
+function M.schicke(gruppe, ziel, stufe)
+	holen().schicke(gruppe, ziel, stufe)
 end
 
 function M.unterwegs(p)

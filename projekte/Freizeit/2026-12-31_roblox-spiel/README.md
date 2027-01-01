@@ -6,6 +6,24 @@ Schritt 3 • Private Testversion für 1 bis 4 Personen. Öffne `spiel.rbxlx` au
 
 Das Spiel beginnt auf dem Hof vor Werk 13. Dort wählt jeder Deutsch oder Französisch, die Runde läuft noch nicht. Vier Lastenaufzüge führen ins Spiel, in jeden passen vier Personen. Allein fährt ein Aufzug nach 30 Sekunden los, zu zweit oder dritt nach 10, zu viert nach 5. Wer aussteigt, startet die Zeit für die anderen neu. Jede Gruppe spielt auf einem eigenen Server. Nach der Runde wählt jeder „Nochmal“ oder „Zur Lobby“, ohne Wahl geht es nach 22 Sekunden weiter.
 
+### Schwierigkeit
+
+Im Aufzug stehen oben drei Knöpfe: Leicht, Mittel, Schwer. Jeder stimmt ab, die Mehrheit gilt. Bei Gleichstand gilt die leichtere Stufe, ohne Wahl „Leicht“. „Nochmal“ bleibt in derselben Stufe, zum Wechseln geht es über die Lobby.
+
+| | Leicht (wie bisher) | Mittel | Schwer |
+|---|---|---|---|
+| Alan auf der Jagd am Anfang (Gehen ist 13, Rennen 26) | 12 | 13,5 | 15 |
+| Alan auf der Jagd am Schluss | 14,5 | 16 | 17,5 |
+| Er sieht so weit / hört Rennen so weit | 36 / 26 | 42 / 32 | 50 / 40 |
+| Vorsprung, nachdem er einen entdeckt hat | 2,6 s | 2,1 s | 1,6 s |
+| So lange sucht er weiter | 3,5 s | 5 s | 7 s |
+| Er wacht spätestens auf nach | 75 s | 65 s | 50 s |
+| Leben | 3 | 3 | 2 |
+| Rennen am Stück | 12 s | 11 s | 10 s |
+| Batterie | 180 s | 150 s | 120 s |
+
+Dazu kommen Wellen und Schreckmomente häufiger, Gitter und Dosen halten Alan kürzer auf. Alle Zahlen stehen in `src/shared/Schwierigkeit.luau`, „Leicht“ ist immer genau `src/shared/Level/Fabrik.luau`.
+
 In Studio gibt es keinen Wechsel auf einen anderen Server: Der Aufzug startet die Runde dort auf demselben Server. Wer die Lobby in Studio überspringen will, stellt in `src/server/Betriebsart.luau` den Schalter `STUDIO` auf `"Spiel"`. Im echten Spiel hat er keine Wirkung.
 
 Am Handy testen (nur im privat veröffentlichten Spiel möglich):
