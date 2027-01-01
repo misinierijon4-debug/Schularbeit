@@ -215,6 +215,7 @@ return function(k)
 		glied("Schweifspitze", 0, -0.84, -2.38, 0.88, 0.22, HAAR_FARBE, "Fabric", 0.2, 0, 0)
 	end
 
+	local GROSS = 1.3
 	for idx, p in LAUF do
 		local a = (idx - 1) * (2 * pi / 8)
 		local px, pz = sin(a) * 9.75, cos(a) * 9.75
@@ -228,13 +229,16 @@ return function(k)
 			* C.Angles(({ -0.05, 0.04, 0, 0.06 })[idx % 4 + 1], 0, 0)
 		k.bauteil(p[1], lage, function(g)
 			ersatzPferd(g, lage, idx - 1)
-		end, 1, "Pferd_" .. idx)
+		end, GROSS, "Pferd_" .. idx)
 		local m = k.MASSE.Maskenlage[p[1]]
 		k.bauteil(
 			p[3],
-			lage * C.new(table.unpack(m)) * C.Angles(0, 0, p[4]),
+			lage
+				* C.new(m[1] * (GROSS - 1), m[2] * (GROSS - 1), m[3] * (GROSS - 1))
+				* C.new(table.unpack(m))
+				* C.Angles(0, 0, p[4]),
 			ersatzMaske,
-			k.MASSE.Maskengroesse * ({ 1, 1.04, 0.97 })[idx % 3 + 1]
+			GROSS * k.MASSE.Maskengroesse * ({ 1, 1.04, 0.97 })[idx % 3 + 1]
 		)
 	end
 

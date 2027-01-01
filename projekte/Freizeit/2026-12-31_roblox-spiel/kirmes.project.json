@@ -22,7 +22,7 @@
     "Lighting": {
       "$properties": {
         "ClockTime": 3.4,
-        "Brightness": 0.45,
+        "Brightness": 0.8,
         "ColorShift_Top": [0.5, 0.68, 1],
         "GlobalShadows": true,
         "Technology": "Future",

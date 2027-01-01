@@ -69,7 +69,7 @@ assert quelle.rstrip().endswith(ende)
 exec(compile(quelle.rstrip()[: -len(ende)], "ansicht.py", "exec"))
 
 # Mond: schwaches, kaltes, gerichtetes Licht mit weichem Schatten, dazu ein Hauch Himmel
-mond = float(wahl.get("mond", 1)) * 1.0
+mond = float(wahl.get("mond", 1)) * 9.0
 if mond and not OBEN:  # noqa: F821
     d = bpy.data.lights.new("Mond", "SUN")
     d.energy, d.color, d.angle = 0.075 * mond, (0.5, 0.68, 1.0), 0.03

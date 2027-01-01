@@ -8,7 +8,8 @@ deshalb gibt es auch keine Lizenzen zu beachten.
 |---|---|
 | `Pferde.glb` | PferdA, PferdB, PferdC: drei Karussellpferde im Galopp, Hals und Kopf zur Schauseite gedreht |
 | `Masken.glb` | acht Holzmasken: Lacht, Weint, Schreit, Nase, Puppe, Teufel, Greis, Halb (abgebrochen) |
-| `Karussellbau.glb` | Dielen, Stufe, Mittelsäule mit Spiegeln und Orgel, Pferdestange, Schwanengondel |
+| `Karussellbau.glb` | Dielen, Stufe, Pferdestange |
+| `Karussellmitte.glb` | Mittelsäule mit Spiegeln und Orgel, Schwanengondel |
 | `Karusselldach.glb` | Dachfelder mit Sparren und Kurbelwelle, Krone, Giebelschilder, Lampenketten, Schriftzüge |
 | `Platzboden.glb` | Kopfsteinpflaster, Matsch mit Reifenspuren, Kies mit Pfützen |
 | `Platzsachen.glb` | Laub, Kabelbrücke, Fahrscheine, Luftballon, Lichtmast, drei Aufsteller |

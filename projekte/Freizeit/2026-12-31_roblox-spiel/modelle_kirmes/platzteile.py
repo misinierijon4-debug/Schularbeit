@@ -80,7 +80,7 @@ def pflaster(nr):
         h = np.where(nass, wasser, h)
         rand8 = np.abs(np.arctan2(q[..., 0], -q[..., 1])) * r - r * W8
         aus = np.maximum(np.maximum(15.55 - r, rand8 + 0.005), r - 30.6 - 0.35 * rauschen(p3, 0.35, 76))
-        return np.where(aus > 0, -0.4, np.maximum(h, -0.13)), art  # nie bis unten durch
+        return np.where(aus > 0, -0.4, np.maximum(h, -0.085)), art  # nie bis unten durch
 
     speicher = {}
 

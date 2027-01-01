@@ -95,9 +95,9 @@ dazu("DielenA", lambda: kt.dielen(False), "Karussellbau", BODEN, 1500, 2048, saa
 dazu("DielenB", lambda: kt.dielen(True), "Karussellbau", BODEN, 1800, 2048, saat=22, massstab=1.4, faser=0)
 dazu("PodestA", lambda: kt.podest(1), "Karussellbau", BODEN, 1300, 2048, saat=23, massstab=1.4, faser=1)
 dazu("PodestB", lambda: kt.podest(2), "Karussellbau", BODEN, 1300, 2048, saat=24, massstab=1.4, faser=1)
-dazu("SaeuleGanz", lambda: kt.saeule(0), "Karussellbau", BUNT, 2600, 2048, saat=25, faser=2)
-dazu("SaeuleZerbrochen", lambda: kt.saeule(1), "Karussellbau", BUNT, 2600, 2048, saat=26, faser=2)
-dazu("SaeuleOrgel", lambda: kt.saeule(2), "Karussellbau", BUNT, 7500, 2048, saat=27, faser=2)
+dazu("SaeuleGanz", lambda: kt.saeule(0), "Karussellmitte", BUNT, 2600, 2048, saat=25, faser=2)
+dazu("SaeuleZerbrochen", lambda: kt.saeule(1), "Karussellmitte", BUNT, 2600, 2048, saat=26, faser=2)
+dazu("SaeuleOrgel", lambda: kt.saeule(2), "Karussellmitte", BUNT, 7500, 2048, saat=27, faser=2)
 dazu("DachGanz", lambda: kt.dach(0), "Karusselldach", DACH, 1800, 2048, saat=28, massstab=2.2, faser=1)
 dazu("DachRiss", lambda: kt.dach(1), "Karusselldach", DACH, 2100, 2048, saat=29, massstab=2.2, faser=1)
 dazu("Dachkrone", kt.krone, "Karusselldach", BUNT, 2600, 1024, saat=30)
@@ -108,7 +108,7 @@ dazu("LampenketteB", lambda: kt.lampenkette(1), "Karusselldach", LAMPE, 900, 512
 dazu("Pferdestange", kt.stange, "Karussellbau", [MESSING, EISEN], 1800, 1024, saat=36)
 dazu("SchriftDeutsch", lambda: kt.schriftzug("KARUSSELL", 7), "Karusselldach", BUNT, 4500, 2048, saat=37, faser=0)
 dazu("SchriftFranz", lambda: kt.schriftzug("CARROUSEL", 3), "Karusselldach", BUNT, 4500, 2048, saat=38, faser=0)
-dazu("Schwanengondel", kt.gondel, "Karussellbau", GONDEL, 6000, 2048, saat=39)
+dazu("Schwanengondel", kt.gondel, "Karussellmitte", GONDEL, 6000, 2048, saat=39)
 
 
 # ---------- Platz vor dem Karussell ----------
