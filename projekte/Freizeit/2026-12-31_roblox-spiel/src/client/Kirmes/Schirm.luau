@@ -107,7 +107,7 @@ local function reihe(anzahl, nr, y, hoch, punkte)
 	}
 end
 
--- melde(was, wert): Wurf, Drehen, Ruehren, Trick, Maske, Stimme, Nochmal
+-- melde(was, wert): Wurf, Drehen, Ruehren, Ruf, Hilfe, Trick, Maske, Stimme, Nochmal
 function M.neu(gui, touch, melde)
 	local api = {}
 	local schirm = neu("ScreenGui", "Kirmes", gui, {
@@ -311,6 +311,38 @@ function M.neu(gui, touch, melde)
 		end
 	end
 
+	------------------------------------------------------------------ Vor der Bildtafel: eins von sechs Bildern zurufen. Welches, entscheidet man selbst
+	local rufen = neu("Frame", "Rufen", schirm, {
+		AnchorPoint = Vector2.one,
+		Position = UDim2.new(1, -14, 1, -14),
+		Size = UDim2.fromOffset(172, 114),
+		BackgroundTransparency = 1,
+		Visible = false,
+	})
+	for nr = 1, 6 do
+		local k = neu("TextButton", "Ruf", rufen, {
+			Position = UDim2.fromOffset((nr - 1) % 3 * 58, (nr - 1) // 3 * 58),
+			Size = UDim2.fromOffset(54, 54),
+			BackgroundColor3 = DUNKEL,
+			BackgroundTransparency = 0.25,
+			AutoButtonColor = false,
+			Text = "",
+			Modal = true,
+		})
+		rund(k)
+		k:SetAttribute("Bild", nr)
+		local kante = rand(k, BERNSTEIN, 2)
+		Dinge.kreis(k, nr, UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.86, 0.86))
+		k.Activated:Connect(function()
+			kante.Color = CREME
+			sanft(kante, 0.6, { Color = BERNSTEIN })
+			melde("Ruf", nr)
+		end)
+	end
+	function api.rufen(an)
+		rufen.Visible = an
+	end
+
 	------------------------------------------------------------------ Glücksmünze, Bilder einer Tafel und der gefundene Zettel
 	local muenze = neu("Frame", "Muenze", schirm, {
 		AnchorPoint = Vector2.new(1, 0),
@@ -350,7 +382,7 @@ function M.neu(gui, touch, melde)
 				zahl.Position = UDim2.new(0.5, wo, 0, 0)
 				zahl.Size = UDim2.fromOffset(40, 18)
 				zahl.TextStrokeTransparency = 0.4
-				zahl.Text = tostring(x.nr)
+				zahl.Text = #liste > 1 and tostring(x.nr) or ""
 				Dinge.kreis(streifen, x.bild, UDim2.new(0.5, wo, 0, 44), UDim2.fromOffset(46, 46))
 			end
 		end
@@ -403,6 +435,12 @@ function M.neu(gui, touch, melde)
 	function api.trick(wort)
 		trick.Visible = wort ~= nil
 		trick.Text = wort or ""
+	end
+	local hilfe = breiterKnopf(schirm, "Hilfe", "Hilfe", 58)
+	hilfe.Modal = true
+	function api.hilfe(wort)
+		hilfe.Visible = wort ~= nil
+		hilfe.Text = wort or ""
 	end
 	local balken = neu("Frame", "Untersuchen", schirm, {
 		AnchorPoint = Vector2.new(0.5, 1),
@@ -602,7 +640,11 @@ function M.neu(gui, touch, melde)
 			lauscht = true,
 		})
 		-- Der Zettel macht Platz, sobald die Hände etwas zu tun haben
-		zettel.Visible = schrift.Text ~= "" and not drehen.Visible and not kessel.Visible
+		zettel.Visible = schrift.Text ~= ""
+			and not drehen.Visible
+			and not kessel.Visible
+			and not rufen.Visible
+			and not hilfe.Visible
 		-- Je näher Hasan von hinten kommt, desto dunkler der Rand
 		zusatz.rand("Hasan", d.gefahr or 0)
 		zusatz.schritt(d.dt or 0)

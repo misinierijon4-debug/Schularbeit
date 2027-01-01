@@ -1,5 +1,7 @@
 -- Die zwei Aufgaben neben den Masken. Der Server rechnet alles selbst, vom Handy kommt nur „Daumen drauf“ oder ein Winkel.
--- RAD: Auf Bildtafeln in der Gasse stehen Bilder mit Nummern. Einer dreht das Glücksrad, es rollt nach dem Loslassen aus
+-- ZU ZWEIT brauchen sich beide: Am Rad liest einer das nächste Bild von der Tafel und ruft es, der andere dreht, danach wird
+--   getauscht. Am Kessel rührt einer, und nur solange leuchten die Säcke, die der andere sucht. Mit jedem Sack wird getauscht.
+-- RAD (allein): Auf Bildtafeln in der Gasse stehen Bilder mit Nummern. Einer dreht das Glücksrad, es rollt nach dem Loslassen aus
 --   und muss der Reihe nach auf diesen Bildern stehen bleiben. Die anderen lesen die Tafeln vor.
 -- ZUCKER: Säcke suchen und zur Maschine tragen, und einer rührt dabei dem wandernden Licht im Kessel nach.
 local Shared = game:GetService("ReplicatedStorage").Shared.Kirmes
@@ -28,7 +30,7 @@ local function teil(eltern, name, cf, groesse, farbe, stoff)
 	return p
 end
 
--- o: eltern, zufall(a, b), setze(name, wert), sende(name, daten), jetzt(), zaehle(treffer), anzahl()
+-- o: eltern, zufall(a, b), setze(name, wert), sende(name, daten), jetzt(), zaehle(treffer), alle(), darf(p), pausiere(p)
 function M.neu(o)
 	local api = {}
 	local art, sachen
@@ -49,6 +51,26 @@ function M.neu(o)
 
 	------------------------------------------------------------------ Glücksrad
 	local rad
+	-- Allein stehen alle Bilder auf der Tafel zum Merken. Zu mehreren zeigt sie nur das nächste, und nur solange jemand davorsteht
+	local function stelleTafel()
+		if rad.tafel then
+			rad.tafel:Destroy()
+		end
+		local ort = platz(rad.orte[rad.schritt % #rad.orte + 1])
+		local m = ding("Bildtafel", { Bildtafel = 1, Ort = ort, Bilder = "" })
+		if #o.alle() <= 1 then
+			local liste = {}
+			for i, bild in rad.soll do
+				liste[i] = `{i}:{bild}`
+			end
+			m:SetAttribute("Bilder", table.concat(liste, ","))
+		end
+		rad.tafel, rad.ort, rad.einzeln = m, ort, #o.alle() <= 1
+		local zur = ort.Z < 40 and 1 or -1
+		local cf = CFrame.lookAt(ort, ort + Vector3.new(0, 0, zur)) * CFrame.Angles(0.16, 0, 0)
+		teil(m, "Brett", cf + Vector3.new(0, 3.3, 0), Vector3.new(3.4, 2.5, 0.2), Color3.fromRGB(46, 32, 26))
+		teil(m, "Fuss", cf + Vector3.new(0, 1.05, 0), Vector3.new(0.3, 2.3, 0.3), Color3.fromRGB(70, 48, 34))
+	end
 	local function startRad()
 		local soll = {}
 		for i = 1, R.bilder do
@@ -57,37 +79,33 @@ function M.neu(o)
 			until soll[i] ~= soll[i - 1]
 		end
 		rad = { soll = soll, winkel = math.floor(o.zufall(0, 5.999)) * 60, tempo = 0, halten = {}, schritt = 0 }
-		-- Zu viert liest jeder eine andere Tafel, allein stehen alle Bilder auf einer
-		local tafeln = math.clamp(o.anzahl() - 1, 1, R.bilder)
-		local orte = M.mische(R.tafeln, o.zufall)
-		for nr = 1, tafeln do
-			local ort = platz(orte[nr])
-			local m = ding("Bildtafel" .. nr, { Bildtafel = nr, Ort = ort })
-			local liste = {}
-			for i = 1, R.bilder do
-				if (i - 1) % tafeln + 1 == nr then
-					table.insert(liste, `{i}:{soll[i]}`)
-				end
-			end
-			m:SetAttribute("Bilder", table.concat(liste, ","))
-			local zur = ort.Z < 40 and 1 or -1
-			local cf = CFrame.lookAt(ort, ort + Vector3.new(0, 0, zur)) * CFrame.Angles(0.16, 0, 0)
-			teil(m, "Brett", cf + Vector3.new(0, 3.3, 0), Vector3.new(3.4, 2.5, 0.2), Color3.fromRGB(46, 32, 26))
-			teil(m, "Fuss", cf + Vector3.new(0, 1.05, 0), Vector3.new(0.3, 2.3, 0.3), Color3.fromRGB(70, 48, 34))
-		end
+		rad.orte, rad.gerufen = M.mische(R.tafeln, o.zufall), {}
+		stelleTafel()
 		o.setze("RadWinkel", rad.winkel)
 		o.setze("RadDreht", false)
 	end
 	local function schrittRad(dt, liste)
-		local haelt = false
+		if rad.einzeln ~= (#o.alle() <= 1) then
+			stelleTafel() -- jemand ist gegangen oder dazugekommen
+		end
+		local haelt, liest = false, false
+		rad.leser = {}
 		for _, s in liste do
+			if nah(s, rad.ort, R.lesen) then
+				rad.leser[s.p], liest = true, true
+			end
 			if rad.halten[s.p] then
-				if nah(s, platz(R.ort), R.nah) then
+				if nah(s, platz(R.ort), R.nah) and o.darf(s.p) then
 					haelt = true
+					rad.dreher = s.p
 				else
 					rad.halten[s.p] = nil
 				end
 			end
+		end
+		if #o.alle() > 1 then
+			local nr = rad.schritt + 1
+			rad.tafel:SetAttribute("Bilder", liest and `{nr}:{rad.soll[nr]}` or "")
 		end
 		local vorher = rad.tempo
 		rad.tempo = haelt and math.min(R.tempo, rad.tempo + R.anlauf * dt) or math.max(0, rad.tempo - R.bremse * dt)
@@ -99,6 +117,12 @@ function M.neu(o)
 			if bild == rad.soll[rad.schritt + 1] then
 				rad.schritt += 1
 				o.sende("Rad", { bild = bild, richtig = true })
+				if #o.alle() > 1 then
+					o.pausiere(rad.dreher)
+					if rad.schritt < R.bilder then
+						stelleTafel()
+					end
+				end
 				o.zaehle(rad.schritt)
 			else
 				o.sende("Rad", { bild = bild, richtig = false })
@@ -134,13 +158,17 @@ function M.neu(o)
 		zucker.saecke[nr] = { platz = wo, ort = ort, modell = m, zeit = {} }
 	end
 	local function startZucker()
-		zucker = { saecke = {}, traegt = {}, da = 0, fertig = 0, winkel = {} }
-		zucker.ziel = Z.saecke[math.clamp(o.anzahl(), 1, 4)]
+		zucker = { saecke = {}, traegt = {}, da = 0, fertig = 0, winkel = {}, teil = 0 }
+		zucker.ziel = Z.saecke[math.clamp(#o.alle(), 1, 4)]
+		-- Zu mehreren ist schon etwas Zucker drin, damit einer sofort rühren und der andere im Licht suchen kann
+		zucker.vorrat = #o.alle() > 1 and 1 or 0
 		for nr = 1, zucker.ziel do
 			neuerSack(nr)
 		end
 		o.setze("Saecke", 0)
+		o.setze("Grenze", 0)
 		o.setze("SaeckeZiel", zucker.ziel)
+		o.setze("SaeckeUnsichtbar", zucker.vorrat > 0)
 		o.setze("LichtSeit", o.jetzt())
 	end
 	local function trage(p, nr)
@@ -159,7 +187,8 @@ function M.neu(o)
 				o.sende("Sack", { ort = platz(Z.ort), da = true })
 			elseif not nr then
 				for i, sack in zucker.saecke do
-					local hier = sack.modell and nah(s, sack.ort, Z.greifen)
+					-- Zu mehreren sieht und greift man einen Sack nur, solange jemand rührt
+					local hier = sack.modell and nah(s, sack.ort, Z.greifen) and (zucker.hell or #o.alle() <= 1)
 					sack.zeit[s.p] = hier and (sack.zeit[s.p] or 0) + dt or 0
 					if hier and sack.zeit[s.p] >= Z.dauer then
 						sack.modell:Destroy()
@@ -171,18 +200,32 @@ function M.neu(o)
 				end
 			end
 			local w = zucker.winkel[s.p]
-			if w and o.jetzt() - w.zeit < 0.6 and nah(s, platz(Z.ort), Z.nah) and not zucker.traegt[s.p] then
-				ruehrt = ruehrt or Bahn.abstand(w.wert, licht) <= Z.toleranz
+			if
+				w
+				and o.jetzt() - w.zeit < 0.6
+				and nah(s, platz(Z.ort), Z.nah)
+				and not zucker.traegt[s.p]
+				and o.darf(s.p)
+				and Bahn.abstand(w.wert, licht) <= Z.toleranz
+			then
+				ruehrt, zucker.ruehrer = true, s.p
 			end
 		end
 		-- Mehr als Zucker da ist, kann niemand kochen. Wer danebenrührt, lässt es anbrennen
-		local grenze = 100 * zucker.da / zucker.ziel
-		zucker.fertig = math.clamp(
-			zucker.fertig + (ruehrt and dt or -dt * Z.anbrennen) * 100 / (Z.ruehren * zucker.ziel),
-			0,
-			grenze
-		)
-		o.setze("Ruehrt", ruehrt and zucker.fertig < grenze)
+		local teile = zucker.ziel + zucker.vorrat
+		local grenze = 100 * (zucker.da + zucker.vorrat) / teile
+		zucker.fertig =
+			math.clamp(zucker.fertig + (ruehrt and dt or -dt * Z.anbrennen) * 100 / (Z.ruehren * teile), 0, grenze)
+		-- Ein Sack ist verrührt und der nächste ist da: Jetzt rührt ein anderer
+		if zucker.vorrat > 0 and zucker.teil < zucker.da and zucker.fertig >= 100 * (zucker.teil + 1) / teile then
+			zucker.teil += 1
+			if zucker.ruehrer then
+				o.pausiere(zucker.ruehrer)
+			end
+		end
+		zucker.hell = ruehrt
+		o.setze("Ruehrt", ruehrt and (zucker.vorrat > 0 or zucker.fertig < grenze))
+		o.setze("Grenze", math.floor(grenze))
 		o.zaehle(zucker.fertig >= 99.9 and 100 or math.floor(zucker.fertig))
 	end
 
@@ -227,8 +270,24 @@ function M.neu(o)
 		end
 	end
 	function api.drehe(p, an)
-		if rad then
+		if rad and (an ~= true or o.darf(p)) then
 			rad.halten[p] = an == true or nil
+		end
+	end
+	-- Wer vor der Tafel steht, ruft den anderen ein Bild zu. Ob es stimmt, prüft niemand
+	function api.rufe(p, bild)
+		if
+			rad
+			and rad.leser
+			and rad.leser[p]
+			and type(bild) == "number"
+			and bild % 1 == 0
+			and bild >= 1
+			and bild <= 6
+			and o.jetzt() - (rad.gerufen[p] or -9) > 0.5
+		then
+			rad.gerufen[p] = o.jetzt()
+			o.sende("Ruf", { name = p.Name, bild = bild })
 		end
 	end
 	function api.ruehre(p, winkel)

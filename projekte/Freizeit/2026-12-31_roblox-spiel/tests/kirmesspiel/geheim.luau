@@ -36,17 +36,22 @@ local function form(wert)
 end
 
 -- wer: 1, 2 oder nil (niemand). ja: nimmt die Maske an
-local function spiele(wer, ja)
-	local s = Welt.neu({ "Eins", "Zwei", "Drei" }, {
+-- paar: nur Eins und Zwei, und Zwei ist der Dritte, der nichts merken darf. wer ist dann 1 oder „Gast“
+local function spiele(wer, ja, paar)
+	local n = paar and 2 or 3
+	local s = Welt.neu(paar and { "Eins", "Zwei" } or { "Eins", "Zwei", "Drei" }, {
 		saat = 5,
 		tausch = function()
+			if paar then
+				return wer == nil, wer == "Gast" and 0.9 or 0.1
+			end
 			return wer == nil, wer and (wer - 0.5) / 3 or 0
 		end,
 	})
 	local sieht, rollen, geheim = {}, {}, nil
 	local stellen = { V(57, 3, 38), V(59, 3, 38), V(50, 3, 44) }
 	s.empfang = function(p, name, daten)
-		if p == s.leute[3] then
+		if p == s.leute[n] then
 			table.insert(sieht, { s.welt.zeit, `{name} {text(daten)}`, name })
 		end
 		if name == "Film" and daten.nr == 2 then
@@ -99,14 +104,14 @@ local function spiele(wer, ja)
 	end)
 	assert(s.a("Phase") == "Urteil")
 	-- Film und Rolle kommen bei allen dreien im selben Augenblick und in derselben Form an
-	for i = 1, #rollen, 3 do
-		for k = 1, 2 do
+	for i = 1, #rollen, n do
+		for k = 1, n - 1 do
 			assert(rollen[i][1] == rollen[i + k][1], "Nicht zur selben Zeit")
 			assert(rollen[i][4] == rollen[i + k][4], `Andere Form: {rollen[i][4]} {rollen[i + k][4]}`)
 			assert(rollen[i][2] ~= rollen[i + k][2])
 		end
 	end
-	assert(#rollen % 3 == 0 and #rollen > 6)
+	assert(#rollen % n == 0 and #rollen > 6)
 	local tricks = 0
 	for _, x in rollen do
 		if x[3] == "Rolle" and x[5] > 0 then
@@ -141,4 +146,9 @@ local abgelehnt, niemand = spiele(1, false), spiele(nil, true)
 assert(abgelehnt.geheim == "niemand" and niemand.geheim == "niemand" and niemand.tricks == 0)
 gleich(abgelehnt, niemand, nil, "abgelehnt oder niemand")
 gleich(eins, niemand, "Trick", "jemand oder niemand")
-print(`Geheim bleibt geheim: {#eins.sieht} Nachrichten und Zustände eines Dritten verglichen, 4 Runden.`)
+-- Zu zweit: Zwei merkt bis zum ersten Trick nicht, ob Eins, ein Besucher oder niemand getauscht ist
+local freund, gast, keiner = spiele(1, true, true), spiele("Gast", true, true), spiele(nil, true, true)
+assert(freund.geheim == "s:Eins" and string.sub(gast.geheim, 1, 2) == "b:" and keiner.geheim == "niemand")
+gleich(freund, gast, "Trick", "Freund oder Besucher")
+gleich(freund, keiner, "Trick", "Freund oder niemand")
+print(`Geheim bleibt geheim: {#eins.sieht} Nachrichten und Zustände eines Dritten verglichen, 7 Runden.`)

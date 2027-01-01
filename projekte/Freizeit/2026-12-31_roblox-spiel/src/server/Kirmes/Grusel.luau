@@ -6,7 +6,8 @@ local Stationen = require(script.Parent.Stationen)
 local G = Zahlen.GRUSEL
 local M = {}
 
--- o: zufall(a, b), sende(name, daten), frei(): darf jetzt etwas passieren?, auftritt(): zeigt Hasan kurz, ruhe(dauer)
+-- o: zufall(a, b), sende(name, daten), frei(): darf jetzt etwas passieren?, auftritt(): zeigt Hasan kurz, ruhe(dauer),
+--    eigenes(art): zu zweit die Vorboten, die nur einer erlebt, sonst nil
 function M.neu(o)
 	local api = {}
 	local zufall = o.zufall
@@ -25,7 +26,8 @@ function M.neu(o)
 			return
 		end
 		if stufe == 1 then
-			o.sende("Grusel", { stufe = 1, art = vorboten[(nr - 1) % #vorboten + 1] })
+			local art = vorboten[(nr - 1) % #vorboten + 1]
+			o.sende("Grusel", { stufe = 1, art = art }, o.eigenes and o.eigenes(art))
 			stufe, warte = 2, zufall(G.dann[1], G.dann[2])
 		elseif stufe == 2 then
 			o.auftritt()

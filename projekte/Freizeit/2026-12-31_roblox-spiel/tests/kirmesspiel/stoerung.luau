@@ -60,9 +60,8 @@ do
 	s.laufe(600, function()
 		s.sage(s.leute[1], "Weiter")
 		s.sage(zwei, "Weiter")
-		for _, p in s.leute do
-			s.setze(p, V(50, 3, 33), V(0, 0, -1))
-		end
+		s.setze(s.leute[1], V(58, 3, 40), V(0, 0, -1))
+		s.setze(zwei, V(50, 3, 33), V(0, 0, -1))
 		return (zwei:GetAttribute("Baelle") or 0) == 3
 	end)
 	assert(s.a("Runde") == 2 and s.a("Phase") == "Fahrt", "Die zweite Runde läuft")
@@ -144,6 +143,99 @@ do
 			)}`
 		)
 	end
+end
+
+-- Zu zweit: Wer gerade gedreht hat, darf nicht gleich noch einmal. Rufen geht nur vor der Tafel, und wer festgehalten wird, kann nur rufen
+do
+	local s = Welt.neu({ "Eins", "Zwei" }, { saat = 12, reihe = { "Rad", "Zucker", "Masken" } })
+	local eins, zwei = s.leute[1], s.leute[2]
+	local R = s.welt.lade("src/shared/Kirmes/Zahlen").RAD
+	local Bahn = s.welt.lade("src/shared/Kirmes/Bahn")
+	local am = V(R.ort[1], 3, R.ort[2] - 4)
+	s.laufe(200, function()
+		for _, p in s.leute do
+			s.sage(p, "Weiter")
+			s.setze(p, V(54, 3, 40), V(0, 0, -1))
+		end
+		return s.a("Phase") == "Fahrt"
+	end)
+	local function rufe()
+		local n = 0
+		for _, g in s.post do
+			n += g.name == "Ruf" and g.p == eins and 1 or 0
+		end
+		return n
+	end
+	local function tafel()
+		for _, x in s.welt.workspace.KirmesSpiel:GetChildren() do
+			if x:GetAttribute("Bildtafel") then
+				return x
+			end
+		end
+		return nil
+	end
+	for _, wert in { 3, 0, 7, 1.5, 0 / 0, "3", {} } do
+		s.sage(zwei, "Ruf", wert)
+	end
+	s.laufe(0.2)
+	assert(rufe() == 0, "Von fern ruft niemand")
+	assert(tafel():GetAttribute("Bilder") == "", "Das Bild ist von fern zu sehen")
+	s.setze(eins, am, V(0, 0, 1))
+	s.setze(zwei, tafel():GetAttribute("Ort") + V(3, 3, 0), V(-1, 0, 0))
+	s.laufe(0.3)
+	local soll = tonumber(string.match(tafel():GetAttribute("Bilder"), "1:(%d)"))
+	for _, wert in { 0, 7, 1.5, 0 / 0, "3", {} } do
+		s.sage(zwei, "Ruf", wert)
+	end
+	s.laufe(0.2)
+	assert(soll and rufe() == 0, "Unfug wird gerufen")
+	s.sage(zwei, "Ruf", soll)
+	s.laufe(0.2)
+	assert(rufe() == 1, `Der Ruf kommt nicht an: {rufe()} {soll} {s.a("Phase")}`)
+	-- Eins dreht, bis das Bild stimmt
+	local ab = s.welt.zeit
+	s.sage(eins, "Drehen", true)
+	s.laufe(20, function()
+		s.setze(eins, am, V(0, 0, 1))
+		local w = s.a("RadWinkel") + R.tempo ^ 2 / (2 * R.bremse)
+		if s.welt.zeit > ab + 1.5 and Bahn.abstand(w % 360, -(soll - 1) * 60) < 8 then
+			s.sage(eins, "Drehen", false)
+		end
+		return s.a("Treffer") == 1
+	end)
+	assert(s.a("Treffer") == 1 and s.a("Pause") == "Eins", `Kein Rollentausch: {s.a("Treffer")} {s.a("Pause")}`)
+	s.sage(eins, "Drehen", true)
+	s.laufe(0.5)
+	assert(not s.a("RadDreht"), "Eins dreht zweimal hintereinander")
+	s.setze(zwei, am, V(0, 0, 1))
+	s.sage(zwei, "Drehen", true)
+	s.laufe(0.5)
+	assert(s.a("RadDreht"), "Zwei darf jetzt drehen")
+	-- Beide schauen weg: Hasan hält einen fest, der andere befreit ihn nicht
+	s.setze(eins, V(36, 3, 36), V(-1, 0, 0))
+	s.setze(zwei, V(74, 3, 45), V(1, 0, 0))
+	local wer
+	s.laufe(60, function()
+		wer = eins:GetAttribute("Gefangen") and eins or zwei:GetAttribute("Gefangen") and zwei
+		return wer ~= nil and wer ~= false
+	end)
+	assert(wer and wer.Character.PrimaryPart.Anchored, "Hasan hält niemanden fest")
+	s.sage(wer, "Hilfe")
+	assert(wer:GetAttribute("Ruft"), "Der Hilferuf kommt nicht an")
+	s.laufe(16, function()
+		return not wer:GetAttribute("Gefangen")
+	end)
+	assert(not wer:GetAttribute("Gefangen") and not wer.Character.PrimaryPart.Anchored, "Er hält für immer fest")
+	-- Und wenn der andere geht, ist der Gefangene sofort frei und die Tafel zeigt alles
+	s.laufe(60, function()
+		wer = eins:GetAttribute("Gefangen") and eins or zwei:GetAttribute("Gefangen") and zwei
+		return wer ~= nil and wer ~= false
+	end)
+	assert(wer, "Kein zweiter Griff")
+	s.geht(wer == eins and zwei or eins)
+	s.laufe(0.5)
+	assert(not wer:GetAttribute("Gefangen"), "Allein festgehalten")
+	assert(#string.split(tafel():GetAttribute("Bilder"), ",") == 4, "Allein muss die Tafel alle Bilder zeigen")
 end
 
 -- 2. Jemand geht, in jedem Abschnitt einmal. Auch der Getauschte

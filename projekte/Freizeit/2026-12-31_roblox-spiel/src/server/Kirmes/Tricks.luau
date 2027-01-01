@@ -11,7 +11,7 @@ local BUNT = {
 }
 local M = {}
 
--- o: karte, eltern, zufall(a, b), sende(name, daten) an alle, orte(): { [id] = Ort } aller, die man sehen kann
+-- o: wo = { lichter, pappfiguren } des Akts, karte, eltern, zufall(a, b), sende(name, daten) an alle, orte(): { [id] = Ort } aller, die man sehen kann
 function M.neu(o)
 	local api = { spuren = {} }
 	local anzahl = 0
@@ -25,7 +25,7 @@ function M.neu(o)
 		end
 	end
 	local function ort(platz)
-		local p = Zahlen.PAPPPLAETZE[platz]
+		local p = o.wo.pappfiguren[platz]
 		return Vector3.new(p[1], 0, p[2])
 	end
 	local function stelle(f, platz)
@@ -48,7 +48,7 @@ function M.neu(o)
 				bestes, nah = { art = art, ort = punkt, figur = figur }, d
 			end
 		end
-		for _, l in Zahlen.LICHTER do
+		for _, l in o.wo.lichter do
 			pruefe("Licht", Vector3.new(l[1], 0, l[2]))
 		end
 		for _, f in figuren do
@@ -113,7 +113,7 @@ function M.neu(o)
 		local nach
 		if ziel.art == "Pappfigur" then
 			local frei, weit = nil, -1
-			for nr in Zahlen.PAPPPLAETZE do
+			for nr in o.wo.pappfiguren do
 				local belegt = false
 				for _, f in figuren do
 					belegt = belegt or f.platz == nr

@@ -1,4 +1,4 @@
--- Die sechs Besucher im Einzelspiel: Pappgäste aus der Karte, jeder mit eigenem Ballon. Einer wird zu Hasan.
+-- Die Besucher, allein sechs und zu zweit vier: Pappgäste aus der Karte, jeder mit eigenem Ballon. Einer wird zu Hasan.
 -- Der Server kennt nur Strecken (Attribute Von, Nach, Seit, Tempo). Das Handy rechnet daraus den Weg, so ruckelt nichts.
 local Shared = game:GetService("ReplicatedStorage").Shared.Kirmes
 local Zahlen, Bahn = require(Shared.Zahlen), require(Shared.Bahn)
@@ -34,7 +34,7 @@ function M.neu(karte, o)
 		b.modell:SetAttribute("Nach", nach)
 		b.modell:SetAttribute("Seit", seit)
 	end
-	for nr = 1, B.anzahl do
+	for nr = 1, o.anzahl or B.anzahl do
 		local sorte = sorten[(nr - 1) % #sorten + 1]
 		local modell = sorte:Clone()
 		modell.Name = "Besucher" .. nr

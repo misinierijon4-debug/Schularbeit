@@ -152,7 +152,12 @@ function M.neu(karte, ordner, teil)
 	------------------------------------------------------------------ Was der Server in die Gasse stellt
 	local fertig = setmetatable({}, { __mode = "k" })
 	local function tafel(o, holz)
-		local liste = M.lies(o:GetAttribute("Bilder"))
+		local worte = o:GetAttribute("Bilder")
+		local liste = M.lies(worte)
+		local alt = holz:FindFirstChild("Bild")
+		if alt then
+			alt:Destroy()
+		end
 		local f = flaeche(holz, 340, 250)
 		for i, x in liste do
 			local wo = (i - (#liste + 1) / 2) * 0.235 + 0.5
@@ -160,10 +165,18 @@ function M.neu(karte, ordner, teil)
 			zahl.AnchorPoint = mitte
 			zahl.Position = UDim2.fromScale(wo, 0.25)
 			zahl.Size = UDim2.fromOffset(70, 60)
-			zahl.Text = tostring(x.nr)
-			M.kreis(f, x.bild, UDim2.fromScale(wo, 0.64), UDim2.fromOffset(74, 74))
+			zahl.Text = #liste > 1 and tostring(x.nr) or ""
+			local gross = #liste > 1 and 74 or 130
+			M.kreis(f, x.bild, UDim2.fromScale(wo, #liste > 1 and 0.64 or 0.5), UDim2.fromOffset(gross, gross))
 		end
-		neu("PointLight", "Schein", holz, { Range = 7, Brightness = 0.7, Color = BERNSTEIN })
+		if #liste == 0 then -- noch verdeckt: Erst wer davorsteht, sieht das Bild
+			local frage = text(f, "Nummer", 120, Enum.Font.GothamBold, BERNSTEIN)
+			frage.Size = UDim2.fromScale(1, 1)
+			frage.Text = "?"
+		end
+		if not holz:FindFirstChild("Schein") then
+			neu("PointLight", "Schein", holz, { Range = 7, Brightness = 0.7, Color = BERNSTEIN })
+		end
 	end
 	local function ente(o)
 		local gold = o.Color
@@ -219,9 +232,20 @@ function M.neu(karte, ordner, teil)
 		local spiel = workspace:FindFirstChild("KirmesSpiel")
 		local auge = workspace.CurrentCamera.CFrame.Position
 		for _, o in spiel and spiel:GetChildren() or {} do
+			if o:GetAttribute("Sack") and karte:GetAttribute("SaeckeUnsichtbar") then
+				-- Zu mehreren leuchten die Säcke nur, solange jemand richtig rührt
+				local an = karte:GetAttribute("Ruehrt") == true
+				local sack = o:FindFirstChild("Sack")
+				if sack then
+					sack.LocalTransparencyModifier = an and 0 or 1
+					local schein = sack:FindFirstChild("Schein")
+						or neu("PointLight", "Schein", sack, { Range = 10, Brightness = 1.4, Color = ROSA })
+					schein.Enabled = an
+				end
+			end
 			if o:GetAttribute("Fund") == "Automat" then
 				automat(o, auge)
-			elseif not fertig[o] then
+			elseif fertig[o] ~= (o:GetAttribute("Bilder") or true) then
 				local holz = o:GetAttribute("Bildtafel") and o:FindFirstChild("Brett")
 				if holz then
 					tafel(o, holz)
@@ -229,7 +253,9 @@ function M.neu(karte, ordner, teil)
 					ente(o)
 				end
 				-- Kommen die Teile später an als das Modell, wird es im nächsten Bild noch einmal versucht
-				fertig[o] = holz ~= nil or not o:GetAttribute("Bildtafel")
+				if holz or not o:GetAttribute("Bildtafel") then
+					fertig[o] = o:GetAttribute("Bilder") or true
+				end
 			end
 		end
 	end

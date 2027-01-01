@@ -162,6 +162,8 @@ function M.start(karte)
 	local beweisBis, spuren = 0, 0
 	local zettelBis, geschuetzt = 0, 0
 	local aufloesung
+	local ruf, auftrag, auftragBis = nil, nil, 0
+	local zuletztPause = ""
 	local function person(id)
 		local name = string.match(id, "^s:(.*)$")
 		local p = name and Players:FindFirstChild(name)
@@ -208,11 +210,33 @@ function M.start(karte)
 	function post.Zugriff(d)
 		Geraeusch.spiele("Schreck", d.ort, 0.9, 1, 120)
 		local station = karte:GetAttribute("Station")
+		if d.haelt then
+			return -- was zu tun ist, steht oben
+		end
 		if os.clock() > geschuetzt and not karte:GetAttribute("Fertig") then
 			local was = station == "Rad" and "Hasan hat das Rad verstellt."
 				or station == "Zucker" and "Hasan hat den Zucker verdorben."
 				or "Hasan hat Masken wieder aufgestellt."
 			schirm.warne(sag(was), 3.5, true)
+		end
+	end
+	function post.Ruf(d)
+		ruf = d.bild
+		Geraeusch.spiele("Knopf", nil, 0.5, 1.6)
+	end
+	function post.Auftrag(d)
+		auftrag, auftragBis = d.ort, os.clock() + d.frist
+	end
+	function post.AuftragFertig()
+		auftrag = nil
+		schirm.warne(sag("Geheimauftrag geschafft!"), 3)
+	end
+	function post.Befreit(d)
+		if d.gut then
+			schirm.warne(sag("Befreit!"), 2.5)
+			Geraeusch.spiele("Knopf", nil, 0.6, 1.3)
+		else
+			post.Zugriff({ ort = workspace.CurrentCamera.CFrame.Position })
 		end
 	end
 	function post.Muenze()
@@ -227,6 +251,7 @@ function M.start(karte)
 		Geraeusch.spiele("Knopf", nil, 0.6, 1.3)
 	end
 	function post.Rad(d)
+		ruf = nil
 		schirm.warne(sag(d.richtig and "Richtiges Bild!" or "Falsches Bild. Dreh noch einmal."), 2, not d.richtig)
 		Geraeusch.spiele(d.richtig and "Knopf" or "Schalter", nil, 0.6, d.richtig and 1.4 or 0.5, nil, 2)
 	end
@@ -306,7 +331,7 @@ function M.start(karte)
 	local function neueRunde()
 		runde = karte:GetAttribute("Runde")
 		tricks, spuren, privatBis, beweisBis, aufloesung = 0, 0, 0, 0, nil
-		zettelBis = 0
+		zettelBis, ruf, auftrag = 0, nil, nil
 		schirm.zettel(nil)
 		schirm.ende(nil)
 		schirm.beweis(nil)
@@ -329,6 +354,12 @@ function M.start(karte)
 	end
 	-- Je Aufgabe: Überschrift, Aufgabe, Wegweiser
 	local R, K = Zahlen.RAD, Zahlen.ZUCKER
+	local function zusammen()
+		return #Players:GetPlayers() > 1
+	end
+	local function pausiert()
+		return zusammen() and karte:GetAttribute("Pause") == me.Name
+	end
 	local function amGeraet(ort, g)
 		return ((Vector3.new(g.ort[1], 0, g.ort[2]) - ort) * flach).Magnitude <= g.nah
 	end
@@ -336,6 +367,20 @@ function M.start(karte)
 		local am = amGeraet(ort, R)
 		local brett, weit = welt.dinge.nah("Bildtafel", ort)
 		local liest = not am and brett and weit <= R.lesen
+		schirm.rufen(liest and zusammen() or false)
+		if zusammen() then
+			local dreht = am and not pausiert()
+			schirm.drehen(dreht, sag("Drehen"))
+			schirm.bilder(dreht and ruf and `1:{ruf}` or liest and brett:GetAttribute("Bilder") or nil)
+			if dreht then
+				return "GLÜCKSRAD", ruf and "Halte dieses Bild oben an." or "Warte, bis dir jemand ein Bild zuruft."
+			elseif liest then
+				return "GLÜCKSRAD", "Ruf dem anderen dieses Bild zu!"
+			elseif pausiert() then
+				return "GLÜCKSRAD", "Such die Bildtafel und ruf das Bild."
+			end
+			return "GLÜCKSRAD", "Einer ruft das Bild, einer dreht.", Vector3.new(R.ort[1], 3.9, R.ort[2] - 1)
+		end
 		schirm.drehen(am, sag("Drehen"))
 		schirm.bilder(liest and brett:GetAttribute("Bilder") or nil)
 		if am then
@@ -352,14 +397,16 @@ function M.start(karte)
 		local fertig = karte:GetAttribute("Treffer") or 0
 		local maschine = Vector3.new(K.ort[1], 5.6, K.ort[2] + 1.7)
 		-- Mehr Zucker, als da ist, kann niemand kochen
-		local offen = da > 0 and fertig < math.floor(100 * da / ziel)
-		local ruehrt = am and offen and not traegt
+		local offen = fertig < (karte:GetAttribute("Grenze") or 0) or zusammen()
+		local ruehrt = am and offen and not traegt and not pausiert()
 		schirm.kessel(ruehrt, welt.dinge.licht or 0, karte:GetAttribute("Ruehrt") == true)
 		if traegt then
 			return "ZUCKERMASCHINE", "Bring den Sack zur Zuckermaschine.", not am and maschine or nil
 		elseif ruehrt then
 			return "ZUCKERMASCHINE", `Folge dem Licht mit dem Daumen.  {fertig} %`
-		elseif da < ziel then
+		elseif zusammen() and da < ziel and (pausiert() or karte:GetAttribute("Ruehrt")) then
+			return "ZUCKERMASCHINE", `Such Säcke. Du siehst sie nur beim Rühren.  {da}/{ziel}`
+		elseif not zusammen() and da < ziel then
 			return "ZUCKERMASCHINE", `Sucht Zuckersäcke.  {da}/{ziel}`
 		elseif karte:GetAttribute("Ruehrt") then
 			return "ZUCKERMASCHINE", "Einer rührt. Passt auf Hasan auf!"
@@ -367,7 +414,17 @@ function M.start(karte)
 		return "ZUCKERMASCHINE", "Rührt den Zucker in der Maschine.", maschine
 	end
 	local function masken(ort)
-		if (me:GetAttribute("Baelle") or 0) == 0 then
+		local wirft = false
+		for _, p in Players:GetPlayers() do
+			wirft = wirft or p ~= me and (p:GetAttribute("Baelle") or 0) > 0
+		end
+		local hat = (me:GetAttribute("Baelle") or 0) > 0
+		if not hat and (pausiert() or wirft) then
+			return "BUDENGASSE", "Leuchte über die Masken. Eine blinzelt."
+		elseif hat and zusammen() then
+			return "BUDENGASSE",
+				`Wirf auf die Maske, die blinzelt.  {karte:GetAttribute("Treffer")}/{karte:GetAttribute("Ziel")}`
+		elseif not hat then
 			return "BUDENGASSE", "Hol dir Bälle aus dem Korb.", korb(ort)
 		end
 		return "BUDENGASSE", `Triff Masken, die blinzeln.  {karte:GetAttribute("Treffer")}/{karte:GetAttribute("Ziel")}`
@@ -377,6 +434,8 @@ function M.start(karte)
 		if station ~= "Rad" then
 			schirm.drehen(false, "")
 			schirm.bilder(nil)
+			schirm.rufen(false)
+			ruf = nil
 		end
 		if station ~= "Zucker" then
 			schirm.kessel(false)
@@ -417,8 +476,34 @@ function M.start(karte)
 			knopf = was == "Licht" and "Licht aus" or was and "Pappfigur versetzen"
 		end
 		schirm.trick(knopf and sag(knopf) or nil)
+		-- Festgehalten: nur noch rufen. Der andere sieht für ein paar Sekunden, wo
+		local fest = me:GetAttribute("Gefangen") == true
+		schirm.hilfe(fest and sag("Hilfe rufen") or nil)
+		if fest then
+			aus(nil)
+			schirm.trick(nil)
+			return "HASAN HÄLT DICH FEST", "Ruf um Hilfe!"
+		end
+		for _, p in Players:GetPlayers() do
+			if p ~= me and p:GetAttribute("Gefangen") then
+				aus(nil)
+				local w = p.Character and p.Character.PrimaryPart
+				local ruft = workspace:GetServerTimeNow() - (p:GetAttribute("Ruft") or 0) < 5
+				return "HILFE",
+					"Hasan hält jemanden fest. Lauf hin und leuchte!",
+					nil,
+					ruft and w and w.Position + Vector3.new(0, 3, 0) or nil
+			end
+		end
 		local station = karte:GetAttribute("Station")
 		aus(station)
+		local pause = karte:GetAttribute("Pause") or ""
+		if pause ~= zuletztPause then
+			if pause ~= "" and zuletztPause ~= "" and #Players:GetPlayers() == 2 then
+				schirm.warne(sag("Jetzt tauscht ihr die Rollen."), 2)
+			end
+			zuletztPause = pause
+		end
 		local kopf, aufgabe, marke
 		if stationen[station] then
 			kopf, aufgabe, marke = stationen[station](ort)
@@ -429,6 +514,16 @@ function M.start(karte)
 			return "BUDENGASSE", "Alles gefunden. Gleich geht es ins Zelt.", hinweis
 		elseif karte:GetAttribute("Fertig") then
 			return "BUDENGASSE", "Geschafft! Sucht noch Spuren.", hinweis
+		end
+		-- Der geheime Auftrag steht nur da, wenn die Hände gerade frei sind
+		local frei = not (amGeraet(ort, R) and station == "Rad" or amGeraet(ort, K) and station == "Zucker")
+			and (me:GetAttribute("Baelle") or 0) == 0
+			and not me:GetAttribute("Sack")
+		if auftrag and jetzt < auftragBis and frei then
+			return "NUR DU SIEHST DAS",
+				"Stell dich heimlich allein an das Licht.",
+				hinweis,
+				auftrag + Vector3.new(0, 3.5, 0)
 		end
 		return kopf, aufgabe, hinweis, marke
 	end
@@ -460,6 +555,7 @@ function M.start(karte)
 			gefahr = 0
 			schirm.untersuchen(nil)
 			schirm.trick(nil)
+			schirm.hilfe(nil)
 			aus(nil)
 		end
 		local imZelt = ((ort - Vector3.new(Z.mitte[1], 0, Z.mitte[2])) * flach).Magnitude <= Z.radius

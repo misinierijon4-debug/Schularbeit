@@ -43,6 +43,14 @@ function M.neu(s, p, o)
 					s.sage(p, "Weiter")
 				end)
 			end
+		elseif name == "Ruf" then
+			b.ruf = daten.bild
+		elseif name == "Rad" then
+			b.ruf, b.rief = nil, 0
+		elseif name == "Auftrag" then
+			b.auftrag, b.auftragBis = daten.ort, s.welt.zeit + daten.frist
+		elseif name == "AuftragFertig" then
+			b.auftrag = nil
 		elseif name == "Anklage" then
 			anklage = daten.liste
 			offen = s.welt.zeit + (o.faul and 0 or zufall(4, 12))
@@ -124,6 +132,134 @@ function M.neu(s, p, o)
 	local R, Z = Zahlen.RAD, Zahlen.ZUCKER
 	local radort, zuckerort = V(R.ort[1], 0, R.ort[2] - 5), V(Z.ort[1], 0, Z.ort[2] + 3.9)
 	-- s.gelesen: Was die Gruppe sich schon zugerufen hat (Nummer -> Bild)
+	------------------------------------------------------------------ Zu mehreren: Einer macht, einer hilft, nach jedem Schritt getauscht
+	-- Wer dran ist: der Erste, der nicht gerade pausiert und die Hände frei hat. Ergebnis: dran?, der Helfer?
+	local function rollen()
+		local macher, helfer
+		for nr, x in s.leute do
+			if s.a("Pause") ~= x.Name and not x:GetAttribute("Sack") and not macher then
+				macher = nr
+			end
+		end
+		for nr in s.leute do
+			helfer = helfer or nr ~= macher and nr or nil
+		end
+		return macher and s.leute[macher] == p, helfer and s.leute[helfer] == p
+	end
+	local function auftrag(dt)
+		if
+			b.auftrag
+			and s.welt.zeit < b.auftragBis
+			and not p:GetAttribute("Sack")
+			and (p:GetAttribute("Baelle") or 0) == 0
+		then
+			hin(b.auftrag, 1.5, dt)
+			return true
+		end
+		return false
+	end
+	local function zusammen(dt)
+		local jetzt, art = s.welt.zeit, s.a("Station")
+		local dran, hilft = rollen()
+		if not dran and (b.ausrede ~= false) and auftrag(dt) then
+			return
+		end
+		if art == "Masken" then
+			if (p:GetAttribute("Baelle") or 0) > 0 then
+				return true -- werfen wie allein
+			end
+			local wirft = false
+			for _, x in s.leute do
+				wirft = wirft or (x:GetAttribute("Baelle") or 0) > 0
+			end
+			if dran and not wirft then
+				return true -- Bälle holen wie allein
+			end
+			if hilft or dran then
+				-- leuchtet eine Maske nach der anderen ab und bleibt auf der, die blinzelt
+				local liste = s.masken()
+				for _, m in liste do
+					if m:GetAttribute("Blinzelt") then
+						schau(m.Platz.Position)
+						return
+					end
+				end
+				if gehe(54 + (o.nr or 1), 38, dt) then
+					local i = math.floor(jetzt / 0.9) % #liste + 1
+					schau(liste[i].Platz.Position)
+				end
+			end
+		elseif art == "Rad" then
+			if dran then
+				if gehe(radort.X, radort.Z, dt) then
+					schau(V(R.ort[1], 0, R.ort[2]))
+					b.drehe(b.ruf)
+				end
+			elseif hilft then
+				local tafel = spielzeug("Bildtafel")[1]
+				if b.tafel ~= tafel then
+					b.tafel, b.tafelAb = tafel, jetzt + zufall(2, 6)
+				end
+				if tafel and jetzt < b.tafelAb then
+					gehe(54 + 14 * math.sin(jetzt * 0.5), 40, dt)
+				elseif tafel and hin(tafel:GetAttribute("Ort"), 5, dt) then
+					local bild = string.match(tafel:GetAttribute("Bilder"), "%d:(%d)")
+					b.liest = b.liest or jetzt + zufall(1, 2.5)
+					if bild and jetzt > b.liest and jetzt > (b.rief or 0) then
+						b.rief, b.liest = jetzt + 7, nil -- ruft noch einmal, wenn nichts passiert
+						s.sage(p, "Ruf", tonumber(bild))
+					end
+				end
+			end
+		else
+			if p:GetAttribute("Sack") then
+				b.sucht = nil
+				if gehe(zuckerort.X - 2, zuckerort.Z, dt) then
+					schau(V(Z.ort[1], 0, Z.ort[2]))
+				end
+			elseif dran then
+				if gehe(zuckerort.X, zuckerort.Z, dt) then
+					schau(V(Z.ort[1], 0, Z.ort[2]))
+					b.ruehre()
+				end
+			else
+				b.sucht = b.sucht or zufall(3, 9)
+				b.sucht -= s.a("Ruehrt") and dt or 0
+				local saecke = spielzeug("Sack")
+				local sack = saecke[((o.nr or 1) - 1) % math.max(#saecke, 1) + 1]
+				if sack and b.sucht <= 0 then
+					hin(sack:GetAttribute("Ort"), 2.6, dt)
+				else
+					gehe(54 + 14 * math.sin(jetzt * 0.5 + (o.nr or 1)), 40, dt)
+				end
+			end
+		end
+	end
+	function b.drehe(soll)
+		local jetzt = s.welt.zeit
+		if b.dreht and jetzt > b.dreht + 1 and not s.a("RadDreht") then
+			b.dreht = nil -- erwischt worden, der Griff ist weg: noch einmal drücken
+		elseif b.dreht and soll then
+			-- Loslassen, wenn das Bild nach dem Ausrollen oben steht, auf etwa eine Zehntelsekunde genau
+			local w = (s.a("RadWinkel") + R.tempo ^ 2 / (2 * R.bremse) + b.daneben) % 360
+			if jetzt > b.dreht + 1 and Bahn.abstand(w, -(soll - 1) * 60) < 6 then
+				b.dreht = nil
+				b.naechstes = jetzt + zufall(2, 3.5)
+				s.sage(p, "Drehen", false)
+			end
+		elseif soll and jetzt > (b.naechstes or 0) and not s.a("RadDreht") then
+			b.dreht, b.daneben = jetzt, (wuerfel() + wuerfel() - 1) * 48
+			s.sage(p, "Drehen", true)
+		end
+	end
+	function b.ruehre()
+		local jetzt = s.welt.zeit
+		if jetzt > (b.ruehrt or 0) then
+			b.ruehrt = jetzt + 0.1
+			-- Der Daumen hängt dem Licht ein Stück hinterher und zittert
+			s.sage(p, "Ruehren", Bahn.licht(jetzt - s.a("LichtSeit") - 0.3) + (wuerfel() + wuerfel() - 1) * 30)
+		end
+	end
 	local function station(dt)
 		local jetzt = s.welt.zeit
 		if s.a("Station") == "Rad" then
@@ -155,24 +291,7 @@ function M.neu(s, p, o)
 			end
 			if gehe(radort.X, radort.Z, dt) then
 				schau(V(R.ort[1], 0, R.ort[2]))
-				local soll = s.gelesen[s.a("Treffer") + 1]
-				if not soll then
-					return
-				end
-				if b.dreht and jetzt > b.dreht + 1 and not s.a("RadDreht") then
-					b.dreht = nil -- erwischt worden, der Griff ist weg: noch einmal drücken
-				elseif b.dreht then
-					-- Loslassen, wenn das Bild nach dem Ausrollen oben steht, auf etwa eine Zehntelsekunde genau
-					local w = (s.a("RadWinkel") + R.tempo ^ 2 / (2 * R.bremse) + b.daneben) % 360
-					if jetzt > b.dreht + 1 and Bahn.abstand(w, -(soll - 1) * 60) < 6 then
-						b.dreht = nil
-						b.naechstes = jetzt + zufall(2, 3.5)
-						s.sage(p, "Drehen", false)
-					end
-				elseif jetzt > (b.naechstes or 0) and not s.a("RadDreht") then
-					b.dreht, b.daneben = jetzt, (wuerfel() + wuerfel() - 1) * 48
-					s.sage(p, "Drehen", true)
-				end
+				b.drehe(s.gelesen[s.a("Treffer") + 1])
 			end
 		elseif s.a("Station") == "Zucker" then
 			local saecke = spielzeug("Sack")
@@ -188,13 +307,7 @@ function M.neu(s, p, o)
 			if (o.nr or 1) == 1 and genug or #saecke == 0 then
 				if (o.nr or 1) == 1 and gehe(zuckerort.X, zuckerort.Z, dt) then
 					schau(V(Z.ort[1], 0, Z.ort[2]))
-					b.hand = b.hand or 0
-					if jetzt > (b.ruehrt or 0) then
-						b.ruehrt = jetzt + 0.1
-						-- Der Daumen hängt dem Licht ein Stück hinterher und zittert
-						local t = jetzt - s.a("LichtSeit") - 0.3
-						s.sage(p, "Ruehren", Bahn.licht(t) + (wuerfel() + wuerfel() - 1) * 30)
-					end
+					b.ruehre()
 				end
 				return
 			end
@@ -304,6 +417,27 @@ function M.neu(s, p, o)
 			return
 		end
 
+		-- Festgehalten: rufen. Der andere läuft hin und leuchtet
+		if p:GetAttribute("Gefangen") then
+			if jetzt > (b.ruft or 0) then
+				b.ruft = jetzt + 1
+				s.sage(p, "Hilfe")
+			end
+			return
+		end
+		for _, x in s.leute do
+			if x ~= p and x:GetAttribute("Gefangen") and not o.blind then
+				b.eilt = b.eilt or jetzt + zufall(0.8, 2)
+				if jetzt >= b.eilt then
+					hin(s.ort(x), 4, dt)
+					return
+				end
+			end
+		end
+		if b.eilt and jetzt > b.eilt + 14 then
+			b.eilt = nil
+		end
+
 		-- Hasan: hören, umdrehen, anschauen
 		local figur = s.welt.workspace.Hasan
 		local wo = figur.PrimaryPart.Position
@@ -354,7 +488,11 @@ function M.neu(s, p, o)
 				end
 			end
 		end
-		if s.a("Station") ~= "Masken" then
+		if #s.leute > 1 then
+			if not zusammen(dt) then
+				return
+			end
+		elseif s.a("Station") ~= "Masken" then
 			station(dt)
 			return
 		end
