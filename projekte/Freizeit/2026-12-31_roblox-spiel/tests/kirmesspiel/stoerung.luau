@@ -119,6 +119,9 @@ do
 	end
 	assert(ruehre(am, V(0, 0, -1), 0) == 0, "Ohne Zucker kocht nichts")
 	s.laufe(20, function() -- einen Sack holen und bringen
+		if s.a("Saecke") >= 1 then
+			return true
+		end
 		for _, x in s.welt.workspace.KirmesSpiel:GetChildren() do
 			if x:GetAttribute("Sack") and not p:GetAttribute("Sack") then
 				s.setze(p, x:GetAttribute("Ort") + V(0, 3, 2), V(0, 0, -1))
@@ -126,16 +129,21 @@ do
 			end
 		end
 		s.setze(p, am, V(0, 0, -1))
-		return s.a("Saecke") >= 1
+		return false
 	end)
-	assert(s.a("Saecke") == 1, "Der Sack kommt an")
+	assert(s.a("Saecke") == 1 and not p:GetAttribute("Sack"), "Der Sack kommt an")
 	assert(ruehre(V(50, 3, 40), V(0, 0, -1), 0) == 0, "Von fern rührt niemand")
 	assert(ruehre(am, V(0, 0, -1), 180) == 0, "Danebengerührt zählt nicht")
 	assert(ruehre(am, V(0, 0, -1), 0) > 5, "Richtig gerührt zählt")
-	s.laufe(20, function()
+	for _ = 1, 5 do
 		ruehre(am, V(0, 0, -1), 0)
-	end)
-	assert(s.a("Treffer") <= 50, "Mit halbem Zucker wird es nicht fertig")
+		assert(
+			s.a("Station") == "Zucker" and s.a("Treffer") <= 50,
+			`Mit halbem Zucker wird es nicht fertig: {s.a("Phase")} {s.a("Station")} {s.a("Treffer")} {s.a("Saecke")}/{s.a(
+				"SaeckeZiel"
+			)}`
+		)
+	end
 end
 
 -- 2. Jemand geht, in jedem Abschnitt einmal. Auch der Getauschte
