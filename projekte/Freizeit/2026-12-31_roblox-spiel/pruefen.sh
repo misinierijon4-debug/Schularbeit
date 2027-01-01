@@ -42,6 +42,7 @@ lune run tests/gruppe
 lune run tests/gefahren
 lune run tests/film
 lune run tests/filmkamera
+lune run tests/schulfilm
 lune run tests/musik
 lune run tests/zettel
 lune run tests/speicher
