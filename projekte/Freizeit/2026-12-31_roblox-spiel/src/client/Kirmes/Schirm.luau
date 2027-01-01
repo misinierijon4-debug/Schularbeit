@@ -328,6 +328,7 @@ function M.neu(gui, touch, melde)
 			AutoButtonColor = false,
 			Text = "",
 			Modal = true,
+			Visible = false,
 		})
 		rund(k)
 		k:SetAttribute("Bild", nr)
@@ -341,6 +342,9 @@ function M.neu(gui, touch, melde)
 	end
 	function api.rufen(an)
 		rufen.Visible = an
+		for _, k in rufen:GetChildren() do
+			k.Visible = an
+		end
 	end
 
 	------------------------------------------------------------------ Glücksmünze, Bilder einer Tafel und der gefundene Zettel
@@ -385,6 +389,25 @@ function M.neu(gui, touch, melde)
 				zahl.Text = #liste > 1 and tostring(x.nr) or ""
 				Dinge.kreis(streifen, x.bild, UDim2.new(0.5, wo, 0, 44), UDim2.fromOffset(46, 46))
 			end
+		end
+	end
+	-- Das zugerufene Bild steht über dem Drehknopf, damit das Rad frei bleibt
+	local gerufen = neu("Frame", "Gerufen", schirm, {
+		AnchorPoint = Vector2.one,
+		Position = UDim2.new(1, -30, 1, -126),
+		Size = UDim2.fromOffset(72, 72),
+		BackgroundTransparency = 1,
+		Visible = false,
+	})
+	local rief
+	function api.gerufen(nr)
+		gerufen.Visible = nr ~= nil
+		if nr and nr ~= rief then
+			rief = nr
+			for _, x in gerufen:GetChildren() do
+				x:Destroy()
+			end
+			Dinge.kreis(gerufen, nr, UDim2.fromScale(0.5, 0.5), UDim2.fromScale(1, 1))
 		end
 	end
 	zettel = neu("Frame", "Zettel", schirm, {

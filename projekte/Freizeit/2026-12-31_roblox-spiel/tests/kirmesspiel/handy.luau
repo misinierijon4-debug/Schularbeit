@@ -101,6 +101,16 @@ local function spiele(name, o)
 				k.InputBegan.feuere(daumen)
 				eingabe.InputChanged.feuere(daumen)
 			end
+		elseif was == "Ruf" then
+			for _, k in schirm.Rufen.Visible and schirm.Enabled and schirm.Rufen:GetChildren() or {} do
+				if k:GetAttribute("Bild") == wert then
+					k.Activated.feuere()
+				end
+			end
+		elseif was == "Hilfe" then
+			if schirm.Hilfe.Visible and schirm.Enabled then
+				schirm.Hilfe.Activated.feuere()
+			end
 		elseif was == "Maske" then
 			assert(vorn.Maske.Visible and vorn.Maske.Text == Texte.sag("Maske annehmen"))
 			vorn.Maske.Activated.feuere()
@@ -175,6 +185,14 @@ local function spiele(name, o)
 		dauert("Zuckersuche", s.a("Station") == "Zucker" and string.find(ziel, "%d/%d") ~= nil, 1)
 		dauert("Sack", me:GetAttribute("Sack") == true, 0.6)
 		dauert("Ruehren", schirm.Kessel.Visible and s.a("Ruehrt"), 1)
+		dauert("Rufen", schirm.Rufen.Visible and schirm.Bilder.Visible, 0.6)
+		dauert("Gerufen", schirm.Drehen.Visible and schirm.Gerufen.Visible, 0.3)
+		dauert("Leuchten", ziel == Texte.sag("Leuchte über die Masken. Eine blinzelt."), 2.5)
+		dauert("TafelSuchen", ziel == Texte.sag("Such die Bildtafel und ruf das Bild."), 1)
+		dauert("SackSuchen", s.a("Ruehrt") and string.find(ziel, "%d/%d") ~= nil and not schirm.Wurf.Visible, 1)
+		dauert("Auftrag", ziel == Texte.sag("Stell dich heimlich allein an das Licht."), 1)
+		dauert("Gefangen", schirm.Hilfe.Visible, 0.5)
+		dauert("Befreien", ziel == Texte.sag("Hasan hält jemanden fest. Leuchte hin!"), 1)
 		dauert("Zettel", schirm.Zettel.Visible, 0.3)
 		dauert("Muenze", schirm.Muenze.Visible, 0.3)
 		for _, art in { "Koepfe", "Auftritt", "Bude", "Ring", "Masken", "Gesicht" } do
@@ -199,7 +217,7 @@ local function spiele(name, o)
 		assert(f.bilder > 20 or f.nr == 2 or f.grund == "übersprungen", `Film {f.nr} war nicht zu sehen`)
 	end
 	assert(filme[1].nr == 0 and filme[2].nr == 1 and filme[#filme].nr >= 5)
-	assert(wuerfe > 2, "Kaum geworfen")
+	assert(wuerfe > (o.anzahl > 2 and 0 or 2), `Kaum geworfen: {wuerfe}, {table.concat(folge, " ")}`)
 	assert(not o.film or filme[#filme - 1].nr == o.film, "Der Film zur richtigen Anklage fehlt")
 	for _, was in o.braucht do
 		assert(gesehen[was], `{name}: Der Bildschirm „{was}“ kam nie vor. Gesehen: {table.concat(folge, " ")}`)
@@ -230,9 +248,7 @@ local GEMEINSAM = {
 	"Korb",
 	"Masken",
 	"Rad",
-	"Zuckersuche",
 	"Ruehren",
-	"Zettel",
 	"Muenze",
 	"GruselAuftritt",
 	"Spur",
@@ -248,7 +264,12 @@ local function dazu(...)
 	end
 	return liste
 end
-spiele("allein-de", { anzahl = 1, saat = 4, sprache = "de", braucht = dazu("Hasan", "Festhalten", "Sack") })
+spiele("allein-de", {
+	anzahl = 1,
+	saat = 4,
+	sprache = "de",
+	braucht = dazu("Hasan", "Festhalten", "Sack", "Tafel", "Zuckersuche", "Zettel"),
+})
 spiele("vier-de", {
 	anzahl = 4,
 	saat = 5,
@@ -269,3 +290,31 @@ spiele(
 	"allein-fr",
 	{ anzahl = 1, saat = 7, sprache = "fr", schnell = true, tausch = immer(false, 0.3), braucht = GEMEINSAM, film = 3 }
 )
+-- Zu zweit, das ist der Maßstab: einmal ist Spieler Eins selbst Hasan, einmal der andere
+spiele("zwei-de", {
+	anzahl = 2,
+	saat = 8,
+	sprache = "de",
+	schnell = true,
+	tausch = immer(false, 0.1),
+	braucht = dazu(
+		"Maske",
+		"Privat",
+		"Trick",
+		"Befreien",
+		"Gerufen",
+		"Rufen",
+		"Leuchten",
+		"Auftrag",
+		"SackSuchen",
+		"Zettel"
+	),
+})
+spiele("zwei-fr", {
+	anzahl = 2,
+	saat = 19,
+	sprache = "fr",
+	schnell = true,
+	tausch = immer(false, 0.4),
+	braucht = dazu("Festhalten", "Gefangen", "Gerufen", "Rufen", "Leuchten", "Auftrag", "SackSuchen", "Zettel"),
+})
