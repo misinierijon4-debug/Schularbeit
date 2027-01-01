@@ -31,4 +31,18 @@ kirmesspiel/handy 3
 kirmesspiel/handy 4
 kirmesspiel/handy 5
 kirmesspiel/handy 6
+kirmesspiel/handy 7
+kirmesspiel/handy 8
+kirmesspiel/handy 9
+kirmesspiel/handy 10
+kirmesspiel/geisterbahn
+kirmesspiel/spiegel
+kirmesspiel/gehen 1
+kirmesspiel/gehen 2
+kirmesspiel/gehen 3
+kirmesspiel/show 0
+kirmesspiel/show 1
+kirmesspiel/show 2
+kirmesspiel/show 3
+kirmesspiel/show 4
 LISTE

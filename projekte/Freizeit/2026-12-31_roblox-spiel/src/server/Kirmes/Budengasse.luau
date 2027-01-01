@@ -1,6 +1,10 @@
 -- Ein Akt von Hasans Kirmes: die Budengasse mit Masken, Glücksrad und Zuckermaschine in jeder Runde anderer Reihenfolge.
--- JEDER AKT HAT DIESE FORM, damit Runde.luau weitere einstecken kann (Geisterbahn, Riesenrad ...):
---   M.ORTE: { lichter, pappfiguren } für Hasans Tricks und ihre Spuren
+-- JEDER AKT HAT DIESE FORM, damit Runde.luau ihn einstecken kann (auch Geisterbahn.luau und Spiegel.luau):
+--   M.drin(ort): steht jemand im Akt?
+--   M.ORTE: { lichter, pappfiguren } für Hasans Tricks und ihre Spuren. Nur die Budengasse hat das. Dort streift auch Hasan
+--     umher, es gibt Funde, Schrecken und Geheimaufträge. Die anderen Akte haben stattdessen
+--     api.trickziel(ort, weite) -> { art, ort } oder nil, api.stoere(was) und api.bereit(): Ist ein Trick gerade möglich?
+--   M.BESUCHER: { innen, aussen }, wo die Besucher stehen (nil: Zahlen.BESUCHER)
 --   M.neu(o) -> api mit anfang(), schritt(dt, liste), ende(), rueck(n), verliere(p), verschiebe(dauer), post(p, name, wert), fertig
 -- ZU ZWEIT hat jede Aufgabe zwei Rollen, die einander brauchen, und nach jedem Schritt wird getauscht (Attribut „Pause“:
 -- wer gerade nicht werfen, drehen oder rühren darf). Allein fällt das weg.
@@ -15,7 +19,7 @@ function M.drin(ort)
 	return ort.X >= G.x1 - 1 and ort.X <= G.x2 + 1 and ort.Z >= G.z1 - 1 and ort.Z <= G.z2 + 1
 end
 
--- o: karte, eltern, zufall(a, b), setze(name, wert), sende(name, daten), jetzt(), alle(), wurzel(p),
+-- o: karte, eltern, hasan, zufall(a, b), setze(name, wert), sende(name, daten), jetzt(), alle(), wurzel(p),
 --    rueckschlag(n): meldet einen Fehler, reihe: feste Reihenfolge (nur für Tests)
 function M.neu(o)
 	local api = { fertig = false }

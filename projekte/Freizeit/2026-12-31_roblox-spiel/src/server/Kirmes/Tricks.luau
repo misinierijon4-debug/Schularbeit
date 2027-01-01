@@ -11,13 +11,13 @@ local BUNT = {
 }
 local M = {}
 
--- o: wo = { lichter, pappfiguren } des Akts, karte, eltern, zufall(a, b), sende(name, daten) an alle, orte(): { [id] = Ort } aller, die man sehen kann
+-- o: wo = { lichter, pappfiguren } oder nil, wenn der Akt eigene Tricks hat (trickziel), karte, eltern, zufall(a, b), sende(name, daten) an alle, orte(): { [id] = Ort } aller, die man sehen kann
 function M.neu(o)
 	local api = { spuren = {} }
 	local anzahl = 0
 	-- Drei Pappfiguren stehen in der Gasse: die eigene und zwei geborgte
 	local figuren, geborgt = {}, {}
-	for i, nr in { 14, 13, 16 } do
+	for i, nr in o.wo and { 14, 13, 16 } or {} do
 		local modell = o.karte:FindFirstChild("Pappfigur_" .. nr, true)
 		if modell then
 			geborgt[modell] = modell:GetPivot()
@@ -69,7 +69,7 @@ function M.neu(o)
 		anzahl += 1
 		local modell = Instance.new("Model")
 		modell.Name = "Spur" .. anzahl
-		if art == "Licht" then
+		if art == "Licht" or art == "Weiche" or art == "Spiegel" then
 			for i = 1, 36 do
 				local a, r = o.zufall(0, 6.28), 2.6 * math.sqrt(o.zufall(0, 1))
 				fleck(
