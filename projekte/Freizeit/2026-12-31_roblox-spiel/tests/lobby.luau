@@ -428,6 +428,17 @@ do
 			end,
 		},
 		Ausstattung = { laden = function() end },
+		Speicher = {
+			stand = function()
+				return {
+					geschafft = { Fabrik = true, Kirmes = true, Nachsitzen = true, Puppenhaus = true },
+					stuecke = { Fabrik = true },
+					sieg = true,
+					klemmt = false,
+					laedt = false,
+				}
+			end,
+		},
 	}
 	local dienste = { Players = players, ReplicatedStorage = attribute() }
 	local Lobby = lade("src/server/Lobby.luau", {
@@ -444,12 +455,13 @@ do
 				return jetzt
 			end,
 		},
-		script = { Parent = { Reise = "Reise", Ausstattung = "Ausstattung" } },
+		script = { Parent = { Reise = "Reise", Ausstattung = "Ausstattung", Speicher = "Speicher" } },
 		require = function(name)
 			return assert(module[name], name)
 		end,
 		task = task,
 		Vector3 = r.Vector3,
+		CFrame = r.CFrame,
 	})
 	local feld = {}
 	for _, o in lobbyModell:GetDescendants() do
@@ -529,6 +541,11 @@ do
 			end,
 		},
 		Ausstattung = { laden = function() end },
+		Speicher = {
+			stand = function()
+				return { geschafft = {}, stuecke = {}, sieg = false, klemmt = false, laedt = false }
+			end,
+		},
 	}
 	local dienste = { Players = players, ReplicatedStorage = attribute() }
 	local karten = {
@@ -554,12 +571,13 @@ do
 				return jetzt
 			end,
 		},
-		script = { Parent = { Reise = "Reise", Ausstattung = "Ausstattung" } },
+		script = { Parent = { Reise = "Reise", Ausstattung = "Ausstattung", Speicher = "Speicher" } },
 		require = function(name)
 			return assert(module[name], name)
 		end,
 		task = task,
 		Vector3 = r.Vector3,
+		CFrame = r.CFrame,
 	})
 	local feld = {}
 	for _, o in lobbyModell:GetDescendants() do

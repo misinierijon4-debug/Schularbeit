@@ -12,7 +12,7 @@ rojo build --output spiel.rbxlx
 # Die Tests lesen nur und hängen nicht voneinander ab, deshalb laufen vier gleichzeitig. Schlägt einer fehl, endet alles mit Fehler.
 tests=(
 	positionen monsterposen spieldatei ablauf stimmung ausstattung riese anbau sprache lobby lobbybild
-	naechte regisseur rohrruf spieluhr luft lauf verfolgung flucht naehe dosen batterie bildschirm
+	naechte freischalten regisseur rohrruf spieluhr luft lauf verfolgung flucht naehe dosen batterie bildschirm
 	duobildschirm ganzerunde rufe hebetor tresor besonderheit schichtzettel kurbeln gruppe gefahren
 	film filmkamera musik zettel speicher herausforderung
 )

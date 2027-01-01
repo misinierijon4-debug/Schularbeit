@@ -209,6 +209,8 @@ for i = -3, 3 do
 		)
 		if hell then
 			rolle(glas, "Fenster")
+		elseif i == -1 or i == 1 or i == 3 then
+			rolle(glas, "FensterAlt", i)
 		end
 		for _, q in { -1, 1 } do
 			zier("Rahmen", x + q * 3.15, 20.6, FZ + 0.3, 0.4, 8.6, 0.5, DUNKEL)
@@ -305,65 +307,21 @@ end
 
 ------------------------------------------------------------------ Vier Lastenaufzüge
 local HINTEN = FZ - TIEF
-local THEMEN = { require("./hof/fabrik"), require("./hof/kirmes") }
+local THEMEN = {
+	require("./hof/fabrik"),
+	require("./hof/kirmes"),
+	require("./hof/nachsitzen"),
+	require("./hof/puppenhaus"),
+}
 local gitter = require("./hof/gitter")
 for nr, x in AUFZUEGE do
 	local modell = abschnitt("Aufzug" .. nr)
 	part("Boden", x, -0.5, FZ - TIEF / 2, BREIT + 1, 1, TIEF + 1, rgb(70, 72, 72), "DiamondPlate")
 	part("Rückwand", x, HOCH / 2, HINTEN - 0.3, BREIT + 1.2, HOCH, 0.6, rgb(74, 66, 58), "CorrodedMetal")
 	part("Decke", x, HOCH + 0.4, FZ - TIEF / 2 - 0.4, BREIT + 1.2, 0.8, TIEF, rgb(46, 46, 44), "CorrodedMetal")
-	for k = -2, nr <= 2 and -3 or 2 do
-		zier("Wandrippe", x + k * 2.3, HOCH / 2, HINTEN + 0.1, 0.35, HOCH, 0.25, rgb(52, 48, 44), "Metal")
-	end
 	for _, i in { -1, 1 } do
 		local sx = x + i * (BREIT / 2 + 0.3)
 		part("Seitenwand", sx, HOCH / 2, FZ - TIEF / 2 - 0.8, 0.6, HOCH, TIEF - 1.4, rgb(66, 58, 52), "CorrodedMetal")
-		if nr <= 2 then
-			continue -- eigenes Bühnenbild in karte/hof/
-		end
-		zier("Handlauf", sx - i * 0.5, 3.4, FZ - TIEF / 2 - 0.6, 0.2, 0.3, TIEF - 2, MESSING)
-		zier("Rammschutz", sx - i * 0.36, 1, FZ - TIEF / 2 - 0.6, 0.2, 1, TIEF - 2, rgb(76, 52, 34), "WoodPlanks")
-		-- Portalrahmen aus genietetem Stahl
-		local rx = x + i * (BREIT / 2 + 0.35)
-		zier("Rahmen", rx, HOCH / 2 + 0.3, FZ + 0.25, 0.9, HOCH + 0.6, 1, STAHL, "CorrodedMetal")
-		for k = 0, 4 do
-			local n = ei("Niete", rx, 1.4 + k * 2.3, FZ + 0.78, 0.3, 0.3, 0.2, MESSING, "Metal")
-			n.CastShadow = false
-		end
-		-- Offenes Scherengitter, zur Seite geschoben
-		for k = 0, 4 do
-			for _, s in { -1, 1 } do
-				local g = zier(
-					"Schere",
-					x + i * (BREIT / 2 - 0.55),
-					1.4 + k * 2,
-					FZ - 0.35 - (s + 1) * 0.06,
-					0.14,
-					2.1,
-					0.06,
-					rgb(92, 88, 78)
-				)
-				dreh(g, 0, 0, s * 0.35)
-			end
-		end
-		w.kette(x + i * (BREIT / 2 - 0.2), HOCH, FZ - 1.4, 1)
-	end
-	if nr > 2 then
-		zier("Rahmen", x, HOCH + 0.35, FZ + 0.3, BREIT + 1.6, 0.9, 1.1, STAHL, "CorrodedMetal")
-	end
-	-- Warnstreifen an der Schwelle
-	for k = 0, nr <= 2 and -1 or 9 do
-		zier(
-			"Warnstreifen",
-			x - 4.5 + k,
-			0.06,
-			FZ + 0.35,
-			1,
-			0.1,
-			0.9,
-			k % 2 == 0 and rgb(196, 140, 40) or DUNKEL,
-			"Metal"
-		)
 	end
 	-- Leuchtfeld am Boden: Wer hier steht, zählt mit
 	local feld = rolle(zier("Feld", x, 0.05, FZ - TIEF / 2, 8, 0.1, 8.4, BERNSTEIN, "Neon"), "Feld", nr)
@@ -423,17 +381,7 @@ for nr, x in AUFZUEGE do
 			rolle(birne, "Platz" .. k, nr)
 		end
 	end
-	local spiegelbild
-	if nr <= 2 then
-		spiegelbild = THEMEN[nr](hof, x, FZ)
-	else
-		hof.anzeige({ x = x, y = 13.6, z = FZ + 0.55, breit = 8.6, grund = rgb(36, 44, 40), schrift = CREME })
-		local schild = zier("Nummer", x - (BREIT / 2 + 0.35), 9.2, FZ + 0.86, 1.3, 1.3, 0.12, MESSING)
-		schrift(schild, tostring(nr), "Back", DUNKEL)
-		for _, i in { -1, 1 } do
-			pipe(x + i * 1.1, HOCH / 2 + 5.4, FZ - 5, 1, 0.12, "y", DUNKEL)
-		end
-	end
+	local spiegelbild = THEMEN[nr](hof, x, FZ)
 	lampe.Hoflicht.Brightness = lampe:GetAttribute("Hell") or 1.5
 	if not Naechte.offen(nr) then
 		gitter(hof, { x = x, z = FZ - 0.5, breit = BREIT, hoch = 9.6, schild = nr == 2 and { 1.9, 5.4 } or nil })
@@ -646,6 +594,10 @@ for i = 0, 6 do
 	p.Reflectance = 0.1
 	p.CastShadow = false
 end
+
+-- Spuren, Details, fünfte Stelle und die drei Dinge beim Warten (Dose, Lichtschalter, Bank)
+abschnitt("Details")
+require("./hof/details")(hof, AUFZUEGE, FZ)
 
 ------------------------------------------------------------------ Startpunkte
 abschnitt("Start")

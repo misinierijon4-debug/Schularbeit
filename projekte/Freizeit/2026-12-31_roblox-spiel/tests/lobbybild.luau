@@ -92,7 +92,17 @@ assert(not gui.Lobby:FindFirstChild("SpracheFenster"))
 assert(h.Text == "Entrez ensemble dans un ascenseur")
 laufe(11)
 assert(h.Text == "", "Bildschirm wieder frei")
-assert(teil.Anzeige2.Aufschrift.Text.Text == "LIBRE")
+assert(teil.Anzeige2.Aufschrift.Text.Text == "Terminez d'abord la nuit 1", teil.Anzeige2.Aufschrift.Text.Text)
+-- Ladefehler: „Fortschritt wird geladen“ statt „verriegelt“
+ich:SetAttribute("SpeicherKlemmt", true)
+laufe(0.3)
+assert(teil.Anzeige2.Aufschrift.Text.Text == "Chargement de la progression", teil.Anzeige2.Aufschrift.Text.Text)
+ich:SetAttribute("SpeicherKlemmt", false)
+-- Nacht 1 geschafft: Aufzug 2 wird frei, das Schokoladenschloss schmilzt weg
+ich:SetAttribute("Geschafft", "Fabrik")
+ich:SetAttribute("Stuecke", "Fabrik")
+laufe(4)
+assert(teil.Anzeige2.Aufschrift.Text.Text == "LIBRE", teil.Anzeige2.Aufschrift.Text.Text)
 lobby:SetAttribute("Zahl2", 2)
 lobby:SetAttribute("Ende2", welt.zeit + 10)
 ich:SetAttribute("Portal", 2)
@@ -141,7 +151,7 @@ lobby:SetAttribute("Zahl2", 0)
 lobby:SetAttribute("Ende2", nil)
 laufe(0.3)
 assert(h.Text == "")
--- Ottos Heft: nur die eigenen Zettel, Stempel nach dem Sieg, bei allen acht eine Zeile mehr
+-- Ottos Heft: Umschlag, Seite „Die Spur“, dann nur die eigenen Zettel, Stempel nach dem Sieg, bei allen acht eine Zeile mehr
 do
 	local Zettel = welt.lade("src/shared/Zettel")
 	local t = welt.lade("src/shared/Sprache").t
@@ -158,11 +168,11 @@ do
 	assert(h.Blatt.Von.Text == "Le carnet d’Otto" and h.Blatt.Inhalt.Text == "Notes 2/8", h.Blatt.Inhalt.Text)
 	assert(not h.Blatt.Stempel.Visible and not h.Zurueck.Visible and h.Weiter.Visible)
 	local gelesen = {}
-	for _ = 1, 5 do
+	for _ = 1, 6 do
 		h.Weiter.Activated.feuere()
 		gelesen[h.Blatt.Inhalt.Text] = true
 	end
-	assert(not h.Weiter.Visible and h.Zurueck.Visible and h.Blatt.Seite.Text == "3/3")
+	assert(not h.Weiter.Visible and h.Zurueck.Visible and h.Blatt.Seite.Text == "4/4", h.Blatt.Seite.Text)
 	for nr, z in Zettel do
 		assert(
 			(gelesen[t(z.text)] == true) == (nr == 2 or nr == 5),
@@ -175,8 +185,15 @@ do
 	assert(not h.Visible)
 	-- Weglaufen schließt es auch, und der Bildschirm ist wieder frei
 	oeffne({}, true)
-	assert(h.Blatt.Stempel.Visible and h.Blatt.Stempel.Text == "NUIT SURMONTÉE" and not h.Weiter.Visible)
+	assert(h.Blatt.Stempel.Visible and h.Blatt.Stempel.Text == "NUIT SURMONTÉE" and h.Weiter.Visible)
 	assert(string.find(h.Blatt.Inhalt.Text, "Encore vide", 1, true))
+	-- Seite 2 ist „Die Spur“ mit Stück 1 und Eintrittskarte, ohne spätere Nächte zu verraten
+	h.Weiter.Activated.feuere()
+	assert(h.Blatt.Von.Text == "La piste" and string.find(h.Blatt.Inhalt.Text, "Tablette 1/4", 1, true))
+	assert(
+		string.find(h.Blatt.Inhalt.Text, "Billet d'entrée", 1, true)
+			and not string.find(h.Blatt.Inhalt.Text, "Roan", 1, true)
+	)
 	ich.Character.PrimaryPart.CFrame = r.CFrame.new(40, 3, 0)
 	laufe(0.3)
 	assert(not h.Visible)
@@ -184,10 +201,10 @@ do
 	oeffne({}, false, true)
 	assert(string.find(h.Blatt.Inhalt.Text, "coincé", 1, true), "Ein Ladefehler sieht aus wie ein leeres Heft")
 	h.Zu.Activated.feuere()
-	-- Seiten zählen: Umschlag, eigene Zettel, Ottos Zusatz nur bei allen acht. Unbekannte Nummern stören nicht
-	assert(#seiten({ zettel = { 1, 2, 3, 4, 5, 6, 7 }, sieg = true }) == 8)
-	assert(#seiten({ zettel = { 1, 2, 3, 4, 5, 6, 7, 8, 99 }, sieg = true }) == 10)
-	assert(#seiten({ zettel = {}, sieg = true }) == 1)
+	-- Seiten zählen: Umschlag, Die Spur, Ottos Spur-Notizen, eigene Zettel, Ottos Zusatz nur bei allen acht
+	assert(#seiten({ zettel = { 1, 2, 3, 4, 5, 6, 7 }, sieg = true }) == 10)
+	assert(#seiten({ zettel = { 1, 2, 3, 4, 5, 6, 7, 8, 99 }, sieg = true }) == 12)
+	assert(#seiten({ zettel = {}, sieg = true }) == 3)
 	-- Passt auf ein kleines Handy (568 mal 320), Knöpfe groß genug für den Daumen
 	assert(h.Size.X.Offset <= 480 and h.Size.Y.Offset <= 240)
 	for _, name in { "Zurueck", "Weiter", "Zu" } do
