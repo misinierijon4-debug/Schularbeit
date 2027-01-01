@@ -112,3 +112,20 @@ Keine Tondateien bauen. In `RoanBewegung.luau` steht für jede Bewegung, wann ei
 - Bei `Fehler` zeigt der Finger in jede der 16 getesteten Richtungen höchstens 5 Grad daneben.
 - Die fünf Gesichter sind auf einem Bild von 120 Pixel Breite auseinanderzuhalten.
 - Auf allen vieren bleibt er unter 5 Studs hoch, und keine Hand steckt im Boden.
+
+## Nachtrag: neues Spielprinzip
+
+Seit `plan-vier-naechte.md` malt Roan selbst mit. Dazu kommen Bewegungen für das Spiel und die Szenen in `plan-nachsitzen.md`:
+
+| Zustand | Dauer | Was man sieht |
+|---|---|---|
+| `Malen` | Schleife | Ruhig mit dem ganzen Arm an der Tafel, der Kopf bleibt zu den Spielern gedreht |
+| `Wegwischen` | 2 s | Legt die flache Hand an, wartet 0,8 Sekunden als Warnung, zieht dann einmal quer durch |
+| `Rotstift` | 1,5 s | Nimmt rote Kreide hinter dem Ohr hervor, zwei schnelle Striche, tippt einmal darauf |
+| `Seitenwechsel` | 1,2 s | Lehnt sich gegen die Tafel und wird flach. In der Kreidewelt steht er mit 8 Bildern pro Sekunde auf |
+| `Seile` | 5 s | Hängt in der Turnhalle an den Seilen und lässt sich lautlos herab |
+| `OhneGesicht` | Schleife | Schlussbild: steht gebeugt da und hält still, während man ihm das Gesicht malt |
+| `Feierabend` | 7 s | Gutes Ende: richtet die Krawatte, schließt ab, winkt ein einziges Mal |
+
+`Durchsage`, `Fehler`, `Wende` und `Jagd` bleiben. `Lesen` entfällt. Das fertige Modell liegt in `projekte/Spiel/2027-01-01_roan-3d-modell/` (PR #35) und hat
+ein Skelett mit 58 Knochen.
