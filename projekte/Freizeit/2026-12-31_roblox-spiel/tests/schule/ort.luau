@@ -42,6 +42,11 @@ for _, o in ort:GetService("Workspace"):FindFirstChild("Nachsitzen"):GetDescenda
 	if art then
 		summe += assert(masse[art], "Unbekanntes 3D-Teil: " .. art)
 		benutzt[art] = true
+		local platz = o:FindFirstChild("Platz")
+		assert(
+			platz and math.min(platz.Size.X, platz.Size.Y, platz.Size.Z) >= 0.0049,
+			art .. " ist platt gedrückt und unsichtbar"
+		)
 	elseif o:IsA("BasePart") and o.Transparency < 1 then
 		teile += 1
 		-- Ersatzteile verschwinden später, hier zählen sie trotzdem mit: lieber zu viel als zu wenig

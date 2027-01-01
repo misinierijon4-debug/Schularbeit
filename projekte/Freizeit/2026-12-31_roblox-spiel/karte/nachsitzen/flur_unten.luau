@@ -198,15 +198,15 @@ return function(S)
 	end
 
 	-- 6. Geschichte im Südflur: fünf Kinderbilder nebeneinander. Alle gehen heim, einer bleibt im Fenster stehen
-	S.haenge("KinderbildA", -15.3, 6.3, 33.42, "S", 1.2)
-	S.haenge("KinderbildB", -18.4, 6.1, 33.42, "S", 1.2)
-	S.haenge("KinderbildC", -21.4, 6.4, 33.42, "S", 1.2)
+	S.haenge("KinderbildA", -16.0, 6.3, 33.42, "S", 0.98)
+	S.haenge("KinderbildB", -18.5, 6.1, 33.42, "S", 0.98)
+	S.haenge("KinderbildC", -21.0, 6.4, 33.42, "S", 0.98)
 	S.haenge("KinderbildD", 16.4, 6.2, 33.42, "S", 1.2)
 	S.haenge("KinderbildE", 20.2, 5.9, 33.42, "S", 1.2)
 	S.haenge("WandschadenB", 18.4, 10.6, 33.42, "S", 1.1)
 	-- Bilderleinen quer über den Flur: Alle Kinder haben denselben leeren Hocker gemalt
-	S.stelle("Bilderleine", -12.5, 12.5, 27, pi / 2, 1.3)
-	S.stelle("Bilderleine", 11.5, 12.5, 27, pi / 2, 1.3)
+	S.stelle("Bilderleine", -18.5, 12.5, 27, pi / 2, 1.3)
+	S.stelle("Bilderleine", 18.5, 12.5, 27, pi / 2, 1.3)
 
 	-- 7. Nordflur: Aushänge links, Garderobe rechts. Darunter warten Hausschuhe, die keiner mehr abholt
 	S.haenge("Pinnwand", -11.7, 6.4, -33.42, "N", 1.05)

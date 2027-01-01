@@ -12,7 +12,9 @@ local pi = math.pi
 local MASSE = {}
 for _, liste in { require("./masse/Schulteile"), require("./masse/Detailteile") } do
 	for name, v in liste do
-		MASSE[name] = { V(table.unpack(v.gross)), V(table.unpack(v.mitte)) }
+		-- Ganz flache Teile (Schuhabdruck) sind auf 0 gerundet, mit Höhe 0 wären sie unsichtbar
+		local g = v.gross
+		MASSE[name] = { V(math.max(g[1], 0.01), math.max(g[2], 0.01), math.max(g[3], 0.01)), V(table.unpack(v.mitte)) }
 	end
 end
 
