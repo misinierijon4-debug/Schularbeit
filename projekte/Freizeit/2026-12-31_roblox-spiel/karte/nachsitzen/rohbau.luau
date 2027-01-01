@@ -219,7 +219,7 @@ return function(S, module)
 	S.zwischendecke(33.5, 62.5, -0.5, 34.5, EG_H, OG, S.DECKE, "Concrete")
 	S.raumfeld(34.5, 61.5, EG, EG_H, 0.5, 33.5, false)
 	wand("z", 34, -0.5, 34.5, EG, OG, { { m = 7, b = 8, h = 10 }, { m = 27, b = 8, h = 10 } }, FLUR_U, LEHRER)
-	wand("x", 0, 33.5, 62.5, EG, OG, nil, CHEMIE, LEHRER)
+	wand("x", 0, 33.5, 62.5, EG, OG - 0.3, nil, CHEMIE, LEHRER)
 	wand("x", 34, 33.5, 62.5, EG, OG, nil, LEHRER, {})
 	wand("z", 62, -0.5, 34.5, EG, OG, {
 		{ m = 8, b = 8, u = 3.5, h = 7.5, roh = true },

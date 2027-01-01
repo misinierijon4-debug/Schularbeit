@@ -196,8 +196,8 @@ function M.musikraum(S)
 	for _, z in { 7, 17, 27 } do
 		part("Akustikbalken", -48, DECK - 0.35, z, 27, 0.7, 0.85, S.HOLZ_DUNKEL, "Wood", true)
 	end
-	for k = 0, 5 do
-		part("Akustikplatte", -61.35, OG + 6.5, 4 + k * 5.2, 0.16, 4.8, 3.2, rgb(76, 56, 40), "Fabric", true)
+	for _, ax in { -57.5, -53.2, -42.8, -38.5 } do
+		part("Akustikplatte", ax, OG + 6.5, 33.35, 3.4, 4.8, 0.16, rgb(76, 56, 40), "Fabric", true)
 	end
 
 	-- HINGUCKER: Großes schwarzes 3D-Schulklavier auf kleinem Podest + Versteck darunter!
@@ -279,11 +279,11 @@ function M.kunstraum(S)
 
 	-- HINGUCKER: 5 3D-Staffeleien im Halbkreis — auf jeder Leinwand kommt Roans Silhouette näher!
 	local STAFFELEIEN = {
-		{ -57.5, -24.5, 0.45, 0.32 },
-		{ -56.5, -18.5, 0.9, 0.52 },
-		{ -55.0, -12.5, 1.25, 0.74 },
-		{ -49.5, -10.5, pi - 0.25, 0.94 },
-		{ -44.0, -12.5, pi + 0.45, 1.18 },
+		{ -54.5, -24.5, 0.45, 0.32 },
+		{ -54.0, -18.5, 0.9, 0.52 },
+		{ -53.2, -12.5, 1.25, 0.74 },
+		{ -48.5, -10.5, pi - 0.25, 0.94 },
+		{ -43.0, -12.5, pi + 0.45, 1.18 },
 	}
 	for i, st in STAFFELEIEN do
 		local lage = C.new(st[1], OG, st[2]) * C.Angles(0, st[3], 0)
@@ -313,7 +313,7 @@ function M.kunstraum(S)
 		pipe(-59.2, OG + 3.4, -17 + k * 1.6, 0.8, 0.55, "y", KLECKS[(k + 2) % 4 + 1])
 	end
 	for i = 0, 3 do
-		S.stuhl(-53 + i * 3.8, OG, -20, 0)
+		S.stuhl(-50.8 + i * 3.2, OG, -20, 0)
 	end
 
 	-- Tafel, Motto-Plakat („Was du malst, wird echt.“), Farbschrank (Versteck), Maltuer #7

@@ -57,6 +57,19 @@ function M.innenhof(S)
 	}
 	for _, v in AST_RANZEN do
 		S.ranzen(v[1], v[2], v[3], v[4], 1.1, v[5])
+		w.strecke(
+			"Ranzenriemen",
+			v[1],
+			v[2] + 1.55,
+			v[3],
+			v[1] * 0.72,
+			v[2] + 2.9,
+			v[3] * 0.72,
+			0.09,
+			rgb(36, 28, 22),
+			"Fabric",
+			true
+		)
 	end
 	S.ranzen(-5.6, EG, 2.4, 1.1, 1.0, 0.35)
 	S.ranzen(5.4, EG, -3.2, -0.8, 0.95, -0.3)
@@ -117,13 +130,14 @@ function M.foyer(S)
 	end
 
 	-- HINGUCKER 1: Schwer vernagelter Haupteingang mit Ketten, Querbrettern und Schild
-	local tor = kasten("Haupteingang", -6, 6, EG, 10, 61.6, 62.4, S.HOLZ_DUNKEL, "WoodPlanks")
-	b.sign(tor, "HAUPTEINGANG  •  ZU", "Front", false)
+	kasten("Haupteingang", -6, 6, EG, 10, 61.6, 62.4, S.HOLZ_DUNKEL, "WoodPlanks")
 	for i = 0, 4 do
 		local brett =
 			part("Brett", 0, 1.8 + i * 1.85, 61.22, 13.6, 0.82, 0.32, ton(S.HOLZ_HELL, 0.2), "WoodPlanks", true)
 		brett.CFrame *= C.Angles(0, 0, i % 2 == 0 and 0.07 or -0.05)
 	end
+	local torSchild = part("Eingangsschild", 0, 7.6, 60.96, 8.6, 1.35, 0.12, rgb(52, 22, 18), "Metal", true)
+	b.sign(torSchild, "HAUPTEINGANG  •  ZU", "Front", false)
 	-- Schräge Stützbalken & rostige Kette vor dem Tor
 	w.strecke("Kette", -5.2, 5.2, 61.0, 5.2, 4.8, 61.0, 0.22, S.STAHL, "CorrodedMetal", true)
 	part("Schloss", 0, 4.8, 60.85, 0.8, 1.0, 0.4, S.MESSING, "CorrodedMetal", true)
@@ -241,20 +255,20 @@ function M.lehrerzimmer(S)
 		part("Deckenbalken", 48, DECK - 0.35, z, 27.2, 0.7, 0.85, rgb(84, 78, 70), "Concrete", true)
 	end
 
-	-- HINGUCKER: Roans Pult thront auf einem riesigen 3D-Heftberg + Schokoladentafel aus Alans Fabrik!
-	local RX, RZ = 52.5, 17.0
-	S.setze("Heftberg", C.new(RX, EG, RZ), 1.18, function(an)
-		an(part("Heftsockel", 0, 0.8, 0, 8.2, 1.6, 6.8, rgb(146, 136, 114), "Fabric", true))
+	-- HINGUCKER: Roans Pult mit riesigem 3D-Heftberg obenauf + Schokoladentafel aus Alans Fabrik!
+	local RX, RZ = 52.0, 17.0
+	part("RoansPult", RX, EG + 1.5, RZ, 7.8, 3.0, 4.8, S.HOLZ_DUNKEL, "Wood")
+	part("Pultplatte", RX, EG + 3.11, RZ, 8.3, 0.22, 5.2, rgb(48, 30, 18), "Wood")
+	S.setze("Heftberg", C.new(RX + 0.8, EG + 3.22, RZ - 0.15) * C.Angles(0, 0.25, 0), 0.72, function(an)
+		an(part("Heftsockel", 0, 0.7, 0, 5.2, 1.4, 4.2, rgb(146, 136, 114), "Fabric", true))
 	end)
-	part("RoansPult", RX, EG + 3.1, RZ, 6.4, 3.0, 4.0, S.HOLZ_DUNKEL, "Wood")
-	part("Pultplatte", RX, EG + 4.7, RZ, 6.9, 0.22, 4.4, rgb(48, 30, 18), "Wood")
 	-- Schokoladentafel aus Alans Fabrik (Verbindung zur großen Geschichte!)
-	part("Schokolade", RX - 1.4, EG + 4.88, RZ + 0.6, 1.15, 0.14, 0.68, rgb(62, 32, 16), "SmoothPlastic", true)
-	part("Goldpapier", RX - 1.8, EG + 4.88, RZ + 0.6, 0.45, 0.15, 0.7, rgb(172, 136, 54), "Foil", true)
+	part("Schokolade", RX - 2.6, EG + 3.29, RZ + 0.9, 1.15, 0.14, 0.68, rgb(62, 32, 16), "SmoothPlastic", true)
+	part("Goldpapier", RX - 3.0, EG + 3.29, RZ + 0.9, 0.45, 0.15, 0.7, rgb(172, 136, 54), "Foil", true)
 	-- Roter Korrekturstift + Stempel
-	pipe(RX + 1.2, EG + 4.86, RZ - 0.4, 0.8, 0.08, "x", rgb(172, 32, 26))
-	S.marke("Abgabe", RX, EG + 5.1, RZ)
-	S.marke("Zettelplatz", RX + 1.5, EG + 4.9, RZ + 1.0)
+	pipe(RX - 2.2, EG + 3.27, RZ - 0.7, 0.8, 0.08, "x", rgb(172, 32, 26))
+	S.marke("Abgabe", RX - 2.6, EG + 3.5, RZ - 1.2)
+	S.marke("Zettelplatz", RX - 2.4, EG + 3.4, RZ + 1.4)
 
 	-- Lehrer-Postfächer an der Nordwand rechts & Kaffeetheke an der Ostwand
 	part("PostfachSchrank", 57.5, 4.5, 1.8, 6.8, 8.8, 2.2, S.HOLZ_DUNKEL, "Wood")
@@ -331,13 +345,13 @@ function M.naturwissenschaften(S)
 		S.stuhl(53.8, EG, tz + 2.75, 0, S.STAHL)
 	end
 
-	-- Präparate-Glasschrank an der Ostwand
-	part("Präparateschrank", 60.4, 4.4, -17, 2.2, 8.6, 7.6, S.HOLZ_DUNKEL, "Wood")
-	local pg = part("Schrankglas", 59.25, 5.2, -17, 0.06, 5.4, 6.8, S.GLAS, "Glass", true)
+	-- Präparate-Glasschrank an der fensterlosen Südwand links (lässt alle Ostfenster frei!)
+	part("Präparateschrank", 40.5, 4.4, -1.8, 7.6, 8.6, 2.2, S.HOLZ_DUNKEL, "Wood")
+	local pg = part("Schrankglas", 40.5, 5.2, -2.95, 6.8, 5.4, 0.06, S.GLAS, "Glass", true)
 	pg.Transparency = 0.72
 	for row = 0, 2 do
 		for k = -2, 2 do
-			local gl = pipe(60.1, 3.4 + row * 1.75, -17 + k * 1.3, 1.05, 0.68, "y", rgb(86, 118, 92))
+			local gl = pipe(40.5 + k * 1.3, 3.4 + row * 1.75, -2.1, 1.05, 0.68, "y", rgb(86, 118, 92))
 			gl.Material = E.Material.Glass
 			gl.Transparency = 0.42
 		end
@@ -347,8 +361,8 @@ function M.naturwissenschaften(S)
 	S.tafel(49.5, 6.2, -33.24, 13.5, 4.8, "N", "VERSUCH 4\nNICHT ANFASSEN")
 	local per = part("Periodensystem", 34.62, 6.8, -17, 0.06, 3.4, 5.4, rgb(164, 166, 152), "Fabric", true)
 	b.sign(per, "ELEMENTE\nH   C   O   Ca", "Right", false).TextColor3 = rgb(28, 42, 36)
-	local warn = part("Warnschild", 58.2, 9.6, -17, 0.06, 1.5, 4.2, rgb(162, 132, 42), "Metal", true)
-	b.sign(warn, "SCHUTZBRILLE\nPFLICHT", "Left", false).TextColor3 = S.DUNKEL
+	local warn = part("Warnschild", 40.5, 9.6, -2.9, 4.2, 1.5, 0.06, rgb(162, 132, 42), "Metal", true)
+	b.sign(warn, "SCHUTZBRILLE\nPFLICHT", "Front", false).TextColor3 = S.DUNKEL
 
 	S.versteck(59.4, EG, -2.4, 0, S.SPIND_GRAU, "Laborschrank")
 	S.lautsprecher(34.85, 11.8, -17, "W")
