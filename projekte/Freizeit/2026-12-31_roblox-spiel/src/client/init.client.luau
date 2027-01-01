@@ -12,6 +12,13 @@ if andere then
 end
 local cfg = require(shared:WaitForChild("Shared"):WaitForChild("Config"))
 local t = require(shared.Shared:WaitForChild("Sprache")).t
+-- Der Server sagt kurz vor der ersten Runde, welche Schwierigkeit gilt
+local stufen = require(shared.Shared:WaitForChild("Schwierigkeit"))
+local function stufe()
+	stufen.anwenden(cfg, shared:GetAttribute("Schwierigkeit"))
+end
+shared:GetAttributeChangedSignal("Schwierigkeit"):Connect(stufe)
+stufe()
 local Lauf = require(shared.Shared:WaitForChild("Lauf"))
 local remote = shared:WaitForChild("Steuerung")
 local map = workspace:WaitForChild(cfg.Karte)
@@ -286,6 +293,7 @@ local function update()
 		alarm = alarm,
 		solo = map:GetAttribute("Solo") == true,
 		leben = me:GetAttribute("Leben") or cfg.Leben,
+		maxLeben = cfg.Leben,
 		team = table.concat(info, "\n"),
 		kraft = me:GetAttribute("Kraft") or 100,
 		hinweis = bild.hinweis(hinweis),

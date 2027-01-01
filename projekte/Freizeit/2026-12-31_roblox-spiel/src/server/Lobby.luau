@@ -10,6 +10,7 @@ local regeln = require(shared:WaitForChild("Portalregeln"))
 local Naechte = require(shared:WaitForChild("Naechte"))
 local Reise = require(script.Parent.Reise)
 local Speicher = require(script.Parent.Speicher)
+local Stufenwahl = require(script.Parent.Stufenwahl)
 local M = {}
 
 local function hinstellen(p, ziele)
@@ -101,7 +102,7 @@ local function hofDinge(lobby)
 end
 
 -- Kehrt nur in Studio zurück. Dort geht der Wechsel des Servers nicht, also beginnt die Nacht gleich hier.
--- Ergebnis: Schlüssel der gewählten Nacht
+-- Ergebnis: Schlüssel der gewählten Nacht und die gewählte Schwierigkeit
 function M.start(studio)
 	local lobby = workspace:WaitForChild("Lobby")
 	local fabrik = workspace:WaitForChild("Fabrik")
@@ -253,6 +254,7 @@ function M.start(studio)
 				continue
 			end
 			local nacht = Naechte.LISTE[a.portal].schluessel
+			local stufe = Stufenwahl.fuer(gruppe)
 			if studio then
 				for _, p in players:GetPlayers() do
 					p:SetAttribute("Reise", "los")
@@ -263,9 +265,9 @@ function M.start(studio)
 				for _, s in fabrikstarts do
 					s.Enabled = true
 				end
-				return nacht -- Karten.luau stellt alle auf die Startpunkte
+				return nacht, stufe -- Karten.luau stellt alle auf die Startpunkte
 			end
-			Reise.schicke(gruppe, "Spiel", nacht)
+			Reise.schicke(gruppe, "Spiel", nacht, stufe)
 		end
 		task.wait(0.2)
 	end

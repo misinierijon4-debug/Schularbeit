@@ -17,14 +17,17 @@ function M.vorladen(karte)
 	end)
 end
 
-function M.start(karte)
+function M.start(karte, stufe)
 	M.vorladen(karte)
 	-- Zuerst die echte Figur holen, denn die Runde kopiert sie gleich beim Start.
 	while not bereit do
 		task.wait()
 	end
+	local Ankunft = require(Server.Ankunft)
 	local Runde = require(Server.Runde)
-	require(Server.Ankunft).warte()
+	Ankunft.warte()
+	-- Vor der ersten Runde, danach bleibt die Stufe auf diesem Server gleich
+	require(Server.Stufenwahl).gilt(stufe or Ankunft.stufe())
 	Runde.start()
 end
 

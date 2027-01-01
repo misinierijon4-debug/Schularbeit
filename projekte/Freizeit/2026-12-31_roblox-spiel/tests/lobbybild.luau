@@ -56,7 +56,7 @@ local Naechte = welt.lade("src/shared/Naechte")
 Naechte.LISTE[2].offen = true
 local B = welt.lade("src/client/Betriebsart")
 -- Vorab laden: Das Lesen der Dateien würde sonst die künstliche Uhr anhalten
-for _, m in { "Reisebild", "Lobby", "Sprachwahl", "Nachrunde", "Heft" } do
+for _, m in { "Reisebild", "Lobby", "Sprachwahl", "Nachrunde", "Heft", "Stufenwahl" } do
 	welt.lade("src/client/" .. m)
 end
 local fertig = false
@@ -109,10 +109,26 @@ ich:SetAttribute("Portal", 2)
 laufe(0.5)
 assert(string.find(h.Text, "Vous êtes 2") and string.find(teil.Anzeige2.Aufschrift.Text.Text, "2/4 · ", 1, true) == 1)
 assert(teil.Platz22.Color == teil.Rand2.Color and teil.Platz32.Color ~= teil.Rand2.Color)
+-- Schwierigkeit: nur im Aufzug zu sehen, groß genug für den Daumen, passt auf ein kleines Handy
+do
+	local s = gui.Lobby.Stufen
+	assert(s.Visible and s.Size.X.Offset <= 420 and s.Size.Y.Offset >= 44)
+	assert(s.Position.Y.Offset >= h.Position.Y.Offset + h.Size.Y.Offset, "Die Knöpfe verdecken die Zeile")
+	assert(s.Leicht.Text == "Facile" and s.Mittel.Text == "Moyen" and s.Schwer.Text == "Difficile")
+	local leer = s.Schwer.BackgroundColor3
+	assert(s.Leicht.BackgroundColor3 ~= leer, "Ohne Wahl gilt Leicht")
+	neu("RemoteEvent", { Name = "Stufenwahl" }).Parent = welt.shared
+	s.Schwer.Activated.feuere()
+	assert(welt.befehle[#welt.befehle].name == "Schwer")
+	ich:SetAttribute("Stufe", "Schwer")
+	laufe(0.3)
+	assert(s.Schwer.Text == "Difficile • 1" and s.Schwer.BackgroundColor3 ~= leer and s.Schwer.Rand.Thickness == 4)
+	assert(s.Leicht.BackgroundColor3 == leer)
+end
 ich:SetAttribute("Portal", nil)
 ich:SetAttribute("PortalVoll", 2)
 laufe(0.3)
-assert(string.find(h.Text, "plein"))
+assert(string.find(h.Text, "plein") and not gui.Lobby.Stufen.Visible)
 ich:SetAttribute("PortalVoll", nil)
 -- Abgefahren: Die Anzeige zählt bis zur Rückkehr, die Kabine ist dunkel
 do

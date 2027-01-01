@@ -134,6 +134,8 @@ function M.zeigen(me, warten)
 
 	local heft = require(script.Parent:WaitForChild("Heft")).neu(gui, me, modell)
 
+	local stufenwahl = require(script.Parent:WaitForChild("Stufenwahl")).neu(gui, me)
+
 	local rollen = {}
 	local schattenBasis = {} -- Original-Position der Schatten-Teile für den Fensterwechsel
 	local function sammeln()
@@ -275,6 +277,7 @@ function M.zeigen(me, warten)
 		end
 		naechstes = uhr + 0.1
 		heft.schritt()
+		stufenwahl()
 		local jetzt = workspace:GetServerTimeNow()
 		local geschafft = Naechte.satz(me:GetAttribute("Geschafft"))
 		local stuecke = Naechte.satz(me:GetAttribute("Stuecke"))

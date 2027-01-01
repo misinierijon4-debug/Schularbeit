@@ -157,6 +157,11 @@ do
 	local staende = {}
 	local abreisen = {}
 	w.ersetze("src/server/Ausstattung", { laden = function() end })
+	w.ersetze("src/server/Stufenwahl", {
+		fuer = function()
+			return "Leicht"
+		end,
+	})
 	w.ersetze("src/server/Speicher", {
 		stand = function(p)
 			return staende[p] or { geschafft = {}, stuecke = {}, sieg = false, klemmt = false, laedt = false }

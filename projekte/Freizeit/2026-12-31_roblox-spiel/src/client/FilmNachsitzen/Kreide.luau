@@ -29,16 +29,16 @@ local function zeichnung(n, spieler, zeit)
 			linie(w * s, table.unpack(p))
 		end
 	end
-	local function bogen(f, w, x, y, r, h, a, b, k)
+	local function bogen(f, w, x, y, r, h, a, b, schritte)
 		local p = {}
-		for i = 0, k do
-			local t = a + (b - a) * i / k
-			p[#p + 1] = x + r * math.cos(t) + 1.4 * math.sin(i * 3.9)
-			p[#p + 1] = y + h * math.sin(t) + 1.6 * math.cos(i * 2.5)
+		for i = 0, schritte do
+			local winkel = a + (b - a) * i / schritte
+			p[#p + 1] = x + r * math.cos(winkel) + 1.4 * math.sin(i * 3.9)
+			p[#p + 1] = y + h * math.sin(winkel) + 1.6 * math.cos(i * 2.5)
 		end
 		f(w, table.unpack(p))
 	end
-	local function uhr(x, y, r, t)
+	local function uhr(x, y, r, zeiger)
 		local f = stift(x, y, r / 100)
 		bogen(f, 7, 0, 0, 100, 99, 0, 6.32, 24)
 		for i = 1, 12 do
@@ -47,13 +47,13 @@ local function zeichnung(n, spieler, zeit)
 		end
 		local stunde = -2.1
 		if zeit and n == 4 then
-			t = 1.4 + 1.2 * (zeit - 14) ^ 2
-			stunde = stunde + (t - 1.4) / 12
+			zeiger = 1.4 + 1.2 * (zeit - 14) ^ 2
+			stunde = stunde + (zeiger - 1.4) / 12
 		end
-		f(9, 55 * math.cos(stunde), 55 * math.sin(stunde), 0, 0, 69 * math.cos(t), 69 * math.sin(t))
+		f(9, 55 * math.cos(stunde), 55 * math.sin(stunde), 0, 0, 69 * math.cos(zeiger), 69 * math.sin(zeiger))
 	end
-	local function schnee(k)
-		for i = 1, k do
+	local function schnee(anz)
+		for i = 1, anz do
 			local x, y = 88 + i * 277 % 1430, 63 + i * i * 19 % 555
 			if zeit then
 				x = x + 14 * math.sin(t * 1.5 + i)

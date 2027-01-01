@@ -1,6 +1,7 @@
 -- Kurze persönliche Ziele. Die Fundauswahl und der Fortschritt kommen vom Server.
 local tags = game:GetService("CollectionService")
-local shared = game:GetService("ReplicatedStorage").Shared
+local lager = game:GetService("ReplicatedStorage")
+local shared = lager.Shared
 local t = require(shared.Sprache).t
 local cfg = require(shared.Config)
 local ton = require(script.Parent.Geraeusch)
@@ -80,6 +81,8 @@ function M.neu(map, me)
 	map:GetAttributeChangedSignal("Runde"):Connect(herausforderung)
 	map:GetAttributeChangedSignal("Herausforderung"):Connect(herausforderung)
 	herausforderung()
+	-- Die Schwierigkeit steht einmal am Anfang der ersten Nacht dort, bei „Leicht“ gar nicht
+	local stufe = 5
 	map:GetAttributeChangedSignal("Lieferschein"):Connect(function()
 		schein = map:GetAttribute("Lieferschein") and karten.Ansage or 0
 	end)
@@ -102,6 +105,11 @@ function M.neu(map, me)
 				return regeln, t("Herausforderung")
 			end
 			return t("Nicht alle wollten die Herausforderung."), t("Normale Nacht")
+		end
+		local gewaehlt = lager:GetAttribute("Schwierigkeit")
+		if stufe > 0 and gewaehlt and gewaehlt ~= "Leicht" and map:GetAttribute("Runde") == 1 and not blockiert then
+			stufe -= dt
+			return t(gewaehlt), t("Schwierigkeit")
 		end
 		-- Dann die Besonderheit dieser Nacht. Bei Gefahr wartet die Ansage
 		local karte = ansage > 0 and karten.Texte[map:GetAttribute("Besonderheit")]

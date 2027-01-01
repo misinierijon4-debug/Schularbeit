@@ -14,6 +14,6 @@ tests=(
 	positionen monsterposen spieldatei ablauf stimmung ausstattung riese anbau sprache lobby lobbybild
 	naechte freischalten regisseur rohrruf spieluhr luft lauf verfolgung flucht naehe dosen batterie bildschirm
 	duobildschirm ganzerunde rufe hebetor tresor besonderheit schichtzettel kurbeln gruppe gefahren
-	film filmkamera schulfilm musik zettel speicher herausforderung
+	film filmkamera schulfilm musik zettel speicher herausforderung schwierigkeit
 )
 printf '%s\n' "${tests[@]}" | xargs -P 4 -I{} lune run tests/{}

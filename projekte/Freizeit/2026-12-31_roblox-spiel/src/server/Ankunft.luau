@@ -1,9 +1,11 @@
--- Begrüßt jeden, der auf dem Server ankommt: liest die mitgebrachte Sprache und wartet im Spiel auf die Gruppe.
--- Der Erste einer Gruppe bringt auch die Nacht mit. Danach ändert sie niemand mehr: Alle spielen dieselbe.
+-- Begrüßt jeden, der auf dem Server ankommt: liest die mitgebrachte Sprache, Nacht und Schwierigkeit und wartet auf die Gruppe.
+-- Der Erste einer Gruppe bringt Nacht und Schwierigkeit mit. Danach ändert sie niemand mehr: Alle spielen dasselbe.
 -- Attribut „Angekommen“ am Spieler heißt: Die Daten sind gelesen, der Client darf nach der Sprache sehen.
 local Reisedaten = require(script.Parent.Reisedaten)
+local stufen = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Schwierigkeit"))
 local M = {}
 local soll, seit = 1, nil
+local stufe -- gewählte Schwierigkeit: Die erste gültige gilt für alle, damit Nachzügler nichts ändern
 local wartet = false
 local nacht, beiNacht
 
@@ -17,13 +19,14 @@ local function begruesse(p)
 	local ok, daten = pcall(function()
 		return p:GetJoinData().TeleportData
 	end)
-	local sprache, anzahl, mitgebracht = Reisedaten.lesen(ok and daten or nil, p.UserId)
+	local sprache, anzahl, mitNacht, mitStufe = Reisedaten.lesen(ok and daten or nil, p.UserId)
+	stufe = stufe or stufen.pruefe(mitStufe)
 	if sprache and not p:GetAttribute("Sprache") then
 		p:SetAttribute("Sprache", sprache)
 	end
 	soll = math.max(soll, anzahl)
 	if wartet and not nacht then
-		nacht = mitgebracht
+		nacht = mitNacht
 		if beiNacht then
 			beiNacht(nacht) -- die Karte steht, bevor die Figur erscheint
 		end
@@ -42,6 +45,11 @@ function M.start()
 	for _, p in players:GetPlayers() do
 		begruesse(p)
 	end
+end
+
+-- nil, wenn niemand eine mitgebracht hat
+function M.stufe()
+	return stufe
 end
 
 -- Ab jetzt sehen alle das ruhige Wartebild statt der leeren Karte.
