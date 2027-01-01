@@ -27,6 +27,8 @@ local Ton = require(Client.Kunststunde.Ton)
 local Schule = require(Client.Schule.Start)
 local Figur = require(script.Parent.Figur)
 local Gemaltes = require(script.Parent.Gemaltes)
+local Uebungen = require(script.Parent.Uebungen)
+local Schrecken = require(script.Parent.Schrecken)
 local neu, sag = Linien.neu, Texte.sag
 local M = {}
 
@@ -125,6 +127,45 @@ function M.start(map)
 	local gemaltes = Gemaltes.neu(map)
 	local ton = Ton.neu()
 	local roan = Figur.neu(map)
+	-- Töne aus der Welt werden mit der Entfernung leiser
+	local function tonOrt(name, tempo, ort)
+		ton(
+			name,
+			tempo,
+			ort and math.clamp(1.15 - (workspace.CurrentCamera.CFrame.Position - ort).Magnitude / 60, 0.12, 1)
+		)
+	end
+	local uebungen = Uebungen.neu({
+		map = map,
+		ton = tonOrt,
+		rolle = function()
+			return me:GetAttribute("Rolle")
+		end,
+	})
+	local schrecken = Schrecken.neu({ map = map, me = me, ton = tonOrt })
+	-- Stand der Aufgabe, wie ihn Ablauf.luau braucht
+	local function aufgabe()
+		local drin = false
+		for _, p in Players:GetPlayers() do
+			drin = drin or p:GetAttribute("Innen") == true
+		end
+		return {
+			Aufgabe = map:GetAttribute("Aufgabe"),
+			Markiert = map:GetAttribute("Markiert"),
+			Tuer = map:GetAttribute("MaltuerNr"),
+			Bruecke = map:GetAttribute("Strafbruecke"),
+			Falsch = map:GetAttribute("Falsch") or 1,
+			Drin = drin,
+		}
+	end
+	local function ichBin(nr)
+		return {
+			Nr = nr,
+			Rolle = me:GetAttribute("Rolle"),
+			Innen = me:GetAttribute("Innen"),
+			Gejagt = map:GetAttribute("Gejagt") == me.Name,
+		}
+	end
 	Schule.start(map)
 	-- Der Warnring der Fabrik fragt nach Alan. Hier heißt er Roan, und in der Kreidewelt ist man vor ihm sicher
 	local phase = nil
@@ -133,7 +174,7 @@ function M.start(map)
 			__index = function(_, name)
 				if name == "GetAttribute" then
 					return function(_, was)
-						return was == "Statue" and (phase ~= "Mathe" or me:GetAttribute("Straft") == true)
+						return was == "Statue" and (phase ~= "Mathe" or me:GetAttribute("Welt") == "Kreide")
 					end
 				end
 				return me[name]
@@ -156,6 +197,12 @@ function M.start(map)
 			if ziel == 0 then
 				return "Bruecke"
 			elseif ziel then
+				local z = aufgabe()
+				if z.Aufgabe == "Gang" then
+					return z.Drin and "Bruecke" or "Tuer"
+				elseif z.Aufgabe ~= "Bild" then
+					return "Strichmann"
+				end
 				-- Die Form, die dort hängt, ob richtig oder falsch. Mehr verrät die Anzeige nicht
 				local b = map.Mathebilder:FindFirstChild(tostring(ziel))
 				return b and b:GetAttribute("Art")
@@ -180,7 +227,11 @@ function M.start(map)
 	local function tafel(teil, nr)
 		task.spawn(function()
 			teil:WaitForChild("ProximityPrompt").Triggered:Connect(function()
-				if not filmAn and not me:GetAttribute("Gegriffen") then
+				if nr and nr > 0 and not Ablauf.malt(aufgabe(), ichBin(nr)) then
+					return -- Dieser Druck heißt „Zeigen“ oder „Hineingehen“, das macht der Server
+				elseif nr == 0 and me:GetAttribute("Innen") and me:GetAttribute("Rolle") ~= "Beide" then
+					return
+				elseif not filmAn and not me:GetAttribute("Gegriffen") then
 					ziel = nr
 					malen.auf()
 				end
@@ -301,6 +352,27 @@ function M.start(map)
 			filmFertig()
 		end
 	end
+	-- Ein Tipp in die Welt wirft den Schwamm dorthin, wohin der Finger zeigt
+	local function wirf(x, y)
+		if
+			map:GetAttribute("Aufgabe") == "Augen"
+			and not filmAn
+			and not malen.offen()
+			and me:GetAttribute("Rolle") ~= "Auge"
+		then
+			sende("Wurf", workspace.CurrentCamera:ScreenPointToRay(x, y).Direction)
+		end
+	end
+	UserInputService.TouchTap:Connect(function(punkte, belegt)
+		if not belegt and punkte[1] then
+			wirf(punkte[1].X, punkte[1].Y)
+		end
+	end)
+	UserInputService.InputBegan:Connect(function(eingabe, belegt)
+		if not belegt and eingabe.UserInputType == Enum.UserInputType.MouseButton1 then
+			wirf(eingabe.Position.X, eingabe.Position.Y)
+		end
+	end)
 	local satz, satzBis = "", 0
 	remote.OnClientEvent:Connect(function(name, daten)
 		if name == "Ergebnis" then
@@ -314,6 +386,8 @@ function M.start(map)
 			if ende then
 				ende()
 			end
+		elseif name == "Wurf" then
+			uebungen.wurf(daten)
 		elseif name == "Satz" then
 			satz, satzBis = daten.text, os.clock() + daten.dauer
 		end
@@ -340,7 +414,7 @@ function M.start(map)
 		end
 		local k, kamera = Kunst.Kreidewelt.Kamera, workspace.CurrentCamera
 		local links, rechts = k.Links, k.Rechts
-		if me:GetAttribute("Straft") then
+		if me:GetAttribute("Straft") or me:GetAttribute("Innen") then
 			links, rechts = Zahlen.Strafe.Tafel, Zahlen.Strafe.Loch[2]
 		end
 		local x = math.clamp(w.Position.X + 3, links, rechts)
@@ -376,13 +450,12 @@ function M.start(map)
 
 	------------------------------------------------------------------ Der eine Satz oben
 	local function oben(drin)
-		local z = {
-			Phase = phase,
-			Falsch = map:GetAttribute("Falsch") or 1,
-			Gong = map:GetAttribute("Gong"),
-			Gefangen = map:GetAttribute("Gefangen") or 0,
-			Verdorben = jetzt() < (map:GetAttribute("VerdorbenBis") or 0),
-		}
+		local z = aufgabe()
+		z.Phase = phase
+		z.Rest = Zahlen.Pause.Dauer - (jetzt() - (map:GetAttribute("PhaseSeit") or 0))
+		z.Gong = map:GetAttribute("Gong")
+		z.Gefangen = map:GetAttribute("Gefangen") or 0
+		z.Verdorben = jetzt() < (map:GetAttribute("VerdorbenBis") or 0)
 		local w = me.Character and me.Character.PrimaryPart
 		local kopf, text, alarm
 		if phase == "Stunde" then
@@ -394,6 +467,8 @@ function M.start(map)
 		else
 			kopf, text, alarm = Ablauf.satz(z, {
 				Straft = me:GetAttribute("Straft"),
+				Innen = me:GetAttribute("Innen"),
+				Rolle = me:GetAttribute("Rolle"),
 				Bruecke = map:GetAttribute("Strafbruecke"),
 				Gejagt = map:GetAttribute("Gejagt") == me.Name,
 				Fehler = jetzt() < (me:GetAttribute("FehlerBis") or 0),
@@ -425,6 +500,59 @@ function M.start(map)
 			versteckt = false,
 		})
 		nochmal.Visible = phase == "Ende" and jetzt() - (map:GetAttribute("PhaseSeit") or 0) > 4.5
+	end
+
+	-- Wer malt, sieht beim falschen Bild leere Tafeln, bis der andere auf eine zeigt. Und jeder Knopf sagt, was er tut
+	local verdeckt = setmetatable({}, { __mode = "k" })
+	local rahmen
+	local function tafeln()
+		local z = aufgabe()
+		local blind = z.Aufgabe == "Bild" and me:GetAttribute("Rolle") == "Hand" and not map:GetAttribute("Gong")
+		for _, m in map.Mathebilder:GetChildren() do
+			local nr = tonumber(m.Name)
+			if nr then
+				local zu = blind and z.Markiert ~= nr
+				if verdeckt[m] ~= zu then
+					verdeckt[m] = zu
+					for _, p in m:GetChildren() do
+						if p.Name ~= "Kern" then
+							p.Transparency = zu and 1 or 0
+						end
+					end
+				end
+			end
+		end
+		if rahmen and rahmen.nr ~= z.Markiert then
+			rahmen.teil:Destroy()
+			rahmen = nil
+		end
+		if z.Markiert and not rahmen then
+			local t = neu("Model", "Zeigerahmen", workspace, {})
+			local b, h = Zahlen.Tafel.Breite / 2 - 0.1, Zahlen.Tafel.Hoehe / 2 - 0.1
+			Uebungen.linien(
+				t,
+				Weg.TAFELN[z.Markiert] * CFrame.new(0, 0, 0.16),
+				{ { { -b, -h }, { -b, h }, { b, h }, { b, -h }, { -b, -h } } },
+				0.12
+			)
+			rahmen = { nr = z.Markiert, teil = t }
+		end
+		for nr in Weg.TAFELN do
+			local k = map.Rolltafeln[tostring(nr)].Platte:FindFirstChild("ProximityPrompt")
+			if k then
+				local tat = Ablauf.knopf(z, ichBin(nr))
+				if (deutsch[k] and deutsch[k][2]) ~= tat then
+					k.ActionText = tat
+				end
+			end
+		end
+		local kiste = map:FindFirstChild("Kiste")
+		local k = kiste and kiste.PrimaryPart and kiste.PrimaryPart:FindFirstChild("ProximityPrompt")
+		local leiter = map:GetAttribute("Leiter")
+		local tat = leiter and leiter ~= me.Name and "Hochsteigen" or "Räuberleiter"
+		if k and deutsch[k] and deutsch[k][2] ~= tat then
+			k.ActionText = tat
+		end
 	end
 
 	local filmGesehen = false
@@ -476,6 +604,9 @@ function M.start(map)
 		end
 		bild.schritt(dt)
 		gemaltes.schritt()
+		tafeln()
+		uebungen.schritt(dt, phase)
+		schrecken.schritt(not filmAn and not malen.offen() and not drin and (phase == "Mathe" or phase == "Pause"))
 		roan.schritt(dt, phase, filmAn)
 		hand.schritt(dt, not filmAn and (not drin or malen.offen()), malen.offen())
 		warnring.schritt(dt, workspace.CurrentCamera)

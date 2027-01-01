@@ -16,9 +16,11 @@ function M.neu()
 		s.Parent = SoundService
 		toene[name] = s
 	end
-	return function(name, tempo)
+	-- laut: 0 bis 1, für Geräusche weiter weg
+	return function(name, tempo, laut)
 		local s = toene[name]
 		s.PlaybackSpeed = tempo or DATEI[name][3]
+		s.Volume = DATEI[name][2] * (laut or 1)
 		s.TimePosition = 0
 		s:Play()
 	end

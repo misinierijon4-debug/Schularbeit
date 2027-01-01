@@ -146,8 +146,18 @@ local function kreidewelt(map)
 		neu("PointLight", "Licht", schein, { Color = Color3.fromRGB(255, 205, 130), Range = 16, Brightness = 1.2 })
 	end
 	-- Kleine Tafel, an der Erwischte ihre Brücke malen
+	-- Hier klopft man, damit draußen die richtige Tafel antwortet
+	local x = Zahlen.Gang.Klopfen
+	unsichtbar(welt, "Klopfstelle", x - 0.5, x + 0.5, Y + 3, Y + 4, -3.2, -2.2).CanCollide = false
+	for i, r in { 0.7, 1.2, 1.7 } do
+		local kreis = {}
+		for w = 0, 8 do
+			table.insert(kreis, { math.cos(w * math.pi / 4) * r, math.sin(w * math.pi / 4) * r })
+		end
+		linien(welt, "Klopfkreis", CFrame.new(x, Y + 4.6, -3.3), { kreis }, 0.14 - i * 0.02)
+	end
 	local cf = Weg.STRAFTAFEL
-	local platte = teil(welt, "Straftafel", cf, Vector3.new(5, 3.4, 0.12), SCHIEFER, Enum.Material.Slate)
+	local platte = teil(welt, "Straftafel", cf, Vector3.new(5, 3.4, 0.12), SCHIEFER, Enum.Material.SmoothPlastic)
 	linien(platte, "Rahmen", cf * CFrame.new(0, 0, 0.1), {
 		{ { -2.5, -1.7 }, { -2.5, 1.7 }, { 2.5, 1.7 }, { 2.5, -1.7 }, { -2.5, -1.7 } },
 	}, 0.12)
@@ -203,6 +213,8 @@ local function dinge(map)
 		end
 	end
 	CollectionService:AddTag(zimmer.Tafel, "Tafel")
+	-- Glatt statt Schiefer: Auf dem rauen Stoff war die Kreide im Spieltest schlecht zu sehen
+	zimmer.Tafel.Material = Enum.Material.SmoothPlastic
 	local ausgang = unsichtbar(map, "Ausgang", -35.1, -34.1, 4.4, 5.4, 28.5, 29.5)
 	ausgang.CanCollide = false
 	CollectionService:AddTag(ausgang, "Ausgang")
@@ -214,7 +226,7 @@ local function rolltafeln(map)
 	for nr, cf in Weg.TAFELN do
 		local m = neu("Model", tostring(nr), ordner)
 		local b, h = T.Breite, T.Hoehe
-		local platte = teil(m, "Platte", cf, Vector3.new(b, h, 0.16), SCHIEFER, Enum.Material.Slate, true)
+		local platte = teil(m, "Platte", cf, Vector3.new(b, h, 0.16), SCHIEFER, Enum.Material.SmoothPlastic, true)
 		m.PrimaryPart = platte
 		for _, s in { -1, 1 } do
 			teil(
@@ -324,6 +336,42 @@ function M.pausenkreide(map)
 			end
 		end
 	end
+end
+
+-- Die Kiste auf dem Spind: Holz, Deckel, ein Schwamm schaut heraus
+function M.kiste(map, cf)
+	local m = neu("Model", "Kiste", map)
+	m.PrimaryPart = teil(m, "Boden", cf, Vector3.new(1.5, 0.12, 1.5), HOLZ, Enum.Material.Wood)
+	for _, v in { { 0.7, 0, 0.1, 1.5 }, { -0.7, 0, 0.1, 1.5 }, { 0, 0.7, 1.5, 0.1 }, { 0, -0.7, 1.5, 0.1 } } do
+		for hoch = 0, 2 do
+			teil(
+				m,
+				"Latte",
+				cf * CFrame.new(v[1], 0.18 + hoch * 0.3, v[2]),
+				Vector3.new(v[3], 0.22, v[4]),
+				HOLZ,
+				Enum.Material.Wood
+			)
+		end
+	end
+	teil(
+		m,
+		"Schwamm",
+		cf * CFrame.new(0.1, 0.8, 0) * CFrame.Angles(0.2, 0.5, 0.3),
+		Vector3.new(0.9, 0.4, 0.55),
+		Color3.fromRGB(206, 176, 74),
+		Enum.Material.Fabric
+	)
+	local zeichen = {}
+	for _, s in Strich.form("Sonne", 0.8) do
+		table.insert(zeichen, s)
+	end
+	local innen = cf.Position * Vector3.new(-1, 0, -1)
+	innen = math.abs(innen.X) > math.abs(innen.Z) and Vector3.new(innen.X, 0, 0) or Vector3.new(0, 0, innen.Z)
+	local vorn = CFrame.lookAt(cf.Position, cf.Position - innen)
+	linien(m, "Zeichen", vorn * CFrame.new(0, 0.48, 0.82), zeichen, 0.06)
+	neu("PointLight", "Schein", m.PrimaryPart, { Range = 7, Brightness = 0.5, Color = Strich.WEISS })
+	return m
 end
 
 function M.baue(map)

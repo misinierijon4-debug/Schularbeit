@@ -1,5 +1,7 @@
--- Mathe im Flur oben: Der Flur hört nie auf. Auf acht Rolltafeln stehen Bilder, bei einem hat Roan etwas weggewischt.
--- Wer es findet, malt die ganze Form richtig darüber. Wer ein gutes Bild übermalt, verliert eine Runde und hat Roan am Hals.
+-- Mathe im Flur oben: Der Flur hört nie auf, und jedes Mal ist etwas anderes zu tun. Vier Aufgaben, nie zweimal dieselbe hintereinander.
+-- Immer hat einer die Rolle „Auge“ und der andere die Rolle „Hand“, nach jeder Aufgabe wird getauscht. Allein darf man beides.
+-- Hier: das falsche Bild. Nur das Auge sieht die Bilder und zeigt eins, nur die Hand kann malen. Die anderen drei: Uebungen.luau.
+-- Wer ein gutes Bild übermalt, verliert eine Aufgabe und hat Roan am Hals.
 -- Der Server prüft alles selbst: Wo steht man, wie lange hat man gemalt, ist es die richtige Form an der richtigen Tafel?
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
@@ -11,18 +13,22 @@ local Gang = require(Shared.Kunststunde.Bewegung)
 local Bau = require(script.Parent.Parent.Kunststunde.Bau)
 local Tafel = require(script.Parent.Parent.Kunststunde.Tafel)
 local Roan = require(script.Parent.Roan)
+local Uebungen = require(script.Parent.Uebungen)
 local Z, S, R = Zahlen.Mathe, Zahlen.Strafe, Zahlen.Roan
 local Y = Kunst.Kreidewelt.Y
 local M = {}
 
--- d.map, d.spieler(), d.wurzel(p), d.versetze(p, ort, blick), d.zufall(n), d.prompt(teil, ding, tat, tue), d.geschafft()
+-- d.sage(p, text), d.alle(name, daten), d.map, d.spieler(), d.wurzel(p), d.versetze(p, ort, blick), d.zufall(n), d.prompt(teil, ding, tat, tue), d.geschafft()
 function M.neu(d)
 	local api = { an = false }
 	local map, zufall = d.map, d.zufall
 	local tafeln, rundeNr = {}, 0
 	local offen = {} -- Spieler -> { nr, seit, runde }
 	local straft = {} -- Spieler -> { figur }
+	local innen = {} -- Spieler -> true: durch die gemalte Tür gegangen
+	local plan, art0, letzteArt, markiert, uebungen = {}, nil, nil, nil, nil
 	local schutz, halte = {}, {}
+	local bruecke
 	local richtig, soll, gongBis, lock, letzterVerlust, brueckeBis = 0, 1, nil, nil, -100, nil
 	local welt = map.Kreidewelt
 	local roan
@@ -68,10 +74,78 @@ function M.neu(d)
 		end
 		return liste
 	end
+	------------------------------------------------------------------ Wer darf was?
+	local function rolle(p)
+		local nr = table.find(d.spieler(), p) or 1
+		return (nr + rundeNr) % 2 == 0 and "Auge" or "Hand"
+	end
+	-- Fehlt der Partner, weil er gefangen oder weg ist, darf man beides. So bleibt nichts hängen
+	local function allein(p)
+		for _, q in d.spieler() do
+			if q ~= p and not straft[q] and d.wurzel(q) and rolle(q) ~= rolle(p) then
+				return false
+			end
+		end
+		return true
+	end
+	local function kann(p, was)
+		return rolle(p) == was or allein(p)
+	end
+	local function rollen()
+		for _, p in d.spieler() do
+			p:SetAttribute("Rolle", allein(p) and "Beide" or rolle(p))
+		end
+	end
+	local function markiere(nr)
+		markiert = nr
+		setze("Markiert", nr)
+	end
+	-- Jede Aufgabe kommt vor, das falsche Bild zweimal, nie zwei gleiche hintereinander
+	local function plane()
+		local drei = mische({ "Wagen", "Gang", "Augen" })
+		plan = { drei[1], "Bild", drei[2], drei[3], "Bild", drei[1] }
+	end
+	local function naechsteArt()
+		local art = plan[math.min(richtig, #plan - 1) + 1]
+		if art == letzteArt then
+			for _, a in mische({ "Wagen", "Gang", "Augen" }) do
+				if a ~= letzteArt then
+					return a
+				end
+			end
+		end
+		return art
+	end
+	local neueBilder
 	local function neueRunde()
 		rundeNr += 1
 		gongBis = nil
 		setze("Gong", nil)
+		markiere(nil)
+		if uebungen[art0] then
+			uebungen[art0].ende()
+		end
+		table.clear(offen)
+		map.Mathebilder:ClearAllChildren()
+		for _, v in straft do
+			v.figur = v.neu()
+		end
+		if brueckeBis then
+			bruecke(true)
+		end
+		lock = nil
+		table.clear(tafeln)
+		art0 = naechsteArt()
+		letzteArt = art0
+		setze("Aufgabe", art0)
+		rollen()
+		if art0 == "Bild" then
+			neueBilder()
+		else
+			uebungen[art0].start()
+		end
+	end
+	function neueBilder()
 		local arten, plaetze = {}, {}
 		for nr = 1, #Weg.TAFELN do
 			arten[nr] = Bilder.ARTEN[(nr - 1) % #Bilder.ARTEN + 1]
@@ -133,7 +207,7 @@ function M.neu(d)
 	end
 
 	------------------------------------------------------------------ Kreidewelt: malen, hinüber, hinaus
-	local function bruecke(an)
+	function bruecke(an)
 		brueckeBis = an and jetzt() + S.Bruecke or nil
 		setze("Strafbruecke", an or nil)
 		welt.Strafbahn.CanCollide = an
@@ -191,38 +265,62 @@ function M.neu(d)
 			end
 		end
 	end
+	local function hinein(p)
+		innen[p] = true
+		offen[p] = nil
+		p:SetAttribute("Innen", true)
+		p:SetAttribute("Welt", "Kreide")
+		zumStart(p)
+	end
+	local function heraus(p)
+		innen[p] = nil
+		p:SetAttribute("Innen", nil)
+		p:SetAttribute("Welt", "Schule")
+		stelleOben(p)
+		if next(straft) == nil and next(innen) == nil then
+			bruecke(false)
+		end
+	end
+	-- Ein Knopf, den man halten muss. Der Server misst die Zeit selbst
+	local function halteknopf(teil, ding, tat, dauer, tue)
+		local k = d.prompt(teil, ding, tat, function(q)
+			local von = halte[q]
+			halte[q] = nil
+			if von and von.knopf == teil and jetzt() - von.seit >= dauer - 0.25 then
+				tue(q)
+			end
+		end)
+		k.HoldDuration = dauer
+		k.PromptButtonHoldBegan:Connect(function(q)
+			halte[q] = { knopf = teil, seit = jetzt() }
+		end)
+		k.PromptButtonHoldEnded:Connect(function(q)
+			task.defer(function()
+				halte[q] = nil
+			end)
+		end)
+		return k
+	end
 	-- Wo jemand erwischt wurde, steht seine Kreidefigur. Freunde wischen sie weg
 	local function kreidefigur(p, ort)
 		local linien = {}
 		for _, s in Gang.glieder(0, 0, "Springt") do
 			table.insert(linien, { { s[1] * 1.5, s[2] * 1.5 }, { s[3] * 1.5, s[4] * 1.5 } })
 		end
-		local innen = Vector3.new(ort.X, 0, ort.Z)
-		innen = math.abs(innen.X) > math.abs(innen.Z) and Vector3.new(innen.X, 0, 0) or Vector3.new(0, 0, innen.Z)
+		local hof = Vector3.new(ort.X, 0, ort.Z)
+		hof = math.abs(hof.X) > math.abs(hof.Z) and Vector3.new(hof.X, 0, 0) or Vector3.new(0, 0, hof.Z)
 		local fuss = Weg.boden(ort) + Vector3.new(0, 0.2, 0)
-		local m = Bau.linien(map.Mathebilder, "Kreidefigur", CFrame.lookAt(fuss, fuss - innen), linien, 0.14)
+		local m = Bau.linien(map.Mathebilder, "Kreidefigur", CFrame.lookAt(fuss, fuss - hof), linien, 0.14)
 		local griff = Instance.new("Part")
 		griff.Name = "Griff"
 		griff.Size, griff.Transparency, griff.Anchored = Vector3.one, 1, true
 		griff.CanCollide, griff.CanTouch, griff.CanQuery = false, false, false
 		griff.CFrame = CFrame.new(fuss + Vector3.new(0, 3, 0))
 		griff.Parent = m
-		local k = d.prompt(griff, "Kreidefigur", "Freiwischen", function(q)
-			local von = halte[q]
-			halte[q] = nil
-			-- Der Server misst selbst, ob wirklich drei Sekunden gewischt wurde
-			if q ~= p and not straft[q] and straft[p] and von and jetzt() - von >= S.Befreien - 0.25 then
+		halteknopf(griff, "Kreidefigur", "Freiwischen", S.Befreien, function(q)
+			if q ~= p and not straft[q] and straft[p] then
 				frei(p)
 			end
-		end)
-		k.HoldDuration = S.Befreien
-		k.PromptButtonHoldBegan:Connect(function(q)
-			halte[q] = jetzt()
-		end)
-		k.PromptButtonHoldEnded:Connect(function(q)
-			task.defer(function()
-				halte[q] = nil
-			end)
 		end)
 		return m
 	end
@@ -240,7 +338,18 @@ function M.neu(d)
 			return
 		end
 		w.Anchored = false
-		straft[p] = { figur = kreidefigur(p, w.Position) }
+		if p:GetAttribute("Schwamm") == true then
+			-- Der Schwamm aus der Pause rettet genau einmal
+			p:SetAttribute("Schwamm", false)
+			stelleOben(p)
+			d.sage(p, "Dein Schwamm hat dich gerettet!")
+			return
+		end
+		local ort = w.Position
+		local function figur()
+			return kreidefigur(p, ort)
+		end
+		straft[p] = { figur = figur(), neu = figur }
 		zaehle()
 		p:SetAttribute("Straft", true)
 		p:SetAttribute("Welt", "Kreide")
@@ -254,7 +363,7 @@ function M.neu(d)
 	------------------------------------------------------------------ Malen
 	local tafel = Tafel.neu({
 		ort = function(p)
-			if straft[p] then
+			if straft[p] or innen[p] then
 				return Weg.STRAFTAFEL.Position
 			end
 			return offen[p] and Weg.TAFELN[offen[p].nr].Position
@@ -263,26 +372,43 @@ function M.neu(d)
 			local o = offen[p]
 			return api.an
 				and o ~= nil
-				and (o.nr == 0) == (straft[p] ~= nil)
+				and (o.nr == 0) == (straft[p] ~= nil or innen[p] ~= nil)
 				and not p:GetAttribute("Gegriffen")
 				and jetzt() - o.seit >= Z.Mindestens
 		end,
 		wunsch = function(p)
 			-- Gleich bei guten und falschen Bildern: So verrät die Hilfe nie, welches falsch ist
-			return straft[p] and "Bruecke" or offen[p] and tafeln[offen[p].nr].art
+			if straft[p] or innen[p] then
+				return "Bruecke"
+			elseif art0 == "Bild" then
+				return offen[p] and tafeln[offen[p].nr].art
+			end
+			return art0 == "Gang" and uebungen.Gang.wunsch() or nil
 		end,
 		schon = function(art, p)
-			if straft[p] then
+			if straft[p] or innen[p] then
 				return brueckeBis ~= nil or art ~= "Bruecke"
+			elseif art0 ~= "Bild" then
+				if gongBis or offen[p].runde ~= rundeNr then
+					return true
+				elseif art == "Strichmann" then
+					return lock ~= nil
+				end
+				return art0 ~= "Gang" and "Leer" or uebungen.Gang.schon(art)
 			end
 			local t = tafeln[offen[p].nr]
+			if art == "Strichmann" and not (kann(p, "Hand") and (allein(p) or markiert == offen[p].nr)) then
+				return lock ~= nil
+			elseif not kann(p, "Hand") or not allein(p) and markiert ~= offen[p].nr then
+				return "Zeigen"
+			end
 			if offen[p].runde ~= rundeNr or gongBis or t.richtig then
 				return true
 			end
 			return art == "Strichmann" and lock ~= nil and not (t.fehler and t.art == art)
 		end,
 		gemalt = function(p, art)
-			if straft[p] then
+			if straft[p] or innen[p] then
 				bruecke(true)
 				offen[p] = nil
 				return
@@ -290,17 +416,23 @@ function M.neu(d)
 			local nr = offen[p].nr
 			local t = tafeln[nr]
 			offen[p] = nil
+			if art0 ~= "Bild" then
+				if art == "Strichmann" then
+					lockAuf(nr)
+				else
+					uebungen.Gang.gemalt(p, nr, art)
+				end
+				return
+			elseif art == "Strichmann" and not allein(p) and markiert ~= nr then
+				lockAuf(nr)
+				return
+			end
+			markiere(nil)
 			if t.fehler and art == t.art then
 				t.fehler, t.richtig = nil, true
 				zeichne(nr)
 				if uebrig() == 0 then
-					richtig += 1
-					setze("Richtig", richtig)
-					setze("Gong", true)
-					gongBis = jetzt() + Z.Gong
-					for _, q in d.spieler() do
-						q:SetAttribute("Kreide", math.min(Kunst.Kreide, (q:GetAttribute("Kreide") or 0) + Z.Kreide))
-					end
+					api.fertig()
 				end
 			elseif art == "Strichmann" then
 				lockAuf(nr)
@@ -318,7 +450,19 @@ function M.neu(d)
 	local knoepfe = {}
 	local function oeffne(nr)
 		return function(p)
-			if api.an and not p:GetAttribute("Gegriffen") and (nr == 0) == (straft[p] ~= nil) then
+			if not api.an or p:GetAttribute("Gegriffen") or (nr == 0) ~= (straft[p] ~= nil or innen[p] ~= nil) then
+				return
+			elseif nr == 0 and innen[p] and not allein(p) then
+				return -- Die Brücke malt der Freund draußen
+			elseif nr ~= 0 and art0 == "Gang" and uebungen.Gang.tafel(p, nr) then
+				return
+			elseif nr ~= 0 and art0 == "Gang" and next(innen) == nil and not kann(p, "Hand") and not roan.jagt(p) then
+				return -- Die Tür malt der andere
+			elseif nr ~= 0 and art0 == "Bild" and not kann(p, "Hand") and not roan.jagt(p) then
+				if not gongBis then
+					markiere(nr)
+				end
+			else
 				offen[p] = { nr = nr, seit = jetzt(), runde = rundeNr }
 			end
 		end
@@ -329,6 +473,14 @@ function M.neu(d)
 		table.insert(knoepfe, k)
 	end
 	table.insert(knoepfe, d.prompt(welt.Straftafel, "Tafel", "Malen", oeffne(0)))
+	table.insert(
+		knoepfe,
+		d.prompt(welt.Klopfstelle, "Wand", "Klopfen", function(p)
+			if api.an and innen[p] and art0 == "Gang" then
+				uebungen.Gang.klopfe()
+			end
+		end)
+	)
 	local function schalte(an)
 		for _, k in knoepfe do
 			k.Enabled = an
@@ -359,6 +511,65 @@ function M.neu(d)
 		gefangen = gefangen,
 	})
 	api.roan = roan
+	function api.frei()
+		local aus = {}
+		for _, p in d.spieler() do
+			if oben(p) and not straft[p] and not innen[p] and not p:GetAttribute("Gegriffen") then
+				table.insert(aus, p)
+			end
+		end
+		return aus
+	end
+	-- Eine Aufgabe ist geschafft
+	function api.fertig()
+		if gongBis then
+			return
+		end
+		richtig += 1
+		setze("Richtig", richtig)
+		setze("Gong", true)
+		gongBis = jetzt() + Z.Gong
+		for _, q in d.spieler() do
+			q:SetAttribute("Kreide", math.min(Kunst.Kreide, (q:GetAttribute("Kreide") or 0) + Z.Kreide))
+		end
+	end
+	uebungen = Uebungen.neu({
+		map = map,
+		zufall = zufall,
+		oben = api.frei,
+		wurzel = d.wurzel,
+		kann = kann,
+		fertig = api.fertig,
+		laerm = function(ort, staerke)
+			roan.laerm(ort, staerke)
+		end,
+		roan = function()
+			return (roan.ort())
+		end,
+		halteknopf = halteknopf,
+		hinein = hinein,
+		drin = function()
+			local n = 0
+			for _ in innen do
+				n += 1
+			end
+			return n
+		end,
+		bruecke = bruecke,
+		brueckeDa = function()
+			return brueckeBis ~= nil
+		end,
+		alle = d.alle,
+		sage = d.sage,
+	})
+	function api.wirf(p, richtung)
+		if api.an and art0 == "Augen" and not gongBis then
+			uebungen.Augen.wirf(p, richtung)
+		end
+	end
+	function api.aufgabe()
+		return art0
+	end
 
 	------------------------------------------------------------------ Ablauf
 	function api.start()
@@ -371,6 +582,8 @@ function M.neu(d)
 		table.clear(offen)
 		zaehle()
 		bruecke(false)
+		letzteArt, art0 = nil, nil
+		plane()
 		-- Er fängt an der Ecke an, die am weitesten von allen weg ist
 		local beste, weit = 1, -1
 		for i, e in Weg.ECKEN do
@@ -395,6 +608,15 @@ function M.neu(d)
 		for p in table.clone(straft) do
 			frei(p)
 		end
+		for p in table.clone(innen) do
+			heraus(p)
+		end
+		if uebungen[art0] then
+			uebungen[art0].ende()
+		end
+		art0 = nil
+		setze("Aufgabe", nil)
+		markiere(nil)
 		for _, p in d.spieler() do
 			if p:GetAttribute("Gegriffen") then
 				p:SetAttribute("Gegriffen", nil)
@@ -403,6 +625,7 @@ function M.neu(d)
 				end
 			end
 			p:SetAttribute("FehlerBis", nil)
+			p:SetAttribute("Rolle", nil)
 		end
 		bruecke(false)
 		setze("Gong", nil)
@@ -420,8 +643,11 @@ function M.neu(d)
 			s.figur:Destroy()
 			zaehle()
 		end
+		innen[p] = nil
 		p:SetAttribute("Straft", nil)
+		p:SetAttribute("Innen", nil)
 		p:SetAttribute("Gegriffen", nil)
+		uebungen.Augen.weg(p)
 		offen[p], schutz[p], halte[p] = nil, nil, nil
 		tafel.weg(p)
 		roan.weg(p)
@@ -437,7 +663,14 @@ function M.neu(d)
 				d.geschafft()
 				return
 			end
+			for p in table.clone(innen) do
+				heraus(p)
+			end
 			neueRunde()
+		end
+		rollen()
+		if not gongBis and uebungen[art0] then
+			uebungen[art0].schritt(0.1)
 		end
 		if lock and jetzt() > lock.bis then
 			lockZu()
@@ -450,6 +683,20 @@ function M.neu(d)
 					frei(p)
 				elseif w.Position.Y < Y - 4 or not brueckeBis and x > S.Loch[1] + 0.5 and x < S.Loch[2] then
 					zumStart(p) -- niemand stürzt
+				end
+			end
+		end
+		for p in table.clone(innen) do
+			local w = d.wurzel(p)
+			if w then
+				local x = w.Position.X
+				if x > S.Fenster then
+					heraus(p)
+					if art0 == "Gang" then
+						api.fertig()
+					end
+				elseif w.Position.Y < Y - 4 or not brueckeBis and x > S.Loch[1] + 0.5 and x < S.Loch[2] then
+					zumStart(p)
 				end
 			end
 		end

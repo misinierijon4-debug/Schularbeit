@@ -47,6 +47,11 @@ local function erweitere(welt, s)
 			end
 		end
 	end
+	function EIGENE.ScreenPointToRay(k, x, y)
+		local b = k.ViewportSize
+		local tief = b.Y / 2 / math.tan(math.rad(k.FieldOfView / 2))
+		return { Origin = k.CFrame.Position, Direction = (k.CFrame.Rotation * V(x - b.X / 2, b.Y / 2 - y, -tief)).Unit }
+	end
 	function EIGENE.GetBoundingBox(m)
 		return m:GetPivot(), V(4, 5, 2)
 	end
@@ -86,6 +91,8 @@ function M.neu(namen, o)
 	local welt = h.welt
 	local s = { welt = welt, h = h, leute = {}, verlauf = {} }
 	local dienste = welt.dienste
+	dienste.UserInputService.TouchTap = handy.signal(welt)
+	dienste.UserInputService.InputBegan = dienste.UserInputService.InputBegan or handy.signal(welt)
 	dienste.CollectionService.HasTag = function(_, ding, tag)
 		return ding:HasTag(tag)
 	end

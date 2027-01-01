@@ -7,7 +7,7 @@ local Erkennen = require(Shared.Erkennen)
 local M = {}
 
 -- d.ort: Mitte der Tafel oder Funktion(p), d.darf(p): steht im Zimmer und kann malen, d.wunsch(p): Form, die gerade
--- gebraucht wird, d.schon(art, p): gibt es gerade, d.gemalt(p, art): wird echt
+-- gebraucht wird, d.schon(art, p): gibt es gerade (oder ein anderer Grund als Wort), d.gemalt(p, art): wird echt
 function M.neu(d)
 	local api = {}
 	local zuletzt, daneben, hilfe = {}, {}, {}
@@ -42,8 +42,9 @@ function M.neu(d)
 			end
 			return { grund = "Unklar", hilfe = hilfe[p] }
 		end
-		if d.schon(art, p) then
-			return { grund = "Schon", art = art }
+		local schon = d.schon(art, p)
+		if schon then
+			return { grund = type(schon) == "string" and schon or "Schon", art = art }
 		end
 		local kreide, kosten = p:GetAttribute("Kreide") or 0, Zahlen.Kosten[art]
 		if art == wunsch then

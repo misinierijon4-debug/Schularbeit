@@ -92,6 +92,42 @@ function M.ort(von, nach, tempo, t)
 	return von:Lerp(nach, u), d.Unit, u >= 1
 end
 
+-- Rund um den Hof nach Länge: s Studs hinter Ecke 1 im Uhrzeigersinn. Liefert Ort und Laufrichtung
+M.RUNDE = 4 * (F.WegX + F.WegZ)
+function M.ring(s)
+	s %= M.RUNDE
+	for i, a in M.ECKEN do
+		local b = M.ECKEN[i % 4 + 1]
+		local l = (b - a).Magnitude
+		if s <= l then
+			return a + (b - a).Unit * s, (b - a).Unit
+		end
+		s -= l
+	end
+	return M.ECKEN[1], Vector3.xAxis
+end
+-- Umgekehrt: Welche Stelle des Rings ist am nächsten?
+function M.ringstelle(p)
+	local beste, nah, vorher = 0, math.huge, 0
+	for i, a in M.ECKEN do
+		local b = M.ECKEN[i % 4 + 1]
+		local l, u = (b - a).Magnitude, (b - a).Unit
+		local t = math.clamp(((p - a) * FLACH):Dot(u), 0, l)
+		local d = ((p - (a + u * t)) * FLACH).Magnitude
+		if d < nah then
+			beste, nah = vorher + t, d
+		end
+		vorher += l
+	end
+	return beste, nah
+end
+-- Vier Augen hoch an der Hofwand, eins je Seite. Z zeigt in den Flur
+M.AUGEN = {}
+for seite = 0, 3 do
+	M.AUGEN[seite + 1] = CFrame.Angles(0, math.pi - seite * math.pi / 2, 0)
+		* CFrame.new(0, Z.Auge.Hoch, Z.Auge.Wand + 0.5)
+end
+
 -- Die acht Rolltafeln: Ebene, X nach rechts, Z zum Betrachter im Flur
 M.TAFELN = {}
 for _, seite in { 0, 1, 2, 3 } do

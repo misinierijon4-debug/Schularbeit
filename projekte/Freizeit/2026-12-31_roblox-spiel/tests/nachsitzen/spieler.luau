@@ -3,14 +3,14 @@
 -- „achtlos“: kennt das falsche Bild schon, geht stur hin und beachtet Roan nie.
 local r = require("@lune/roblox")
 local V = r.Vector3.new
+local CFrameNew = r.CFrame.new
 local M = {}
 
 -- s: Welt, p: Spieler, art: Verhalten. Liefert schritt()
 function M.neu(s, p, art)
 	local Weg, Z = s.Weg, s.Zahlen
 	local b = { art = art, fang = 0, gemalt = 0, fehler = 0, rettungen = 0, erwischt = false }
-	local gesehen = {} -- Tafel -> Runde, in der er sie für richtig befunden hat
-	local runde, rundeBild
+	local gesehen = {} -- Tafel -> in dieser Aufgabe schon angesehen
 	local faden
 	local function takt()
 		coroutine.yield()
@@ -168,10 +168,21 @@ function M.neu(s, p, art)
 		end
 		geh(-38.5, 27, nil, vorbei)
 		if geh(-27, 27, nil, vorbei) and art ~= "faul" then
-			-- Ein kurzer Umweg für Kreide, jeder in eine andere Richtung
-			local nr = table.find(s.leute, p)
-			local ziel = nr % 2 == 1 and { -27, 6 } or { -2, 27 }
-			geh(ziel[1], ziel[2], nil, vorbei)
+			-- Zu zweit die Kiste vom Spind holen, auf dem Weg liegt Kreide
+			local kiste = s.map:FindFirstChild("Kiste")
+			if kiste and table.find(s.leute, p) <= 2 then
+				local o = Weg.boden(kiste.PrimaryPart.Position)
+				if geheWeg(o, vorbei) then
+					warte(1.5, vorbei)
+					if kiste.Parent and s.a("Leiter") ~= p.Name then
+						s.druecke(kiste.PrimaryPart.ProximityPrompt, p)
+					end
+					warte(12, function()
+						return vorbei() or kiste.Parent == nil
+					end)
+				end
+			end
+			geheWeg(V(-27, 0, 26), vorbei)
 			geh(-27, 27, nil, vorbei)
 		end
 		for _, q in
@@ -262,93 +273,316 @@ function M.neu(s, p, art)
 		end
 		return false
 	end
+	------------------------------------------------------------------ Die vier Aufgaben
+	local function rolle(was)
+		local r = p:GetAttribute("Rolle")
+		return r == was or r == "Beide"
+	end
+	local FLACH = V(1, 0, 1)
+	-- Wird etwas wichtiger? Der Gute achtet auf Roan, die anderen nicht
+	local aufgabe
+	local function stopp()
+		return unterbrochen()
+			or s.a("Gong") ~= nil
+			or s.a("Aufgabe") ~= aufgabe
+			or art == "gut" and (gejagt() or gefahr(18))
+	end
+	local function schau(ziel)
+		local ort = s.ort(p)
+		local d = (ziel - ort) * FLACH
+		if d.Magnitude > 0.1 and not s.fest(p) then
+			s.setze(p, ort, d.Unit)
+		end
+	end
+	local laufrichtung = table.find(s.leute, p) % 2 == 1 and 1 or -1
+	local i = (table.find(s.leute, p) * 3) % 8
+	local AUFGABE = {}
+	function AUFGABE.Bild()
+		if not rolle("Auge") then
+			local nr = s.a("Markiert")
+			if nr then
+				if geheWeg(Weg.davor(nr), stopp) then
+					local falsch, form = s.bildfalsch(nr)
+					local e = male(nr, form, MALZEIT, stopp)
+					if e and e.ok and not falsch then
+						b.fehler += 1
+					end
+				end
+				return
+			end
+			-- In der Nähe dessen bleiben, der die Bilder sieht
+			for _, q in s.leute do
+				if q ~= p and q.Parent and q:GetAttribute("Rolle") == "Auge" and q:GetAttribute("Straft") ~= true then
+					local ziel = Weg.boden(s.ort(q))
+					if art == "gut" and ((ziel - s.ort(p)) * FLACH).Magnitude > 9 then
+						geheWeg(ziel, function()
+							return stopp() or s.a("Markiert") ~= nil or ((s.ort(q) - s.ort(p)) * FLACH).Magnitude < 6
+						end)
+					end
+					break
+				end
+			end
+			warte(0.3)
+			return
+		end
+		if s.a("Markiert") and not rolle("Hand") then
+			warte(0.3, stopp)
+			return
+		end
+		local ziel
+		if art == "achtlos" then
+			for nr = 1, 8 do
+				if s.bildfalsch(nr) then
+					ziel = nr
+				end
+			end
+		else
+			for _ = 1, 8 do
+				i = (i + laufrichtung) % 8
+				if not gesehen[i + 1] then
+					ziel = i + 1
+					break
+				end
+			end
+			if not ziel then
+				table.clear(gesehen)
+			end
+		end
+		if not ziel then
+			return
+		end
+		if not geheWeg(Weg.davor(ziel), stopp) then
+			if art == "gut" then
+				i -= laufrichtung
+			end
+			return
+		end
+		local falsch, form = s.bildfalsch(ziel)
+		if art == "gut" and warte(0.8, stopp) then
+			return
+		end
+		if art == "faul" or falsch then
+			if rolle("Hand") then
+				local e = male(ziel, form, MALZEIT, stopp)
+				if e and e.ok and not falsch then
+					b.fehler += 1
+				end
+			else
+				s.druecke(s.tafel(ziel).ProximityPrompt, p)
+				warte(20, function()
+					return stopp() or s.a("Markiert") == nil
+				end)
+			end
+		end
+		gesehen[ziel] = true
+	end
+	function AUFGABE.Wagen()
+		local W = Z.Wagen
+		local ab, dreh = s.a("WagenAb"), s.a("WagenDreh")
+		local function punkt(weit)
+			local ort, richtung = Weg.ring(ab + dreh * weit)
+			return ort, richtung * dreh
+		end
+		if rolle("Auge") then
+			for _, m in s.map.Mathebilder:GetChildren() do
+				if m.Name == "Falle" then
+					local naechste, kurz = nil, math.huge
+					for nr in W.Fallen do
+						if s.a("Falle" .. nr) ~= "weg" and s.a("FalleS" .. nr) < kurz then
+							naechste, kurz = nr, s.a("FalleS" .. nr)
+						end
+					end
+					if (punkt(kurz) - m.Position + V(0, 1.5, 0)).Magnitude > 0.5 then
+						continue
+					end
+					if geheWeg(m.Position, stopp) and naechste and m.Parent then
+						local k = m.ProximityPrompt
+						k.PromptButtonHoldBegan.feuere(p)
+						if not warte(W.Wischen + 0.05, stopp) and m.Parent then
+							k.Triggered.feuere(p)
+						end
+					end
+					return
+				end
+			end
+		end
+		if rolle("Hand") then
+			local function weiter()
+				if art == "faul" then
+					return true
+				end
+				-- Er schiebt nur bis zum letzten Haken, den er vor sich sieht
+				local offen, letzter = false, 0
+				for nr in W.Fallen do
+					if s.a("Falle" .. nr) == "weg" then
+						letzter = math.max(letzter, s.a("FalleS" .. nr))
+					else
+						offen = true
+					end
+				end
+				return not offen or s.a("WagenS") < letzter
+			end
+			local function hinten()
+				local ort, richtung = punkt(s.a("WagenS"))
+				return ort - richtung * W.Hinten, richtung
+			end
+			if not geheWeg(hinten(), stopp) then
+				return
+			end
+			warte(6, function()
+				if stopp() or s.a("WagenDreh") ~= dreh or not weiter() then
+					return true
+				end
+				local ziel, richtung = hinten()
+				s.schritt(p, ziel.X, ziel.Z)
+				if not s.fest(p) then
+					s.setze(p, s.ort(p), richtung)
+				end
+				return false
+			end)
+		else
+			warte(0.3, stopp)
+		end
+	end
+	local gehoert
+	function AUFGABE.Gang()
+		local drin = false
+		for _, q in s.leute do
+			drin = drin or q:GetAttribute("Innen") == true
+		end
+		if not drin and s.a("MaltuerNr") and rolle("Auge") then
+			if geheWeg(Weg.davor(s.a("MaltuerNr")), stopp) then
+				s.druecke(s.tafel(s.a("MaltuerNr") or 1).ProximityPrompt, p)
+				warte(0.3)
+			end
+		elseif not drin and not s.a("MaltuerNr") and rolle("Hand") then
+			local nr = Weg.naechste(s.ort(p))
+			if geheWeg(Weg.davor(nr), stopp) then
+				male(nr, "Tuer", MALZEIT, stopp)
+			end
+		elseif drin and not s.a("Strafbruecke") and rolle("Hand") then
+			if s.a("KlopfNr") and s.welt.zeit - s.a("KlopfSeit") < Z.Gang.Hoerbar then
+				gehoert = s.a("KlopfNr")
+			end
+			local nr = gehoert
+			if art == "faul" then
+				i = (i + 1) % 8
+				nr = i + 1
+			end
+			if nr and geheWeg(Weg.davor(nr), stopp) then
+				male(nr, "Bruecke", MALZEIT, stopp)
+			end
+			warte(0.2)
+		else
+			if not drin then
+				gehoert = nil
+			end
+			warte(0.3, stopp)
+		end
+	end
+	local function innen()
+		local K = s.Kunst.Kreidewelt
+		assert(K)
+		local function raus()
+			return p:GetAttribute("Innen") ~= true or not phase("Mathe")
+		end
+		if s.a("Strafbruecke") then
+			geh(Z.Strafe.Fenster + 2, 0, nil, function()
+				return raus() or not s.a("Strafbruecke") and s.ort(p).X > Z.Strafe.Loch[1] - 0.5
+			end)
+		elseif p:GetAttribute("Rolle") == "Beide" then
+			geh(Z.Strafe.Tafel, 0, nil, raus)
+			male(0, "Bruecke", MALZEIT, raus)
+		else
+			geh(Z.Gang.Klopfen, 0, nil, raus)
+			warte(art == "gut" and 1 or 0.1, raus)
+			s.druecke(s.map.Kreidewelt.Klopfstelle.ProximityPrompt, p)
+			warte(4.2, function()
+				return raus() or s.a("Strafbruecke") ~= nil
+			end)
+		end
+	end
+	local wackel = 0
+	function AUFGABE.Augen()
+		local ich, nah, nr = s.ort(p), math.huge, nil
+		for k, cf in Weg.AUGEN do
+			local stand = s.a("Auge" .. k)
+			if stand == "zu" or stand == "auf" then
+				-- Beide gehen zum selben: dem mit der kleinsten Nummer
+				local l = #s.leute == 1 and Weg.laenge(ich, Weg.nach(ich, Weg.boden(cf.Position))) or k
+				if l < nah then
+					nah, nr = l, k
+				end
+			end
+		end
+		if not nr then
+			warte(0.2)
+			return
+		end
+		local cf = Weg.AUGEN[nr]
+		local seit = rolle("Auge") and -2 or 4
+		local platz = (cf * CFrameNew(seit, 0, 8)).Position
+		if not geheWeg(Weg.boden(platz), stopp) then
+			return
+		end
+		schau(cf.Position)
+		if rolle("Hand") then
+			if
+				art == "faul"
+				or warte(8, function()
+						return stopp() or s.a("Auge" .. nr) == "auf"
+					end)
+					and s.a("Auge" .. nr) == "auf"
+			then
+				if art ~= "faul" then
+					warte(0.6)
+				end
+				-- Ein Mensch trifft nicht immer
+				wackel += 1
+				local daneben = art == "gut" and wackel % 3 == 0 and 2.2 or 0.6
+				local von = s.ort(p) + V(0, 1.6, 0)
+				s.remote.OnServerEvent.feuere(p, "Wurf", (cf.Position + V(0, daneben, 0) - von).Unit)
+				b.wuerfe = (b.wuerfe or 0) + 1
+				warte(1.2, stopp)
+			end
+		else
+			warte(1, function()
+				return stopp() or s.a("Auge" .. nr) == "aus"
+			end)
+		end
+	end
 	local function mathe()
-		local laufrichtung = table.find(s.leute, p) % 2 == 1 and 1 or -1
-		local i = (table.find(s.leute, p) * 3) % 8
 		while phase("Mathe") do
 			if straft() then
 				strafe()
-				continue
+			elseif p:GetAttribute("Innen") then
+				innen()
 			elseif p:GetAttribute("Gegriffen") then
 				takt()
-				continue
-			end
-			local bild = s.map.Mathebilder:FindFirstChild("1")
-			if bild ~= rundeBild and s.a("Gong") == nil then
-				rundeBild, runde = bild, (runde or 0) + 1
+			elseif s.a("Gong") then
 				table.clear(gesehen)
-			end
-			if s.a("Gong") then
 				if art == "gut" and gejagt() then
 					fliehe()
 				end
 				warte(0.2)
-				continue
-			end
-			if art == "gut" then
-				if gejagt() then
-					fliehe()
-					continue
-				elseif gefahr(20) then
-					fliehe()
-					continue
-				elseif (s.a("Gefangen") or 0) > 0 and befreie() then
-					continue
-				end
-			end
-			-- Nächste Tafel
-			local ziel
-			if art == "achtlos" then
-				for nr = 1, 8 do
-					if s.bildfalsch(nr) then
-						ziel = nr
-					end
-				end
+			elseif art == "gut" and (gejagt() or gefahr(18)) then
+				fliehe()
+			elseif art == "gut" and (s.a("Gefangen") or 0) > 0 and befreie() then
+				takt()
 			else
-				for _ = 1, 8 do
-					i = (i + laufrichtung) % 8
-					if not gesehen[i + 1] then
-						ziel = i + 1
-						break
+				if aufgabe ~= s.a("Aufgabe") then
+					aufgabe = s.a("Aufgabe")
+					table.clear(gesehen)
+					gehoert = nil
+					if art == "gut" then
+						warte(2, stopp) -- liest den neuen Satz
 					end
 				end
-				if not ziel then
-					table.clear(gesehen)
-				end
-			end
-			if not ziel then
-				takt()
-				continue
-			end
-			local da = geheWeg(Weg.davor(ziel), function()
-				return unterbrochen() or s.a("Gong") or art == "gut" and (gejagt() or gefahr(18))
-			end)
-			if not da then
-				if art == "gut" then
-					i -= laufrichtung
+				if AUFGABE[aufgabe] then
+					AUFGABE[aufgabe]()
 				end
 				takt()
-				continue
 			end
-			local falsch, form = s.bildfalsch(ziel)
-			if art == "gut" then
-				if warte(0.8, function()
-					return unterbrochen() or gejagt()
-				end) then
-					continue
-				end
-			end
-			if art == "faul" or falsch then
-				-- Der Faule malt einfach nach, was dasteht
-				local e = male(ziel, form, MALZEIT, function()
-					return unterbrochen() or s.a("Gong") or art == "gut" and gejagt()
-				end)
-				if e and e.ok and not falsch then
-					b.fehler += 1
-				end
-			end
-			gesehen[ziel] = true
-			takt()
 		end
 	end
 	faden = coroutine.create(function()

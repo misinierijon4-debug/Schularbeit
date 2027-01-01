@@ -24,8 +24,8 @@ return {
 	-- Acht Rolltafeln vor der Hofwand, zwei je Seite
 	Tafel = { Weit = 21.9, Seite = 6.5, Mitte = 22.9, Breite = 4.6, Hoehe = 3.7, Griff = 8 },
 	Mathe = {
-		-- Runden und falsche Bilder je Runde für 1, 2, 3 und 4 Spieler
-		Runden = { 6, 7, 6, 7 },
+		-- Aufgaben je Nacht und falsche Bilder je Suche für 1, 2, 3 und 4 Spieler
+		Runden = { 5, 6, 6, 6 },
 		Falsch = { 1, 1, 2, 2 },
 		Mindestens = 1.3, -- schneller malt niemand. Der Server misst ab „Malen“
 		Gong = 2.5, -- so lange steht das richtige Bild, dann wiederholt sich der Flur
@@ -33,8 +33,41 @@ return {
 		Strichmann = 12,
 		Kreide = 1, -- bekommt jeder nach einer geschafften Runde
 	},
+	-- Einer schiebt den Wagen, der andere sieht die roten Fallen davor
+	Wagen = {
+		Lang = 92, -- Studs durch den Flur bis zum Ziel
+		Tempo = 5,
+		Hinten = 4.2, -- hier steht, wer schiebt
+		Nah = 3,
+		Fallen = { 24, 49, 74 },
+		Vorn = 3.4, -- so weit vor der Falle bleibt er hängen
+		Zurueck = 7,
+		Wischen = 2,
+	},
+	-- Einer klopft in der Tafel, der andere hört, wo, und malt dort die Brücke
+	Gang = { Klopfen = 18, Nach = 4, Hoerbar = 3.5, Tuer = 40, Laerm = 0.35, Ruhe = 25, Belagert = 16 },
+	-- Einer hält dem Blick stand, der andere wirft
+	Auge = {
+		Hoch = 27.9,
+		Wand = 20.35,
+		Weit = 22, -- so nah muss der Mutige heran
+		Oeffnen = 0.9,
+		Bleibt = 0.6,
+		Allein = { 5.5, 2.4 }, -- allein gehen sie von selbst auf: Takt, davon offen
+		Wurf = 1.1, -- Pause zwischen zwei Würfen
+		Reichweite = 45,
+		Treffer = 1.7,
+		Flug = 60,
+		Laerm = 7, -- starrt man so lange, hört Roan es
+	},
+	Schreck = { Erster = { 25, 40 }, Danach = { 45, 70 }, Aufbau = 6, Dauer = 11, JeRunde = 3 },
 	Pause = {
-		Dauer = 40,
+		Dauer = 55,
+		-- Kiste auf einem Spind: Einer macht die Räuberleiter, der andere holt sie
+		Kisten = { { -31.3, 18.6 }, { -31.3, -12.2 }, { -2.6, -31.3 }, { 31.3, 2.6 } },
+		KisteHoch = 7.9,
+		Leiter = 12,
+		Ruetteln = 5,
 		Nah = 3,
 		Stueck = 2,
 		-- Kreide auf dem Boden im Flur unten. Die Treppe ist gleich neben Klasse 1a, der Rest ist Umweg

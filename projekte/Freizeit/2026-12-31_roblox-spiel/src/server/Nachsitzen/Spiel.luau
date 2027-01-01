@@ -10,6 +10,8 @@ local Griffweite = require(Shared.Schule.Regeln).Zahlen.Griff
 local Requisiten = require(script.Parent.Requisiten)
 local Vorlage = require(script.Parent.Vorlage)
 local Mathe = require(script.Parent.Mathe)
+local Pause = require(script.Parent.Pause)
+local Schrecken = require(script.Parent.Schrecken)
 local Stunde = require(script.Parent.Parent.Kunststunde.Stunde)
 local Schule = require(script.Parent.Parent.Schule.Start)
 local M = {}
@@ -160,11 +162,12 @@ function M.start(map, zufall)
 	end
 
 	------------------------------------------------------------------ Die Stunden
-	local stunde, malknopf
+	local stunde, malknopf, pausenspiel, schrecken
 	local function pause()
 		zimmer(false)
 		Requisiten.sperre(map, "Oben", false)
-		Requisiten.pausenkreide(map)
+		pausenspiel.start()
+		schrecken.runde()
 		for _, p in Players:GetPlayers() do
 			p:SetAttribute("Welt", "Schule")
 		end
@@ -207,7 +210,7 @@ function M.start(map, zufall)
 	end
 	local obenSeit
 	local function matheAuf()
-		map.Pausenkreide:ClearAllChildren()
+		pausenspiel.ende()
 		Requisiten.sperre(map, "Oben", true)
 		for _, p in Players:GetPlayers() do
 			if not imFlur(p) then
@@ -224,27 +227,46 @@ function M.start(map, zufall)
 			local w = wurzel(p)
 			if w then
 				alle = alle and imFlur(p)
-				if (p:GetAttribute("Kreide") or 0) < Kunst.Kreide then
-					for _, m in map.Pausenkreide:GetChildren() do
-						if (m.PrimaryPart.Position - w.Position).Magnitude < Zahlen.Pause.Nah + 1.5 then
-							m:Destroy()
-							p:SetAttribute(
-								"Kreide",
-								math.min(Kunst.Kreide, (p:GetAttribute("Kreide") or 0) + Zahlen.Pause.Stueck)
-							)
-							break
-						end
-					end
-				end
 			end
 		end
+		pausenspiel.schritt()
 		obenSeit = alle and (obenSeit or jetzt()) or nil
 		if jetzt() - phaseSeit > Zahlen.Pause.Dauer or obenSeit and jetzt() - obenSeit > 4 then
 			obenSeit = nil
 			matheAuf()
 		end
 	end
+	local function sage(p, text)
+		remote:FireClient(p, "Satz", { text = text, dauer = 3 })
+	end
+	pausenspiel = Pause.neu({
+		map = map,
+		zufall = zufall,
+		spieler = function()
+			return Players:GetPlayers()
+		end,
+		wurzel = wurzel,
+		prompt = prompt,
+		sage = sage,
+	})
+	schrecken = Schrecken.neu({
+		map = map,
+		zufall = zufall,
+		spieler = function()
+			return phase == "Mathe" and mathe.frei() or Players:GetPlayers()
+		end,
+		ruhig = function()
+			return phase == "Pause"
+				or not map:GetAttribute("Gejagt")
+					and (map:GetAttribute("Gefangen") or 0) == 0
+					and map:GetAttribute("RZustand") ~= "Fang"
+		end,
+	})
 	mathe = Mathe.neu({
+		sage = sage,
+		alle = function(name, daten)
+			remote:FireAllClients(name, daten)
+		end,
 		map = map,
 		zufall = zufall,
 		spieler = function()
@@ -263,12 +285,14 @@ function M.start(map, zufall)
 		runde += 1
 		mathe.ende("Ruhe")
 		mathe.raeume()
-		map.Pausenkreide:ClearAllChildren()
+		pausenspiel.ende()
+		map:SetAttribute("SchreckArt", nil)
 		Schule.runde()
 		zimmer(true)
 		Requisiten.sperre(map, "Oben", true)
 		for _, p in Players:GetPlayers() do
 			p:SetAttribute("Welt", "Schule")
+			p:SetAttribute("Schwamm", nil)
 			inKlasse(p)
 		end
 		phaseAuf("Ankunft")
@@ -332,8 +356,10 @@ function M.start(map, zufall)
 			-- Die Kunststunde meldet ihr Ende über fertig(). Ihre eigene Phase „Film“ gilt auch hier
 		elseif phase == "Pause" then
 			pausenSchritt()
+			schrecken.schritt()
 		elseif phase == "Mathe" then
 			mathe.schritt()
+			schrecken.schritt()
 		end
 	end
 
@@ -352,6 +378,8 @@ function M.start(map, zufall)
 			elseif phase == "Mathe" then
 				mathe.hilf(p, wert)
 			end
+		elseif name == "Wurf" and phase == "Mathe" and not film then
+			mathe.wirf(p, wert)
 		elseif name == "Nochmal" and phase == "Ende" and jetzt() - phaseSeit > 4 then
 			beginne()
 		end

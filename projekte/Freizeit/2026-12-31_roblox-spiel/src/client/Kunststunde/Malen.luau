@@ -17,6 +17,8 @@ local GRUND = {
 	Kreide = "Dafür reicht deine Kreide nicht.",
 	Schon = "Das gibt es schon.",
 	Tempo = "Kurz warten.",
+	Zeigen = "Warte, bis dein Freund dir ein Bild zeigt.",
+	Leer = "Das hilft hier nicht.",
 	Fern = "Geh näher an die Tafel.",
 }
 
