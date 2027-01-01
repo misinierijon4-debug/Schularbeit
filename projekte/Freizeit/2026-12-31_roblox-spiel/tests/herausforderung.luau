@@ -125,6 +125,50 @@ do
 	s.waehle(s.leute[2], "Lobby")
 	assert(s.neueRunde(2) == "nein")
 end
+-- Wer erst kurz vor Ende der Wahl zur Lobby will, bleibt bis zum echten
+-- Ende einer Reservierung draußen. Auch ein 45-Sekunden-Ausfall darf nicht hängen bleiben.
+for _, klappt in { true, false } do
+	local s = spiel(2)
+	local w = s.welt
+	local Reise = w.lade("src/server/Reise")
+	local abfahrt = Reise.neu({
+		da = function(p)
+			return p.Parent ~= nil
+		end,
+		melde = function(p, wert)
+			p:SetAttribute("Reise", wert)
+			if wert == "fehler" then
+				w.task.delay(6, function()
+					p:SetAttribute("Reise", nil)
+				end)
+			end
+		end,
+		spaeter = w.task.delay,
+		warnung = function() end,
+		teleport = function() end, -- Roblox hat noch nicht geantwortet
+	})
+	-- Genau dieselbe Reise-Logik, nur der auslösende Roblox-Dienst ist nachgebaut.
+	Reise.schicke, Reise.unterwegs = abfahrt.schicke, abfahrt.unterwegs
+	s.verliere()
+	s.waehle(s.leute[1], "Nochmal")
+	s.laufe(cfg.Pause - 2)
+	local p, start = s.leute[2], w.zeit
+	s.waehle(p, "Lobby")
+	s.laufe(15)
+	assert(abfahrt.unterwegs(p) and p:GetAttribute("Reise") == "lobby")
+	assert(s.phase() == "Verloren" and s.karte:GetAttribute("Runde") == 1, "Neue Runde zählt Spieler mit Reisebild")
+	if klappt then
+		abfahrt.weg(p)
+		s.gehe(p)
+		s.laufe(1)
+		assert(s.phase() == "Ankommen" and s.karte:GetAttribute("Solo"))
+	else
+		s.laufe(Reise.GRENZE - (w.zeit - start) + 1)
+		assert(not abfahrt.unterwegs(p) and p:GetAttribute("Reise") == "fehler")
+		assert(s.phase() == "Ankommen" and not s.karte:GetAttribute("Solo"))
+		assert(p:GetAttribute("Leben") == cfg.Leben)
+	end
+end
 -- Kommt mittendrin jemand dazu, wird es wieder eine normale Nacht
 do
 	local dazu = {}

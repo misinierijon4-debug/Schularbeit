@@ -40,16 +40,21 @@ function M.hole(nacht, umstellen)
 			end
 			return sp.CFrame + Vector3.new(0, 3.2, 0)
 		end
+		-- Sobald Runde.luau läuft, besitzt es die Charakter-Platzierung der Fabrik.
+		local function rundeHatPlatzierung()
+			return nacht.karte == "Fabrik" and karte:GetAttribute("Phase") ~= nil
+		end
 		local function stelle(c, sp)
 			if not c then
-				return
+				return false
 			end
 			local wurzel = c.PrimaryPart or c:FindFirstChild("HumanoidRootPart")
 			if not wurzel then
-				return
+				return false
 			end
 			wurzel.AssemblyLinearVelocity = Vector3.zero
 			c:PivotTo(zielCFrame(sp))
+			return true
 		end
 		local zaehler = 0
 		local function binde(p)
@@ -58,21 +63,35 @@ function M.hole(nacht, umstellen)
 			pcall(function()
 				p.RespawnLocation = sp
 			end)
-			if p.Character then
-				stelle(p.Character, sp)
+			-- Wer schon richtig steht, braucht keinen zweiten Callback beim späteren Respawn.
+			if rundeHatPlatzierung() or stelle(p.Character, sp) then
+				return
 			end
-			-- Falls die Figur erst nach Karten.hole erscheint (häufig auf privaten Servern), einmal sauber umstellen
+			-- Nur für die verspätete erste Figur. Nicht einen späteren Runden-Respawn überschreiben.
 			if p.CharacterAdded then
-				local einmal = false
-				p.CharacterAdded:Connect(function(c)
-					if einmal then
-						return
-					end
-					einmal = true
+				local fertig = false
+				local verbindung
+				local function ersteFigur(c)
 					task.defer(function()
-						stelle(c, sp)
+						if fertig or not p.Parent or p.Character ~= c then
+							return
+						end
+						if not (c.PrimaryPart or c:FindFirstChild("HumanoidRootPart")) then
+							c:WaitForChild("HumanoidRootPart", 5)
+						end
+						if fertig or not p.Parent or p.Character ~= c then
+							return
+						end
+						if rundeHatPlatzierung() or stelle(c, sp) then
+							fertig = true
+							verbindung:Disconnect()
+						end
 					end)
-				end)
+				end
+				verbindung = p.CharacterAdded:Connect(ersteFigur)
+				if p.Character then
+					ersteFigur(p.Character)
+				end
 			end
 		end
 		local players = game:GetService("Players")

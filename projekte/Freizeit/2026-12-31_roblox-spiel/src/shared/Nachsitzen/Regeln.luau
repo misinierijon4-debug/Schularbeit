@@ -263,7 +263,7 @@ function M.neu(optionen: { stufe: string? }?)
 	end
 
 	-- Malen einer erkannten Form (Server prüft Sperrzeit, Kosten, Pflichttafel-Rest)
-	function api.maleForm(spielerId: number, form: string, raum: string, zeit: number, istPflichttafel: boolean?)
+	function api.maleForm(spielerId: number, form: string, raum: string, zeit: number)
 		if not s.spielerAktiv[spielerId] then
 			return false, "unbekannt"
 		end
@@ -276,6 +276,15 @@ function M.neu(optionen: { stufe: string? }?)
 			s.letztesMalen[spielerId] = zeit
 			return false, "nicht_erkannt"
 		end
+		-- Das Lernziel der laufenden Stunde bestimmt die Kreidereserve.
+		local mathe = if s.phase == "Mathe" then M.STUNDEN[2].fehler[s.matheRunde] else nil
+		local istPflichttafel = (
+			s.phase == "Kunst"
+			and not s.kunstErledigt[form]
+			and table.find(M.STUNDEN[1].pflicht, form) ~= nil
+		)
+			or (mathe ~= nil and mathe.loesung == form)
+			or (s.phase == "Sport" and not s.sportAusgangOffen and form == "Bruecke")
 		if istPflichttafel then
 			api.pflichtKreideRest(spielerId, info.kreide)
 		end
@@ -475,6 +484,9 @@ function M.neu(optionen: { stufe: string? }?)
 		if not g or not s.spielerAktiv[retterId] or retterId == zielId or s.gefangene[retterId] then
 			return false
 		end
+		if g.retter and s.spielerAktiv[g.retter] and not s.gefangene[g.retter] then
+			return g.retter == retterId
+		end
 		g.retter = retterId
 		g.rettungSeit = zeit
 		return true
@@ -501,13 +513,31 @@ function M.neu(optionen: { stufe: string? }?)
 		end
 	end
 
+	-- Die sortierte Gruppenposition, niemals die gerade/ungerade Konto-ID, verteilt die Hälften.
+	function api.gesichtSeite(id: number): string?
+		if s.phase ~= "Gesicht" or not s.spielerAktiv[id] then
+			return nil
+		end
+		if #s.spieler == 1 then
+			if not s.gesichtLinks then
+				return "Links"
+			end
+			return if not s.gesichtRechts then "Rechts" else nil
+		end
+		local rang = table.find(s.spieler, id)
+		if rang and rang % 2 == 1 then
+			return if not s.gesichtLinks then "Links" else nil
+		end
+		return if not s.gesichtRechts then "Rechts" else nil
+	end
+
 	-- Gesichtsende: Jeder malt eine Hälfte (Links oder Rechts); Solo malt beide.
 	-- Beide Hoch -> gutes Ende, beide Runter -> schlechtes Ende, gemischt -> verwirrt & nochmal!
 	function api.maleGesichtHaelfte(spielerId: number, seite: string, richtung: string): (boolean, string)
 		if s.phase ~= "Gesicht" or not s.spielerAktiv[spielerId] then
 			return false, "falsche_phase"
 		end
-		if seite ~= "Links" and seite ~= "Rechts" then
+		if seite ~= api.gesichtSeite(spielerId) then
 			return false, "falsche_seite"
 		end
 		if richtung ~= "Hoch" and richtung ~= "Runter" then

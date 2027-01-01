@@ -10,6 +10,7 @@ local M = {
 	VERSUCHE = 3,
 	PAUSE = 2, -- Sekunden nach dem ersten Fehlschlag, danach jedes Mal länger
 	FRISCH = 5, -- so lange gilt ein gelesener Stand, bevor das Heft noch einmal nachliest
+	RUECKBLICK = 8, -- einmalig nach der Rückkehr, damit der Spielserver fertig schreiben kann
 	WARTEN = 4, -- so lange wartet das Heft höchstens
 	NAME = "Nachtwache1",
 }
@@ -132,13 +133,24 @@ function M.neu(d)
 				return M.zusammen(alt, e.stand)
 			end)
 			if ok then
+				if not M.lesbar(gesehen) then
+					-- Ein anderer Server kann seit dem Laden einen unbekannten Stand geschrieben haben.
+					-- UpdateAsync bricht dann absichtlich ab; das ist kein erfolgreicher Speichervorgang.
+					e.neu, e.darf, e.schreibfehler = true, false, true
+					d.warnung("Speichern abgebrochen: unbekanntes Datenformat")
+					break
+				end
 				versuch = 0
+				if not e.neu then
+					e.schreibfehler = false
+				end
 				uebernimm(e, gesehen)
 			else
 				e.neu = true
 				versuch += 1
 				d.warnung(`Speichern nicht möglich: {fehler}`)
 				if versuch >= M.VERSUCHE then
+					e.schreibfehler = true
 					break -- beim nächsten Zettel, Sieg oder beim Verlassen geht es weiter
 				end
 				d.warte(M.PAUSE * versuch)
@@ -153,7 +165,7 @@ function M.neu(d)
 		while (e.laedt or e.schreibt) and d.uhr() - seit < grenze do
 			d.warte(0.1)
 		end
-		return not e.neu and not e.schreibt
+		return e.darf and not e.laedt and not e.neu and not e.schreibt
 	end
 	local function lade(e)
 		for versuch = 1, M.VERSUCHE do
@@ -197,13 +209,40 @@ function M.neu(d)
 		return g, s
 	end
 
-	function api.kommt(p, nummer)
+	-- Ein erfolgreiches Nachlesen bestätigt keine eigenen ungesicherten Funde.
+	local function ungesichert(e)
+		return e.schreibfehler == true or (not e.darf and not e.laedt and e.neu)
+	end
+	local function nachlesen(e)
+		if not e.nummer or e.laedt or e.liest or d.uhr() - e.gelesen < M.FRISCH then
+			return
+		end
+		e.liest = true
+		d.starte(function()
+			local ok, alt = pcall(d.laden, e.nummer)
+			if ok and M.lesbar(alt) then
+				uebernimm(e, alt)
+				e.klemmt = false -- Nur gelesen. Die Schreibfreigabe bleibt unverändert.
+			end
+			e.gelesen, e.liest = d.uhr(), false
+		end)
+	end
+
+	function api.kommt(p, nummer, rueckkehr)
 		if eintraege[p] and eintraege[p].nummer then
 			return
 		end
 		local e = eintrag(p)
 		e.nummer, e.laedt = nummer, true
-		d.starte(lade, e)
+		d.starte(function()
+			lade(e)
+			if rueckkehr then
+				d.warte(M.RUECKBLICK)
+				if eintraege[p] == e then
+					nachlesen(e)
+				end
+			end
+		end)
 	end
 	function api.zettel(p, nr)
 		local e = eintrag(p)
@@ -259,7 +298,7 @@ function M.neu(d)
 			geschafft = g,
 			stuecke = s,
 			sieg = e.stand.sieg or g.Fabrik == true,
-			klemmt = e.klemmt and not e.laedt,
+			klemmt = (e.klemmt and not e.laedt) or ungesichert(e),
 			laedt = e.laedt == true,
 		}
 	end
@@ -275,19 +314,9 @@ function M.neu(d)
 			d.warte(0.1)
 		end
 		-- Vielleicht hat der Spielserver erst nach unserer Ankunft fertig geschrieben
-		if e.nummer and not e.laedt and not e.liest and d.uhr() - e.gelesen >= M.FRISCH then
-			e.liest = true
-			d.starte(function()
-				local ok, alt = pcall(d.laden, e.nummer)
-				if ok and M.lesbar(alt) then
-					uebernimm(e, alt)
-					e.klemmt = false -- zeigen ja, schreiben aber weiterhin nicht
-				end
-				e.gelesen, e.liest = d.uhr(), false
-			end)
-			while e.liest and d.uhr() - seit < M.WARTEN do
-				d.warte(0.1)
-			end
+		nachlesen(e)
+		while e.liest and d.uhr() - seit < M.WARTEN do
+			d.warte(0.1)
 		end
 		local g, s = effektive(e)
 		return {
@@ -295,7 +324,8 @@ function M.neu(d)
 			sieg = e.stand.sieg or g.Fabrik == true,
 			geschafft = sortiert(g),
 			stuecke = sortiert(s),
-			klemmt = e.klemmt,
+			klemmt = e.klemmt or ungesichert(e),
+			ungesichert = ungesichert(e),
 		}
 	end
 	function api.weg(p)
@@ -347,9 +377,10 @@ end
 -- Ohne start() gibt es keinen Speicher, dann gilt alles nur in dieser Sitzung
 local dienst = verbindung(nil, nil)
 
-function M.start()
+function M.start(lobby)
 	local players = game:GetService("Players")
-	if game:GetService("RunService"):IsStudio() then
+	local studio = game:GetService("RunService"):IsStudio()
+	if studio then
 		-- Beim Ausprobieren in Studio nie an die echten Spielstände gehen
 		local probe = {}
 		dienst = verbindung(function(nummer)
@@ -377,7 +408,18 @@ function M.start()
 		end)
 	end
 	local function kommt(p)
-		dienst.kommt(p, p.UserId)
+		local rueckkehr = false
+		if lobby and not studio then
+			local ok, info = pcall(function()
+				return p:GetJoinData()
+			end)
+			rueckkehr = ok
+				and type(info) == "table"
+				and info.SourcePlaceId == game.PlaceId
+				and type(info.TeleportData) == "table"
+				and info.TeleportData.Nacht == nil
+		end
+		dienst.kommt(p, p.UserId, rueckkehr)
 	end
 	players.PlayerAdded:Connect(kommt)
 	players.PlayerRemoving:Connect(function(p)

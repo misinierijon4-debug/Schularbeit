@@ -223,6 +223,12 @@ local function neueSitzung(anzahl: number)
 		Kreideort = {
 			{ Position = r.Vector3.new(-30, -118, 0) },
 		},
+		Heftplatz = {
+			{ Position = r.Vector3.new(-48, 5, 19) },
+		},
+		Riegel = {
+			{ Position = r.Vector3.new(0, 4.4, -89.3) },
+		},
 		MonsterStart = {
 			{ Position = r.Vector3.new(0, 4, -55) },
 		},
@@ -257,6 +263,7 @@ local function neueSitzung(anzahl: number)
 		gesendet = gesendet,
 		geschafft = geschafftLog,
 		schuleLog = schuleLog,
+		marken = marken,
 		vorspulen = function(sek: number)
 			zeit += sek
 		end,
@@ -388,6 +395,10 @@ do
 	for _ = 1, 3 do
 		s.vorspulen(1)
 		assert(s.srv.empfange(s.spieler[1], { art = "MusikTon" }), "Musikton gespielt")
+		assert(
+			not s.srv.empfange(s.spieler[1], { art = "MusikTon" }),
+			"Derselbe Spieler kann nicht beliebig schnell Töne auslösen"
+		)
 	end
 	assert(s.karte:GetAttribute("Phase") == "Pause", "Nach Musik folgt Pause")
 
@@ -421,8 +432,14 @@ do
 		)
 	end
 	assert(s.karte:GetAttribute("SportAusgang") == true, "Notausgang offen nach 3 Brücken")
+	assert(not s.srv.empfange(s.spieler[1], { art = "Notausgang" }), "Der Ausgang ist noch weit weg")
+	assert(s.srv.fange(s.spieler[2]), "Ein zweiter Spieler ist beim Übergang in der Kreidewelt")
+	assert(s.spieler[2].Character.PrimaryPart.Position.Y < -100)
+	s.spieler[1].Character.PrimaryPart.Position = r.Vector3.new(0, 4.4, -86.8)
 	assert(s.srv.empfange(s.spieler[1], { art = "Notausgang" }), "Notausgang erreicht")
 	assert(s.karte:GetAttribute("Phase") == "Gesicht", "Gesichtsende beginnt")
+	assert(s.spieler[2]:GetAttribute("Welt") == "Schule" and not s.spieler[2]:GetAttribute("Gefangen"))
+	assert(s.spieler[2].Character.PrimaryPart.Position.Y > 0, "Alle Spieler stehen wieder tatsächlich in der Schule")
 
 	-- Gesichtsende: erst gemischt (Hoch + Runter) -> verwirrt -> nochmal -> beide Hoch -> Gutes Ende!
 	assert(s.srv.empfange(s.spieler[1], { art = "GesichtMalen", seite = "Links", richtung = "Hoch" }), "Links Hoch")
@@ -507,3 +524,137 @@ end
 print(
 	"Spiel Nachsitzen OK: 7 Formen (>=90% Treffer, <=3% Verwechslung), 4 Stunden, Kreidewelt, Schule-Hooks, beide Gesichtsenden, sicher."
 )
+
+-- Echte Konten können beide ungerade IDs haben. Die sichtbaren Hälften müssen trotzdem verschieden sein.
+for _, verlassen in { false, true } do
+	local s = neueSitzung(1)
+	local p1, p3 = s.spieler[1], neuerSpieler(3, "Dritter")
+	table.insert(s.spieler, p3)
+	s.srv.spielerKommt(p3)
+	s.srv.starteRunde()
+	s.srv.weiterNachStunde(4)
+	assert(
+		p1:GetAttribute("GesichtSeite") == "Links" and p3:GetAttribute("GesichtSeite") == "Rechts",
+		"Die Personen mit Konto 1 und 3 müssen verschiedene Hälften erhalten"
+	)
+	assert(s.srv.empfange(p1, { art = "GesichtMalen", seite = "Links", richtung = "Hoch" }))
+	assert(not p1:GetAttribute("GesichtSeite"), "Eine schon gemalte Hälfte nicht mehr anbieten")
+	assert(
+		not s.srv.empfange(p1, { art = "GesichtMalen", seite = "Links", richtung = "Runter" }),
+		"Eine abgeschlossene Hälfte lässt sich nicht überschreiben"
+	)
+	if verlassen then
+		s.srv.spielerGeht(p3) -- Noch im simulierten GetPlayers-Snapshot.
+		assert(#s.srv.regeln().zustand().spieler == 1, "Ein gemeldeter Austritt ist sofort wirksam")
+		assert(p1:GetAttribute("GesichtSeite") == "Rechts", "Allein gebliebener Gast darf fehlende Hälfte malen")
+	end
+	local letzter = if verlassen then p1 else p3
+	assert(s.srv.empfange(letzter, { art = "GesichtMalen", seite = "Rechts", richtung = "Hoch" }))
+	assert(s.karte:GetAttribute("GutesEnde") == true, "Das Duo oder der verbleibende Gast erreicht das gute Ende")
+end
+print("✓ Roan-Finale: gleich ungerade Duo-IDs, gesperrte Doppelwahl, allein zu Ende spielen")
+
+-- Ein leerer Stift darf die aktuelle Pflichtzeichnung nicht unlösbar machen; ein optionales Bild kostet weiter.
+do
+	local s = neueSitzung(1)
+	local p = s.spieler[1]
+	s.srv.starteRunde()
+	s.srv.regeln().zustand().kreide[p.UserId] = 0
+	assert(
+		not s.srv.empfange(p, { art = "Malen", striche = kuerzeAuf64(beispielStriche("Bruecke")), pflicht = true }),
+		"Optionale Brücken kosten im Kunstunterricht regulär Kreide"
+	)
+	assert(s.gesendet[#s.gesendet].daten.grund == "keine_kreide", "Die Rückmeldung nennt fehlende Kreide")
+	assert(s.srv.empfange(p, { art = "Malen", striche = kuerzeAuf64(beispielStriche("Tuer")) }))
+	p.Character.PrimaryPart.Position = r.Vector3.new(0, 4, 500)
+	assert(
+		not s.srv.empfange(p, { art = "Malen", striche = kuerzeAuf64(beispielStriche("Sonne")) }),
+		"Ohne Tafel an diesem Ort wird nicht gezeichnet"
+	)
+	assert(
+		s.gesendet[#s.gesendet].ziel == p.UserId and s.gesendet[#s.gesendet].daten.grund == "zu_weit",
+		"Der entfernte Zeichner erfährt persönlich, wie er zur Tafel zurückkehrt"
+	)
+end
+
+-- Gesammelte Kreide muss nach dem nächsten Servertick zum Zeichnen verfügbar bleiben.
+do
+	local s = neueSitzung(1)
+	local p = s.spieler[1]
+	s.srv.starteRunde()
+	s.srv.regeln().zustand().kreide[p.UserId] = 1
+	s.srv.schritt(0)
+	assert(s.srv.nimmSchulKreide(p, 2), "Die Fundkiste füllt zwei echte Kreidestriche auf")
+	s.srv.schritt(0)
+	assert(
+		p:GetAttribute("Kreide") == 3 and s.srv.regeln().zustand().kreide[p.UserId] == 3,
+		"Kreide wird nicht überschrieben"
+	)
+end
+
+-- Ein Freund wischt an der Schultafel frei, nicht irgendwo aus der Kreidewelt.
+do
+	local s = neueSitzung(2)
+	local retter, gefangen = s.spieler[1], s.spieler[2]
+	s.srv.starteRunde()
+	assert(s.srv.fange(gefangen), "Zweiter Spieler gefangen")
+	retter.Character.PrimaryPart.Position = r.Vector3.new(0, 5, 300)
+	assert(
+		not s.srv.empfange(retter, { art = "Freiwischen", zielId = gefangen.UserId }),
+		"Fern der Tafel geht keine Rettung"
+	)
+	retter.Character.PrimaryPart.Position = r.Vector3.new(-48, 4, 16)
+	assert(s.srv.empfange(retter, { art = "Freiwischen", zielId = gefangen.UserId }), "An der Tafel beginnt Rettung")
+	s.vorspulen(1.5)
+	assert(
+		s.srv.empfange(retter, { art = "Freiwischen", zielId = gefangen.UserId }),
+		"Doppelter Tipp startet Rettung nicht neu"
+	)
+	s.vorspulen(1.6)
+	s.srv.schritt(0)
+	assert(
+		gefangen:GetAttribute("Gefangen") == false and gefangen:GetAttribute("Welt") == "Schule",
+		"Nach 3 s ist Freund frei"
+	)
+end
+
+-- Rev24: Neue Tafelklicks und Kreideplätze sind echte, geprüfte Interaktionen;
+-- eine an die falsche Welt oder aus der Ferne gesendete Nachricht darf sie nicht ersetzen.
+do
+	local s = neueSitzung(2)
+	s.srv.starteRunde()
+	local p = s.spieler[1]
+	s.srv.regeln().zustand().kreide[p.UserId] = 1
+	p.Character.PrimaryPart.Position = r.Vector3.new(50, 5, 90)
+	assert(not s.srv.empfange(p, { art = "NimmKreide" }), "Kein Kreidevorrat aus der Ferne")
+	assert(not s.srv.tafelOeffnen(p, s.marken.Tafel[1]), "Tafel aus der Ferne")
+	p.Character.PrimaryPart.Position = r.Vector3.new(-48, 5, 18)
+	assert(s.srv.tafelOeffnen(p, s.marken.Tafel[1]), "Tafel vor dem Spieler öffnet sich")
+	assert(s.srv.empfange(p, { art = "NimmKreide" }), "Am Heftplatz echte Kreide aufnehmen")
+	assert(p:GetAttribute("Kreide") == 4)
+	assert(s.srv.fange(p))
+	assert(not s.srv.empfange(p, { art = "NimmKreide" }), "Keine Schulkreide aus der Kreidewelt")
+end
+
+-- Eine fremde Asset-Datei darf niemals als aktives Modell im Spiel laufen.
+do
+	local posen = welt.lade("src/shared/RoanPosen")
+	local m = r.Instance.new("Model")
+	local mesh = r.Instance.new("MeshPart")
+	mesh.CanCollide, mesh.CanTouch, mesh.CanQuery = true, true, true
+	mesh.Parent = m
+	local spoof = r.Instance.new("Script")
+	spoof.Parent = m
+	assert(not ServerNachsitzen.bereinigeRoan(m), "Keine gültige Roan-Vorlage ohne Gelenke")
+	assert(not m:FindFirstChildOfClass("Script"))
+	for _, name in posen.GELENKE do
+		local b = r.Instance.new("Bone")
+		b.Name, b.Parent = name, mesh
+	end
+	local prompt = r.Instance.new("ProximityPrompt")
+	prompt.Parent = mesh
+	assert(ServerNachsitzen.bereinigeRoan(m))
+	assert(mesh.Anchored and not mesh.CanCollide and not mesh.CanTouch and not mesh.CanQuery, "Nur passive Filmvorlage")
+	assert(not mesh:FindFirstChildOfClass("ProximityPrompt"), "Keine unerwartete Interaktion in Import")
+end
+print("✓ Rev24: sichere Nah-Prompts, Kreidequelle und passive vollständige Roan-Vorlage geprüft")

@@ -9,7 +9,7 @@ local art = Betriebsart.jetzt()
 Betriebsart.setze(art == "Lobby" and art or nil) -- sonst erst, wenn die Nacht feststeht
 require(script.Sprachwahl).start()
 Ankunft.start()
-require(script.Speicher).start()
+require(script.Speicher).start(art == "Lobby")
 local gewaehlt, stufe -- nur in Studio schon bekannt
 if art == "Lobby" then
 	require(script.Heft).start()
@@ -29,7 +29,8 @@ end
 local karte
 Ankunft.halten(gewaehlt, function(schluessel)
 	local nacht = Naechte.pruefe(schluessel)
-	karte = Karten.hole(nacht, gewaehlt ~= nil)
+	-- Auch auf einem reservierten Server kann die Figur schon auf dem Hof erschienen sein.
+	karte = Karten.hole(nacht, true)
 	Betriebsart.setzeNacht(nacht)
 end)
 local restHof = workspace:FindFirstChild("Lobby")

@@ -119,7 +119,7 @@ end
 local function naheSpinde(ort)
 	local liste = {}
 	for _, spind in tags:GetTagged("Versteck") do
-		if flach(spind.Position, ort) < 32 then
+		if math.abs(spind.Position.Y - ort.Y) <= 4 and flach(spind.Position, ort) < 32 then
 			table.insert(liste, spind)
 		end
 	end
@@ -136,7 +136,7 @@ local function insasse(slot)
 			p:GetAttribute("Versteckt")
 			and char
 			and char.PrimaryPart
-			and flach(char.PrimaryPart.Position, slot.Position) < 2
+			and (char.PrimaryPart.Position - slot.Position).Magnitude < 2
 		then
 			return p
 		end
@@ -357,7 +357,10 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 				last = goal
 				jagt = true
 				untilTime = now + 2
-				if ((goal - origin) * Vector3.new(1, 0, 1)).Magnitude < 3.5 then
+				if
+					(goal - origin).Magnitude < 3.5
+					and not Regeln.getrennt(tore, origin, spind.Character.PrimaryPart.Position)
+				then
 					found[spind] = nil
 					seen[spind] = nil
 					pull(spind)
@@ -384,14 +387,14 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 			elseif last and now < untilTime then
 				state = "Suche"
 				goal = last
-				if not pruefen and flach(last, origin) < 5 then
+				if not pruefen and (last - origin).Magnitude < 5 then
 					pruefen = naheSpinde(last)
 					untilTime = now + 4 + 6 * #pruefen
 				end
 				local slot = pruefen and pruefen[1]
 				if slot then
-					goal = Vector3.new(slot.Position.X, origin.Y, slot.Position.Z + 4.5)
-					if flach(goal, origin) < 3 then
+					goal = slot.Position + Vector3.new(0, -0.8, 4.5)
+					if (goal - origin).Magnitude < 3 and not Regeln.getrennt(tore, origin, slot.Position) then
 						-- Steht vor der Tür und lauscht. Hört er jemanden atmen, reißt er sie auf
 						warten = warten or now + 1.8
 						schaue(root, slot.Position)

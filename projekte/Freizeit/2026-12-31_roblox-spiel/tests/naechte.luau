@@ -131,6 +131,7 @@ local function server(o)
 		p.GetJoinData = function()
 			return { TeleportData = daten }
 		end
+		p.CharacterAdded = welt.signal()
 		local figur = p.Character
 		if ohneFigur then
 			p.Character = nil
@@ -262,6 +263,54 @@ do
 	s.an()
 	s.nur("Kunststunde")
 	assert(p.Character.PrimaryPart.Position.X < -50, "Umgestellt")
+	-- Auch die vorab geladene Fabrik muss Frühankömmlinge vom Lobby-Spawn holen.
+	s = server({ privat = true })
+	p = s.kommt(1, reisen[1])
+	assert(p.Character.PrimaryPart.Position.Z > 700)
+	s.an()
+	s.nur("Fabrik")
+	assert(math.abs(p.Character.PrimaryPart.Position.Z) < 8, "Keine Figur bleibt über dem entfernten Hof zurück")
+	-- Auch der erste echte Respawn gehört nach dem Spawn der Rundenlogik, nicht der Karten-Einrichtung.
+	-- Diese wird jetzt auch für die bereits vorhandene Fabrik aufgerufen.
+	local ziel = V(18, 3.2, 14)
+	p.CharacterAdded:Connect(function(c)
+		c:PivotTo(r.CFrame.new(ziel))
+	end)
+	p.CharacterAdded.feuere(p.Character)
+	s.laufe(0.2)
+	assert(
+		p.Character.PrimaryPart.Position == ziel,
+		"Die Karten-Einrichtung übersetzt eine bereits gesetzte Figur erneut"
+	)
+	-- Die verspätete erste Figur einer anderen Nacht bekommt weiterhin den korrigierten Startpunkt.
+	s = server({ privat = true })
+	s.an()
+	local ersteFigur
+	p, ersteFigur = s.kommt(3, reisen[2], true)
+	assert(p.RespawnLocation and p.RespawnLocation:IsDescendantOf(s.kunst))
+	p.Character = ersteFigur
+	p.CharacterAdded.feuere(ersteFigur)
+	s.laufe(0.3)
+	assert(p.Character.PrimaryPart.Position.X < -50, "Verspätete erste Figur kommt auf die richtige Karte")
+	p.Character:PivotTo(r.CFrame.new(ziel))
+	p.CharacterAdded.feuere(p.Character)
+	s.laufe(0.2)
+	assert(
+		p.Character.PrimaryPart.Position == ziel,
+		"Nach der ersten Figur darf kein eigener Respawn mehr verschoben werden"
+	)
+	-- Auch verspätete Fabrik-Charaktere dürfen nicht aus einer schon aktiven Rundenposition gezogen werden.
+	s = server({ privat = true })
+	s.an()
+	p, ersteFigur = s.kommt(1, reisen[1], true)
+	s.fabrik:SetAttribute("Phase", "Strom")
+	p.Character = ersteFigur
+	p.CharacterAdded:Connect(function(c)
+		c:PivotTo(r.CFrame.new(ziel))
+	end)
+	p.CharacterAdded.feuere(ersteFigur)
+	s.laufe(0.2)
+	assert(p.Character.PrimaryPart.Position == ziel, "Die laufende Fabrik besitzt ihre Spawn-Positionen")
 	-- Gekaufter privater Server: beginnt wie bisher im Hof
 	s = server({ privat = true, besitzer = 77 })
 	s.an()
@@ -294,6 +343,46 @@ do
 	hof.stelle(a, hof.feld[5])
 	hof.laufe(33)
 	assert(#hof.abreisen == 4 and hof.abreisen[4].daten.Nacht == "Kunststunde")
+end
+
+------------------------------------------------------------------ Verspätete Fehler gehören zum damaligen Wechsel
+do
+	local hof = server({ teleport = function() end })
+	hof.an()
+	local p = hof.kommt(19)
+	p:SetAttribute("Sprache", "de")
+	hof.stelle(p, hof.feld[1])
+	hof.laufe(33)
+	assert(#hof.abreisen == 1)
+	local function melde(nr)
+		local daten = table.clone(hof.abreisen[nr].daten)
+		hof.welt.dienste.TeleportService.TeleportInitFailed.feuere(p, { Name = "Failure" }, "Test", 1, {
+			GetTeleportData = function()
+				return daten
+			end,
+		})
+	end
+	melde(1)
+	hof.laufe(4)
+	assert(#hof.abreisen == 2, "Aktueller Fehler löst einen neuen Versuch aus")
+	melde(1)
+	hof.laufe(4)
+	assert(#hof.abreisen == 2, "Verspäteter Fehler verbraucht keinen weiteren Versuch")
+	melde(2)
+	hof.laufe(4)
+	assert(#hof.abreisen == 3 and hof.abreisen[1].server == hof.abreisen[3].server)
+	melde(3)
+	assert(p:GetAttribute("Reise") == "fehler")
+	hof.laufe(7)
+	hof.stelle(p, hof.feld[5])
+	hof.laufe(33)
+	assert(#hof.abreisen == 4 and p:GetAttribute("Reise") == "los")
+	melde(3)
+	hof.laufe(4)
+	assert(
+		#hof.abreisen == 4 and p:GetAttribute("Reise") == "los",
+		"Ein alter Fehler darf die neue Fahrt nicht berühren"
+	)
 end
 
 ------------------------------------------------------------------ Heimweg aus der Kunststunde, mittendrin und am Ende

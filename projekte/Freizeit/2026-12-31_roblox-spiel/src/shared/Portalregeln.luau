@@ -25,7 +25,7 @@ end
 
 -- Ein Schritt. anwesend[i] ist die Liste aller Spieler, die gerade im Aufzug i stehen.
 -- Ergebnis: Liste der Gruppen, die jetzt losfahren: { { portal = 1, gruppe = { … } } }
-function M.schritt(s, jetzt, anwesend)
+function M.schritt(s, jetzt, anwesend, gastgeber)
 	local abfahrt = {}
 	for i, portal in s do
 		local da = anwesend[i] or {}
@@ -57,6 +57,28 @@ function M.schritt(s, jetzt, anwesend)
 			for _, p in liste do
 				if table.find(da, p) and not table.find(dabei, p) and not table.find(voll, p) then
 					table.insert(#dabei < M.GROESSE and dabei or voll, p)
+				end
+			end
+		end
+		-- Ein Gast darf nur mit Begleitung fahren. Wenn alle Plätze an Gäste gegangen sind,
+		-- tauscht der älteste wartende Gastgeber mit dem letzten Gast. Die übrige Reihenfolge bleibt.
+		local frei = gastgeber and gastgeber[i]
+		if frei and #voll > 0 then
+			local begleitet = false
+			for _, p in dabei do
+				if frei(p) then
+					begleitet = true
+					break
+				end
+			end
+			if not begleitet then
+				for j, p in voll do
+					if frei(p) then
+						table.remove(voll, j)
+						table.insert(voll, 1, dabei[#dabei])
+						dabei[#dabei] = p
+						break
+					end
 				end
 			end
 		end

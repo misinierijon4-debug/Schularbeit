@@ -1,7 +1,10 @@
 -- Handy-Oberfläche für Nacht 3 „Roans Nachsitzen“.
--- Sparsame Anzeigen, zwei Daumen, Deutsch & Französisch, Mal-Auswahl für alle 7 Formen (<= 64 Punkte),
+-- Sparsame Anzeigen, zwei Daumen, Deutsch & Französisch, Vorlagenwahl und eigenes Zeichnen (<= 64 Punkte),
 -- Intro-Kamerafahrt, Taschenlampen-/Renn-Knopf, Seitenansicht in der Kreidewelt und Gesichtsende.
 local Players = game:GetService("Players")
+local CollectionService = game:GetService("CollectionService")
+local input = game:GetService("UserInputService")
+local binding = game:GetService("ContextActionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
@@ -11,6 +14,7 @@ local Regeln = require(Shared:WaitForChild("Nachsitzen"):WaitForChild("Regeln"))
 local Erkennen = require(Shared:WaitForChild("Nachsitzen"):WaitForChild("Erkennen"))
 local Formen = require(Shared:WaitForChild("Kunststunde"):WaitForChild("Formen"))
 
+local Maltafel = require(script.Parent:WaitForChild("Maltafel"))
 local M = {}
 
 local SZENEN = {
@@ -239,14 +243,17 @@ function M.start(karte: Instance)
 	musikSchwarz.ZIndex = 1
 	musikSchwarz.Parent = gui
 
-	-- Mal-Tafel mit allen 7 Formen (schickt echte Striche <= 64 Punkte an den Server!)
+	-- Mit Finger oder Maus direkt auf die Tafel zeichnen; höchstens 64 Punkte gehen an den Server.
 	local malTafel = Instance.new("Frame")
 	malTafel.Name = "MalTafel"
 	malTafel.AnchorPoint = Vector2.new(0.5, 0.5)
 	malTafel.Position = UDim2.fromScale(0.5, 0.52)
-	malTafel.Size = UDim2.fromOffset(370, 240)
-	malTafel.BackgroundColor3 = Color3.fromRGB(22, 42, 30)
-	malTafel.BackgroundTransparency = 0.04
+	malTafel.Size = UDim2.fromScale(0.88, 0.72)
+	local tafelGroesse = Instance.new("UISizeConstraint")
+	tafelGroesse.MaxSize = Vector2.new(520, 360)
+	tafelGroesse.Parent = malTafel
+	malTafel.BackgroundColor3 = Color3.fromRGB(24, 38, 30)
+	malTafel.BackgroundTransparency = 0.06
 	malTafel.Visible = false
 	malTafel.ZIndex = 8
 	malTafel.Parent = gui
@@ -264,12 +271,55 @@ function M.start(karte: Instance)
 	tafelTitel.TextWrapped = true
 	tafelTitel.Text = "✎ " .. tr("KUNST")
 	tafelTitel.Parent = malTafel
+	local malZeigen, malEnde = Maltafel.neu(malTafel, tafelTitel, knopf, tr, function(striche)
+		local phase = karte:GetAttribute("Phase")
+		if phase == "Kunst" or phase == "Mathe" or phase == "Sport" then
+			remote:FireServer({ art = "Malen", striche = striche })
+		end
+	end)
+	-- Die sieben Vorlagen aus Revision 24 bleiben direkt erreichbar. Diese Ansicht
+	-- und die eigene Maltafel sind alternativ sichtbar, nicht übereinander.
+	local malAuswahl = Instance.new("Frame")
+	malAuswahl.Name = "MalAuswahl"
+	malAuswahl.AnchorPoint = Vector2.new(0.5, 0.5)
+	malAuswahl.Position = UDim2.fromScale(0.5, 0.52)
+	malAuswahl.Size = UDim2.fromScale(0.9, 0.72)
+	malAuswahl.BackgroundColor3 = Color3.fromRGB(22, 42, 30)
+	malAuswahl.Visible = false
+	malAuswahl.ZIndex = 8
+	malAuswahl.Parent = gui
+	local wahlGroesse = Instance.new("UISizeConstraint")
+	wahlGroesse.MaxSize = Vector2.new(430, 290)
+	wahlGroesse.Parent = malAuswahl
+	local wahlEcke = Instance.new("UICorner")
+	wahlEcke.CornerRadius = UDim.new(0, 18)
+	wahlEcke.Parent = malAuswahl
+	local wahlTitel = Instance.new("TextLabel")
+	wahlTitel.Size = UDim2.new(1, -56, 0, 36)
+	wahlTitel.Position = UDim2.fromOffset(12, 8)
+	wahlTitel.BackgroundTransparency = 1
+	wahlTitel.TextColor3 = Color3.fromRGB(242, 246, 236)
+	wahlTitel.Font = Enum.Font.GothamBold
+	wahlTitel.TextScaled = true
+	wahlTitel.Text = "✎ " .. tr("KUNST")
+	wahlTitel.Parent = malAuswahl
+	local function malOffen()
+		return malAuswahl.Visible or malTafel.Visible
+	end
+	local function malSchliessen()
+		malAuswahl.Visible = false
+		malZeigen(false)
+	end
+	local function malOeffnen()
+		malZeigen(false)
+		malAuswahl.Visible = true
+	end
+	karte:GetAttributeChangedSignal("Phase"):Connect(malSchliessen)
 
 	local zuKnopf =
-		knopf(malTafel, "Zu", "✕", UDim2.new(1, -44, 0, 8), UDim2.fromOffset(36, 36), Color3.fromRGB(76, 38, 38))
-	zuKnopf.Activated:Connect(function()
-		malTafel.Visible = false
-	end)
+		knopf(malAuswahl, "Zu", "✕", UDim2.new(1, -44, 0, 8), UDim2.fromOffset(36, 36), Color3.fromRGB(76, 38, 38))
+	zuKnopf.Modal = true
+	zuKnopf.Activated:Connect(malSchliessen)
 
 	local FORMEN_SYMBOLE = {
 		{ id = "Sonne", sym = "☀", kosten = 1 },
@@ -284,7 +334,7 @@ function M.start(karte: Instance)
 		local sp = (idx - 1) % 4
 		local zl = math.floor((idx - 1) / 4)
 		local b = knopf(
-			malTafel,
+			malAuswahl,
 			eintrag.id,
 			`{eintrag.sym} {tr(eintrag.id)} ({eintrag.kosten})`,
 			UDim2.new(sp * 0.25, 6, 0.22 + zl * 0.37, 4),
@@ -294,11 +344,33 @@ function M.start(karte: Instance)
 		b.Activated:Connect(function()
 			local striche = vorlageFuer(eintrag.id)
 			if striche then
-				malTafel.Visible = false
-				remote:FireServer({ art = "Malen", striche = striche, pflicht = true })
+				local phase = karte:GetAttribute("Phase")
+				if
+					malAuswahl.Visible
+					and not me:GetAttribute("FilmLaeuft")
+					and (phase == "Kunst" or phase == "Mathe" or phase == "Sport")
+				then
+					malSchliessen()
+					remote:FireServer({ art = "Malen", striche = striche })
+				end
 			end
 		end)
 	end
+
+	local zeichnen = knopf(
+		malAuswahl,
+		"Zeichnen",
+		istFr(me) and "✎ À la main" or "✎ Selbst malen",
+		UDim2.new(0.75, 6, 0.59, 4),
+		UDim2.new(0.25, -12, 0.33, -6),
+		Color3.fromRGB(55, 112, 80)
+	)
+	zeichnen.Activated:Connect(function()
+		if malAuswahl.Visible then
+			malAuswahl.Visible = false
+			malZeigen(true)
+		end
+	end)
 
 	-- Gesichtsende
 	local gesichtBox = Instance.new("Frame")
@@ -325,7 +397,6 @@ function M.start(karte: Instance)
 	gesichtTitel.Text = tr("Male Roans Gesicht neu")
 	gesichtTitel.Parent = gesichtBox
 
-	local meineSeite = "Links"
 	local hochKnopf = knopf(
 		gesichtBox,
 		"Hoch",
@@ -342,22 +413,30 @@ function M.start(karte: Instance)
 		UDim2.fromScale(0.88, 0.26),
 		Color3.fromRGB(112, 46, 46)
 	)
-	hochKnopf.Activated:Connect(function()
-		remote:FireServer({ art = "GesichtMalen", seite = meineSeite, richtung = "Hoch" })
-		if #Players:GetPlayers() <= 1 and meineSeite == "Links" then
-			meineSeite = "Rechts"
-		else
-			gesichtBox.Visible = false
+	hochKnopf.Modal = true -- freie Maus nur während der sichtbaren Auswahl in der Ego-Perspektive
+	local function gesichtAktualisieren()
+		local seite = me:GetAttribute("GesichtSeite")
+		gesichtBox.Visible = karte:GetAttribute("Phase") == "Gesicht" and (seite == "Links" or seite == "Rechts")
+		if gesichtBox.Visible then
+			malSchliessen()
+			gesichtTitel.Text = tr("Male Roans Gesicht neu") .. " · " .. tr(seite)
 		end
+	end
+	local function maleMund(richtung)
+		local seite = me:GetAttribute("GesichtSeite")
+		if karte:GetAttribute("Phase") == "Gesicht" and (seite == "Links" or seite == "Rechts") then
+			remote:FireServer({ art = "GesichtMalen", seite = seite, richtung = richtung })
+		end
+	end
+	hochKnopf.Activated:Connect(function()
+		maleMund("Hoch")
 	end)
 	runterKnopf.Activated:Connect(function()
-		remote:FireServer({ art = "GesichtMalen", seite = meineSeite, richtung = "Runter" })
-		if #Players:GetPlayers() <= 1 and meineSeite == "Links" then
-			meineSeite = "Rechts"
-		else
-			gesichtBox.Visible = false
-		end
+		maleMund("Runter")
 	end)
+	me:GetAttributeChangedSignal("GesichtSeite"):Connect(gesichtAktualisieren)
+	karte:GetAttributeChangedSignal("Phase"):Connect(gesichtAktualisieren)
+	gesichtAktualisieren()
 
 	-- Taschenlampe & Rennen + Haupt-Aktionsknopf
 	local lampeKnopf =
@@ -368,86 +447,184 @@ function M.start(karte: Instance)
 
 	local rennKnopf =
 		knopf(gui, "Rennen", "⚡", UDim2.new(1, -142, 1, -184), UDim2.fromOffset(58, 52), Color3.fromRGB(48, 66, 82))
-	rennKnopf.MouseButton1Down:Connect(function()
-		me:SetAttribute("SchuleRennt", true)
+	local rennFinger
+	rennKnopf.InputBegan:Connect(function(e)
+		if
+			not rennFinger
+			and not me:GetAttribute("FilmLaeuft")
+			and (e.UserInputType == Enum.UserInputType.Touch or e.UserInputType == Enum.UserInputType.MouseButton1)
+		then
+			rennFinger = e
+			me:SetAttribute("SchuleRennt", true)
+		end
 	end)
-	rennKnopf.MouseButton1Up:Connect(function()
+	local function rennEnde()
+		rennFinger = nil
 		me:SetAttribute("SchuleRennt", false)
-	end)
-	rennKnopf.MouseLeave:Connect(function()
-		me:SetAttribute("SchuleRennt", false)
+	end
+	local rennVerbindung = input.InputEnded:Connect(function(e)
+		if e == rennFinger then
+			rennEnde()
+		end
 	end)
 
 	local aktionKnopf =
 		knopf(gui, "Aktion", "✎", UDim2.new(1, -172, 1, -110), UDim2.fromOffset(156, 62), Color3.fromRGB(54, 108, 76))
 	aktionKnopf.Visible = false
 
-	aktionKnopf.Activated:Connect(function()
+	local function nutzeAktion()
+		if me:GetAttribute("FilmLaeuft") then
+			return
+		end
 		local phase = karte:GetAttribute("Phase")
 		if phase == "Musik" then
 			remote:FireServer({ art = "MusikTon" })
 		elseif phase == "Sport" and karte:GetAttribute("SportAusgang") == true then
 			remote:FireServer({ art = "Notausgang" })
+		elseif phase == "Pause" or phase == "Ende" or phase == "Gesicht" then
+			return
 		elseif karte:GetAttribute("RoterMann") == true and me:GetAttribute("Schwamm") == true then
 			remote:FireServer({ art = "WischeRot" })
 		else
-			malTafel.Visible = not malTafel.Visible
+			if malOffen() then
+				malSchliessen()
+			else
+				malOeffnen()
+			end
 		end
-	end)
+	end
+	aktionKnopf.Activated:Connect(nutzeAktion)
+	-- In der gesperrten Ego-Perspektive lässt sich ein Bildschirmknopf am PC nicht gezielt anklicken.
+	local tasteName = "NachsitzenAktion"
+	if input.KeyboardEnabled then
+		binding:BindAction(tasteName, function(_, state)
+			if
+				state ~= Enum.UserInputState.Begin
+				or not aktionKnopf.Visible
+				or input:GetFocusedTextBox()
+				or gesichtBox.Visible
+			then
+				return Enum.ContextActionResult.Pass
+			end
+			nutzeAktion()
+			return Enum.ContextActionResult.Sink
+		end, false, Enum.KeyCode.Q)
+	end
 
-	-- Film-Kamerafahrt für Intro & Szenen
-	local filmConn: RBXScriptConnection? = nil
+	-- Optionaler Originalfilm, andernfalls die in Revision 24 eingeführte Kamerafahrt.
+	local filmStop: (() -> ())? = nil
+	local filmNr = 0
 	local letzteFilmId = ""
-	local function stoppeFilm()
-		if filmConn then
-			filmConn:Disconnect()
-			filmConn = nil
+	local kreideKamera, typDavor
+	local function beendeSeitenblick()
+		if
+			kreideKamera
+			and kreideKamera == workspace.CurrentCamera
+			and kreideKamera.CameraType == Enum.CameraType.Scriptable
+		then
+			kreideKamera.CameraType = typDavor
 		end
+		kreideKamera, typDavor = nil, nil
+	end
+	local function wiederSpielen()
+		filmStop = nil
 		kino.Enabled = false
 		gui.Enabled = true
 		me:SetAttribute("FilmLaeuft", false)
-		local kam = workspace.CurrentCamera
-		if kam and me:GetAttribute("Welt") ~= "Kreide" then
-			kam.CameraType = Enum.CameraType.Custom
-		end
 	end
+	local function stoppeFilm()
+		filmNr += 1
+		local stop = filmStop
+		filmStop = nil
+		if stop then
+			stop()
+		end
+		wiederSpielen()
+	end
+	skipKnopf.Modal = true
 	skipKnopf.Activated:Connect(stoppeFilm)
-
 	local function spieleFilm(filmName: string, startZeit: number, dauer: number)
 		local id = `{filmName}:{math.floor(startZeit)}`
-		if id == letzteFilmId then
+		if id == letzteFilmId or dauer <= 0 then
 			return
 		end
 		letzteFilmId = id
 		stoppeFilm()
-
+		local dieseNr = filmNr
+		beendeSeitenblick()
+		malSchliessen()
+		rennEnde()
+		local function fertig()
+			if dieseNr == filmNr then
+				wiederSpielen()
+			end
+		end
 		local info = SZENEN[filmName]
+		local filmOrdner = script.Parent.Parent:FindFirstChild("FilmNachsitzen")
+		local roanVorlage = ReplicatedStorage:FindFirstChild("Roan")
+		if filmOrdner and roanVorlage and filmName ~= "Intro" then
+			local ok, stopFn = pcall(function()
+				return require(filmOrdner).runde({
+					film = filmName,
+					karte = karte,
+					roan = roanVorlage,
+					spieler = #Players:GetPlayers(),
+					gaeste = me.Character and { me.Character } or {},
+					sprache = istFr(me) and "fr" or "de",
+					start = startZeit,
+					fertig = fertig,
+				})
+			end)
+			if ok and type(stopFn) == "function" then
+				filmStop = stopFn
+				me:SetAttribute("FilmLaeuft", true)
+				gui.Enabled = false
+				return
+			end
+		end
 		if not info then
+			return -- Unbekannte Szene verdrängt nicht die normale Kamera (z. B. Kreidewelt).
+		end
+		local kamera = workspace.CurrentCamera
+		if not kamera then
+			zeigeMeldung(istFr(me) and info.fr or info.de, math.min(dauer, 8))
 			return
 		end
 		local t0 = os.clock()
-		local laenge = math.max(4, math.min(dauer, 12))
+		local laenge = math.min(dauer, 12)
+		local vorher = { Kamera = kamera.CameraType, Ort = kamera.CFrame }
+		local verbindung
+		local aktiv = true
+		filmStop = function()
+			if not aktiv then
+				return
+			end
+			aktiv = false
+			if verbindung then
+				verbindung:Disconnect()
+			end
+			if workspace.CurrentCamera == kamera and kamera.CameraType == Enum.CameraType.Scriptable then
+				kamera.CameraType = vorher.Kamera
+				kamera.CFrame = vorher.Ort
+			end
+			fertig()
+		end
 		me:SetAttribute("FilmLaeuft", true)
 		gui.Enabled = false
 		kino.Enabled = true
 		untertitel.Text = istFr(me) and info.fr or info.de
-
-		filmConn = RunService.RenderStepped:Connect(function()
+		verbindung = RunService.RenderStepped:Connect(function()
 			local vergangen = os.clock() - t0
-			if vergangen >= laenge then
+			if vergangen >= laenge or workspace.CurrentCamera ~= kamera then
 				stoppeFilm()
 				return
 			end
-			local kam = workspace.CurrentCamera
-			if kam then
-				local u = vergangen / laenge
-				kam.CameraType = Enum.CameraType.Scriptable
-				local pos = info.von:Lerp(info.nach + (info.von - info.nach).Unit * 6, u)
-				kam.CFrame = CFrame.lookAt(pos, info.nach)
-			end
+			local u = vergangen / laenge
+			kamera.CameraType = Enum.CameraType.Scriptable
+			local pos = info.von:Lerp(info.nach + (info.von - info.nach).Unit * 6, u)
+			kamera.CFrame = CFrame.lookAt(pos, info.nach)
 		end)
 	end
-
 	local function pruefeFilmAttribut()
 		local name = karte:GetAttribute("FilmName")
 		local startZeit = karte:GetAttribute("FilmStart")
@@ -459,8 +636,85 @@ function M.start(karte: Instance)
 			end
 		end
 	end
-	karte:GetAttributeChangedSignal("FilmStart"):Connect(pruefeFilmAttribut)
+	for _, a in { "FilmName", "FilmStart", "FilmDauer" } do
+		karte:GetAttributeChangedSignal(a):Connect(function()
+			task.defer(pruefeFilmAttribut)
+		end)
+	end
 	task.defer(pruefeFilmAttribut)
+
+	-- Freiwischen: am Brett in der Schule, nie im Film oder mitten in einer Zeichnung.
+	local rettung =
+		knopf(gui, "Rettung", "", UDim2.new(1, -172, 1, -250), UDim2.fromOffset(156, 62), Color3.fromRGB(75, 111, 137))
+	rettung.Visible = false
+	local function rettungsziel()
+		local phase = karte:GetAttribute("Phase")
+		if
+			phase == "Gesicht"
+			or phase == "Ende"
+			or filmStop
+			or malOffen()
+			or me:GetAttribute("Welt") ~= "Schule"
+			or me:GetAttribute("Gefangen")
+		then
+			return nil, false
+		end
+		local ziel
+		for _, p in Players:GetPlayers() do
+			if p ~= me and p:GetAttribute("Gefangen") == true and (not ziel or p.UserId < ziel.UserId) then
+				ziel = p
+			end
+		end
+		local c = me.Character
+		local r = c and (c.PrimaryPart or c:FindFirstChild("HumanoidRootPart"))
+		if not ziel or not r then
+			return nil, false
+		end
+		for _, t in CollectionService:GetTagged("Tafel") do
+			if t:IsA("BasePart") and t:IsDescendantOf(karte) and (t.Position - r.Position).Magnitude <= 18 then
+				return ziel, true
+			end
+		end
+		return ziel, false
+	end
+	local gesendetAn, wartenBis = nil, 0
+	local function nutzeRettung()
+		local ziel, nahe = rettungsziel()
+		if ziel and not nahe then
+			zeigeMeldung(tr("Geh näher an die Tafel."), 4)
+		elseif ziel and (gesendetAn ~= ziel or os.clock() >= wartenBis) then
+			gesendetAn, wartenBis = ziel, os.clock() + Regeln.DAUER.Befreien
+			remote:FireServer({ art = "Freiwischen", zielId = ziel.UserId })
+		end
+	end
+	rettung.Activated:Connect(nutzeRettung)
+	local rettungsTaste = "NachsitzenRettung"
+	if input.KeyboardEnabled then
+		binding:BindAction(rettungsTaste, function(_, state)
+			if state ~= Enum.UserInputState.Begin or not rettung.Visible or input:GetFocusedTextBox() then
+				return Enum.ContextActionResult.Pass
+			end
+			nutzeRettung()
+			return Enum.ContextActionResult.Sink
+		end, false, Enum.KeyCode.R)
+	end
+	local function rettungAnzeigen()
+		local ziel, nahe = rettungsziel()
+		if not nahe or ziel ~= gesendetAn then
+			gesendetAn = nil
+		end
+		rettung.Visible = ziel ~= nil
+		if ziel then
+			local label = if not nahe
+				then "Zur Tafel"
+				elseif gesendetAn and os.clock() < wartenBis then "Bleib an der Tafel!"
+				else "Freund befreien (3 s)"
+			rettung.Text = tr(label)
+			if input.KeyboardEnabled and not input.TouchEnabled then
+				rettung.Text ..= "  [R]"
+			end
+		end
+	end
 
 	remote.OnClientEvent:Connect(function(paket)
 		if type(paket) ~= "table" then
@@ -468,7 +722,10 @@ function M.start(karte: Instance)
 		end
 		local art = paket.art
 		if art == "TafelOeffnen" then
-			malTafel.Visible = true
+			local phase = karte:GetAttribute("Phase")
+			if not filmStop and (phase == "Kunst" or phase == "Mathe" or phase == "Sport") then
+				malOeffnen()
+			end
 		elseif art == "StundeStart" then
 			gesichtBox.Visible = false
 			zeigeMeldung(tr(paket.aufgabe or ""), 6)
@@ -478,49 +735,66 @@ function M.start(karte: Instance)
 			zeigeMeldung("📢 " .. tr(paket.text or ""), 6)
 		elseif art == "WischWarnung" then
 			zeigeMeldung(tr("Roan wischt gleich weg!"), 3)
+		elseif art == "MalenErgebnis" and paket.erkannt == false then
+			local grund = paket.grund
+			local hinweis = if grund == "zu_weit"
+				then "Geh näher an die Tafel."
+				elseif grund == "keine_kreide" then "Du brauchst Kreide."
+				elseif grund == "zu_schnell" then "Warte kurz und versuche es erneut."
+				else "Form nicht erkannt. Versuche es noch einmal."
+			zeigeMeldung(tr(hinweis), 4)
 		elseif art == "FormGemalt" then
 			zeigeMeldung("✎ " .. tr(paket.form or ""), 3)
 		elseif art == "RotGewischt" then
 			zeigeMeldung(tr("Roter Strichmann! Nutze den Schwamm!"), 3)
 		elseif art == "KreideDingDraussen" then
 			zeigeMeldung(tr("Durch die Tafel geschoben"), 4)
+		elseif art == "GefangenKreide" then
+			if paket.spielerId == me.UserId then
+				zeigeMeldung(tr("Dein Freund kann dich an der Tafel befreien."), 5)
+			else
+				zeigeMeldung(tr("Zur Tafel! Dein Freund steckt fest."), 5)
+			end
 		elseif art == "Befreit" then
 			zeigeMeldung(tr("Freund in 3 s freigewischt!"), 4)
-		elseif art == "GesichtStart" then
-			meineSeite = (#Players:GetPlayers() > 1 and (me.UserId % 2 == 0)) and "Rechts" or "Links"
-			gesichtTitel.Text = tr("Male Roans Gesicht neu")
-			gesichtBox.Visible = true
-		elseif art == "GesichtStand" then
+		elseif art == "GesichtStart" or art == "GesichtStand" then
+			gesichtAktualisieren()
 			if paket.ergebnis == "Verwirrt" then
-				meineSeite = (#Players:GetPlayers() > 1 and (me.UserId % 2 == 0)) and "Rechts" or "Links"
-				gesichtBox.Visible = true
 				zeigeMeldung(tr("Roan schaut verwirrt — nochmal!"), 5)
 			end
 		elseif art == "Hinweis" then
 			zeigeMeldung(tr(paket.text or ""), paket.dauer or 4)
 		elseif art == "Film" then
-			spieleFilm(paket.film or "Kunst", workspace:GetServerTimeNow(), paket.dauer or 8)
+			local name = paket.film or "Kunst"
+			local startZeit = paket.start
+			if type(startZeit) ~= "number" then
+				startZeit = workspace:GetServerTimeNow()
+			end
+			spieleFilm(name, startZeit, paket.dauer or 8)
 		elseif art == "Ende" then
 			gesichtBox.Visible = false
-			malTafel.Visible = false
+			malSchliessen()
 		end
 	end)
 
 	-- Kreidewelt-Seitenansicht
 	local kameraVerbindung = RunService.RenderStepped:Connect(function()
 		local kam = workspace.CurrentCamera
-		if not kam or filmConn then
+		if not kam or filmStop then
 			return
 		end
 		if me:GetAttribute("Welt") == "Kreide" then
 			local c = me.Character
 			local r = c and (c.PrimaryPart or c:FindFirstChild("HumanoidRootPart"))
 			if r then
+				if kreideKamera ~= kam then
+					kreideKamera, typDavor = kam, kam.CameraType
+				end
 				kam.CameraType = Enum.CameraType.Scriptable
 				kam.CFrame = CFrame.lookAt(r.Position + Vector3.new(0, 2, 18), r.Position + Vector3.new(0, 2, 0))
 			end
-		elseif kam.CameraType == Enum.CameraType.Scriptable then
-			kam.CameraType = Enum.CameraType.Custom
+		else
+			beendeSeitenblick()
 		end
 	end)
 
@@ -536,7 +810,16 @@ function M.start(karte: Instance)
 			local musikDunkel = karte:GetAttribute("Dunkel") == true and karte:GetAttribute("MusikUmriss") ~= true
 			musikSchwarz.Visible = musikDunkel
 
-			aktionKnopf.Visible = phase ~= "Ende" and phase ~= "Gesicht"
+			aktionKnopf.Visible = phase ~= "Ende" and phase ~= "Gesicht" and phase ~= "Pause"
+			local freieDaumen = input.TouchEnabled
+				and phase ~= "Ende"
+				and phase ~= "Gesicht"
+				and not filmStop
+				and not malOffen()
+			lampeKnopf.Visible, rennKnopf.Visible = freieDaumen, freieDaumen
+			if not freieDaumen and rennFinger then
+				rennEnde()
+			end
 			if phase == "Musik" then
 				aktionKnopf.Text = "♪"
 			elseif phase == "Sport" and karte:GetAttribute("SportAusgang") == true then
@@ -545,12 +828,24 @@ function M.start(karte: Instance)
 				aktionKnopf.Text = "✎"
 			end
 
+			if aktionKnopf.Visible and input.KeyboardEnabled and not input.TouchEnabled then
+				aktionKnopf.Text ..= "  [Q]"
+			end
+			rettungAnzeigen()
 			if meldung.Visible and os.clock() > meldungBis then
 				meldung.Visible = false
 			end
 			task.wait(0.2)
 		end
+		binding:UnbindAction(tasteName)
+		binding:UnbindAction(rettungsTaste)
 		kameraVerbindung:Disconnect()
+		stoppeFilm()
+		rennEnde()
+		rennVerbindung:Disconnect()
+		kino:Destroy()
+		beendeSeitenblick()
+		malEnde()
 	end)
 
 	return gui

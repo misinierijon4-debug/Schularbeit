@@ -50,7 +50,7 @@ local function neuesSpiel(anzahl, vorher)
 	local s = { welt = welt, karte = karte, leute = {} }
 	for i = 1, anzahl do
 		local p = welt.spieler("S" .. i, i * 5, 20)
-		p.CharacterAdded = { Connect = function() end }
+		p.CharacterAdded = welt.signal()
 		s.leute[i] = p
 	end
 	-- Ohne Welle und Geist, dafür kann der Test selbst jemanden fangen lassen

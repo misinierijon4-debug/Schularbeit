@@ -175,11 +175,17 @@ do
 	assert(griff.ObjectText == "Le carnet d’Otto" and griff.ActionText == "Lire", "Der Griff ist nicht übersetzt")
 	local h = gui.Lobby.Heft
 	assert(not h.Visible, "Das Heft ist erst nach dem Antippen zu sehen")
-	local function oeffne(zettel, sieg, klemmt)
-		heft.OnClientEvent.feuere("Heft", { zettel = zettel, sieg = sieg, klemmt = klemmt == true })
+	local function oeffne(zettel, sieg, klemmt, ungesichert)
+		heft.OnClientEvent.feuere(
+			"Heft",
+			{ zettel = zettel, sieg = sieg, klemmt = klemmt == true, ungesichert = ungesichert }
+		)
 		laufe(0.3)
 		assert(h.Visible)
 	end
+	oeffne({ 2, 5 }, true, true, true)
+	assert(string.find(h.Blatt.Inhalt.Text, "pas encore sauvegardées", 1, true), "Hinweis trotz Sieg auf Französisch")
+	h.Zu.Activated.feuere()
 	oeffne({ 2, 5 }, false)
 	assert(h.Blatt.Von.Text == "Le carnet d’Otto" and h.Blatt.Inhalt.Text == "Notes 2/8", h.Blatt.Inhalt.Text)
 	assert(not h.Blatt.Stempel.Visible and not h.Zurueck.Visible and h.Weiter.Visible)

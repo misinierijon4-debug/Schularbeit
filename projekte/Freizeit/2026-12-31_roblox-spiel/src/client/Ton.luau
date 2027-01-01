@@ -104,12 +104,16 @@ function M.neu(map, me)
 			end
 			local speed = root.AssemblyLinearVelocity.Magnitude
 			steps.PlaybackSpeed = math.clamp(speed / 13, 0.65, 1.35)
-			loop(steps, speed > 1.5 and (hidden and 0.18 or 0.44) or 0)
+			local aufnahme = root:FindFirstChild("AlanSchritt1")
+			local ersetzt = aufnahme and aufnahme:IsA("Sound") and aufnahme.IsLoaded
+			loop(steps, not ersetzt and speed > 1.5 and (hidden and 0.18 or 0.44) or 0)
 		elseif steps then
 			steps:Destroy()
 			steps = nil
 		end
-		if not playing or caught or near <= 0 then
+		-- Erst umschalten, wenn der neue Herzschlag auf genau diesem Client geladen ist.
+		local herz = service:FindFirstChild("Herzschlag")
+		if not playing or caught or near <= 0 or (herz and herz:IsA("Sound") and herz.IsLoaded) then
 			secondBeat = math.huge
 			return
 		end

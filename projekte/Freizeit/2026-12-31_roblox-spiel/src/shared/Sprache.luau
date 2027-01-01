@@ -58,6 +58,7 @@ local FR = {
 	["Ottos Heft"] = "Le carnet d’Otto",
 	["Nachtwache Otto"] = "Otto, gardien de nuit",
 	["Das Heft klemmt. Versuch es gleich noch einmal."] = "Le carnet est coincé. Réessaie dans un instant.",
+	["Neue Funde sind noch nicht gespeichert."] = "Tes nouvelles trouvailles ne sont pas encore sauvegardées.",
 	["Noch leer. Die Zettel liegen in der Fabrik."] = "Encore vide. Les notes sont dans l’usine.",
 	["Du hast alle meine Zettel gefunden. Dann hat mir wenigstens einer geglaubt."] = "Tu as trouvé toutes mes notes. Au moins une personne m’a cru.",
 	["NACHT ÜBERSTANDEN"] = "NUIT SURMONTÉE",

@@ -256,9 +256,59 @@ do
 	s.laufe(cfg.AlleStatuen + 1)
 	assert(not a:GetAttribute("Statue") and not a:GetAttribute("FangId"))
 end
+-- Zwei Personen tippen im gleichen Servertakt auf dieselbe Sicherung und später
+-- auf den Kasten. Beide stehen in Reichweite; Fund und Sockel zählen genau einmal.
+do
+	local s = neuesSpiel(2)
+	local function beide(ding)
+		local knopf = ding.ProximityPrompt
+		for _, p in s.leute do
+			p.Character.PrimaryPart.CFrame = r.CFrame.new(ding.Position + V(0, 1, 2))
+		end
+		for _, p in s.leute do
+			knopf.Triggered.feuere(p)
+		end
+	end
+	beide(s.funde("Sicherung")[1])
+	assert(s.karte:GetAttribute("Gefunden") == 1 and s.starts == 0)
+	beide(s.karte.Sicherungskasten)
+	assert(s.karte:GetAttribute("Sicherungen") == 1 and s.starts == 1 and s.phase() == "Strom")
+end
+-- Beim Roblox-Charakterreset während einer Rettung bleibt der Spieler am Fangort.
+-- Der neue Körper kann schon eine Wurzel haben, bevor der Humanoid bereit ist.
+for _, mitHumanoid in { true, false } do
+	local s = neuesSpiel(2)
+	local a, b = s.leute[1], s.leute[2]
+	local ort = V(50, 3, -45)
+	a.Character.PrimaryPart.CFrame = r.CFrame.new(ort)
+	b.Character.PrimaryPart.CFrame = r.CFrame.new(ort + V(4, 0, 0))
+	s.fange(a, "Welle")
+	local id, leben = a:GetAttribute("FangId"), a:GetAttribute("Leben")
+	s.welt.shared.Steuerung.OnServerEvent.feuere(a, "Klopfen", id)
+	s.laufe(0.45)
+	local rettung = a:GetAttribute("Rettung")
+	assert(rettung > cfg.Klopfen)
+	local alteFigur = a.Character
+	local neu = s.welt.neu("Model")
+	local root = s.welt.neu("Part", { Name = "HumanoidRootPart", CFrame = r.CFrame.new(1, 3, 20) })
+	root.Parent, neu.PrimaryPart = neu, root
+	local mensch = s.welt.neu("Humanoid", { Health = 100 })
+	if mitHumanoid then
+		mensch.Parent = neu
+	end
+	neu.Parent, a.Character = s.welt.workspace, neu
+	alteFigur:Destroy()
+	a.CharacterAdded.feuere(neu)
+	assert(a:GetAttribute("Statue") and a:GetAttribute("FangId") == id, "Charakterreset löscht/erneuert den Fang")
+	assert(a:GetAttribute("Rettung") == rettung and a:GetAttribute("Geklopft"), "Die Hilfe des Freundes ging verloren")
+	assert(a:GetAttribute("Grund") == "Welle" and root.Anchored and (root.Position - ort).Magnitude < 0.01)
+	mensch.Parent = neu
+	s.laufe(cfg.Rettung + 0.5)
+	assert(not a:GetAttribute("Statue") and not root.Anchored and a:GetAttribute("Leben") == leben)
+end
 print("Fundorte, Aufwachen, Stillstand, Klopfen und Rettungswechsel geprüft.")
 -- Spielt von jedem Stand aus bis zum Sieg
-local function gewinne(s, wo)
+local function gewinne(s, wo, pruefeTor)
 	local schritte = 0
 	while s.phase() == "Ankommen" or s.phase() == "Strom" do
 		schritte += 1
@@ -290,6 +340,16 @@ local function gewinne(s, wo)
 	assert(hoch > 5 and hoch < 5 + cfg.Duo.Kurbel.Hub, "Das Tor hebt sich beim Kurbeln")
 	s.laufe(cfg.Duo.Kurbel.Zeit[4])
 	assert(s.phase() == "Tor" and not p:GetAttribute("Haelt"), wo)
+	if pruefeTor then
+		-- Unter dem Tor und über dem Dach ist man nicht entkommen. Abseits des Ausgangs
+		-- muss das Sicherheitsnetz auch bei offenem Tor noch zum Eingang zurückbringen.
+		for _, ort in { V(0, -150, 34), V(0, 24, 34), V(70, -150, -40) } do
+			p.Character.PrimaryPart.CFrame = r.CFrame.new(ort)
+			s.laufe(1)
+			assert(s.phase() == "Tor", "Unter oder über dem Tor wurde ein Sieg ausgelöst")
+			assert(p.Character.PrimaryPart.Position.Z == 20, "Außerhalb der Fabrik festgefallen")
+		end
+	end
 	p.Character.PrimaryPart.CFrame = r.CFrame.new(0, 3, 34)
 	s.laufe(0.5)
 	assert(s.phase() == "Sieg", wo)
@@ -299,7 +359,7 @@ for n = 1, 4 do
 	local s = neuesSpiel(n)
 	assert(#s.funde("Sicherung") == (n == 1 and G.Sicherungen[1] + 1 or G.Sicherungen[n]))
 	assert(s.sichtbar() == G.Sicherungen[n])
-	gewinne(s, n .. " Spieler")
+	gewinne(s, n .. " Spieler", n == 1)
 	runden += 1
 	-- Die nächste Runde fängt sauber von vorn an, auch wenn inzwischen jemand fehlt
 	if n > 1 then

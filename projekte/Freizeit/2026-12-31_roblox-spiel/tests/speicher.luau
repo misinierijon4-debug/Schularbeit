@@ -135,6 +135,35 @@ do
 	s.api.zettel(c, 4)
 	welt.laufe(3)
 	assert(l.daten[3] == 17)
+	assert(s.api.stand(c).klemmt, "Ein abgebrochenes Update muss als Speicherfehler sichtbar sein")
+	assert(not s.api.sichere(c, 1), "Unbekanntes Format darf nicht als gespeichert gemeldet werden")
+	-- Auch ein späterer Schreibversuch in derselben Sitzung darf den unbekannten Stand nicht anfassen.
+	l.daten[3] = { Zettel = { 9 } }
+	s.api.zettel(c, 5)
+	welt.laufe(3)
+	assert(table.concat(l.daten[3].Zettel, " ") == "9")
+	welt.laufe(6)
+	local heft
+	welt.task.spawn(function()
+		heft = s.api.heft(c)
+	end)
+	welt.laufe(2)
+	assert(heft and heft.klemmt and heft.ungesichert and s.api.stand(c).klemmt, "Nachlesen hat nichts gespeichert")
+end
+-- Der Speicher lädt bei der Abreise noch. Ohne erfolgreiches Laden gibt es keine Speicherbestätigung.
+do
+	local l = lager()
+	l.verzug = 5
+	local s, p = server(l), {}
+	s.api.kommt(p, NR)
+	local fertig
+	welt.task.spawn(function()
+		fertig = s.api.sichere(p, 0.5)
+	end)
+	welt.laufe(1)
+	assert(fertig == false, "Laden darf nicht als erfolgreiche Sicherung gelten")
+	welt.laufe(5)
+	assert(s.api.sichere(p, 1), "Gelesener, unveränderter Stand muss sicher sein")
 end
 -- Speichern scheitert: weiterspielen, später nachholen, spätestens beim Verlassen
 do
@@ -145,10 +174,12 @@ do
 	s.kaputt.schreiben = true
 	s.api.zettel(p, 2)
 	welt.laufe(30)
+	assert(s.api.stand(p).klemmt, "Drei fehlgeschlagene Schreibversuche müssen sichtbar sein")
 	assert(l.daten[NR] == nil and s.warnungen == 3, "Es darf nicht endlos weiterversucht werden")
 	s.kaputt.schreiben = false
 	s.api.zettel(p, 5)
 	welt.laufe(2)
+	assert(not s.api.stand(p).klemmt, "Erst eine bestätigte Sicherung hebt den Schreibfehler auf")
 	assert(gleich(l.daten[NR], "2 5", false), "Der erste Zettel ist verloren")
 	s.kaputt.schreiben = true
 	s.api.sieg(p)
@@ -314,6 +345,36 @@ local function verbunden(studio)
 	end, da, weg, function()
 		zu()
 	end
+end
+-- Nur bei Rückkehr vom eigenen Spiel liest der Hof nach, selbst ohne Öffnen des Hefts.
+do
+	local w, daten, zugriffe, da, weg = verbunden(false)
+	w.dienste.PlaceId = 77
+	local Speicher = w.lade("src/server/Speicher")
+	Speicher.start(true)
+	local function beitritt(id, quelle, verlassen)
+		local p = w.spieler("Spieler" .. id, 0, 0)
+		p.UserId = id
+		p.GetJoinData = function()
+			return { SourcePlaceId = quelle, TeleportData = { Anzahl = 1 } }
+		end
+		da[1](p)
+		if verlassen then
+			weg[1](p)
+		end
+		return p
+	end
+	local p = beitritt(1, 77)
+	beitritt(2, 0)
+	beitritt(3, 99)
+	beitritt(4, 77, true)
+	w.laufe(1)
+	assert(zugriffe() == 4 and not Speicher.hatGeschafft(p, "Fabrik"))
+	daten.s1 = { Sieg = true } -- der Spielserver ist erst nach Ankunft fertig
+	w.laufe(15)
+	assert(Speicher.hatGeschafft(p, "Fabrik") and zugriffe() == 5, "Genau eine frische Prüfung für den Rückkehrer")
+	w.laufe(70)
+	assert(zugriffe() == 5, "Kein dauerhaftes Polling")
 end
 do
 	local w, daten, _, da, weg, zu = verbunden(false)

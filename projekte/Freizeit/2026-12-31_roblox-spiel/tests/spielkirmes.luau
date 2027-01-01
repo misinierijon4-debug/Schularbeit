@@ -460,7 +460,9 @@ do
 	s.spieler[2].Character.PrimaryPart.Position = s.spieler[1].Character.PrimaryPart.Position + r.Vector3.new(2, 0, 0)
 	s.vorspulen(0.5)
 	assert(s.srv.empfange(s.spieler[2], { art = "Befreien", zielId = 1 }), "Befreiung startet")
-	s.vorspulen(2.0)
+	s.vorspulen(1.0)
+	assert(s.srv.empfange(s.spieler[2], { art = "Befreien", zielId = 1 }), "Nachtippen ist idempotent")
+	s.vorspulen(1.0)
 	s.srv.schritt(2.0)
 	assert(s.spieler[1]:GetAttribute("Gefangen") == true, "Nach 2s noch nicht frei")
 	s.vorspulen(1.2)
@@ -612,3 +614,44 @@ do
 end
 
 print("Spiel Kirmes OK: Datenschutz (0 Lecks), 1-4 Spieler, alle 5 Fahrten, 4 Tricks, beide Enden, Abbruch sicher.")
+
+-- Ein echter Rejouer am Handy: Finale ausspielen, Zustimmung sammeln und dieselbe Gruppe neu einlassen.
+for _, n in { 1, 2 } do
+	local s = neueSitzung(n)
+	s.srv.starteEinlass()
+	s.srv.starteFinale()
+	s.srv.abschliessen()
+	local vor = s.srv.regeln()
+	local paketAnAbgereisten = #s.pakete[n]
+	assert(s.srv.empfange(s.spieler[1], { art = "Nochmal" }))
+	assert(s.spieler[1]:GetAttribute("NochmalBereit"))
+	assert(s.karte:GetAttribute("Phase") == "Ende", "Der erste Klick schneidet den Schlussfilm nicht ab")
+	s.vorspulen(25)
+	s.srv.schritt(0.2)
+	if n == 2 then
+		assert(s.karte:GetAttribute("Phase") == "Ende", "Ein Gast darf einen anderen nicht mitnehmen")
+		s.srv.spielerGeht(s.spieler[2]) -- GetPlayers enthält ihn während PlayerRemoving noch.
+		s.srv.schritt(0.2)
+		assert(#s.pakete[2] == paketAnAbgereisten, "Keine neuen Pakete mehr an den abgereisten Gast")
+	end
+	assert(s.karte:GetAttribute("Phase") == "Einlass", "Rejouer startet tatsächlich neu")
+	assert(
+		s.srv.regeln() ~= vor and #s.srv.regeln().zustand().spieler == 1,
+		"Neuer Regelsatz nur mit anwesenden Gästen"
+	)
+	assert(
+		s.karte:GetAttribute("Chips") == 0 and not s.karte:GetAttribute("TorOffen"),
+		"Die Chips und das Tor sind zurückgesetzt"
+	)
+	assert(
+		s.karte:GetAttribute("GutesEnde") == nil and not s.spieler[1]:GetAttribute("NochmalBereit"),
+		"Die vorige Runde und ihre Stimmen sind zurückgesetzt"
+	)
+	s.vorspulen(Regeln.DAUER.Einlass + 1)
+	s.srv.schritt(0.2)
+	assert(
+		s.karte:GetAttribute("Phase") == "Akt" and s.karte:GetAttribute("Akt") == 1,
+		"Der erste Akt wird auch in der zweiten Runde erreicht"
+	)
+end
+print("✓ Kirmes-Neustart solo/Duo, Abreise beim Schlussfilm und neuer erster Akt")

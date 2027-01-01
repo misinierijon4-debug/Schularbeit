@@ -216,6 +216,24 @@ do
 	gast.Character.PrimaryPart.CFrame = r.CFrame.new(felder[2])
 	w.laufe(11)
 	assert(#abreisen == 1 and abreisen[1].nacht == "Kirmes" and #abreisen[1].gruppe == 2, "Gemeinsame Fahrt in Nacht 2")
+	-- Vier Gäste stehen zuerst im Feld; der einzige Spieler mit Freigabe kommt als Fünfter.
+	gastgeber.Character.PrimaryPart.CFrame = r.CFrame.new(0, 3, 810)
+	gast.Character.PrimaryPart.CFrame = r.CFrame.new(0, 3, 810)
+	w.laufe(5)
+	local fuenf = {}
+	for i = 1, 5 do
+		local neu = w.spieler("Fahrt" .. i, 0, 800)
+		neu.Parent = w.dienste.Players
+		neu:SetAttribute("Sprache", "de")
+		neu.Character.PrimaryPart.CFrame = r.CFrame.new(felder[2])
+		fuenf[i] = neu
+	end
+	staende[fuenf[5]] = staende[gastgeber]
+	w.laufe(1)
+	assert(fuenf[5]:GetAttribute("Portal") == 2, "Der einzige Gastgeber braucht einen Platz in der Kabine")
+	assert(fuenf[4]:GetAttribute("PortalVoll") == 2, "Der zuletzt eingestiegene Gast wartet")
+	w.laufe(5)
+	assert(#abreisen == 2 and #abreisen[2].gruppe == 4 and table.find(abreisen[2].gruppe, fuenf[5]))
 end
 
 -- 6. Gefälschte Reisedaten und Zweisprachigkeit aller neuen Texte prüfen

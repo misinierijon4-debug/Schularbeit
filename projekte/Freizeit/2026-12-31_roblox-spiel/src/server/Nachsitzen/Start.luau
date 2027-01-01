@@ -9,6 +9,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Regeln = require(Shared:WaitForChild("Nachsitzen"):WaitForChild("Regeln"))
 local Erkennen = require(Shared:WaitForChild("Nachsitzen"):WaitForChild("Erkennen"))
 
+local Nachtpfad = require(script.Parent.Parent.Nachtpfad)
 local M = {}
 
 local function abstand(a: Vector3?, b: Vector3?): number
@@ -34,6 +35,7 @@ end
 
 -- Kern-Controller: läuft im echten Roblox-Server UND in Lune-Tests (mit Mock-Umgebung).
 function M.neu(env: {
+	weg: any?,
 	karte: any,
 	remote: any,
 	spielerListe: () -> { any },
@@ -43,6 +45,7 @@ function M.neu(env: {
 	stufe: string?,
 	sammler: ((tag: string) -> { any })?,
 })
+	local weg = env.weg or Nachtpfad.freiesFeld
 	local karte = env.karte
 	local remote = env.remote
 	local uhr = env.uhr
@@ -64,6 +67,7 @@ function M.neu(env: {
 	local marken = {
 		start = sammler("SpielerStart"),
 		tafel = sammler("Tafel"),
+		hefte = sammler("Heftplatz"),
 		maltuer = sammler("Maltuer"),
 		kreideort = sammler("Kreideort"),
 		bodenfeld = sammler("Bodenfeld"),
@@ -75,20 +79,26 @@ function M.neu(env: {
 	local spielerNachId: { [number]: any } = {}
 	local roanOrt = Vector3.new(0, 4, -55)
 	local roanWegIndex = 1
+	local roanFangAb = 0
 	local roanHoertOrt: Vector3? = nil
 	local roanHoertBis = 0
 	local roanWischSeit = uhr()
 	local roanSeiteSeit = uhr()
 	local beendetGemeldet = false
+	local letzterTon: { [number]: number } = {}
 
+	-- PlayerRemoving läuft vor dem Entfernen aus GetPlayers(). Empfänger aus der
+	-- expliziten Teilnehmerliste lesen; ein Versand darf niemanden erneut anmelden.
+	for _, p in env.spielerListe() do
+		if p and type(p.UserId) == "number" then
+			spielerNachId[p.UserId] = p
+			regeln.spielerDazu(p.UserId)
+		end
+	end
 	local function sortierteSpieler(): { any }
 		local liste = {}
-		for _, p in env.spielerListe() do
-			if p and type(p.UserId) == "number" then
-				spielerNachId[p.UserId] = p
-				regeln.spielerDazu(p.UserId)
-				table.insert(liste, p)
-			end
+		for _, p in spielerNachId do
+			table.insert(liste, p)
 		end
 		table.sort(liste, function(a, b)
 			return a.UserId < b.UserId
@@ -134,6 +144,7 @@ function M.neu(env: {
 		end
 		for _, p in sortierteSpieler() do
 			local id = p.UserId
+			setzeSpieler(p, "GesichtSeite", regeln.gesichtSeite(id))
 			setzeSpieler(p, "Kreide", z.kreide[id] or 0)
 			setzeSpieler(p, "Welt", z.welt[id] or "Schule")
 			setzeSpieler(p, "Gefangen", z.gefangene[id] ~= nil)
@@ -147,7 +158,7 @@ function M.neu(env: {
 
 	local function naechsteTafelAbstand(pos: Vector3?): (number, string)
 		if not pos or #marken.tafel == 0 then
-			return 0, "Klassenzimmer 1a"
+			return math.huge, ""
 		end
 		local beste, raum = math.huge, "Klassenzimmer 1a"
 		for _, t in marken.tafel do
@@ -177,6 +188,27 @@ function M.neu(env: {
 
 	local api = {}
 
+	-- Dieselbe serverseitige Autorität wie die anderen Aktionen. Prompt-Signale
+	-- öffnen nur in einer passenden Stunde und bei wirklich nahen, aktiven Spielern.
+	function api.tafelOeffnen(p: any, tafel: any): boolean
+		if not p or spielerNachId[p.UserId] ~= p or not table.find(marken.tafel, tafel) then
+			return false
+		end
+		local z = regeln.zustand()
+		local pos = spielerPos(p)
+		if
+			z.gefangene[p.UserId]
+			or (z.phase ~= "Kunst" and z.phase ~= "Mathe" and z.phase ~= "Sport")
+			or not pos
+			or not tafel.Position
+			or abstand(pos, tafel.Position) > 12
+		then
+			return false
+		end
+		remote:FireClient(p, { art = "TafelOeffnen" })
+		return true
+	end
+
 	function api.regeln()
 		return regeln
 	end
@@ -198,6 +230,7 @@ function M.neu(env: {
 			return
 		end
 		spielerNachId[p.UserId] = nil
+		letzterTon[p.UserId] = nil
 		regeln.spielerWeg(p.UserId)
 		if schule and schule.weg then
 			schule.weg(p)
@@ -206,7 +239,11 @@ function M.neu(env: {
 	end
 
 	function api.starteRunde()
+		if weg.leeren then
+			weg.leeren()
+		end
 		beendetGemeldet = false
+		table.clear(letzterTon)
 		local info = regeln.starteStunde(1)
 		local liste = sortierteSpieler()
 		for i, p in liste do
@@ -230,6 +267,19 @@ function M.neu(env: {
 		})
 	end
 
+	-- Die Regeln ändern Welt/Gefangen logisch. Auch die echten Figuren müssen beim
+	-- Gesichtsende wieder oberhalb des Bodens stehen, selbst wenn jemand gerade gefangen war.
+	local function gesichtAnzeigen()
+		for i, p in sortierteSpieler() do
+			if p:GetAttribute("Welt") == "Kreide" or p:GetAttribute("Gefangen") then
+				local startTeil = marken.start[((i - 1) % math.max(1, #marken.start)) + 1]
+				versetze(p, startTeil and startTeil.Position or Vector3.new(-48, 3, 16))
+			end
+		end
+		aktualisiereOeffentlich()
+		sendeAlle({ art = "GesichtStart" })
+	end
+
 	function api.weiterNachStunde(stundeNr: number)
 		local jetzt = uhr()
 		if stundeNr == 1 then
@@ -241,8 +291,7 @@ function M.neu(env: {
 			regeln.startePause(jetzt, 4)
 		elseif stundeNr == 4 then
 			regeln.starteGesicht()
-			sendeAlle({ art = "GesichtStart" })
-			aktualisiereOeffentlich()
+			gesichtAnzeigen()
 			return
 		end
 		aktualisiereOeffentlich()
@@ -343,6 +392,9 @@ function M.neu(env: {
 			return false
 		end
 		local id = p.UserId
+		if spielerNachId[id] ~= p then
+			return false
+		end
 		local art = daten.art
 		if type(art) ~= "string" then
 			return false
@@ -356,7 +408,8 @@ function M.neu(env: {
 			end
 			local pos = spielerPos(p)
 			local dist, raum = naechsteTafelAbstand(pos)
-			if pos and #marken.tafel > 0 and dist > 18 then
+			if dist > 18 then
+				remote:FireClient(p, { art = "MalenErgebnis", erkannt = false, grund = "zu_weit" })
 				return false
 			end
 			local okPunkte = Erkennen.pruefeStriche(daten.striche)
@@ -366,7 +419,7 @@ function M.neu(env: {
 			local hilfe = regeln.brauchtHilfe(id) and type(daten.hilfe) == "string" and daten.hilfe or nil
 			local form = Erkennen.erkenne(daten.striche, hilfe)
 			if not form then
-				regeln.maleForm(id, "", raum, jetzt, false)
+				regeln.maleForm(id, "", raum, jetzt)
 				remote:FireClient(p, {
 					art = "MalenErgebnis",
 					erkannt = false,
@@ -374,8 +427,7 @@ function M.neu(env: {
 				})
 				return false
 			end
-			local istPflicht = daten.pflicht == true
-			local ok, eintrag, stundeFertig = regeln.maleForm(id, form, raum, jetzt, istPflicht)
+			local ok, eintrag, stundeFertig = regeln.maleForm(id, form, raum, jetzt)
 			if not ok then
 				remote:FireClient(p, { art = "MalenErgebnis", erkannt = false, grund = eintrag })
 				return false
@@ -393,13 +445,14 @@ function M.neu(env: {
 			end
 			return true
 		elseif art == "MusikTon" then
-			if z.phase ~= "Musik" then
+			if z.phase ~= "Musik" or z.gefangene[id] or jetzt - (letzterTon[id] or -math.huge) < 1 then
 				return false
 			end
 			local ok, fertig = regeln.musikTon(id, jetzt)
 			if not ok then
 				return false
 			end
+			letzterTon[id] = jetzt
 			sendeAlle({ art = "MusikUmriss", dauer = Regeln.DAUER.MusikUmriss })
 			aktualisiereOeffentlich()
 			if fertig then
@@ -435,11 +488,20 @@ function M.neu(env: {
 			end
 			return ok
 		elseif art == "NimmKreide" then
-			local ok = regeln.nimmKreide(id, 3)
-			if ok then
-				aktualisiereOeffentlich()
+			local pos = spielerPos(p)
+			if not pos or z.gefangene[id] or z.welt[id] ~= "Schule" or z.phase == "Ende" or z.phase == "Gesicht" then
+				return false
 			end
-			return ok
+			for _, heft in marken.hefte do
+				if heft.Position and abstand(pos, heft.Position) <= 10 then
+					local ok = regeln.nimmKreide(id, 3)
+					if ok then
+						aktualisiereOeffentlich()
+					end
+					return ok
+				end
+			end
+			return false
 		elseif art == "WischeRot" then
 			-- Prüft Schwamm über Alltag.wischeRot(p) (oder Spieler-Attribut Schwamm)
 			local hatSchwamm = false
@@ -459,7 +521,8 @@ function M.neu(env: {
 			end
 			return ok
 		elseif art == "Freiwischen" then
-			if type(daten.zielId) ~= "number" then
+			local dist = naechsteTafelAbstand(spielerPos(p))
+			if type(daten.zielId) ~= "number" or z.welt[id] ~= "Schule" or dist > 18 then
 				return false
 			end
 			return regeln.starteFreiwischen(id, daten.zielId, jetzt)
@@ -475,11 +538,24 @@ function M.neu(env: {
 			end
 			return ok
 		elseif art == "Notausgang" then
+			if z.phase ~= "Sport" or not z.sportAusgangOffen or z.gefangene[id] then
+				return false
+			end
+			local pos, nah = spielerPos(p), false
+			for _, riegel in marken.riegel do
+				if pos and riegel.Position and abstand(pos, riegel.Position) <= 12 then
+					nah = true
+					break
+				end
+			end
+			if not nah then
+				remote:FireClient(p, { art = "Hinweis", text = "Geh zum Notausgang.", dauer = 3 })
+				return false
+			end
 			if not regeln.erreicheNotausgang(id) then
 				return false
 			end
-			aktualisiereOeffentlich()
-			sendeAlle({ art = "GesichtStart" })
+			gesichtAnzeigen()
 			return true
 		elseif art == "GesichtMalen" then
 			if z.phase ~= "Gesicht" or type(daten.seite) ~= "string" then
@@ -523,8 +599,26 @@ function M.neu(env: {
 		return true
 	end
 
+	-- Spind und Fundkiste nutzen ab jetzt dieselbe Kreide wie der Zeichen-Controller.
+	function api.nimmSchulKreide(p: any, menge: number): boolean
+		if not p or p:GetAttribute("Gefangen") or not regeln.nimmKreide(p.UserId, menge) then
+			return false
+		end
+		aktualisiereOeffentlich()
+		return true
+	end
+
 	function api.schritt(dt: number)
 		local jetzt = uhr()
+		local zustand = regeln.zustand()
+		for _, g in zustand.gefangene do
+			if g.retter then
+				local dist = naechsteTafelAbstand(spielerPos(spielerNachId[g.retter]))
+				if dist > 18 or zustand.welt[g.retter] ~= "Schule" or zustand.gefangene[g.retter] then
+					g.retter, g.rettungSeit = nil, nil
+				end
+			end
+		end
 		local ereignisse = regeln.tick(jetzt)
 		local z = regeln.zustand()
 
@@ -569,6 +663,18 @@ function M.neu(env: {
 			if jetzt - roanSeiteSeit >= 35 then
 				roanSeiteSeit = jetzt
 				local neueWelt = regeln.roanSeitenwechsel()
+				-- Die Kreidewelt liegt physisch unter der Schule. Über eine Decke führt
+				-- kein gangbarer Weg; beim Wechsel an einer Marke derselben Welt eintreten.
+				local punkte = if neueWelt == "Kreide" then marken.kreideort else marken.monsterStart
+				local einstieg = punkte[#punkte]
+				if einstieg then
+					roanOrt = einstieg.Position
+				end
+				roanFangAb = jetzt + 1.25 -- Zeit, die neue Silhouette zu sehen
+				roanHoertOrt, roanHoertBis, roanWegIndex = nil, 0, 1
+				if weg.leeren then
+					weg.leeren()
+				end
 				sendeAlle({ art = "RoanWelt", welt = neueWelt })
 			end
 
@@ -594,24 +700,30 @@ function M.neu(env: {
 						end
 					end
 				end
-				if not zielPos and #marken.monsterWeg > 0 then
-					local w = marken.monsterWeg[roanWegIndex]
+				local wege = if z.roanWelt == "Kreide" then marken.kreideort else marken.monsterWeg
+				if not zielPos and #wege > 0 then
+					local w = wege[roanWegIndex]
 					if w and w.Position then
 						zielPos = w.Position
 						if abstand(roanOrt, zielPos) < 2 then
-							roanWegIndex = (roanWegIndex % #marken.monsterWeg) + 1
+							roanWegIndex = (roanWegIndex % #wege) + 1
 						end
 					end
 				end
 				if zielPos then
 					local diff = zielPos - roanOrt
 					if diff.Magnitude > 0.1 then
-						roanOrt = roanOrt + diff.Unit * math.min(diff.Magnitude, stufeWerte.roanTempo * dt)
+						roanOrt = weg.laufen(roanOrt, zielPos, stufeWerte.roanTempo * dt)
 					end
 					if schule and schule.tueren and schule.tueren.durch then
 						schule.tueren.durch(roanOrt)
 					end
-					if zielSpieler and abstand(roanOrt, zielPos) <= stufeWerte.fangWeite then
+					if
+						zielSpieler
+						and jetzt >= roanFangAb
+						and abstand(roanOrt, zielPos) <= stufeWerte.fangWeite
+						and weg.sicht(roanOrt, zielPos)
+					then
 						api.fange(zielSpieler)
 					end
 				end
@@ -626,39 +738,65 @@ end
 
 local ROAN_ASSET = 132523602320311 -- figuren/roan/Roan_Bewegt.glb
 
-local function ladeRoanFigur(karte: Instance): Model
+-- Nur ein geprüftes, passives Vorlagemodell wird freigegeben, kein sichtbarer
+-- Server-Roan: Sichtbarkeit nach Welt/Stunde und Animation bleiben beim Client.
+function M.bereinigeRoan(m: Model): boolean
+	local knochen = {}
+	local teile = 0
+	for _, d in m:GetDescendants() do
+		if not d:IsDescendantOf(m) then
+			continue
+		end
+		if
+			d:IsA("LuaSourceContainer")
+			or d:IsA("Humanoid")
+			or d:IsA("Animator")
+			or d:IsA("AnimationController")
+			or d:IsA("ProximityPrompt")
+			or d:IsA("ClickDetector")
+			or d:IsA("RemoteEvent")
+			or d:IsA("RemoteFunction")
+			or d:IsA("BindableEvent")
+			or d:IsA("BindableFunction")
+			or d:IsA("Sound")
+		then
+			d:Destroy()
+		elseif d:IsA("BasePart") then
+			d.Anchored = true
+			d.CanCollide = false
+			d.CanTouch = false
+			d.CanQuery = false
+			teile += 1
+		elseif d:IsA("Bone") then
+			knochen[d.Name] = true
+		end
+	end
+	if teile == 0 then
+		return false
+	end
+	local Posen = require(Shared:WaitForChild("RoanPosen"))
+	for _, name in Posen.GELENKE do
+		if not knochen[name] then
+			return false
+		end
+	end
+	return true
+end
+
+local function ladeRoanFigur(karte: Instance)
+	-- Das Asset gehört genau zu Revision24. Die Ladeanfrage blockiert keine Runde.
 	local ok, paket = pcall(function()
 		return game:GetService("InsertService"):LoadAsset(ROAN_ASSET)
 	end)
-	if ok and paket then
-		local m = paket:FindFirstChildOfClass("Model") or paket
-		m.Name = "RoanFigur"
-		for _, d in m:GetDescendants() do
-			if d:IsA("BasePart") then
-				d.Anchored = true
-				d.CanCollide = false
-			end
-		end
-		m.Parent = karte
-		if paket ~= m then
-			paket:Destroy()
-		end
-		return m
+	if not ok or not paket then
+		return -- Die Clients verwenden bereits die lokale Ersatzfigur.
 	end
-	-- Einfacher Ersatz, falls LoadAsset fehlschlägt
-	local m = Instance.new("Model")
-	m.Name = "RoanFigur"
-	local p = Instance.new("Part")
-	p.Name = "Torso"
-	p.Size = Vector3.new(2, 7.5, 1.4)
-	p.Anchored = true
-	p.CanCollide = false
-	p.Color = Color3.fromRGB(36, 40, 42)
-	p.Material = Enum.Material.Slate
-	p.Parent = m
-	m.PrimaryPart = p
-	m.Parent = karte
-	return m
+	if not karte.Parent or not paket:IsA("Model") or not M.bereinigeRoan(paket) then
+		paket:Destroy()
+		return
+	end
+	paket.Name = "Roan"
+	paket.Parent = ReplicatedStorage
 end
 
 -- Roblox-Einstieg für Nacht/Nachsitzen.luau
@@ -670,6 +808,7 @@ function M.start(karte, stufe: string?)
 	remote.Parent = ReplicatedStorage
 
 	local steuerung = M.neu({
+		weg = Nachtpfad.fuer(karte),
 		karte = karte,
 		remote = remote,
 		schule = Schule,
@@ -701,6 +840,7 @@ function M.start(karte, stufe: string?)
 		bereit = function(p)
 			return p and p:GetAttribute("Gefangen") ~= true
 		end,
+		nimmKreide = steuerung.nimmSchulKreide,
 		spieler = function()
 			return Players:GetPlayers()
 		end,
@@ -723,7 +863,7 @@ function M.start(karte, stufe: string?)
 			pr.RequiresLineOfSight = false
 			pr.Parent = tafel
 			pr.Triggered:Connect(function(p)
-				remote:FireClient(p, { art = "TafelOeffnen" })
+				steuerung.tafelOeffnen(p, tafel)
 			end)
 		end
 	end
@@ -742,10 +882,7 @@ function M.start(karte, stufe: string?)
 	end
 
 	-- 3D-Roan-Figur nebenher laden
-	local roanModell: Model? = nil
-	task.spawn(function()
-		roanModell = ladeRoanFigur(karte)
-	end)
+	task.spawn(ladeRoanFigur, karte)
 
 	remote.OnServerEvent:Connect(function(p, daten)
 		steuerung.empfange(p, daten)
@@ -763,8 +900,9 @@ function M.start(karte, stufe: string?)
 	task.wait(0.6)
 	-- Intro-Szene über Attribute auslösen, damit jedes Handy sie sicher sieht
 	karte:SetAttribute("FilmName", "Intro")
-	karte:SetAttribute("FilmStart", workspace:GetServerTimeNow())
 	karte:SetAttribute("FilmDauer", 8)
+	-- Startzeit zuletzt: sie signalisiert dem Client, dass alle Filmdaten vorliegen.
+	karte:SetAttribute("FilmStart", workspace:GetServerTimeNow())
 	steuerung.starteRunde()
 
 	task.spawn(function()
@@ -774,10 +912,6 @@ function M.start(karte, stufe: string?)
 			local jetzt = workspace:GetServerTimeNow()
 			steuerung.schritt(math.clamp(jetzt - letzte, 0.05, 1))
 			letzte = jetzt
-			local rOrt = karte:GetAttribute("RoanOrt")
-			if roanModell and typeof(rOrt) == "Vector3" then
-				roanModell:PivotTo(CFrame.new(rOrt.X, 4, rOrt.Z))
-			end
 		end
 	end)
 

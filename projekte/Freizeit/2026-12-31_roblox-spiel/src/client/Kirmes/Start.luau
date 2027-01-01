@@ -3,6 +3,8 @@
 -- Spielt echte Kamerafahrten für Intro/Rundenfilme an den Szene-Marken ab (synchron über Attribute),
 -- zeigt klares Richtungsziel, Taschenlampen-/Renn-Knopf und die geheime Tausch-/Anklage-Auswahl.
 local Players = game:GetService("Players")
+local input = game:GetService("UserInputService")
+local binding = game:GetService("ContextActionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local CollectionService = game:GetService("CollectionService")
@@ -228,6 +230,7 @@ function M.start(karte: Instance)
 		Color3.fromRGB(148, 30, 40)
 	)
 	jaKnopf.ZIndex = 12
+	jaKnopf.Modal = true
 	local neinKnopf = knopf(
 		tauschBox,
 		"Ablehnen",
@@ -256,15 +259,28 @@ function M.start(karte: Instance)
 
 	local rennKnopf =
 		knopf(gui, "Rennen", "⚡", UDim2.new(1, -142, 1, -184), UDim2.fromOffset(58, 52), Color3.fromRGB(52, 68, 86))
-	rennKnopf.MouseButton1Down:Connect(function()
-		me:SetAttribute("KirmesRennt", true)
-	end)
-	rennKnopf.MouseButton1Up:Connect(function()
+	local rennFinger
+	local function rennenEnde()
+		rennFinger = nil
 		me:SetAttribute("KirmesRennt", false)
+	end
+	rennKnopf.InputBegan:Connect(function(finger)
+		if
+			finger.UserInputType == Enum.UserInputType.Touch
+			or finger.UserInputType == Enum.UserInputType.MouseButton1
+		then
+			rennFinger = finger
+			me:SetAttribute("KirmesRennt", true)
+		end
 	end)
-	rennKnopf.MouseLeave:Connect(function()
-		me:SetAttribute("KirmesRennt", false)
+	input.InputEnded:Connect(function(finger)
+		if finger == rennFinger then
+			rennenEnde()
+		end
 	end)
+	if input.WindowFocusReleased then
+		input.WindowFocusReleased:Connect(rennenEnde)
+	end
 
 	-- Kontextabhängiger Aktionsknopf (Fahrt / Riesenrad / Haupttor / Nochmal)
 	local aktionKnopf = knopf(
@@ -397,6 +413,7 @@ function M.start(karte: Instance)
 				UDim2.new(1 / spalten, -8, 1 / zeilen, -8),
 				ziel == "Niemand" and Color3.fromRGB(52, 66, 92) or Color3.fromRGB(132, 36, 44)
 			)
+			b.Modal = true
 			b.Activated:Connect(function()
 				anklageBox.Visible = false
 				remote:FireServer({ art = "Stimme", ziel = ziel })
@@ -405,9 +422,11 @@ function M.start(karte: Instance)
 		anklageBox.Visible = true
 	end
 
-	-- Echte Intro- & Rundenfilm-Kamerafahrt an den Szene-Marken von Kirmes.rbxm
+	-- Synchroner Film: Auch später verbundene Geräte spielen nur den noch laufenden Rest.
 	local filmConn: RBXScriptConnection? = nil
-	local letzteFilmId = ""
+	local letzteFilmId, letzteFilmZeit = "", -math.huge
+	local filmKamera: Camera?
+	local vorherTyp: Enum.CameraType?
 
 	local function stoppeFilm()
 		if filmConn then
@@ -417,82 +436,149 @@ function M.start(karte: Instance)
 		kino.Enabled = false
 		gui.Enabled = true
 		me:SetAttribute("FilmLaeuft", false)
-		local kam = workspace.CurrentCamera
-		if kam then
-			kam.CameraType = Enum.CameraType.Custom
+		if filmKamera and filmKamera.CameraType == Enum.CameraType.Scriptable then
+			filmKamera.CameraType = vorherTyp or Enum.CameraType.Custom
 		end
+		filmKamera, vorherTyp = nil, nil
 	end
 
 	skipKnopf.Activated:Connect(stoppeFilm)
 
 	local function spieleFilm(rundeNr: number, startZeit: number, dauer: number)
-		local filmId = `{rundeNr}:{math.floor(startZeit)}`
-		if filmId == letzteFilmId then
+		local info = SZENE_NACH_RUNDE[rundeNr]
+		if not info or dauer <= 0 then
 			return
 		end
-		letzteFilmId = filmId
+		local filmId = `{rundeNr}:{startZeit}`
+		if filmId == letzteFilmId or startZeit < letzteFilmZeit then
+			return
+		end
+		local jetzt = workspace:GetServerTimeNow()
+		if jetzt >= startZeit + dauer then
+			return -- den beendeten Film niemals erneut öffnen
+		end
+		letzteFilmId, letzteFilmZeit = filmId, startZeit
 		stoppeFilm()
 
-		local info = SZENE_NACH_RUNDE[rundeNr]
-		if not info then
-			return
-		end
 		local basisCF = findeSzeneKamera(karte, info.kamera)
 			or CFrame.lookAt(Vector3.new(0, 7, 38), Vector3.new(0, 8, 0))
-		local t0 = os.clock()
-		local laenge = math.max(4, math.min(dauer, 12))
-
+		rennenEnde()
 		me:SetAttribute("FilmLaeuft", true)
 		gui.Enabled = false
 		kino.Enabled = true
 		untertitel.Text = istFr(me) and info.fr or info.de
 
-		filmConn = RunService.RenderStepped:Connect(function()
-			local vergangen = os.clock() - t0
-			if vergangen >= laenge then
+		local function bild()
+			local vergangen = workspace:GetServerTimeNow() - startZeit
+			if vergangen >= dauer or not gui.Parent or not karte.Parent then
 				stoppeFilm()
 				return
 			end
 			local kam = workspace.CurrentCamera
 			if kam then
-				local u = vergangen / laenge
+				if filmKamera ~= kam then
+					if filmKamera and filmKamera.CameraType == Enum.CameraType.Scriptable then
+						filmKamera.CameraType = vorherTyp or Enum.CameraType.Custom
+					end
+					filmKamera, vorherTyp = kam, kam.CameraType
+				end
+				local u = math.clamp(vergangen / dauer, 0, 1)
 				kam.CameraType = Enum.CameraType.Scriptable
 				-- Sanfte Kamerafahrt um die Szene-Marke
 				local schwenk = CFrame.new(math.sin(u * math.pi) * 3.5, math.sin(u * math.pi) * 1.2, -u * 4.0)
 				kam.CFrame = basisCF * schwenk
 			end
-		end)
+		end
+		filmConn = RunService.RenderStepped:Connect(bild)
+		bild()
 	end
 
-	-- Falls der Server das Intro schon vor dem Verbinden gestartet hat, sofort nachholen!
+	-- Letzte Attributänderung und das Ereignis werden in demselben Takt zusammengefasst.
 	local function pruefeFilmAttribut()
 		local rundeNr = karte:GetAttribute("FilmRunde")
 		local startZeit = karte:GetAttribute("FilmStart")
 		local dauer = karte:GetAttribute("FilmDauer")
 		if type(rundeNr) == "number" and type(startZeit) == "number" and type(dauer) == "number" then
-			local rest = (startZeit + dauer) - workspace:GetServerTimeNow()
-			if rest > 1.5 then
-				spieleFilm(rundeNr, startZeit, rest)
-			end
+			spieleFilm(rundeNr, startZeit, dauer)
 		end
 	end
-	karte:GetAttributeChangedSignal("FilmStart"):Connect(pruefeFilmAttribut)
+	karte:GetAttributeChangedSignal("FilmStart"):Connect(function()
+		task.defer(pruefeFilmAttribut)
+	end)
 	task.defer(pruefeFilmAttribut)
 
-	aktionKnopf.Activated:Connect(function()
+	-- Das Karussell meldet Fänge öffentlich; nur der Server entscheidet über die Befreiung.
+	local function wurzel(p)
+		local c = p.Character
+		return c and (c.PrimaryPart or c:FindFirstChild("HumanoidRootPart"))
+	end
+	local function naechsterGefangener()
+		local hier = wurzel(me)
+		if not hier or me:GetAttribute("Gefangen") or me:GetAttribute("Entkommen") then
+			return nil
+		end
+		local bester, grenze = nil, 14
+		for _, p in Players:GetPlayers() do
+			if p ~= me and p:GetAttribute("Gefangen") and not p:GetAttribute("Entkommen") then
+				local dort = wurzel(p)
+				if dort then
+					local abstand = (hier.Position - dort.Position).Magnitude
+					if abstand < grenze or (abstand == grenze and (not bester or p.UserId < bester.UserId)) then
+						bester, grenze = p, abstand
+					end
+				end
+			end
+		end
+		return bester
+	end
+	local gezeigt, angetippt, nochmalAb = nil, nil, 0
+	local function nutzeAktion()
+		if not gui.Enabled or not aktionKnopf.Visible then
+			return
+		end
 		local phase = karte:GetAttribute("Phase")
 		if phase == "Akt" then
 			remote:FireServer({ art = "FahrtAktion", stoeren = false })
 		elseif phase == "Finale" then
-			if karte:GetAttribute("TorOffen") then
+			if me:GetAttribute("Gefangen") or me:GetAttribute("Entkommen") then
+				return
+			end
+			local ziel = naechsterGefangener()
+			if gezeigt ~= ziel then
+				return -- Beschriftung vor einem anderen Befehl erst aktualisieren.
+			elseif ziel then
+				if angetippt ~= ziel or os.clock() >= nochmalAb then
+					angetippt, nochmalAb = ziel, os.clock() + Regeln.DAUER.Befreien
+					remote:FireServer({ art = "Befreien", zielId = ziel.UserId })
+				end
+			elseif karte:GetAttribute("TorOffen") then
 				remote:FireServer({ art = "Haupttor" })
 			else
 				remote:FireServer({ art = "Riesenrad" })
 			end
-		elseif phase == "Ende" then
+		elseif phase == "Ende" and not me:GetAttribute("NochmalBereit") then
 			remote:FireServer({ art = "Nochmal" })
 		end
-	end)
+	end
+	aktionKnopf.Activated:Connect(nutzeAktion)
+	-- In der gesperrten Ego-Perspektive lässt sich ein Bildschirmknopf am PC nicht gezielt anklicken.
+	local tasteName = "KirmesAktion"
+	if input.KeyboardEnabled then
+		binding:BindAction(tasteName, function(_, state)
+			if
+				state ~= Enum.UserInputState.Begin
+				or not gui.Enabled
+				or not aktionKnopf.Visible
+				or input:GetFocusedTextBox()
+				or tauschBox.Visible
+				or anklageBox.Visible
+			then
+				return Enum.ContextActionResult.Pass
+			end
+			nutzeAktion()
+			return Enum.ContextActionResult.Sink
+		end, false, Enum.KeyCode.Q)
+	end
 
 	remote.OnClientEvent:Connect(function(paket)
 		if type(paket) ~= "table" then
@@ -589,6 +675,10 @@ function M.start(karte: Instance)
 			local stand = karte:GetAttribute("FahrtStand") or 0
 			local ziel = karte:GetAttribute("FahrtZiel") or 0
 			local gefangen = me:GetAttribute("Gefangen") == true
+			gezeigt = phase == "Finale" and naechsterGefangener() or nil
+			if gezeigt ~= angetippt then
+				angetippt = nil
+			end
 
 			if phase == "Akt" then
 				local fahrt = karte:GetAttribute("Fahrt") or ""
@@ -604,23 +694,29 @@ function M.start(karte: Instance)
 				status.Text = `{tr("FINALE")} · → {tor and tr("HAUPTTOR") or tr("Riesenrad")}{zielAbstandText(
 					zielPos
 				)} · ★ {chips}`
-				aktionKnopf.Visible = not gefangen
-				aktionKnopf.Text = tor and tr("HAUPTTOR") or tr("Riesenrad")
+				aktionKnopf.Visible = not gefangen and not me:GetAttribute("Entkommen")
+				aktionKnopf.Text = gezeigt and tr("Maske abnehmen (3 s)") or (tor and tr("HAUPTTOR") or tr("Riesenrad"))
 			elseif phase == "Ende" then
 				status.Text = `{tr("HASANS KIRMES")} · ★ {chips}`
 				aktionKnopf.Visible = true
-				aktionKnopf.Text = tr("NOCH EINMAL")
+				aktionKnopf.Text = me:GetAttribute("NochmalBereit") and tr("Auf Mitspieler warten") or tr("NOCH EINMAL")
 			else
 				status.Text = `{tr("HASANS KIRMES")} · {tr("EINLASS")} · ★ {chips}`
 				aktionKnopf.Visible = false
 			end
 
-			lichtLeiste.Visible = gefangen
+			if aktionKnopf.Visible and input.KeyboardEnabled and not input.TouchEnabled then
+				aktionKnopf.Text ..= "  [Q]"
+			end
+			lichtLeiste.Visible = gefangen and phase == "Finale"
 			if meldung.Visible and os.clock() > meldungBis then
 				meldung.Visible = false
 			end
 			task.wait(0.25)
 		end
+		rennenEnde()
+		stoppeFilm()
+		binding:UnbindAction(tasteName)
 	end)
 
 	return gui

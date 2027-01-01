@@ -54,7 +54,13 @@ local function zeige(s, p)
 				umgebung.sage(q, "Du hast schon genug Kreide.")
 				return
 			end
-			q:SetAttribute("Kreide", hat + 1)
+			if umgebung.nimmKreide then
+				if not umgebung.nimmKreide(q, 1) then
+					return
+				end
+			else
+				q:SetAttribute("Kreide", hat + 1)
+			end
 			leere(s)
 		end)
 	elseif s.inhalt == "Zettel" then

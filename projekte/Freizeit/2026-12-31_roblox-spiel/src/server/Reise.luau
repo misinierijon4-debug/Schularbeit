@@ -15,7 +15,8 @@ local M = {
 -- d enthält alles, was Roblox braucht. So läuft die Logik auch im Test (tests/lobby.luau).
 function M.neu(d)
 	local api = {}
-	local unterwegs = {} -- Spieler -> { reise, versuche, wartet }
+	local unterwegs = {} -- Spieler -> { reise, versuche, wartet, kennung }
+	local laufendeNummer = 0
 
 	local function aufgeben(p, e)
 		if unterwegs[p] ~= e then
@@ -29,11 +30,11 @@ function M.neu(d)
 
 	local versuche
 	-- Nach einem Fehlschlag: noch einmal oder aufgeben
-	local function gescheitert(reise, liste, pause)
+	local function gescheitert(reise, liste, pause, kennung)
 		local nochmal = {}
 		for _, p in liste do
 			local e = unterwegs[p]
-			if e and e.reise == reise and not e.wartet then
+			if e and e.reise == reise and e.kennung == kennung and not e.wartet then
 				if e.versuche >= M.VERSUCHE then
 					aufgeben(p, e)
 				else
@@ -57,21 +58,29 @@ function M.neu(d)
 	end
 
 	function versuche(reise, spieler)
+		laufendeNummer += 1
+		local kennung = laufendeNummer
 		local liste = {}
 		for _, p in spieler do
 			local e = unterwegs[p]
 			if e and e.reise == reise and not e.wartet and d.da(p) then
 				e.versuche += 1
+				e.kennung = kennung
 				table.insert(liste, p)
 			end
 		end
 		if #liste == 0 then
 			return
 		end
-		local ok, fehler = pcall(d.teleport, liste, reise)
+		-- Erst beim ersten echten Versand steht fest, wer nach dem Vorlauf noch da ist.
+		-- Nachzügler behalten bei Wiederholungen dieselbe Gruppengröße und dieselben Sprachen.
+		if not reise.daten then
+			reise.daten = Reisedaten.packen(liste, reise.nacht, reise.stufe)
+		end
+		local ok, fehler = pcall(d.teleport, liste, reise, kennung)
 		if not ok then
 			d.warnung(`Wechsel nicht möglich: {fehler}`)
-			gescheitert(reise, liste, M.PAUSE)
+			gescheitert(reise, liste, M.PAUSE, kennung)
 		end
 	end
 
@@ -82,7 +91,8 @@ function M.neu(d)
 		local reise = {
 			ziel = ziel,
 			server = ziel == "Spiel" and d.nummer() or nil,
-			daten = Reisedaten.packen(gruppe, nacht, stufe),
+			nacht = nacht,
+			stufe = stufe,
 		}
 		local liste = {}
 		for _, p in gruppe do
@@ -103,10 +113,10 @@ function M.neu(d)
 	end
 
 	-- Roblox meldet: Der Wechsel hat begonnen, ist aber gescheitert
-	function api.fehlschlag(p, grund)
+	function api.fehlschlag(p, grund, kennung)
 		local e = unterwegs[p]
-		if e and grund ~= "IsTeleporting" then
-			gescheitert(e.reise, { p }, grund == "Flooded" and M.ANDRANG or M.PAUSE)
+		if e and kennung ~= nil and grund ~= "IsTeleporting" then
+			gescheitert(e.reise, { p }, grund == "Flooded" and M.ANDRANG or M.PAUSE, kennung)
 		end
 	end
 
@@ -148,18 +158,27 @@ local function holen()
 		end,
 		spaeter = task.delay,
 		warnung = warn,
-		teleport = function(liste, reise)
+		teleport = function(liste, reise, kennung)
 			local optionen = Instance.new("TeleportOptions")
 			if reise.server then
 				optionen.ReservedServerId = reise.server
 			end
-			optionen:SetTeleportData(reise.daten)
+			-- Die Fehlermeldung liefert eine Kopie der Optionen, nicht dasselbe Objekt.
+			local daten = table.clone(reise.daten)
+			daten.Fahrtversuch = kennung
+			optionen:SetTeleportData(daten)
 			teleport:TeleportAsync(game.PlaceId, liste, optionen)
 		end,
 	})
-	teleport.TeleportInitFailed:Connect(function(p, ergebnis, text)
-		warn(`Wechsel gescheitert ({ergebnis.Name}): {text}`)
-		dienst.fehlschlag(p, ergebnis.Name)
+	teleport.TeleportInitFailed:Connect(function(p, ergebnis, text, ort, optionen)
+		if ort ~= game.PlaceId or not optionen then
+			return
+		end
+		local daten = optionen:GetTeleportData()
+		if type(daten) == "table" and type(daten.Fahrtversuch) == "number" then
+			warn(`Wechsel gescheitert ({ergebnis.Name}): {text}`)
+			dienst.fehlschlag(p, ergebnis.Name, daten.Fahrtversuch)
+		end
 	end)
 	players.PlayerRemoving:Connect(dienst.weg)
 	return dienst

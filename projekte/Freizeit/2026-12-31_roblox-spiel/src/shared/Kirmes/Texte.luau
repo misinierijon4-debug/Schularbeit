@@ -11,6 +11,8 @@ M.FR = {
 	["AKT 3"] = "ACTE 3",
 	["ANKLAGE"] = "ACCUSATION",
 	["FINALE"] = "FINALE",
+	["HAUPTTOR"] = "ENTRÉE PRINCIPALE",
+	["Auf Mitspieler warten"] = "En attente des autres joueurs",
 	["NOCH EINMAL"] = "REJOUER",
 	-- Fahrten
 	["Budengasse"] = "Allée des stands",

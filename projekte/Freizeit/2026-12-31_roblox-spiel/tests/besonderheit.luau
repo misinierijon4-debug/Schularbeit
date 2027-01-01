@@ -214,6 +214,37 @@ for n = 1, 2 do
 	end
 	assert(draussen == (n == 2 and 2 or 3))
 end
+-- Wechsel von zwei Spielern zu einem, wenn der Tresor schon gefüllt ist.
+-- Er bleibt als zweiter Lösungsweg brauchbar; Fortschritt und Duplikatschutz bleiben erhalten.
+for _, weg in { "geschlossen", "offen", "eingepackt" } do
+	local s = spiel(2, "Echo")
+	s.strom()
+	local fehlend
+	for _, name in cfg.Zutaten do
+		if #s.funde(name) == 0 then
+			fehlend = name
+		end
+	end
+	assert(fehlend and s.karte:GetAttribute("TresorZiel"))
+	assert(s.karte:GetAttribute("Suchraum") == "Labor", "Tresorauftrag verweist auf die falsche Zutat")
+	if weg ~= "geschlossen" then
+		s.oeffne(s.leute[1], s.lies(s.leute[1]))
+		assert(s.karte:GetAttribute("Suchraum") == "Büro", "Offenes Fach verweist noch auf das Labor")
+		if weg == "eingepackt" then
+			s.hol(fehlend)
+		end
+	end
+	s.gehe(s.leute[2])
+	assert(s.karte:GetAttribute("Solo") and not s.karte:GetAttribute("TresorZiel"), "Allein bleibt der Tresor Pflicht")
+	assert(#s.funde(fehlend) == (weg == "geschlossen" and 1 or weg == "offen" and 2 or 0))
+	if weg == "geschlossen" then
+		assert(s.funde(fehlend)[1]:GetAttribute("Raum") ~= "Büro")
+		s.oeffne(s.leute[1], s.lies(s.leute[1]))
+		assert(#s.funde(fehlend) == 2)
+	end
+	s.kessel()
+	assert(#s.funde(fehlend) == 0 and s.phase() == "Kuehlen")
+end
 -- In der echten Karte liegen die Zutaten nur in Räumen, die auf dem Lieferschein übersetzt sind
 for _, p in r.deserializePlace(fs.readFile("spiel.rbxlx")).Workspace.Fabrik:GetDescendants() do
 	if p:HasTag("ZutatPlatz") then

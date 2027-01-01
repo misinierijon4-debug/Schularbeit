@@ -71,7 +71,7 @@ local function phaseGewechselt(phase)
 	local war = letztePhase
 	letztePhase = phase
 	ende += 1
-	if not AKTIV[war] then
+	if not AKTIV[war] or (not AKTIV[phase] and phase ~= "Sieg" and phase ~= "Verloren") then
 		return
 	end
 	if AKTIV[phase] then
@@ -120,7 +120,10 @@ RunService.Heartbeat:Connect(function(dt)
 			end
 		end
 	end
-	local phase = karte and karte:GetAttribute("Phase")
+	local art = ReplicatedStorage:GetAttribute("Betriebsart")
+	local reise = spieler:GetAttribute("Reise")
+	local still = filmLaeuft() or (reise ~= nil and reise ~= "fehler")
+	local phase = if art == "Spiel" and karte and karte.Parent == workspace then karte:GetAttribute("Phase") else nil
 	if phase ~= letztePhase then
 		task.spawn(phaseGewechselt, phase)
 	end
@@ -138,8 +141,8 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 	local laut
 	laut, jagdBis = Musikwahl.wahl({
-		art = ReplicatedStorage:GetAttribute("Betriebsart"),
-		still = filmLaeuft() or spieler:GetAttribute("Reise") ~= nil and spieler:GetAttribute("Reise") ~= "fehler",
+		art = art,
+		still = still,
 		aktiv = AKTIV[phase] == true,
 		phase = phase,
 		gefangen = spieler:GetAttribute("Statue") == true,
@@ -152,7 +155,7 @@ RunService.Heartbeat:Connect(function(dt)
 		-- Jagd und Flucht setzen schnell ein, alles andere kommt langsam aus dem Dunkeln
 		blende(s, laut[name] * LAUT[name], (name == "Jagd" or name == "Flucht") and laut[name] > 0 and 4 or 1.3, dt)
 	end
-	local start = karte and karte:GetAttribute("Welle")
+	local start = not still and AKTIV[phase] and karte:GetAttribute("Welle")
 	local nah = start and math.clamp(1 - (start - workspace:GetServerTimeNow()) / 13, 0.1, 1) or 0
 	blende(welle, nah * 0.7, 2, dt)
 end)

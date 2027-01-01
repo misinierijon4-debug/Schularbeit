@@ -127,7 +127,8 @@ local function publish()
 		end
 		if imTresor and not state.vorrat[imTresor] then
 			taskText = "Bilder im Labor → Tresor im Büro"
-			raum = suchraum(imTresor) or suchraum(naechste)
+			-- Bis das Fach aufgeht, findet man die Bildfolge im Labor. Kein Tipp zu einer anderen Zutat.
+			raum = suchraum(imTresor) or "Labor"
 		elseif naechste then
 			raum = suchraum(naechste)
 			taskText = naechste .. " (" .. (schein and schein.raum or cfg.Orte[naechste]) .. ")"
@@ -202,20 +203,18 @@ local function prompt(part, name, action, fn, weite)
 end
 local function restore(p)
 	hide.exit(p)
-	local c = p.Character
-	if statues[p] and c then
-		for obj, props in statues[p] do
+	local statue = statues[p]
+	if statue then
+		for obj, props in statue.teile do
 			if obj.Parent then
 				for k, v in props do
 					obj[k] = v
 				end
 			end
 		end
-		if c.PrimaryPart then
-			c.PrimaryPart.Anchored = false
+		if statue.wurzel.Parent then
+			statue.wurzel.Anchored = false
 		end
-	end
-	if statues[p] then
 		energy[p] = cfg.Ausdauer
 	end
 	statues[p], rescue[p], seit[p] = nil, nil, nil
@@ -239,11 +238,26 @@ local function drinnen(c)
 	return workspace:Raycast(ort, Vector3.new(0, 90, 0), params) ~= nil
 		and workspace:Raycast(ort, Vector3.new(0, -60, 0), params) ~= nil
 end
+-- Zwischen Schwelle und Fluchtmarke fehlt absichtlich die Decke. Nur der begehbare
+-- Durchgang ist davon ausgenommen: Unter dem Boden/auf dem Dach ist niemand entkommen.
+local function imTorweg(ort)
+	return math.abs(ort.X - outside.Position.X) < 9
+		and ort.Z >= gate.Position.Z - 3
+		and ort.Z < outside.Position.Z + 12
+		and ort.Y > outside.Position.Y - 3
+		and ort.Y < outside.Position.Y + 7
+end
 local draussen = {}
 -- Sicherheitsnetz: Wer außerhalb der Fabrik landet, kommt nach kurzer Zeit zurück an den Start
 local function zurueckholen(p, dt)
 	local c = p.Character
-	if not c or not c.PrimaryPart or not spawnAt[p] or state.phase == "Tor" or drinnen(c) then
+	if
+		not c
+		or not c.PrimaryPart
+		or not spawnAt[p]
+		or (state.phase == "Tor" and imTorweg(c.PrimaryPart.Position))
+		or drinnen(c)
+	then
 		draussen[p] = nil
 		return
 	end
@@ -326,6 +340,15 @@ local function legeZutat(name, lage, raum)
 		publish()
 	end)
 end
+local function normalerPlatz(name)
+	local locations = {}
+	for _, v in tagged("ZutatPlatz") do
+		if v:GetAttribute("Zutat") == name then
+			table.insert(locations, v)
+		end
+	end
+	return #locations > 0 and locations[math.random(#locations)] or nil
+end
 local function power()
 	map:SetAttribute("Strom", true)
 	for _, l in tagged("Lampe") do
@@ -349,13 +372,7 @@ local function power()
 		if name == imTresor then
 			continue
 		end
-		local locations = {}
-		for _, v in tagged("ZutatPlatz") do
-			if v:GetAttribute("Zutat") == name then
-				table.insert(locations, v)
-			end
-		end
-		local platz = locations[math.random(#locations)]
+		local platz = assert(normalerPlatz(name), "Kein Zutatenplatz für " .. name)
 		local raum = fundorte.raum(map, platz)
 		legeZutat(name, platz.CFrame, raum)
 		if offen and name == (fach or cfg.Zutaten[1]) then
@@ -442,6 +459,15 @@ local function weniger()
 	if #liste == 1 and not solo then
 		solo = true
 		map:SetAttribute("Solo", true)
+		if state.phase == "Rezept" and imTresor and not state.vorrat[imTresor] then
+			-- Ein Freund ist gegangen, nachdem das Zweier-Rezept gezogen wurde. Wie bei
+			-- einem Solostart gibt es dieselbe Zutat zusätzlich am normalen Fundort.
+			local platz = normalerPlatz(imTresor)
+			if platz then
+				legeZutat(imTresor, platz.CFrame, fundorte.raum(map, platz))
+				imTresor = nil
+			end
+		end
 		local p = liste[1]
 		if statues[p] then
 			rettung.ende(p)
@@ -450,6 +476,37 @@ local function weniger()
 		end
 	end
 	publish()
+end
+-- Nur den Körper einfrieren. Fangnummer, Ursache, Hilfe und Zeit gehören zum Spieler
+-- und bleiben dieselben, auch wenn Roblox nach „Charakter zurücksetzen“ den Körper ersetzt.
+local function alsStatue(p, c, wurzel, lage)
+	local teile = {}
+	statues[p] = { teile = teile, wurzel = wurzel, lage = lage }
+	wurzel.Anchored = true
+	for _, v in c:GetDescendants() do
+		if v:IsA("BasePart") and v.Transparency < 1 then
+			local props = { Color = v.Color, Material = v.Material }
+			if v:IsA("MeshPart") then
+				props.TextureID = v.TextureID
+				v.TextureID = ""
+			end
+			teile[v] = props
+			v.Color = Color3.fromRGB(88, 42, 22)
+			v.Material = Enum.Material.SmoothPlastic
+		elseif v:IsA("Decal") then
+			teile[v] = { Transparency = v.Transparency }
+			v.Transparency = 1
+		elseif v:IsA("Shirt") then
+			teile[v] = { ShirtTemplate = v.ShirtTemplate }
+			v.ShirtTemplate = ""
+		elseif v:IsA("Pants") then
+			teile[v] = { PantsTemplate = v.PantsTemplate }
+			v.PantsTemplate = ""
+		elseif v:IsA("SpecialMesh") then
+			teile[v] = { TextureId = v.TextureId }
+			v.TextureId = ""
+		end
+	end
 end
 local catch
 -- sofort: ohne die Chance, sich loszureißen
@@ -465,32 +522,7 @@ function catch(p, cause, sofort)
 	end
 	zusatz.gefangen(p)
 	local c = p.Character
-	c.PrimaryPart.Anchored = true
-	statues[p] = {}
-	for _, v in c:GetDescendants() do
-		if v:IsA("BasePart") and v.Transparency < 1 then
-			local props = { Color = v.Color, Material = v.Material }
-			if v:IsA("MeshPart") then
-				props.TextureID = v.TextureID
-				v.TextureID = ""
-			end
-			statues[p][v] = props
-			v.Color = Color3.fromRGB(88, 42, 22)
-			v.Material = Enum.Material.SmoothPlastic
-		elseif v:IsA("Decal") then
-			statues[p][v] = { Transparency = v.Transparency }
-			v.Transparency = 1
-		elseif v:IsA("Shirt") then
-			statues[p][v] = { ShirtTemplate = v.ShirtTemplate }
-			v.ShirtTemplate = ""
-		elseif v:IsA("Pants") then
-			statues[p][v] = { PantsTemplate = v.PantsTemplate }
-			v.PantsTemplate = ""
-		elseif v:IsA("SpecialMesh") then
-			statues[p][v] = { TextureId = v.TextureId }
-			v.TextureId = ""
-		end
-	end
+	alsStatue(p, c, c.PrimaryPart, c:GetPivot())
 	p:SetAttribute("Grund", cause or "Sicht")
 	p:SetAttribute("TippBis", workspace:GetServerTimeNow() + cfg.Gefahren.Tippdauer)
 	rettung.neu(p)
@@ -668,16 +700,19 @@ local function join(p)
 	monster.anpassen(#players:GetPlayers())
 	reset(p)
 	local function spawned(c)
-		c:WaitForChild("HumanoidRootPart")
+		local wurzel = c:WaitForChild("HumanoidRootPart")
 		if not p.Parent or p.Character ~= c then
 			return
 		end
 		hide.exit(p)
-		place(p)
-		if p:GetAttribute("Statue") then
-			statues[p] = nil
-			p:SetAttribute("Statue", false)
-			catch(p, nil, true)
+		local statue = statues[p]
+		if statue then
+			if statue.wurzel ~= wurzel then
+				c:PivotTo(statue.lage)
+				alsStatue(p, c, wurzel, statue.lage)
+			end
+		else
+			place(p)
 		end
 	end
 	p.CharacterAdded:Connect(spawned)
@@ -893,9 +928,8 @@ function M.start()
 				if
 					state.phase == "Tor"
 					and ready(p)
-					and math.abs(p.Character.PrimaryPart.Position.X - outside.Position.X) < 9
+					and imTorweg(p.Character.PrimaryPart.Position)
 					and p.Character.PrimaryPart.Position.Z > gate.Position.Z + 1.5
-					and p.Character.PrimaryPart.Position.Z < outside.Position.Z + 12
 				then
 					finish("Sieg")
 					break

@@ -743,6 +743,12 @@ function M.neu(optionen: { saat: number?, stufe: string?, erstFahrt: string?, ke
 		if not g or not s.spielerAktiv[retterId] or retterId == zielId or s.gefangene[retterId] then
 			return false
 		end
+		if g.retter and s.spielerAktiv[g.retter] and not s.gefangene[g.retter] and not s.entkommen[g.retter] then
+			return g.retter == retterId -- erneutes Tippen startet dieselben drei Sekunden nicht von vorn
+		end
+		if s.entkommen[retterId] then
+			return false
+		end
 		g.retter = retterId
 		g.rettungSeit = zeit
 		return true

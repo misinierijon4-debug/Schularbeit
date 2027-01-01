@@ -2,6 +2,7 @@
 local Server = script.Parent.Parent
 local M = {}
 local laeuft, bereit = false, false
+local frist = 0
 
 -- Darf schon beginnen, bevor die Gruppe da ist. Läuft nur einmal.
 function M.vorladen(karte)
@@ -9,19 +10,26 @@ function M.vorladen(karte)
 		return
 	end
 	laeuft = true
+	frist = os.clock() + 5
 	-- 3D-Teile der Karte laden nebenher. Bis sie da sind, stehen die einfachen Ersatzteile.
 	task.spawn(require(Server.Ausstattung).laden, karte)
 	task.spawn(function()
-		require(Server.Figur).laden()
+		local ok, fehler = pcall(function()
+			require(Server.Figur).laden()
+		end)
 		bereit = true
+		if not ok then
+			warn("Alan: Ersatzfigur wird verwendet: " .. tostring(fehler))
+		end
 	end)
 end
 
 function M.start(karte, stufe)
 	M.vorladen(karte)
-	-- Zuerst die echte Figur holen, denn die Runde kopiert sie gleich beim Start.
-	while not bereit do
-		task.wait()
+	-- Kurze Importe erhalten den Vorzug. Ein langsamer Assetserver darf den bereits
+	-- mitgelieferten Alan und damit die gesamte Gruppe nicht am Spielen hindern.
+	while not bereit and os.clock() < frist do
+		task.wait(0.05)
 	end
 	local Ankunft = require(Server.Ankunft)
 	local Runde = require(Server.Runde)

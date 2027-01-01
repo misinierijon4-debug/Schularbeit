@@ -16,25 +16,19 @@ if Toene.Nummer == 0 then
 	return
 end
 
+-- In Studio wechselt die Lobby im selben Server zur Fabrik. Vorher werden keine
+-- Fabrikgeräusche erzeugt, auch nicht für Modelle mit „Zustand“ in anderen Nächten.
+local betriebswechsel = ReplicatedStorage:GetAttributeChangedSignal("Betriebsart")
+while ReplicatedStorage:GetAttribute("Betriebsart") ~= "Spiel" do
+	betriebswechsel:Wait()
+end
+
 local spieler = Players.LocalPlayer
 local zufall = Random.new()
 
 local gruppe = Instance.new("SoundGroup")
 gruppe.Name = "ChocoAlan"
 gruppe.Parent = SoundService
-
--- Diese einfachen Geräusche werden durch die neuen ersetzt
-local stumm = Instance.new("SoundGroup")
-stumm.Name = "Ersetzt"
-stumm.Volume = 0
-stumm.Parent = SoundService
-local ERSETZT = { Puls = true, Nachschlag = true, Schritte = true }
-
-local function ersetze(objekt: Instance)
-	if objekt:IsA("Sound") and ERSETZT[objekt.Name] then
-		objekt.SoundGroup = stumm
-	end
-end
 
 local function ton(name: string, ort: Instance?, weite: number?): Sound
 	local zeit = Zeiten[name]
@@ -88,7 +82,6 @@ local function neuesMonster(wurzel: BasePart)
 	for i = 1, 3 do
 		m.kichern[i] = ton("Kichern" .. i, wurzel, 110)
 	end
-	m.atem:Play()
 	return m
 end
 
@@ -141,6 +134,12 @@ end
 -- Karte: das Modell mit dem Attribut "Phase"
 local karte: Instance?
 local letztePhase
+local function fabrikAktiv()
+	local reise = spieler:GetAttribute("Reise")
+	return ReplicatedStorage:GetAttribute("Betriebsart") == "Spiel"
+		and not workspace:FindFirstChild("Film")
+		and (reise == nil or reise == "fehler")
+end
 
 local function phaseGewechselt(phase)
 	if phase == "Schluessel" and letztePhase == "Kuehlen" then
@@ -157,62 +156,58 @@ end
 local tropfen: { [Instance]: Sound } = {}
 
 local function suche()
-	for _, objekt in workspace:GetChildren() do
-		if not objekt:IsA("Model") then
-			continue
-		end
-		if objekt:GetAttribute("Phase") then
-			karte = objekt
-		end
-		local wurzel = objekt.PrimaryPart
-		if objekt:GetAttribute("Zustand") and wurzel and not monster[objekt] then
-			monster[objekt] = neuesMonster(wurzel)
-			for _, teil in objekt:GetDescendants() do
-				ersetze(teil)
-			end
-			objekt.DescendantAdded:Connect(ersetze)
-		end
+	karte = workspace:FindFirstChild("Fabrik")
+	local objekt = workspace:FindFirstChild("ChocoAlan")
+	if
+		objekt
+		and objekt:IsA("Model")
+		and objekt.PrimaryPart
+		and objekt:GetAttribute("Zustand")
+		and not monster[objekt]
+	then
+		monster[objekt] = neuesMonster(objekt.PrimaryPart)
 	end
 	local anzahl = 0
-	for teil in tropfen do
-		if teil.Parent then
+	for teil, tonspur in tropfen do
+		if karte and teil:IsDescendantOf(karte) then
 			anzahl += 1
 		else
+			tonspur:Destroy()
 			tropfen[teil] = nil
 		end
 	end
 	for _, teil in CollectionService:GetTagged("Tropfen") do
-		if anzahl < 3 and not tropfen[teil] and teil:IsA("BasePart") then
+		if anzahl < 3 and karte and teil:IsDescendantOf(karte) and not tropfen[teil] and teil:IsA("BasePart") then
 			anzahl += 1
 			tropfen[teil] = ton("Tropfen", teil, 32)
 			tropfen[teil].PlaybackSpeed = 0.85 + 0.1 * anzahl -- damit nicht alle gleichzeitig tropfen
-			tropfen[teil]:Play()
 		end
 	end
 end
 
-for _, objekt in SoundService:GetChildren() do
-	ersetze(objekt)
-end
-SoundService.ChildAdded:Connect(ersetze)
-
 -- Der Schatten, der kurz im Dunkeln steht
 workspace.ChildAdded:Connect(function(objekt)
-	if objekt.Name == "Erscheinung" and not spieler:GetAttribute("Statue") then
+	if fabrikAktiv() and objekt.Name == "Erscheinung" and not spieler:GetAttribute("Statue") then
 		schreck:Play()
 	end
 end)
 
+local warStatue = spieler:GetAttribute("Statue") == true
 spieler:GetAttributeChangedSignal("Statue"):Connect(function()
-	if spieler:GetAttribute("Statue") then
+	local vorher = warStatue
+	warStatue = spieler:GetAttribute("Statue") == true
+	if not fabrikAktiv() then
+		return
+	end
+	if warStatue then
 		if spieler:GetAttribute("Grund") ~= "Welle" then
 			schrei:Play()
 			task.wait(1)
 		end
-		if spieler:GetAttribute("Statue") then
+		if fabrikAktiv() and spieler:GetAttribute("Statue") then
 			statue:Play()
 		end
-	else
+	elseif vorher then
 		statue:Stop()
 		befreit:Play()
 	end
@@ -234,7 +229,7 @@ kichern.PlaybackSpeed = 1.43
 kichern.Volume = 0.48
 spieler:GetAttributeChangedSignal("GeistOrt"):Connect(function()
 	local ort = spieler:GetAttribute("GeistOrt")
-	if ort then
+	if ort and fabrikAktiv() then
 		quelle.Position = ort
 		kichern:Play()
 	else
@@ -245,17 +240,25 @@ local naechsteSuche = 0
 
 RunService.Heartbeat:Connect(function(dt)
 	local jetzt = os.clock()
-	if jetzt > naechsteSuche then
+	local darf = fabrikAktiv()
+	if darf and jetzt > naechsteSuche then
 		naechsteSuche = jetzt + 0.5
 		suche()
 	end
-	local start = karte and karte:GetAttribute("Welle")
+	local start = darf and karte and karte.Parent == workspace and karte:GetAttribute("Welle")
 	blende(rohre, start and math.clamp(1 - (start - workspace:GetServerTimeNow()) / 13, 0.15, 1) or 0, dt)
-	local phase = karte and karte:GetAttribute("Phase")
+	local phase = if darf and karte and karte.Parent == workspace then karte:GetAttribute("Phase") else nil
 	if phase ~= letztePhase then
 		phaseGewechselt(phase)
 	end
-	local spielt = phase ~= "Sieg" and phase ~= "Verloren"
+	local spielt = phase ~= nil and phase ~= "Sieg" and phase ~= "Verloren"
+	for _, s in tropfen do
+		if spielt and not s.IsPlaying then
+			s:Play()
+		elseif not spielt and s.IsPlaying then
+			s:Stop()
+		end
+	end
 	local gefangen = spieler:GetAttribute("Statue") == true
 
 	local figur = spieler.Character
@@ -263,9 +266,19 @@ RunService.Heartbeat:Connect(function(dt)
 	local jagdAbstand = math.huge
 	for modell, m in monster do
 		local wurzel = modell.PrimaryPart
-		if not modell.Parent or not wurzel then
+		if modell.Parent ~= workspace or not wurzel then
+			m.atem:Stop()
 			monster[modell] = nil
 			continue
+		end
+		if not spielt then
+			if m.atem.IsPlaying then
+				m.atem:Stop()
+			end
+			continue
+		end
+		if not m.atem.IsPlaying then
+			m.atem:Play()
 		end
 		bewege(m, modell, wurzel, dt)
 		if ich and m.zustand == "Jagd" then

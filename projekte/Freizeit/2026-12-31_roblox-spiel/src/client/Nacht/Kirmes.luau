@@ -242,6 +242,7 @@ function M.start()
 	baueTaschenlampe(me)
 	bindeLaufen(me)
 	animiereWelt(karte, me)
+	require(script.Parent:WaitForChild("Gegnerbild")).binde(karte, me, "Hasan", RunService.RenderStepped)
 
 	require(script.Parent:WaitForChild("Heimweg")).neu(karte)
 	while not ReplicatedStorage:FindFirstChild("Kirmes") do

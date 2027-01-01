@@ -33,6 +33,8 @@ local function lautestes(werte)
 end
 assert(lautestes({ art = "Lobby", aktiv = false }) == "Lobby")
 assert(lautestes({}) == "Suche")
+assert(lautestes({ art = "Nacht", jagd = 4 }) == "still", "Andere Nächte haben eigene Geräusche")
+assert(lautestes({ art = "", jagd = 4 }) == "still", "Vor der Zuteilung ist die Fabrik still")
 assert(lautestes({ abstand = 15 }) == "Spannung")
 assert(lautestes({ abstand = 20, jagd = 20 }) == "Jagd")
 assert(lautestes({ jagd = 200, abstand = 200 }) == "Suche", "Eine Jagd weit weg ist nicht zu hören")

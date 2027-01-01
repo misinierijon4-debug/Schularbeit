@@ -175,7 +175,10 @@ function M.start(studio)
 			for i, feld in felder do
 				local lokal = feld.CFrame:PointToObjectSpace(ort)
 				local warDrin = p:GetAttribute("Portal") == i or p:GetAttribute("PortalVoll") == i
-				if regeln.imFeld(lokal.X, lokal.Z, feld.Size.X / 2, feld.Size.Z / 2, warDrin) then
+				if
+					math.abs(lokal.Y) <= feld.Size.Y / 2
+					and regeln.imFeld(lokal.X, lokal.Z, feld.Size.X / 2, feld.Size.Z / 2, warDrin)
+				then
 					table.insert(anwesend[i], p)
 					break
 				end
@@ -184,7 +187,7 @@ function M.start(studio)
 
 		local jetzt = workspace:GetServerTimeNow()
 		-- Freischaltprüfung je Aufzug: Server entscheidet beim Einsteigen und vor der Abfahrt
-		local erlaubt = {}
+		local erlaubt, gastgeber = {}, {}
 		local hinweis = {}
 		local neuerGast = {}
 		for i = 1, #Naechte.LISTE do
@@ -194,6 +197,9 @@ function M.start(studio)
 			end
 			local okListe, hatFrei, abgewiesen = Naechte.erlaubt(i, anwesend[i], freiFn)
 			erlaubt[i] = okListe
+			if hatFrei and Naechte.MITNEHMEN and i >= 2 and not Naechte.tuer(i) then
+				gastgeber[i] = freiFn
+			end
 			lobby:SetAttribute("GastFrei" .. i, hatFrei and Naechte.MITNEHMEN and i >= 2 and not Naechte.tuer(i))
 			for _, p in okListe do
 				gastRausBis[p] = nil
@@ -222,7 +228,7 @@ function M.start(studio)
 		end
 		warGastIn = neuerGast
 
-		local abfahrt = regeln.schritt(stand, jetzt, erlaubt)
+		local abfahrt = regeln.schritt(stand, jetzt, erlaubt, gastgeber)
 		local dabei, voll = {}, {}
 		for i, portal in stand do
 			lobby:SetAttribute("Zahl" .. i, #portal.dabei)

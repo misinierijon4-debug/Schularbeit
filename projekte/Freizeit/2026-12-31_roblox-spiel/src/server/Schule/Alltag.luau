@@ -165,8 +165,14 @@ function M.start(u, dinge)
 				u.sage(p, "Du hast schon genug Kreide.", 2.5)
 				return
 			end
+			if u.nimmKreide then
+				if not u.nimmKreide(p, 2) then
+					return
+				end
+			else
+				p:SetAttribute("Kreide", math.min(Z.Spind.KreideMax, kreide + 2))
+			end
 			eintrag.leer = true
-			p:SetAttribute("Kreide", math.min(Z.Spind.KreideMax, kreide + 2))
 			u.sage(p, "In der Fundkiste lag noch Kreide.", 3)
 		end)
 		table.insert(fundkisten, eintrag)

@@ -282,7 +282,7 @@ local Reise = lade("src/server/Reise.luau", {
 })
 local function reisebuero(teleport)
 	leeren()
-	local b = { versuche = {}, server = {}, zaehler = 0 }
+	local b = { versuche = {}, server = {}, daten = {}, kennung = {}, zaehler = 0 }
 	b.api = Reise.neu({
 		da = function(p)
 			return p.Parent == players
@@ -296,8 +296,10 @@ local function reisebuero(teleport)
 		end,
 		spaeter = spaeter,
 		warnung = function() end,
-		teleport = function(liste, reise)
+		teleport = function(liste, reise, kennung)
 			table.insert(b.versuche, liste)
+			table.insert(b.daten, reise.daten)
+			table.insert(b.kennung, kennung)
 			table.insert(b.server, reise.server or "öffentlich")
 			teleport(liste, reise)
 		end,
@@ -345,9 +347,9 @@ do
 	a, c = mensch(1), mensch(2)
 	b.api.schicke({ a, c }, "Spiel")
 	vor(2)
-	b.api.fehlschlag(c, "Failure")
-	b.api.fehlschlag(c, "Failure") -- doppelte Meldung zählt nur einmal
-	b.api.fehlschlag(a, "Failure") -- ist schon weg
+	b.api.fehlschlag(c, "Failure", b.kennung[1])
+	b.api.fehlschlag(c, "Failure", b.kennung[1]) -- doppelte Meldung zählt nur einmal
+	b.api.fehlschlag(a, "Failure", b.kennung[1]) -- ist schon weg
 	vor(4)
 	assert(#b.versuche == 2 and #b.versuche[2] == 1 and b.versuche[2][1] == c and b.server[1] == b.server[2])
 
@@ -356,9 +358,9 @@ do
 	a = mensch(1)
 	b.api.schicke({ a }, "Spiel")
 	vor(2)
-	b.api.fehlschlag(a, "IsTeleporting")
+	b.api.fehlschlag(a, "IsTeleporting", b.kennung[1])
 	assert(a.werte.Reise == "los")
-	b.api.fehlschlag(a, "Flooded")
+	b.api.fehlschlag(a, "Flooded", b.kennung[1])
 	vor(10)
 	assert(#b.versuche == 1)
 	vor(6)
@@ -374,6 +376,19 @@ do
 	geht(a)
 	vor(2)
 	assert(#b.versuche == 1 and #b.versuche[1] == 1 and b.versuche[1][1] == c)
+	assert(
+		b.daten[1].Anzahl == 1,
+		"Wer vor dem ersten Wechsel geht, darf am Ziel nicht 25 Sekunden Wartezeit auslösen"
+	)
+	-- Bei einem Wiederholungsversuch bleibt die ursprüngliche Reisegruppe zusammen.
+	b = reisebuero(function() end)
+	a, c = mensch(1), mensch(2)
+	b.api.schicke({ a, c }, "Spiel", "Kirmes", "Schwer")
+	vor(2)
+	geht(a)
+	b.api.fehlschlag(c, "Failure", b.kennung[1])
+	vor(4)
+	assert(b.daten[1].Anzahl == 2 and b.daten[2] == b.daten[1] and b.daten[2].Stufe == "Schwer")
 	-- Alle weg: kein Versuch
 	b = reisebuero(function() end)
 	a = mensch(1)
@@ -492,7 +507,10 @@ do
 	end
 	vor(1)
 	assert(a.werte.Portal == nil and lobbyModell:GetAttribute("Zahl1") == 0)
-	stelle(a, feld[2])
+	stelle(a, feld[2] + r.Vector3.new(0, 12, 0)) -- auf dem Dach, nicht in der Kabine
+	vor(1)
+	assert(a.werte.Portal == nil and lobbyModell:GetAttribute("Zahl2") == 0, "Auf dem Dach zählt niemand mit")
+	stelle(a, feld[2] + r.Vector3.new(0, 4, 0)) -- auch beim Springen innerhalb der Kabine
 	stelle(c, feld[2]) -- hat noch keine Sprache gewählt und zählt deshalb nicht
 	vor(1)
 	assert(a.werte.Portal == 2 and c.werte.Portal == nil and lobbyModell:GetAttribute("Zahl2") == 1)
@@ -754,6 +772,9 @@ do
 					assert(ziel == "Lobby" and #liste == 1)
 					assert(gesichert[#gesichert] == liste[1], "Vor der Fahrt muss gespeichert werden")
 					table.insert(abgereist, liste[1])
+				end,
+				unterwegs = function(p)
+					return p.werte.Reise == "lobby"
 				end,
 			}
 		end,

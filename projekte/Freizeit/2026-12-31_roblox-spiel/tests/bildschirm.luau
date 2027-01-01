@@ -3,7 +3,7 @@
 -- Prüft Abstürze, falsche Eigenschaften und was wann zu sehen ist, aber nicht, wie es aussieht.
 local r = require("@lune/roblox")
 local cfg = require("../src/shared/Level/Fabrik")
-local function spiele(touch, sprache)
+local function spiele(touch, sprache, maus)
 	local welt = require("./attrappe").neu()
 	local neu = welt.neu
 	local function teil(name, x, y, z, tags, eltern)
@@ -58,7 +58,7 @@ local function spiele(touch, sprache)
 	ich.LocaleId = sprache
 	welt.dienste.Players.LocalPlayer = ich
 	local eingabe = welt.dienste.UserInputService
-	eingabe.TouchEnabled, eingabe.MouseEnabled = touch, not touch
+	eingabe.TouchEnabled, eingabe.MouseEnabled = touch, maus or not touch
 	-- Den Vorspann prüfen film.luau und filmkamera.luau
 	welt.ersetze("src/client/Film", {
 		neu = function()
@@ -98,6 +98,49 @@ local function spiele(touch, sprache)
 	end
 	laufe(1)
 	nichtsImBild()
+	assert(schirm.Rennen.Visible == touch, "Touch-Rennen verschwindet, wenn eine Maus angeschlossen ist")
+
+	-- Ein alter Antipp-Timer darf die neue Aktion nicht vorzeitig loslassen.
+	local promptDienst = welt.dienste.ProximityPromptService
+	local function pruefPrompt(dauer)
+		local p = neu("ProximityPrompt", {
+			Style = r.Enum.ProximityPromptStyle.Custom,
+			ActionText = "Öffnen",
+			ObjectText = "Spind",
+			HoldDuration = dauer,
+		})
+		local zustand = { angefangen = 0, beendet = 0 }
+		p.InputHoldBegin = function()
+			zustand.angefangen += 1
+		end
+		p.InputHoldEnd = function()
+			zustand.beendet += 1
+		end
+		return p, zustand
+	end
+	local function tippe(p)
+		promptDienst.PromptShown.feuere(p)
+		schirm.Benutzen.InputBegan.feuere({ UserInputType = r.Enum.UserInputType.Touch })
+	end
+	local a, za = pruefPrompt(0.3)
+	local b, zb = pruefPrompt(1)
+	tippe(a)
+	laufe(0.12)
+	promptDienst.PromptHidden.feuere(a)
+	tippe(b)
+	laufe(0.45)
+	assert(za.beendet == 1 and zb.angefangen == 1 and zb.beendet == 0, "Der erste Timer hat die zweite Aktion beendet")
+	laufe(0.75)
+	assert(zb.beendet == 1, "Die zweite Aktion wurde nicht genau einmal losgelassen")
+	promptDienst.PromptHidden.feuere(b)
+	-- Ein sofort ausgelöster Prompt kann direkt beim Antippen verschwinden.
+	local sofort, zs = pruefPrompt(0)
+	sofort.InputHoldBegin = function()
+		promptDienst.PromptHidden.feuere(sofort)
+	end
+	tippe(sofort)
+	laufe(0.12)
+	assert(zs.beendet == 1 and not schirm.Benutzen.Visible, "Sofortaktionen bleiben hängen")
 
 	-- Jedes Ereignis einmal ganz und einmal abgebrochen
 	local ort = r.Vector3.new(0, 3, 0)
@@ -284,6 +327,7 @@ local function spiele(touch, sprache)
 	nichtsImBild()
 	return #welt.toene
 end
-local toene = spiele(true, "de-de") + spiele(false, "fr-fr")
+require("./handynacht")()
+local toene = spiele(true, "de-de") + spiele(false, "fr-fr") + spiele(true, "fr-fr", true)
 assert(cfg.Luft.Vorrat == 4)
 print(`Bildschirm am Handy und am PC durchgespielt, {toene} Töne gestartet, danach ist er wieder frei.`)

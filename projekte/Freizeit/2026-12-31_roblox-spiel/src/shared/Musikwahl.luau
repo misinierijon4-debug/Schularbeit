@@ -19,7 +19,7 @@ function M.wahl(z)
 	elseif z.art == "Lobby" then
 		laut.Lobby = 1
 		return laut, 0
-	elseif not z.aktiv then
+	elseif z.art ~= "Spiel" or not z.aktiv then
 		return laut, 0
 	end
 	if z.gefangen then

@@ -9,7 +9,7 @@ local g = require("../gelaende")
 local daten = require("../../src/shared/Level/Kirmes")
 local V = r.Vector3.new
 
-local map = r.deserializePlace(fs.readFile("/tmp/kirmes.rbxlx")).Workspace.Kirmes
+local map = r.deserializeModel(fs.readFile("karte/Kirmes.rbxm"))[1]
 local fehler = {}
 local function pruefe(ok, text)
 	if not ok then

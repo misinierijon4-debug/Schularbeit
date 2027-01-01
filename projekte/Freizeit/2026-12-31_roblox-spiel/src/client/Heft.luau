@@ -58,8 +58,11 @@ function M.seiten(stand)
 			table.insert(spurZeilen, `{fach} {eintrag.nr}. —`)
 		end
 	end
+	if stand.ungesichert then
+		vorn = t(vorn) .. "\n" .. t("Neue Funde sind noch nicht gespeichert.")
+	end
 	local alle = {
-		{ von = "Ottos Heft", text = vorn, stempel = stand.sieg == true },
+		{ von = "Ottos Heft", text = vorn, schonUebersetzt = stand.ungesichert, stempel = stand.sieg == true },
 		{
 			von = "Die Spur",
 			text = `{t(`Tafel {stueckZahl}/4`)}\n` .. table.concat(spurZeilen, "\n"),

@@ -157,6 +157,11 @@ function M.start()
 
 	baueTaschenlampe(me)
 	bindeLaufen(me)
+	require(script.Parent:WaitForChild("Gegnerbild")).binde(karte, me, "Roan", RunService.RenderStepped, function()
+		return ReplicatedStorage:FindFirstChild("Roan")
+	end, function(modell)
+		return require(script.Parent:WaitForChild("RoanVorlage")).neu(modell)
+	end)
 
 	require(script.Parent:WaitForChild("Heimweg")).neu(karte)
 	while not ReplicatedStorage:FindFirstChild("Nachsitzen") do

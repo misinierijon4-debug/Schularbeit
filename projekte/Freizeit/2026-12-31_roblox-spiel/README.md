@@ -1,6 +1,6 @@
 # Nachtschicht in der Schokoladenfabrik
 
-Schritt 3 • Private Testversion für 1 bis 4 Personen. Öffne `spiel.rbxlx` auf einem PC oder Mac in Roblox Studio. Mit F5 startest du allein in der Lobby (siehe „Lobby“). Für zwei Fenster wähle im Testmenü „Server & Clients“, stelle zwei Spieler ein und starte den Test.
+Private Testversion für 1 bis 4 Personen. Der überarbeitete Debug-Build auf Grundlage von Revision 24 ist in `DEBUG-2027-01-01.md` dokumentiert. `spiel.rbxl` ist die aktuelle, kompakte Studio-Datei. Die ältere `spiel.rbxlx` stammt noch von Revision 24; `./pruefen.sh` erzeugt sie aus den aktuellen Quellen neu. Öffne den neuen `spiel.rbxl`-Build auf einem PC oder Mac in Roblox Studio. Mit F5 startest du allein in der Lobby (siehe „Lobby“). Für zwei Fenster wähle im Testmenü „Server & Clients“, stelle zwei Spieler ein und starte den Test.
 
 ## Lobby
 

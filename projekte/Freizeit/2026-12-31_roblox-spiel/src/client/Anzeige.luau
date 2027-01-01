@@ -257,12 +257,13 @@ function M.neu(gui, touch, druecke, maxLeben)
 	local tat, ding = zeile("Tat", 15, Enum.Font.GothamBold, 1), zeile("Ding", 11, Enum.Font.GothamMedium, 18)
 	ding.TextTransparency = 0.3
 
-	local aktiv, finger, fang, gesendet
+	local aktiv, druck, fang, gesendet
 	local function loslassen()
-		if finger and aktiv then
-			aktiv:InputHoldEnd()
+		local bisher = druck
+		druck = nil -- InputHoldEnd kann synchron ein weiteres Prompt-Ereignis auslösen.
+		if bisher then
+			bisher.prompt:InputHoldEnd()
 		end
-		finger = nil
 	end
 	-- Dieselbe Fläche gehört während des Fangs der Statue, auch am Tresor.
 	local function klopfen()
@@ -284,16 +285,22 @@ function M.neu(gui, touch, druecke, maxLeben)
 		end
 		if
 			aktiv
-			and not finger
+			and not druck
 			and (
 				eingabe.UserInputType == Enum.UserInputType.Touch
 				or eingabe.UserInputType == Enum.UserInputType.MouseButton1
 			)
 		then
-			finger = eingabe
+			local dieser = { prompt = aktiv }
+			local dauer = aktiv.HoldDuration
+			druck = dieser
 			aktiv:InputHoldBegin()
-			-- Ein kurzes Antippen genügt: erst nach der nötigen Zeit loslassen
-			task.delay(aktiv.HoldDuration + 0.05, loslassen)
+			-- Antippen genügt. Nur genau diesen Druck beenden, auch beim Wiederöffnen desselben Prompts.
+			task.delay(dauer + 0.05, function()
+				if druck == dieser then
+					loslassen()
+				end
+			end)
 		end
 	end)
 	M_.verbindungen = {

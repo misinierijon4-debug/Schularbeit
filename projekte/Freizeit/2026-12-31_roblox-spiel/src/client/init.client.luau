@@ -161,7 +161,8 @@ end
 for _, v in { { "Lampe", Enum.KeyCode.F }, { "Rennen", Enum.KeyCode.LeftShift }, { "Schleichen", Enum.KeyCode.C } } do
 	binding:BindAction(v[1], action, false, v[2])
 end
-local touch = input.TouchEnabled and not input.MouseEnabled
+-- Ein gekoppeltes Trackpad nimmt dem Tablet die Touch-Steuerung nicht weg.
+local touch = input.TouchEnabled
 local anzeige = require(script:WaitForChild("Anzeige")).neu(screen, touch, function(name, id)
 	if name == "Klopfen" then
 		remote:FireServer("Klopfen", id)
