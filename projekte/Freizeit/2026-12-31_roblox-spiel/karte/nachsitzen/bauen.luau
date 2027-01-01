@@ -1,4 +1,5 @@
--- Baut die Karte „Roans Nachsitzen“ und speichert sie als karte/Nachsitzen.rbxm.
+-- Baut die komplette Karte „Roans Nachsitzen“ (alle 15 Schulräume + Kreidewelt + 3D-Bauteile)
+-- und speichert sie als karte/Nachsitzen.rbxm.
 -- Start: lune run karte/nachsitzen/bauen
 local fs = require("@lune/fs")
 local r = require("@lune/roblox")
@@ -6,6 +7,9 @@ local schulwerk = require("./schulwerk")
 local rohbau = require("./rohbau")
 local klasse1a = require("./klasse1a")
 local flur_unten = require("./flur_unten")
+local erdgeschoss = require("./erdgeschoss")
+local obergeschoss = require("./obergeschoss")
+local kreidewelt = require("./kreidewelt")
 
 local map = r.Instance.new("Model")
 map.Name = "Nachsitzen"
@@ -14,6 +18,9 @@ local S = schulwerk(map)
 rohbau(S, {
 	klasse1a = klasse1a,
 	flur_unten = flur_unten,
+	eg = erdgeschoss,
+	og = obergeschoss,
+	kreidewelt = kreidewelt,
 })
 
 fs.writeFile("karte/Nachsitzen.rbxm", r.serializeModel({ map }))
@@ -23,4 +30,4 @@ for _, p in map:GetDescendants() do
 		teile += 1
 	end
 end
-print(`Nachsitzen.rbxm gebaut ({teile} Teile, {#map:GetChildren()} Räume).`)
+print(`Nachsitzen.rbxm gebaut ({teile} Teile, {#map:GetChildren()} Bereiche).`)

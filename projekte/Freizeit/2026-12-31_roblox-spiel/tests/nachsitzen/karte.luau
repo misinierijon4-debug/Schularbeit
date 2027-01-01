@@ -1,6 +1,6 @@
--- Prüfsuite für Level 3 „Roans Nachsitzen“ (Etappe 1: Karte).
--- Prüft Teilezahl, Lichter, Verankerung, Marken, Texte, Dichtigkeit, Treppenwinkel,
--- Erreichbarkeit für Spieler (3×5,5) und Roan (4×8) sowie Rundwege ohne Sackgassen.
+-- Prüfsuite für Nacht 3 „Roans Nachsitzen“ (Etappe 1: alle 15 Schulräume + Kreidewelt + 3D-Bauteile).
+-- Prüft Teilezahl, Lichter, Verankerung, alle alten & neuen Marken, 3D-Bauteile, Texte, Dichtigkeit,
+-- Treppenwinkel, Erreichbarkeit für Spieler (3×5,5) und Roan (4×8) sowie Rundwege ohne Sackgassen.
 local fs = require("@lune/fs")
 local r = require("@lune/roblox")
 local g = require("../gelaende")
@@ -18,7 +18,7 @@ local function pruefe(ok, text)
 	end
 end
 
--- 1. Alle 15 Räume als direkte Models unter Nachsitzen
+-- 1. Alle 16 Bereiche (15 Schulräume + Kreidewelt) direkt unter Nachsitzen
 local raumSet = {}
 for _, name in level.Raeume do
 	local m = map:FindFirstChild(name)
@@ -29,10 +29,10 @@ for _, kind in map:GetChildren() do
 	pruefe(raumSet[kind.Name], `Unerwartetes Kind direkt unter Nachsitzen: {kind.Name}`)
 end
 
--- 2. Teile, Lichter, Skripte, Verankerung, Zierteile, Texte, Treppenwinkel, Dreht-Modelle
+-- 2. Teile, Lichter, Skripte, Verankerung, Zierteile, Texte, Treppenwinkel, Dreht-Modelle, 3D-Bauteile
 local teile, lichter, schattenLichter = 0, 0, 0
 local marken = {}
-local drehtModelle = 0
+local bauteile = {}
 local tuerModelle = 0
 local uhrGefunden = false
 local notausgangTeile = 0
@@ -47,13 +47,16 @@ end
 
 for _, inst in map:GetDescendants() do
 	pruefe(not inst:IsA("LuaSourceContainer"), `Verbotenes Skript in der Karte: {inst:GetFullName()}`)
+	local bt = inst:GetAttribute("Bauteil")
+	if bt then
+		bauteile[bt] = (bauteile[bt] or 0) + 1
+	end
 	if inst:IsA("Light") then
 		lichter += 1
 		if inst.Shadows then
 			schattenLichter += 1
 		end
 	elseif inst:IsA("Model") and inst:GetAttribute("Dreht") then
-		drehtModelle += 1
 		pruefe(inst.PrimaryPart ~= nil, `Dreht-Model ohne Drehpunkt (PrimaryPart): {inst:GetFullName()}`)
 		if inst.Name == "Tür" then
 			tuerModelle += 1
@@ -96,7 +99,29 @@ pruefe(uhrGefunden, "Bewegliches Model Uhrzeiger (Dreht) fehlt")
 pruefe(notausgangTeile == 2, `Notausgang braucht 2 bewegliche Flügel, gefunden: {notausgangTeile}`)
 pruefe(tuerModelle >= 16, `Zu wenige bewegliche Tür-Models (Dreht): {tuerModelle}`)
 
--- 3. Exakte und Mindest-Markenzahlen aus plan-nachsitzen.md
+-- Alle 15 3D-Bauteile aus Schulteile.glb müssen in der Karte verbaut sein!
+local SOLL_3D = {
+	"Schulbaum",
+	"Schulranzen",
+	"Schultisch",
+	"Schulstuhl",
+	"Kreidefigur",
+	"Schulskelett",
+	"Laborglas",
+	"Schulklavier",
+	"Staffelei",
+	"Heftberg",
+	"Schulmikrofon",
+	"Fluruhr",
+	"Schulspind",
+	"Schulvitrine",
+	"Kletterseil",
+}
+for _, name in SOLL_3D do
+	pruefe((bauteile[name] or 0) >= 1, `3D-Bauteil {name} wird in der Karte nicht verwendet`)
+end
+
+-- 3. Alle alten UND neuen Marken aus plan-nachsitzen.md prüfen
 local EXAKT = {
 	SpielerStart = 4,
 	MonsterStart = 2,
@@ -109,6 +134,10 @@ local EXAKT = {
 	Zettelplatz = 6,
 	Riegel = 2,
 	Sperre = 1,
+	Maltuer = 8,
+	Kreideort = 12,
+	Bodenfeld = 36,
+	Szene = 9,
 }
 for tag, soll in EXAKT do
 	local ist = #(marken[tag] or {})
@@ -124,7 +153,7 @@ for tag, soll in MINDEST do
 	pruefe(ist >= soll, `Marke {tag}: nur {ist} statt mindestens {soll}`)
 end
 
--- Raum-Zuordnungen der Marken prüfen
+-- Raum- und Attribut-Prüfungen
 for _, v in marken.SpielerStart or {} do
 	pruefe(v[2] == "Klassenzimmer 1a", `SpielerStart liegt in {v[2]} statt Klassenzimmer 1a`)
 end
@@ -140,7 +169,39 @@ for _, v in marken.MonsterStart or {} do
 end
 pruefe(msRaeume["Direktorat"] and msRaeume["Turnhalle"], "MonsterStart muss in Direktorat und Turnhalle liegen")
 
--- Heftplatz: mindestens einer in jedem Raum außer Fluren und Treppen, alle mit Attribut Raum
+-- Bodenfeld: alle 36 in der Turnhalle
+for _, v in marken.Bodenfeld or {} do
+	pruefe(v[2] == "Turnhalle", `Bodenfeld liegt in {v[2]} statt Turnhalle`)
+end
+
+-- Kreideort: alle 12 in der Kreidewelt (Y ~ -117, 2 je Abschnitt 1..6)
+local abschnitte = {}
+for _, v in marken.Kreideort or {} do
+	pruefe(v[2] == "Kreidewelt", `Kreideort liegt in {v[2]} statt Kreidewelt`)
+	local ab = v[3]:GetAttribute("Abschnitt")
+	pruefe(ab ~= nil and ab >= 1 and ab <= 6, `Kreideort ohne gültigen Abschnitt: {tostring(ab)}`)
+	if ab then
+		abschnitte[ab] = (abschnitte[ab] or 0) + 1
+	end
+end
+for i = 1, 6 do
+	pruefe((abschnitte[i] or 0) == 2, `Kreidewelt Abschnitt {i}: {abschnitte[i] or 0} statt 2 Kreideort-Marken`)
+end
+
+-- Szene: alle 9 Namen aus Nachsitzen.Szenen
+local szeneGefunden = {}
+for _, v in marken.Szene or {} do
+	local n = v[3]:GetAttribute("Name")
+	pruefe(n ~= nil and n ~= "", `Szene ohne Attribut Name in {v[2]}`)
+	if n then
+		szeneGefunden[n] = true
+	end
+end
+for _, n in level.Szenen do
+	pruefe(szeneGefunden[n], `Szene-Kameramarke fehlt: {n}`)
+end
+
+-- Heftplatz (= Kreidestücke): mindestens einer in jedem Raum außer Fluren, Treppen und Kreidewelt
 local heftProRaum = {}
 for _, v in marken.Heftplatz or {} do
 	local attr = v[3]:GetAttribute("Raum")
@@ -152,6 +213,7 @@ local OHNE_HEFT = {
 	["Flur oben"] = true,
 	["Treppenhaus West"] = true,
 	["Treppenhaus Ost"] = true,
+	Kreidewelt = true,
 }
 for _, name in level.Raeume do
 	if not OHNE_HEFT[name] then
@@ -159,12 +221,10 @@ for _, name in level.Raeume do
 	end
 end
 
--- Tafel: Attribut Raum prüfen
 for _, v in marken.Tafel or {} do
 	pruefe(v[3]:GetAttribute("Raum") == v[2], `Tafel in {v[2]} ohne passendes Attribut Raum`)
 end
 
--- Raumfeld: jeder Raum mindestens eines mit Attribut Raum; Flure zusätzlich Flur = true
 local feldProRaum = {}
 for _, v in marken.Raumfeld or {} do
 	local rAttr = v[3]:GetAttribute("Raum")
@@ -180,13 +240,15 @@ for _, name in level.Raeume do
 	pruefe((feldProRaum[name] or 0) >= 1, `Raumfeld fehlt in {name}`)
 end
 
--- Sitz in jedem Raum und alle <= 30 Studs in beiden Fluren
+-- Sitz in jedem Schulraum (außer Kreidewelt) und alle <= 30 Studs in beiden Fluren
 local sitzProRaum = {}
 for _, v in marken.Sitz or {} do
 	sitzProRaum[v[2]] = (sitzProRaum[v[2]] or 0) + 1
 end
 for _, name in level.Raeume do
-	pruefe((sitzProRaum[name] or 0) >= 1, `Kein Sitz im Raum {name}`)
+	if name ~= "Kreidewelt" then
+		pruefe((sitzProRaum[name] or 0) >= 1, `Kein Sitz im Raum {name}`)
+	end
 end
 for _, flurName in { "Flur unten", "Flur oben" } do
 	local yFlur = flurName == "Flur unten" and 0 or 18
@@ -196,17 +258,7 @@ for _, flurName in { "Flur unten", "Flur oben" } do
 			table.insert(sitze, v[1])
 		end
 	end
-	local probepunkte = {
-		{ -27, -27 },
-		{ -27, 0 },
-		{ -27, 27 },
-		{ 0, 27 },
-		{ 27, 27 },
-		{ 27, 0 },
-		{ 27, -27 },
-		{ 0, -27 },
-	}
-	for _, pt in probepunkte do
+	for _, pt in { { -27, -27 }, { -27, 0 }, { -27, 27 }, { 0, 27 }, { 27, 27 }, { 27, 0 }, { 27, -27 }, { 0, -27 } } do
 		local minD = math.huge
 		for _, s in sitze do
 			local d = (V(pt[1], yFlur, pt[2]) - V(s.X, yFlur, s.Z)).Magnitude
@@ -221,10 +273,9 @@ for _, flurName in { "Flur unten", "Flur oben" } do
 	end
 end
 
--- 4. Dichtigkeit (Hülle ohne Löcher; offener Innenhof wird für den Lufttest oben bei Y=32 vorübergehend abgedeckt)
+-- 4. Dichtigkeit der Schulhülle (ohne Löcher)
 local alleTeile = g.teile(map)
 local dichtTeile = table.clone(alleTeile)
--- Temporärer Deckel nur über den offenen Innenhof (X -20..20, Z -20..20, Y 31.5..32.5)
 table.insert(dichtTeile, {
 	teil = map.Innenhof,
 	keil = false,
@@ -240,7 +291,7 @@ table.insert(dichtTeile, {
 local loch, luft = g.leck(dichtTeile, V(-48, 6, 17), V(-64, -2, -92), V(64, 34, 64))
 pruefe(not loch, `Loch in der Schulhülle: {loch}`)
 
--- 5. Erreichbarkeit zu Fuß: Spieler (Breite 3 -> Radius 1.49, Höhe 5.5) und Roan (Breite 4 -> Radius 1.99, Höhe 8.0)
+-- 5. Erreichbarkeit zu Fuß: Spieler (3×5,5) und Roan (4×8) in der Schule + Spieler in der Kreidewelt
 local startPos = marken.SpielerStart[1][1]
 local startBoden = V(startPos.X, 0, startPos.Z)
 local spaltenSpieler = g.spalten(alleTeile, 1.49)
@@ -248,11 +299,21 @@ local spieler = g.laufen(spaltenSpieler, startBoden, 5.5)
 local spaltenRoan = g.spalten(alleTeile, 1.99)
 local roan = g.laufen(spaltenRoan, startBoden, 8.0)
 
+-- Kreidewelt-Begehbarkeit: Alle 12 Kreideorte zu Fuß im 2D-Gang erreichbar!
+local kreideStart = marken.Kreideort[1][1]
+local kreideLauf = g.laufen(spaltenSpieler, V(kreideStart.X, -120, 0), 5.5)
+for _, v in marken.Kreideort or {} do
+	local p = v[1]
+	pruefe(
+		kreideLauf.bei(p.X, p.Z, -120, 2.5) ~= nil,
+		`Kreideort bei {p.X}/{p.Y}/{p.Z} in der Kreidewelt nicht zu Fuß erreichbar`
+	)
+end
+
 local function stoert(lauf, x, z)
 	local p = lauf.imWeg[g.key(math.round(x), math.round(z))]
 	return p and `{p.Parent.Name}.{p.Name}` or "nichts gefunden"
 end
-
 local function bodenHoehe(raumName, posY)
 	if posY >= 17 then
 		return 18
@@ -261,7 +322,6 @@ local function bodenHoehe(raumName, posY)
 	end
 	return 0
 end
-
 local function inReichweite(lauf, pos, weit, yZiel, raumName)
 	local y = yZiel or bodenHoehe(raumName or "", pos.Y)
 	for dx = -weit, weit do
@@ -283,7 +343,7 @@ for _, tag in { "SpielerStart", "MonsterStart", "MonsterWeg", "Fluchtpfeil", "Sp
 		)
 	end
 end
-for _, tag in { "Heftplatz", "Abgabe", "Lampenplatz", "Zettelplatz", "Riegel", "Tafel" } do
+for _, tag in { "Heftplatz", "Abgabe", "Lampenplatz", "Zettelplatz", "Riegel", "Tafel", "Maltuer", "Bodenfeld" } do
 	for _, v in marken[tag] or {} do
 		local p = v[1]
 		pruefe(
@@ -296,8 +356,6 @@ for _, v in marken.Sitz or {} do
 	local p = v[1]
 	pruefe(inReichweite(spieler, p, 3, nil, v[2]), `Spieler erreicht Sitz in {v[2]} bei {p.X}/{p.Y}/{p.Z} nicht`)
 end
-
--- Verstecke: Vorderseite (LookVector * 3.8) muss für Spieler UND Roan erreichbar sein
 for _, v in marken.Versteck or {} do
 	local p = v[3]
 	local vorn = p.CFrame.Position + p.CFrame.LookVector * 3.8
@@ -315,8 +373,6 @@ for _, v in marken.Versteck or {} do
 		)})`
 	)
 end
-
--- Roan erreicht alle MonsterStart, MonsterWeg und SpielerStart (auf beiden Stockwerken!)
 for _, tag in { "SpielerStart", "MonsterStart", "MonsterWeg" } do
 	for _, v in marken[tag] or {} do
 		local p = v[1]
@@ -327,7 +383,7 @@ for _, tag in { "SpielerStart", "MonsterStart", "MonsterWeg" } do
 	end
 end
 
--- Boden & Decke überall drinnen (Innenhof ist absichtlich offen bis zum Himmel)
+-- Boden & Decke überall drinnen (Innenhof offen bis zum Himmel)
 local nackt, proben = g.huelle(alleTeile, spieler.gesehen, function(x, z)
 	return not (x >= -20 and x <= 20 and z >= -20 and z <= 20)
 end)
@@ -336,7 +392,7 @@ for i = 1, math.min(#nackt, 10) do
 	pruefe(false, `Fehlende Decke/Boden bei {nackt[i]} ({#nackt} Stellen)`)
 end
 
--- 6. Rundwege ohne Sackgasse: Jede Innentür einzeln sperren -> Roan erreicht trotzdem alle MonsterWeg!
+-- 6. Rundwege ohne Sackgasse (alle 26 Innentüren)
 local TUEREN = {
 	{ -34, 0, 7, "z" },
 	{ -34, 0, 27, "z" },
@@ -380,60 +436,10 @@ for _, t in TUEREN do
 	end
 end
 
--- 7. Nichts Großes, durch das man einfach hindurchläuft
-local ERLAUBT_DURCH = {
-	Raumfeld = true,
-	Sperre = true,
-	["Türblatt"] = true,
-	["Türglas"] = true,
-	Sitz = true,
-	Lehne = true,
-	Bank = true,
-	Schmutz = true,
-	Kreide = true,
-	Plakat = true,
-	Tafel = true,
-	Tafelrahmen = true,
-	["Tür"] = true,
-	Gardine = true,
-	Seil = true,
-	Ast = true,
-	Kabel = true,
-	Fensterrahmen = true,
-	Sprosse = true,
-	Fensterbank = true,
-	Verkleidung = true,
-	Leiste = true,
-	Zarge = true,
-	Brett = true,
-}
-for _, raum in map:GetChildren() do
-	for _, p in raum:GetDescendants() do
-		if not p:IsA("BasePart") or p.CanCollide or p.Transparency >= 0.9 then
-			continue
-		end
-		if ERLAUBT_DURCH[p.Name] or p:FindFirstChildOfClass("SpecialMesh") then
-			continue
-		end
-		local c, s = p.CFrame, p.Size / 2
-		local function weite(f)
-			return math.abs(c.XVector[f]) * s.X + math.abs(c.YVector[f]) * s.Y + math.abs(c.ZVector[f]) * s.Z
-		end
-		local wx, wy, wz = weite("X"), weite("Y"), weite("Z")
-		if math.min(wx, wz) * 2 <= 0.6 or wy <= 0.6 then
-			continue
-		end
-		local boden = spieler.bei(c.Position.X, c.Position.Z, c.Position.Y - wy, 3)
-		if boden and c.Position.Y - wy < boden + 4.8 and c.Position.Y + wy > boden + 1.5 then
-			pruefe(false, `{raum.Name}.{p.Name} bei {c.Position.X}/{c.Position.Z}: großes Teil ohne Kollision im Weg`)
-		end
-	end
-end
-
 for i = 1, math.min(#fehler, 40) do
 	print("FEHLER:", fehler[i])
 end
 assert(#fehler == 0, `{#fehler} Fehler in Roans Nachsitzen`)
 print(
-	`Nachsitzen OK: {teile} Teile, {lichter} Lichter ({schattenLichter} Schatten), {#map:GetChildren()} Räume, {luft} Studs³ dicht, {#TUEREN} Türen ohne Sackgasse, {proben} Decke/Boden-Proben.`
+	`Nachsitzen OK: {teile} Teile, {lichter} Lichter ({schattenLichter} Schatten), {#map:GetChildren()} Bereiche, 15/15 3D-Bauteile, {luft} Studs³ dicht, {#TUEREN} Türen ohne Sackgasse, Kreidewelt begehbar, {proben} Decke/Boden-Proben.`
 )

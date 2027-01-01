@@ -1,11 +1,30 @@
 -- Gemeinsame Bauhelfer für „Roans Nachsitzen“.
--- Nutzt karte/anbauwerkzeug.luau (ohne es zu ändern) und ergänzt Schulelemente:
--- Raumfelder, schwenkbare Türen, Tafeln, Lautsprecher, Sitzplätze, Schulspinde, Marken.
+-- Nutzt karte/anbauwerkzeug.luau (ohne es zu ändern) und bindet alle 15 3D-Bauteile aus
+-- modelle_nachsitzen/Schulteile.glb über das Attribut „Bauteil“ ein (mit Ersatzteilen als Rückfall).
 local r = require("@lune/roblox")
 local anbauwerkzeug = require("../anbauwerkzeug")
 local V, C, E = r.Vector3.new, r.CFrame, r.Enum
 local rgb = r.Color3.fromRGB
 local pi = math.pi
+
+-- Exakte Maße (Groesse, Mitte) aus modelle_nachsitzen/schulteile.py (Vorderseite = +Z)
+local MASSE = {
+	Schulbaum = { V(12.17, 15.66, 11.64), V(0.21, 7.72, -0.35) },
+	Schulranzen = { V(1.50, 1.74, 1.15), V(0.00, 0.90, -0.02) },
+	Schultisch = { V(5.10, 2.89, 2.25), V(0.00, 1.45, 0.00) },
+	Schulstuhl = { V(1.88, 3.52, 1.76), V(0.00, 1.82, -0.02) },
+	Kreidefigur = { V(1.47, 4.40, 1.87), V(0.00, 2.23, 0.35) },
+	Schulskelett = { V(1.76, 6.11, 1.60), V(0.00, 3.03, -0.27) },
+	Laborglas = { V(2.26, 2.55, 1.30), V(0.03, 1.27, 0.00) },
+	Schulklavier = { V(6.35, 5.18, 3.25), V(0.00, 2.59, -0.17) },
+	Staffelei = { V(2.55, 6.19, 2.51), V(0.00, 3.12, -0.69) },
+	Heftberg = { V(7.70, 2.07, 6.31), V(0.71, 0.92, -0.22) },
+	Schulmikrofon = { V(1.11, 2.16, 2.15), V(0.00, 1.08, -0.52) },
+	Fluruhr = { V(3.89, 3.30, 0.97), V(0.30, 0.00, 0.00) },
+	Schulspind = { V(2.04, 6.48, 0.35), V(0.00, 0.00, 0.10) },
+	Schulvitrine = { V(8.20, 7.38, 3.25), V(0.00, 3.69, 0.00) },
+	Kletterseil = { V(0.82, 22.48, 0.72), V(0.07, 11.24, -0.04) },
+}
 
 return function(map)
 	local room
@@ -74,11 +93,10 @@ return function(map)
 	}
 	local w = anbauwerkzeug(b)
 
-	-- Farbpalette einer alten, verlassenen Nachtschule
 	local S = {
 		b = b,
 		w = w,
-		-- Schul-Farben
+		MASSE = MASSE,
 		PUTZ = rgb(138, 134, 118),
 		PUTZ_KALT = rgb(124, 130, 122),
 		SOCKEL_GRUEN = rgb(52, 74, 62),
@@ -112,6 +130,81 @@ return function(map)
 		return m
 	end
 
+	-- Setzt ein 3D-Bauteil aus Schulteile.glb mit Füßen auf `lage` (Vorderseite = +Z) + Ersatzteile
+	function S.setze(name, lage, gross, bauen)
+		gross = gross or 1
+		local m, mitte = MASSE[name][1] * gross, MASSE[name][2] * gross
+		return w.bauteil(name, lage * C.new(mitte.X, mitte.Y, mitte.Z), m.X, m.Y, m.Z, function(an)
+			bauen(function(p)
+				p.CFrame = C.new(-mitte.X, -mitte.Y, -mitte.Z) * p.CFrame
+				return an(p)
+			end)
+		end)
+	end
+
+	-- Wiederverwendbare 3D-Möbel & Requisiten mit Kollision und Marken
+	function S.stuhl(x, y, z, dreh, farbe)
+		-- Schulstuhl-3D-Bauteil (Vorderseite +Z -> Lehne liegt lokal bei -Z; dreh=0 schaut nach -Z wie vorher)
+		local lage = C.new(x, y, z) * C.Angles(0, (dreh or 0) + pi, 0)
+		local holz = farbe or S.HOLZ_HELL
+		local sitzMarke
+		S.setze("Schulstuhl", lage, 1, function(an)
+			local s = an(part("Sitz", 0, 1.84, 0, 1.88, 0.14, 1.72, holz, "Wood", true))
+			an(part("Lehne", 0, 3.05, -0.82, 1.85, 1.05, 0.14, holz, "Wood", true))
+			sitzMarke = s
+		end)
+		-- Separater Sitz-Marker außerhalb des Bauteil-Models, damit Ausstattung.luau ihn nie löscht!
+		local m = mark("Sitz", x, z, y + 1.85)
+		m:SetAttribute("Raum", room.Name)
+		return sitzMarke
+	end
+
+	function S.schultisch(tx, y, tz, dreh, fest)
+		local lage = C.new(tx, y, tz) * C.Angles(0, dreh or 0, 0)
+		S.setze("Schultisch", lage, 1, function(an)
+			an(part("Tischplatte", 0, 2.74, 0, 5.1, 0.18, 2.25, S.HOLZ_PULT, "Wood", fest == false))
+			if fest ~= false then
+				an(w.sperre(part("Tischkern", 0, 1.4, 0, 4.9, 2.7, 2.1, S.HOLZ_PULT)))
+			end
+		end)
+	end
+
+	function S.ranzen(x, y, z, dreh, gross, kippen)
+		local lage = C.new(x, y, z) * C.Angles(0, dreh or 0, kippen or 0)
+		S.setze("Schulranzen", lage, gross or 1, function(an)
+			an(
+				part(
+					"Ranzen",
+					0,
+					0.72 * (gross or 1),
+					0,
+					1.4 * (gross or 1),
+					1.4 * (gross or 1),
+					0.7 * (gross or 1),
+					rgb(86, 44, 28),
+					"Leather",
+					true
+				)
+			)
+		end)
+	end
+
+	function S.kreidefigur(x, y, z, dreh, gross)
+		local g = gross or 1
+		local lage = C.new(x, y, z) * C.Angles(0, dreh or 0, 0)
+		S.setze("Kreidefigur", lage, g, function(an)
+			an(w.ei("Rumpf", 0, 2.55 * g, 0, 1.0 * g, 1.4 * g, 0.75 * g, S.KREIDE, "Concrete"))
+			an(w.ei("Kopf", 0, 3.85 * g, 0.08 * g, 0.95 * g, 1.1 * g, 0.98 * g, S.KREIDE, "Concrete"))
+		end)
+	end
+
+	function S.spindblatt3d(x, y, z, dreh)
+		local lage = C.new(x, y, z) * C.Angles(0, dreh or 0, 0)
+		S.setze("Schulspind", lage, 1, function(an)
+			an(part("Spindtür", 0, 0, 0, 1.96, 6.45, 0.14, S.SPIND_BLAU, "CorrodedMetal", true))
+		end)
+	end
+
 	-- Boden- und Deckenplatten
 	function S.boden(x1, x2, z1, z2, y, farbe, mat)
 		return w.kasten("Boden", x1, x2, y - 1, y, z1, z2, farbe or S.LINOLEUM, mat or "Concrete")
@@ -136,7 +229,6 @@ return function(map)
 		return p
 	end
 
-	-- Schulwand mit Zierleiste, Sockelfarbe und Zargen (nutzt w.wand)
 	function S.wandStil(sockel, putz, leiste, y, bis, hoch)
 		return {
 			unten = { sockel or S.SOCKEL_GRUEN, "Concrete" },
@@ -148,7 +240,6 @@ return function(map)
 		}
 	end
 
-	-- Fenster in einer Wand (mit Glas, Rahmen und Sprossen; CanCollide=true damit dicht)
 	function S.fenster(achse, lage, m, u, b, h, rahmenFarbe)
 		local rf = rahmenFarbe or S.HOLZ_DUNKEL
 		local function stueck(name, a1, a2, y1, y2, t, farbe, mat, decor)
@@ -158,17 +249,14 @@ return function(map)
 			end
 			return w.kasten(name, t1, t2, y1, y2, a1, a2, farbe, mat, decor)
 		end
-		-- Glas dicht (CanCollide = true), leicht durchsichtig
 		local glas = stueck("Fensterglas", m - b / 2, m + b / 2, u, u + h, 0.25, S.GLAS, "Glass", false)
 		glas.Transparency = 0.72
 		glas.CastShadow = false
-		-- Rahmen + Fensterbank
 		stueck("Fensterbank", m - b / 2 - 0.3, m + b / 2 + 0.3, u - 0.2, u + 0.25, 1.5, rf, "Wood", true)
 		stueck("Fensterrahmen", m - b / 2 - 0.2, m + b / 2 + 0.2, u + h - 0.25, u + h + 0.2, 1.3, rf, "Wood", true)
 		for _, s in { -1, 1 } do
 			stueck("Fensterrahmen", m + s * b / 2 - 0.2, m + s * b / 2 + 0.2, u, u + h, 1.3, rf, "Wood", true)
 		end
-		-- Sprossen
 		local sp = math.max(1, math.floor(b / 4))
 		for i = 1, sp - 1 do
 			local pos = m - b / 2 + i * (b / sp)
@@ -177,10 +265,7 @@ return function(map)
 		stueck("Sprosse", m - b / 2, m + b / 2, u + h * 0.52 - 0.1, u + h * 0.52 + 0.1, 0.4, rf, "Wood", true)
 	end
 
-	-- Bewegliches Türblatt als eigenes Model mit Attribut Dreht und PrimaryPart = Drehpunkt.
-	-- Steht weit offen (Winkel ~105° in den Raum hinein), damit Durchgang frei bleibt.
-	-- achse = "x" (Wand läuft längs X, Durchgang entlang Z) oder "z" (Wand längs Z, Durchgang entlang X)
-	-- seite = +1 oder -1 (in welche Raumrichtung die Tür aufschwingt)
+	-- Bewegliches Türblatt (Dreht = true, PrimaryPart = Drehpunkt), weit zurück an die Wand geöffnet
 	function S.tuer(achse, lage, m, y, b, h, seite, farbe)
 		b = b or 8
 		h = h or 10
@@ -188,7 +273,6 @@ return function(map)
 		local mTuer = neu("Model", "Tür", alt)
 		mTuer:SetAttribute("Dreht", true)
 		room = mTuer
-		-- Scharnier liegt an der Kante der Zarge (m - b/2)
 		local scharnierA = m - b / 2 + 0.1
 		local off = seite * 0.55
 		local px = achse == "x" and scharnierA or lage + off
@@ -196,26 +280,21 @@ return function(map)
 		local drehpunkt = part("Drehpunkt", px, y + h / 2, pz, 0.25, h, 0.25, S.STAHL, "Metal", true)
 		drehpunkt.Transparency = 1
 		mTuer.PrimaryPart = drehpunkt
-		-- Türblatt steht offen an der Innenwand (ca. 95° geöffnet, CanCollide = false damit es nicht klemmt)
 		local blattBreite = math.min(b * 0.48, 4.4)
 		local blatt = part("Türblatt", 0, 0, 0, blattBreite, h - 0.3, 0.32, farbe or S.HOLZ_HELL, "Wood", true)
 		local grundDreh = achse == "x" and 0 or -pi / 2
-		-- Offen in Richtung seite (ca. 155 Grad zurück an die Innenwand, damit Sicht und Gang frei bleiben)
 		local winkel = seite * (pi * 0.86)
 		local lageBlatt = C.new(px, y + h / 2, pz) * C.Angles(0, grundDreh + winkel, 0) * C.new(blattBreite / 2, 0, 0)
 		blatt.CFrame = lageBlatt
-		-- Sichtfenster in der Klassentür
 		local fenster = part("Türglas", 0, 0, 0, blattBreite * 0.55, 3.2, 0.36, S.GLAS, "Glass", true)
 		fenster.Transparency = 0.6
 		fenster.CFrame = lageBlatt * C.new(0.15, 1.4, 0)
-		-- Klinke
 		local klinke = part("Klinke", 0, 0, 0, 0.65, 0.16, 0.52, S.MESSING, "Metal", true)
 		klinke.CFrame = lageBlatt * C.new(blattBreite / 2 - 0.65, -0.8, 0)
 		room = alt
 		return mTuer
 	end
 
-	-- Schild über einer Schultür (Texte müssen Schlüssel in NachsitzenTexte.luau sein)
 	function S.tuerschild(achse, lage, m, y, textMinus, textPlus)
 		for i, txt in { [-1] = textMinus, [1] = textPlus } do
 			local x = achse == "x" and m or lage + i * 0.82
@@ -238,8 +317,6 @@ return function(map)
 		end
 	end
 
-	-- Lautsprecher an der Wand (14 Stück, mit kleinem rotem Lichtpunkt ohne extra PointLight)
-	-- seite: "N", "S", "W", "O" (an welcher Wand er hängt; zeigt in den Raum)
 	function S.lautsprecher(x, y, z, seite)
 		local dreh = seite == "N" and 0 or (seite == "S" and pi or (seite == "W" and pi / 2 or -pi / 2))
 		local lage = C.new(x, y, z) * C.Angles(0, dreh, 0)
@@ -247,16 +324,13 @@ return function(map)
 		kasten.CFrame = lage
 		kasten:AddTag("Lautsprecher")
 		kasten:SetAttribute("Raum", room.Name)
-		-- Gitter
 		local gitter = part("Gitter", 0, 0, 0, 1.7, 1.05, 0.08, S.DUNKEL, "DiamondPlate", true)
 		gitter.CFrame = lage * C.new(0, 0, 0.4)
-		-- Kleines rotes Licht
 		local led = part("Lämpchen", 0, 0, 0, 0.22, 0.22, 0.12, S.ROT_LED, "Neon", true)
 		led.CFrame = lage * C.new(0.82, -0.46, 0.4)
 		return kasten
 	end
 
-	-- Schultafel (8 Stück mit Tag Tafel und Attribut Raum)
 	function S.tafel(x, y, z, breit, hoch, seite, aufschrift)
 		local dreh = seite == "N" and 0 or (seite == "S" and pi or (seite == "W" and pi / 2 or -pi / 2))
 		local lage = C.new(x, y, z) * C.Angles(0, dreh, 0)
@@ -264,13 +338,10 @@ return function(map)
 		blatt.CFrame = lage
 		blatt:AddTag("Tafel")
 		blatt:SetAttribute("Raum", room.Name)
-		-- Holzrahmen
 		local rahmen = part("Tafelrahmen", 0, 0, 0, breit + 0.5, hoch + 0.5, 0.14, S.HOLZ_DUNKEL, "Wood", true)
 		rahmen.CFrame = lage * C.new(0, 0, -0.05)
-		-- Kreideablage
 		local ablage = part("Kreideablage", 0, 0, 0, breit + 0.3, 0.18, 0.55, S.HOLZ_HELL, "Wood", true)
 		ablage.CFrame = lage * C.new(0, -hoch / 2 - 0.16, 0.24)
-		-- Kreide und Schwamm
 		for k = 0, 2 do
 			local kr = part("Kreide", 0, 0, 0, 0.38, 0.08, 0.08, S.KREIDE, "Concrete", true)
 			kr.CFrame = lage * C.new(-breit * 0.25 + k * 0.6, -hoch / 2 - 0.02, 0.32) * C.Angles(0, k * 0.3, 0)
@@ -284,15 +355,44 @@ return function(map)
 		return blatt
 	end
 
+	-- Neue Marke: Maltuer (8 Wandstellen, an denen eine gemalte Kreidetür aufgehen darf)
+	-- seite: "N"/"S"/"W"/"O" Wand; LookVector zeigt in den Raum
+	function S.maltuer(x, y, z, seite)
+		local dreh = seite == "N" and pi or (seite == "S" and 0 or (seite == "W" and -pi / 2 or pi / 2))
+		local lage = C.new(x, y + 4.5, z) * C.Angles(0, dreh, 0)
+		local p = part("Maltuer", 0, 0, 0, 5.4, 9.0, 0.2, S.KREIDE, "SmoothPlastic", true)
+		p.CFrame = lage
+		p.Transparency = 1
+		p.CastShadow = false
+		p:AddTag("Maltuer")
+		p:SetAttribute("Raum", room.Name)
+		-- Blasser Kreide-Umriss an der Wand als dezenter Hinweis für Spieler
+		local kreide = rgb(190, 188, 174)
+		for _, sx in { -2.6, 2.6 } do
+			local strich = part("Kreiderand", 0, 0, 0, 0.08, 8.6, 0.04, kreide, "Concrete", true)
+			strich.CFrame = lage * C.new(sx, -0.2, -0.14)
+		end
+		local oben = part("Kreiderand", 0, 0, 0, 5.3, 0.08, 0.04, kreide, "Concrete", true)
+		oben.CFrame = lage * C.new(0, 4.1, -0.14)
+		return p
+	end
+
+	-- Neue Marke: Szene (Kameramarke für In-Level-Szenen aus plan-nachsitzen.md)
+	function S.szene(name, x, y, z, zielX, zielY, zielZ)
+		local p = mark("Szene", x, z, y)
+		p.CFrame = C.lookAt(V(x, y, z), V(zielX, zielY, zielZ))
+		p:SetAttribute("Name", name)
+		p:SetAttribute("Raum", room.Name)
+		return p
+	end
+
 	-- Versteck-Schrank / Spind (12 Stück, LookVector zeigt aus der Tür in den Raum)
-	-- dreh: 0 = schaut nach -Z (N), pi = schaut nach +Z (S), pi/2 = schaut nach -X (W), -pi/2 = schaut nach +X (O)
 	function S.versteck(x, y, z, dreh, farbe, name)
 		local lage = C.new(x, y + 3.9, z) * C.Angles(0, dreh, 0)
 		local p = part(name or "VersteckSpind", 0, 0, 0, 4, 7.8, 3.4, farbe or S.SPIND_BLAU, "Metal")
 		p.CFrame = lage
 		p:AddTag("Versteck")
 		p:SetAttribute("Raum", room.Name)
-		-- Türblatt auf der Vorderseite (-Z im lokalen Raum, weil LookVector = -Z!)
 		local alt = room
 		local m = neu("Model", "Türblatt", p)
 		m:SetAttribute("Dreht", true)
@@ -313,25 +413,6 @@ return function(map)
 		return p
 	end
 
-	-- Schulstuhl oder Flurbank mit Tag Sitz
-	function S.stuhl(x, y, z, dreh, farbe)
-		local lage = C.new(x, y, z) * C.Angles(0, dreh or 0, 0)
-		local holz = farbe or S.HOLZ_HELL
-		local sitz = part("Sitz", 0, 0, 0, 2.0, 0.18, 1.9, holz, "Wood", true)
-		sitz.CFrame = lage * C.new(0, 1.85, 0)
-		sitz:AddTag("Sitz")
-		sitz:SetAttribute("Raum", room.Name)
-		local lehne = part("Lehne", 0, 0, 0, 1.95, 1.45, 0.16, holz, "Wood", true)
-		lehne.CFrame = lage * C.new(0, 2.95, 0.88)
-		for _, sx in { -0.82, 0.82 } do
-			local b1 = part("Stuhlbein", 0, 0, 0, 0.14, 1.85, 0.14, S.STAHL, "Metal", true)
-			b1.CFrame = lage * C.new(sx, 0.925, -0.82)
-			local b2 = part("Stuhlbein", 0, 0, 0, 0.14, 3.6, 0.14, S.STAHL, "Metal", true)
-			b2.CFrame = lage * C.new(sx, 1.8, 0.82)
-		end
-		return sitz
-	end
-
 	function S.flurbank(x, y, z, dreh, laenge)
 		local lang = laenge or 6.4
 		local lage = C.new(x, y, z) * C.Angles(0, dreh or 0, 0)
@@ -346,7 +427,6 @@ return function(map)
 		return platte
 	end
 
-	-- Deckenlampe (Leuchtstoffröhre). Lichter sind strikt begrenzt (max 40 gesamt, max 12 mit Schatten).
 	function S.leuchte(x, y, z, decke, mitLicht, schatten, farbe, schief)
 		local lage = C.new(x, y, z) * C.Angles(0, 0, schief or 0)
 		local kasten = part("Leuchte", 0, 0, 0, 4.2, 0.24, 0.9, rgb(84, 88, 84), "Metal", true)
@@ -382,7 +462,6 @@ return function(map)
 		return roehre
 	end
 
-	-- Marken-Helfer
 	function S.marke(tag, x, y, z, ziel)
 		local p = mark(tag, x, z, y)
 		p:SetAttribute("Raum", room.Name)

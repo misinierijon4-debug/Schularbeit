@@ -17,6 +17,7 @@ return {
 	["Kunstraum"] = "Salle d’arts",
 	["Bibliothek"] = "Bibliothèque",
 	["Direktorat"] = "Direction",
+	["Kreidewelt"] = "Monde de craie",
 	["1a"] = "1a",
 	["1b"] = "1b",
 	["FLUR"] = "COULOIR",
@@ -33,7 +34,7 @@ return {
 	["DIREKTORAT"] = "DIRECTION",
 	["NOTAUSGANG"] = "SORTIE DE SECOURS",
 	["HAUPTEINGANG  •  ZU"] = "ENTRÉE PRINCIPALE  •  FERMÉE",
-	-- Klassenzimmer 1a: Tafel, Plakate, Schulordnung
+	-- Klassenzimmer 1a
 	["Nachsitzen bis 6 Uhr."] = "Retenue jusqu’à 6 heures.",
 	["Ich darf im Flur nicht rennen.\nIch darf im Flur nicht rennen.\nIch darf im Flur nicht rennen.\nIch darf im Flur nicht rennen.\nIch darf im Flur nicht rennen.\nIch darf im Flur nicht rennen.\nIch darf im Flur nicht rennen."] = "Je ne dois pas courir dans le couloir.\nJe ne dois pas courir dans le couloir.\nJe ne dois pas courir dans le couloir.\nJe ne dois pas courir dans le couloir.\nJe ne dois pas courir dans le couloir.\nJe ne dois pas courir dans le couloir.\nJe ne dois pas courir dans le couloir.",
 	["SCHULORDNUNG\n\n1. Nicht rennen!\n2. Auf den Platz!\n3. Licht aus!\n4. Still bleiben!"] = "RÈGLEMENT\n\n1. Ne pas courir !\n2. À votre place !\n3. Éteignez la lumière !\n4. Restez calmes !",
@@ -41,17 +42,47 @@ return {
 	["HEFTABGABE\nIM LEHRERZIMMER"] = "RENDRE LES CAHIERS\nSALLE DES PROFS",
 	["A  B  C  D\nE  F  G  H\nI  J  K  L  M"] = "A  B  C  D\nE  F  G  H\nI  J  K  L  M",
 	["N  O  P  Q\nR  S  T  U\nV  W  X  Y  Z"] = "N  O  P  Q\nR  S  T  U\nV  W  X  Y  Z",
-	-- Flur unten: Schaukasten, Hinweise, Spindnummern
+	-- Flure & Treppen
 	["AUSHANG\n\nNiemand verlässt\ndas Gebäude vor\n6:00 Uhr."] = "AFFICHAGE\n\nPersonne ne quitte\nl’école avant\n6 h 00.",
 	["RUHE IM FLUR!"] = "SILENCE DANS LE COULOIR !",
 	["VERGESSEN?\nFUNDBÜRO → FOYER"] = "OUBLIÉ ?\nOBJETS TROUVÉS → HALL",
-	-- Andere Tafeln (Rohbau / spätere Räume)
+	["OBERGESCHOSS\nMUSIK • KUNST • BIBLIOTHEK"] = "ÉTAGE\nMUSIQUE • ARTS • BIBLIOTHÈQUE",
+	["NICHT LAUFEN!\nNICHT SPRECHEN!"] = "NE PAS COURIR !\nNE PAS PARLER !",
+	["MATHEMATIK\n1 + 1 = ?"] = "MATHÉMATIQUES\n1 + 1 = ?",
+	-- Foyer
+	["KLASSENFOTOS\n1974  –  1989"] = "PHOTOS DE CLASSE\n1974  –  1989",
+	["KLASSE 1a\nALLE ANWESEND"] = "CLASSE 1a\nTOUS PRÉSENTS",
+	["BESUCHER\nBITTE ANMELDEN"] = "VISITEURS\nVEUILLEZ VOUS ANNONCER",
+	-- Klassenzimmer 1b
 	["NICHT UMDREHEN."] = "NE TE RETOURNE PAS.",
+	["ANWESENHEIT\nALLE SITZEN STILL."] = "PRÉSENCE\nTOUS RESTENT CALMES.",
+	-- Lehrerzimmer
 	["HAUSAUFGABEN\nHIER ABGEBEN"] = "DÉPOSER LES DEVOIRS\nICI",
-	["VERSUCH 4\nNICHT ANFASSEN"] = "EXPÉRIENCE 4\nNE PAS TOUCHER",
-	["PUNKTE\n0  :  0"] = "SCORE\n0  :  0",
-	["TONLEITER\nC  D  E  F  G  A  H"] = "GAMME\nDO  RÉ  MI  FA  SOL  LA  SI",
-	["PORTRAIT\nHERR ROAN"] = "PORTRAIT\nM. ROAN",
-	["DURCHSAGE\nBEREIT"] = "ANNONCE\nPRÊTE",
 	["UNGENÜGEND."] = "INSUFFISANT.",
+	["LEHRERFÄCHER\nNUR FÜR PERSONAL"] = "CASIERS DES PROFS\nPERSONNEL UNIQUEMENT",
+	["VERTRETUNGSPLAN\nALLE STUNDEN:\nHERR ROAN"] = "REMPLACEMENTS\nTOUS LES COURS :\nM. ROAN",
+	-- Naturwissenschaften
+	["VERSUCH 4\nNICHT ANFASSEN"] = "EXPÉRIENCE 4\nNE PAS TOUCHER",
+	["ELEMENTE\nH   C   O   Ca"] = "ÉLÉMENTS\nH   C   O   Ca",
+	["SCHUTZBRILLE\nPFLICHT"] = "LUNETTES\nOBLIGATOIRES",
+	-- Turnhalle
+	["PUNKTE\n0  :  0"] = "SCORE\n0  :  0",
+	["GERÄTERAUM"] = "LOCAL MATÉRIEL",
+	["SPORTSTUNDE\nNICHT FALLEN"] = "COURS DE SPORT\nNE TOMBEZ PAS",
+	-- Musikraum
+	["TONLEITER\nC  D  E  F  G  A  H"] = "GAMME\nDO  RÉ  MI  FA  SOL  LA  SI",
+	["RUHE BEIM SPIELEN"] = "SILENCE PENDANT LE JEU",
+	-- Kunstraum
+	["PORTRAIT\nHERR ROAN"] = "PORTRAIT\nM. ROAN",
+	["WAS DU MALST,\nWIRD ECHT."] = "CE QUE TU DESSINES\nDEVIENT RÉEL.",
+	-- Bibliothek
+	["LESESAAL\nFLÜSTERN!"] = "SALLE DE LECTURE\nCHUCHOTEZ !",
+	["REGAL A – F"] = "RAYON A – F",
+	["REGAL G – M"] = "RAYON G – M",
+	["REGAL N – S"] = "RAYON N – S",
+	["REGAL T – Z"] = "RAYON T – Z",
+	-- Direktorat
+	["DURCHSAGE\nBEREIT"] = "ANNONCE\nPRÊTE",
+	["SPRECHERRAUM\nMIKROFON EIN"] = "CABINE D’ANNONCE\nMICRO ACTIVÉ",
+	["SCHULLEITUNG"] = "DIRECTION DE L’ÉCOLE",
 }

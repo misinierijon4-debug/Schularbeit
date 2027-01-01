@@ -1,4 +1,4 @@
--- Zahlen und Eckdaten für Level 3: Roans Nachsitzen (Etappe 1: Karte).
+-- Zahlen und Eckdaten für Nacht 3: Roans Nachsitzen – was du malst, wird echt (Etappe 1: Karte).
 return {
 	Karte = "Nachsitzen",
 	Monster = "Roan",
@@ -8,23 +8,33 @@ return {
 	Boden = {
 		Erdgeschoss = 0,
 		Obergeschoss = 18,
+		Kreidewelt = -120,
 	},
 	Hoehe = {
 		Erdgeschoss = 14,
 		Obergeschoss = 13,
 		Turnhalle = 26,
+		Kreidewelt = 16,
 	},
-	Hefte = { 3, 3, 4, 5 },
+	Kreide = {
+		StartStueck = 6,
+		Formen = {
+			Tuer = { kosten = 3, dauer = 40 },
+			Sonne = { kosten = 1, dauer = 30 },
+			Leiter = { kosten = 2 },
+			Bruecke = { kosten = 2 },
+			Schluessel = { kosten = 2 },
+			Auge = { kosten = 1, dauer = 5 },
+			Strichmaennchen = { kosten = 2 },
+		},
+	},
+	Stunden = { "Kunst", "Mathe", "Musik", "Sport" },
+	PauseDauer = 40,
 	Durchsage = {
 		Vorwarnung = 4,
 		Dauer = 6,
-		Pause = { 30, 45 },
-		StricheMax = 3,
 		Jagd = 20,
-		StehenAbstand = 2,
-		DrehWinkel = 100,
 	},
-	AbgabeStille = 20,
 	Rettung = {
 		Leben = 3,
 		Wischen = 3,
@@ -54,10 +64,22 @@ return {
 		"Kunstraum",
 		"Bibliothek",
 		"Direktorat",
+		"Kreidewelt",
 	},
 	Flure = {
 		["Flur unten"] = true,
 		["Flur oben"] = true,
+	},
+	Szenen = {
+		"ErstesBild",
+		"EndeKunst",
+		"GangInTafel",
+		"Mathe",
+		"Musik",
+		"JagdBeginnt",
+		"VorSport",
+		"GutesEnde",
+		"SchlechtesEnde",
 	},
 	Stimmung = {
 		Abstand = 60,
@@ -66,6 +88,7 @@ return {
 			Schule = { Farbe = { 218, 224, 210 }, Dunst = 0.34, Kontrast = 0.14 },
 			Hof = { Farbe = { 176, 194, 222 }, Dunst = 0.42, Kontrast = 0.1 },
 			Turnhalle = { Farbe = { 205, 214, 200 }, Dunst = 0.38, Kontrast = 0.13 },
+			Kreidewelt = { Farbe = { 230, 234, 238 }, Dunst = 0.12, Kontrast = 0.25 },
 		},
 	},
 }
