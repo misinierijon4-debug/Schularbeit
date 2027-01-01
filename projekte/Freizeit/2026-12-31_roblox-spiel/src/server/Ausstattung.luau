@@ -45,10 +45,11 @@ local function setze(vorlage, platz, ziel)
 			end
 		end
 		neu.Size = platz.Size
-		neu.CFrame = platz.CFrame
+		-- Roblox dreht die Geometrie beim Hochladen um 180 Grad (am 01.01.2027 mit Strahlen an allen Teilen nachgemessen)
+		neu.CFrame = platz.CFrame * CFrame.Angles(0, math.pi, 0)
 		-- Bewegliche Kirmesgruppen drehen sich beim Client bereits, wenn das Mesh
 		-- später eintrifft. Er braucht die unveränderte serverseitige Ruhelage.
-		neu:SetAttribute("BauteilRuhe", platz.CFrame)
+		neu:SetAttribute("BauteilRuhe", neu.CFrame)
 		neu.Anchored = true
 		neu.CanCollide = false
 		neu.CanTouch = false
@@ -78,7 +79,7 @@ local function gruppeTauschen(gruppe, vorlage)
 			if p.CanCollide then
 				p.Transparency = 1 -- bleibt als unsichtbares Hindernis
 				p.CastShadow = false
-			else
+			elseif p ~= platz then -- „Platz“ bleibt: Masken und Anzeigen richten sich danach
 				p:Destroy()
 			end
 		end

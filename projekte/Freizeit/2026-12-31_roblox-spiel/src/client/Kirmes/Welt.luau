@@ -109,7 +109,7 @@ function M.neu(karte)
 		})
 		return m
 	end
-	for _, o in karte.Budengasse:GetChildren() do
+	for _, o in karte:WaitForChild("Budengasse"):GetChildren() do
 		if o:GetAttribute("Ziel") then
 			table.insert(masken, maske(o))
 		end

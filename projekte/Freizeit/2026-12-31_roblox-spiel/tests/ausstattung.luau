@@ -1,7 +1,10 @@
 -- Prüft den Tausch der Ersatzteile. Start: lune run tests/ausstattung
 local fs = require("@lune/fs")
 local r = require("@lune/roblox")
-local tausch = require("../src/server/Ausstattung")
+local tausch = require("@lune/luau").load(fs.readFile("src/server/Ausstattung.luau"), {
+	debugName = "Ausstattung",
+	environment = setmetatable({ CFrame = r.CFrame }, { __index = getfenv() }),
+})()
 local DATEIEN = {
 	Fabrikteile = {
 		"Bodenplatte",
@@ -117,13 +120,29 @@ end
 assert(fest == fest2, "Hindernisse müssen beim Tausch gleich bleiben")
 assert(tags == tags2, "Spielpunkte müssen beim Tausch gleich bleiben")
 local function pruefe(neu, v)
-	assert(neu and not neu.CanCollide and neu.CFrame == v[2] and neu.Size == v[3])
-	assert(neu:GetAttribute("BauteilRuhe") == v[2], "Spät geladenes Teil braucht seine unveränderte Ruheposition")
+	-- Roblox dreht die Geometrie beim Hochladen um 180 Grad, das Teil muss zurückgedreht stehen
+	local soll = v[2] * r.CFrame.Angles(0, math.pi, 0)
+	assert(
+		neu
+			and not neu.CanCollide
+			and (neu.CFrame.Position - soll.Position).Magnitude < 1e-3
+			and neu.CFrame.LookVector:Dot(soll.LookVector) > 0.999
+			and neu.Size == v[3]
+	)
+	assert(
+		neu:GetAttribute("BauteilRuhe") == neu.CFrame,
+		"Spät geladenes Teil braucht seine unveränderte Ruheposition"
+	)
 end
 for _, v in gruppen do
 	local neu = v[1]:FindFirstChildOfClass("MeshPart")
 	pruefe(neu, v)
-	assert(neu.Anchored and not v[1]:FindFirstChild("Platz"))
+	assert(neu.Anchored)
+	local platz = v[1]:FindFirstChild("Platz")
+	assert(
+		platz and platz.Transparency == 1 and platz.CFrame == v[2],
+		"Masken und Anzeigen brauchen „Platz“ auch nach dem Tausch"
+	)
 end
 for _, v in einzeln do
 	if v[4] then

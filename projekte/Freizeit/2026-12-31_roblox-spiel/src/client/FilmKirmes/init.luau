@@ -286,7 +286,7 @@ function M.start(o)
 				r.offset = fuss:ToObjectSpace(teil:GetPivot())
 			elseif lage[k] then
 				teil = kopie(assert(o.hasan:FindFirstChild(k, true), k))
-				r.offset = lage[k]
+				r.offset = lage[k] * CFrame.Angles(0, math.pi, 0) -- Roblox hat die Geometrie beim Hochladen gedreht
 				if k == "Glut" then
 					teil.Material = Enum.Material.Neon
 				end
@@ -294,6 +294,7 @@ function M.start(o)
 				teil = kopie(o.maske)
 				assert(teil:IsA("BasePart"), "MaskeLacht als MeshPart übergeben")
 				r.groesse = teil.Size
+				r.offset = CFrame.Angles(0, math.pi, 0)
 			else
 				teil = Instance.new("Part")
 				sichern(teil)

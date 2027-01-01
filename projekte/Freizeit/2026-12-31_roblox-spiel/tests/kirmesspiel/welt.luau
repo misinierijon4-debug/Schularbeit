@@ -191,7 +191,12 @@ function M.neu(namen, o)
 		end
 		welt.ersetze(film, welt.lade(film .. "/init"))
 		if o.nacht then
-			welt.lade("src/client/Nacht/Kirmes").start()
+			require("../attrappe").vorlesen("src")
+			-- Sie wartet, bis die Karte vollständig ist
+			welt.task.spawn(function()
+				welt.lade("src/client/Nacht/Kirmes").start()
+			end)
+			welt.laufe(1)
 		else
 			welt.lade("src/client/Kirmes/Start").start(s.karte)
 		end

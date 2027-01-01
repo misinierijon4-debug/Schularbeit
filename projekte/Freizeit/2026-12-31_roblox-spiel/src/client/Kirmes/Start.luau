@@ -17,6 +17,7 @@ local Geraeusch = require(Client:WaitForChild("Geraeusch"))
 local Spiegel = require(script.Parent:WaitForChild("Spiegel"))
 local Welt = require(script.Parent:WaitForChild("Welt"))
 local Schirm = require(script.Parent:WaitForChild("Schirm"))
+local Musik = require(script.Parent:WaitForChild("Musik"))
 local flach = Vector3.new(1, 0, 1)
 local Z = Zahlen.ZELT
 local M = {}
@@ -805,6 +806,11 @@ function M.start(karte)
 		})
 	end
 
+	local musik = Musik.neu()
+	local function abstand()
+		local wo, w = welt.hasan(), me.Character and me.Character.PrimaryPart
+		return wo and w and ((wo - w.Position) * flach).Magnitude or nil
+	end
 	RunService.PreSimulation:Connect(function(dt)
 		welt.physik(dt, workspace:GetServerTimeNow(), film ~= nil)
 	end)
@@ -813,12 +819,14 @@ function M.start(karte)
 			neueRunde() -- auch mitten im Film
 		end
 		welt.schritt(dt, workspace:GetServerTimeNow(), film ~= nil)
+		musik.schritt(dt, film, karte:GetAttribute("Phase"), abstand())
 		if film then
 			welt.weise(nil)
 		else
 			zeige(dt)
 		end
 	end)
+	remote:FireServer("Bereit")
 end
 
 return M

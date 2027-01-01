@@ -57,7 +57,7 @@ return {
 	},
 
 	-- Wie lange jeder Abschnitt höchstens dauert
-	EINLASS = { mindestens = 4, hoechstens = 50 }, -- Weg zum nächsten Akt. Danach stehen alle dort
+	EINLASS = { mindestens = 4, hoechstens = 50, hasan = { 12, 47 }, gruss = 6 }, -- Weg zum nächsten Akt. Danach stehen alle dort
 	FAHRT = { nachklang = 4 }, -- endet früher, wenn Masken und Spuren geschafft sind
 	WEG_ZUM_ZELT = 40, -- danach stehen alle im Zelt, auch wer sich verlaufen hat
 	ANKLAGE = { mindestens = 5, hoechstens = 45, stichwahl = 20, kurz = 28, kurzstich = 14 }, -- kurz: ab dem zweiten Akt

@@ -487,6 +487,12 @@ function M.start(karte, opt)
 	------------------------------------------------------------------ Ablauf
 	local function einlass()
 		wechsle("Einlass", Zahlen.EINLASS.hoechstens)
+		-- Gleich nach dem Vorspann steht er auf dem Weg, kichert, verbeugt sich und ist weg
+		local gruss = aktnr == 1 and #alle() > 0
+		if gruss then
+			local E = Zahlen.EINLASS
+			hasan.auftritt(CFrame.lookAt(Vector3.new(E.hasan[1], 0, E.hasan[2]), Vector3.new(-10, 0, 58)), E.gruss)
+		end
 		while seit() < Zahlen.EINLASS.hoechstens do
 			local drin, liste = 0, sicht()
 			for _, s in liste do
@@ -495,7 +501,14 @@ function M.start(karte, opt)
 			if seit() > Zahlen.EINLASS.mindestens and #liste > 0 and drin == #liste then
 				break
 			end
-			task.wait(0.1)
+			local dt = task.wait(0.1)
+			if gruss then
+				hasan.schritt(dt)
+				gruss = not hasan.ruht()
+			end
+		end
+		if gruss then
+			hasan.weg()
 		end
 		for i, p in alle() do
 			local w = wurzel(p)
@@ -838,7 +851,9 @@ function M.start(karte, opt)
 				p:SetAttribute("Ruft", jetzt())
 			end
 		end
-		if name == "Trick" then
+		if name == "Bereit" then
+			p:SetAttribute("KirmesBereit", true)
+		elseif name == "Trick" then
 			wunsch(p)
 		elseif name == "Maske" then
 			if angebot and angebot.p == p and jetzt() <= angebot.bis then
@@ -940,6 +955,19 @@ function M.start(karte, opt)
 				sende("Zugriff", { ort = w and w.Position or Vector3.zero, haelt = gefangen ~= nil })
 			end,
 		})
+		-- Der Vorspann wartet, bis jedes Handy die Karte geladen hat, sonst verpasst es einer (opt.warten: höchstens so lange)
+		local function bereit()
+			for _, p in alle() do
+				if not p:GetAttribute("KirmesBereit") then
+					return false
+				end
+			end
+			return #alle() > 0
+		end
+		local frist = os.clock() + (opt.warten or 0)
+		while os.clock() < frist and not bereit() do
+			task.wait(0.2)
+		end
 		while true do
 			while #alle() == 0 do
 				task.wait(0.5)

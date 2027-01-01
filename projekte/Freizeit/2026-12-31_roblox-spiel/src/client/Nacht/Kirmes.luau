@@ -22,7 +22,39 @@ local M = {
 	FABRIK = { "Klang", "Musik", "Monster" }, -- diese Skripte gehören nur der Fabrik
 }
 
+-- Auf dem Handy kommt die Karte Stück für Stück an. Erst wenn eine halbe Sekunde nichts Neues kam, ist sie vollständig
+function M.geladen(karte)
+	local seit = os.clock()
+	for _, name in { "Budengasse", "Karussell", "Geisterbahn", "Spiegelkabinett", "Zirkuszelt" } do
+		karte:WaitForChild(name, 20)
+	end
+	local zahl, ruhig = -1, os.clock()
+	while os.clock() - ruhig < 0.5 and os.clock() - seit < 30 do
+		local jetzt = #karte:GetDescendants()
+		if jetzt ~= zahl then
+			zahl, ruhig = jetzt, os.clock()
+		end
+		task.wait(0.1)
+	end
+end
+function M.melde(text)
+	local remote = ReplicatedStorage:FindFirstChild("Fehlerbericht")
+	if remote then
+		remote:FireServer(text)
+	end
+end
+
 function M.start()
+	-- Auch Fehler, die erst mitten im Spiel passieren
+	local zuletzt
+	pcall(function()
+		game:GetService("LogService").MessageOut:Connect(function(text, art)
+			if art == Enum.MessageType.MessageError and text ~= zuletzt then
+				zuletzt = text
+				M.melde(text)
+			end
+		end)
+	end)
 	for _, name in M.FABRIK do
 		Client:WaitForChild(name).Enabled = false
 	end
@@ -45,7 +77,14 @@ function M.start()
 	while not ReplicatedStorage:FindFirstChild("Kirmes") do
 		task.wait(0.1)
 	end
-	require(Client:WaitForChild("Kirmes"):WaitForChild("Start")).start(karte)
+	M.geladen(karte)
+	local ok, fehler = xpcall(function()
+		require(Client:WaitForChild("Kirmes"):WaitForChild("Start")).start(karte)
+	end, debug.traceback)
+	if not ok then
+		warn(fehler)
+		M.melde(fehler)
+	end
 end
 
 return M

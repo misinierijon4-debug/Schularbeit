@@ -307,7 +307,7 @@ spiele(
 -- Zu zweit, das ist der Maßstab: einmal ist Spieler Eins selbst Hasan, einmal der andere
 spiele("zwei-de", {
 	anzahl = 2,
-	saat = 8,
+	saat = 17,
 	sprache = "de",
 	schnell = true,
 	tausch = immer(false, 0.1),
@@ -326,7 +326,7 @@ spiele("zwei-de", {
 })
 spiele("zwei-fr", {
 	anzahl = 2,
-	saat = 19,
+	saat = 14,
 	sprache = "fr",
 	schnell = true,
 	tausch = immer(false, 0.4),

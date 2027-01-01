@@ -1,7 +1,10 @@
 -- Fehlerpfade an den wirklichen Karten statt an ausgedachten Bauteilstellen.
 -- Es wird kein Mesh heruntergeladen; Roblox-Fehler/Clone-Vertrag sind Mocks.
 local r, fs, luau = require("@lune/roblox"), require("@lune/fs"), require("@lune/luau")
-local tausch = require("../src/server/Ausstattung")
+local tausch = require("@lune/luau").load(fs.readFile("src/server/Ausstattung.luau"), {
+	debugName = "Ausstattung",
+	environment = setmetatable({ CFrame = r.CFrame }, { __index = getfenv() }),
+})()
 local function kirmes()
 	return r.deserializeModel(fs.readFile("karte/Kirmes.rbxm"))[1]
 end
