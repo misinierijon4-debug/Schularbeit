@@ -15,6 +15,7 @@ function M.neu(figur, o)
 	local api = {}
 	local zustand, seit, uhr = "Weg", 0, 0
 	local pause, ziel, zuletzt, gesehen, ruht = 0, nil, nil, 0, false
+	local mutig = false -- Der letzte Griff ist geglückt: Er kommt schneller wieder, bis ihn jemand anschaut
 
 	local function zeige(name)
 		figur:SetAttribute("Zustand", name)
@@ -33,7 +34,7 @@ function M.neu(figur, o)
 	end
 	local function weg(dauer)
 		zustand, seit, ziel, gesehen = "Weg", uhr, nil, 0
-		pause = dauer or o.zufall(H.pause[1], H.pause[2])
+		pause = dauer or o.zufall(H.pause[1], H.pause[2]) * (mutig and H.mutig or 1)
 		wurzel.Anchored = true
 		figur:PivotTo(LAGER)
 		geh(0)
@@ -172,12 +173,14 @@ function M.neu(figur, o)
 		end
 		gesehen = math.max(0, gesehen + (blick and dt or -dt / 2))
 		if gesehen >= H.blickdauer then
+			mutig = false
 			wechsle("Verbeugung")
 			return
 		end
 		local hin = (opfer.ort - wurzel.Position) * flach
 		if hin.Magnitude <= H.nah then
 			wechsle("Beifall")
+			mutig = true
 			o.zugriff(opfer.p)
 			return
 		end

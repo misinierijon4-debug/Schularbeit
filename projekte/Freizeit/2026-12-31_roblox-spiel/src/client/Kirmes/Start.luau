@@ -48,7 +48,7 @@ function M.start(karte)
 	end)
 	UserInputService.InputBegan:Connect(function(eingabe, schonBenutzt)
 		if not schonBenutzt and eingabe.UserInputType == Enum.UserInputType.MouseButton1 then
-			if karte:GetAttribute("Phase") == "Fahrt" and (me:GetAttribute("Baelle") or 0) > 0 then
+			if karte:GetAttribute("Station") == "Masken" and (me:GetAttribute("Baelle") or 0) > 0 then
 				werfen()
 			end
 		end
@@ -160,6 +160,7 @@ function M.start(karte)
 	------------------------------------------------------------------ Was der Server erzählt
 	local tricks, trickAb, privatBis = 0, 0, 0
 	local beweisBis, spuren = 0, 0
+	local zettelBis, geschuetzt = 0, 0
 	local aufloesung
 	local function person(id)
 		local name = string.match(id, "^s:(.*)$")
@@ -206,8 +207,46 @@ function M.start(karte)
 	end
 	function post.Zugriff(d)
 		Geraeusch.spiele("Schreck", d.ort, 0.9, 1, 120)
-		if not karte:GetAttribute("Fertig") then
-			schirm.warne(sag("Hasan hat Masken wieder aufgestellt."), 3.5, true)
+		local station = karte:GetAttribute("Station")
+		if os.clock() > geschuetzt and not karte:GetAttribute("Fertig") then
+			local was = station == "Rad" and "Hasan hat das Rad verstellt."
+				or station == "Zucker" and "Hasan hat den Zucker verdorben."
+				or "Hasan hat Masken wieder aufgestellt."
+			schirm.warne(sag(was), 3.5, true)
+		end
+	end
+	function post.Muenze()
+		geschuetzt = os.clock() + 1
+		schirm.warne(sag("Die Glücksmünze hat euch beschützt!"), 3.5)
+	end
+	function post.Grusel(d)
+		welt.grusel(d.art)
+	end
+	function post.Geschafft()
+		schirm.warne(sag("Geschafft! Weiter zur nächsten Bude."), 3.5)
+		Geraeusch.spiele("Knopf", nil, 0.6, 1.3)
+	end
+	function post.Rad(d)
+		schirm.warne(sag(d.richtig and "Richtiges Bild!" or "Falsches Bild. Dreh noch einmal."), 2, not d.richtig)
+		Geraeusch.spiele(d.richtig and "Knopf" or "Schalter", nil, 0.6, d.richtig and 1.4 or 0.5, nil, 2)
+	end
+	function post.Sack(d)
+		Geraeusch.spiele("Aufprall", d.ort, d.da and 0.8 or 0.4, d.da and 0.8 or 1.5, 60, 2)
+	end
+	function post.Fund(d)
+		Geraeusch.spiele("Knopf", d.ort, 0.8, 0.8, 60)
+		if d.art == "Zettel" then
+			local saetze = {
+				"„Heute hat keiner gelacht. Morgen ziehe ich eine andere Maske an.“",
+				"„Wer mich anschaut, vor dem muss ich mich verbeugen. So ist die Regel.“",
+				"„Die Pappfiguren klatschen immer. Echte Gäste wären mir lieber.“",
+			}
+			zettelBis = os.clock() + 7
+			schirm.zettel(sag(saetze[d.nr] or saetze[1]))
+		elseif d.art == "Automat" then
+			schirm.warne(sag("Der Automat schenkt euch eine Glücksmünze!"), 4)
+		else
+			schirm.warne(sag("Goldene Ente! Das zählt doppelt."), 3)
 		end
 	end
 	function post.Beweis(d)
@@ -267,6 +306,8 @@ function M.start(karte)
 	local function neueRunde()
 		runde = karte:GetAttribute("Runde")
 		tricks, spuren, privatBis, beweisBis, aufloesung = 0, 0, 0, 0, nil
+		zettelBis = 0
+		schirm.zettel(nil)
 		schirm.ende(nil)
 		schirm.beweis(nil)
 	end
@@ -285,6 +326,61 @@ function M.start(karte)
 			end
 		end
 		return bester
+	end
+	-- Je Aufgabe: Überschrift, Aufgabe, Wegweiser
+	local R, K = Zahlen.RAD, Zahlen.ZUCKER
+	local function amGeraet(ort, g)
+		return ((Vector3.new(g.ort[1], 0, g.ort[2]) - ort) * flach).Magnitude <= g.nah
+	end
+	local function rad(ort)
+		local am = amGeraet(ort, R)
+		local brett, weit = welt.dinge.nah("Bildtafel", ort)
+		local liest = not am and brett and weit <= R.lesen
+		schirm.drehen(am, sag("Drehen"))
+		schirm.bilder(liest and brett:GetAttribute("Bilder") or nil)
+		if am then
+			return "GLÜCKSRAD",
+				`Halte Bild {(karte:GetAttribute("Treffer") or 0) + 1} von {karte:GetAttribute("Ziel")} oben an.`
+		elseif liest then
+			return "GLÜCKSRAD", "Merk dir die Bilder und ihre Nummern."
+		end
+		return "GLÜCKSRAD", "Lest die Bildtafeln, dann dreht das Rad.", Vector3.new(R.ort[1], 3.9, R.ort[2] - 1)
+	end
+	local function zucker(ort)
+		local am, traegt = amGeraet(ort, K), me:GetAttribute("Sack") == true
+		local da, ziel = karte:GetAttribute("Saecke") or 0, karte:GetAttribute("SaeckeZiel") or 1
+		local fertig = karte:GetAttribute("Treffer") or 0
+		local maschine = Vector3.new(K.ort[1], 5.6, K.ort[2] + 1.7)
+		-- Mehr Zucker, als da ist, kann niemand kochen
+		local offen = da > 0 and fertig < math.floor(100 * da / ziel)
+		local ruehrt = am and offen and not traegt
+		schirm.kessel(ruehrt, welt.dinge.licht or 0, karte:GetAttribute("Ruehrt") == true)
+		if traegt then
+			return "ZUCKERMASCHINE", "Bring den Sack zur Zuckermaschine.", not am and maschine or nil
+		elseif ruehrt then
+			return "ZUCKERMASCHINE", `Folge dem Licht mit dem Daumen.  {fertig} %`
+		elseif da < ziel then
+			return "ZUCKERMASCHINE", `Sucht Zuckersäcke.  {da}/{ziel}`
+		elseif karte:GetAttribute("Ruehrt") then
+			return "ZUCKERMASCHINE", "Einer rührt. Passt auf Hasan auf!"
+		end
+		return "ZUCKERMASCHINE", "Rührt den Zucker in der Maschine.", maschine
+	end
+	local function masken(ort)
+		if (me:GetAttribute("Baelle") or 0) == 0 then
+			return "BUDENGASSE", "Hol dir Bälle aus dem Korb.", korb(ort)
+		end
+		return "BUDENGASSE", `Triff Masken, die blinzeln.  {karte:GetAttribute("Treffer")}/{karte:GetAttribute("Ziel")}`
+	end
+	local stationen = { Rad = rad, Zucker = zucker, Masken = masken }
+	local function aus(station)
+		if station ~= "Rad" then
+			schirm.drehen(false, "")
+			schirm.bilder(nil)
+		end
+		if station ~= "Zucker" then
+			schirm.kessel(false)
+		end
 	end
 	-- Ergebnis: Überschrift, Aufgabe, Hinweis, Wegweiser
 	local function fahrt(ort, jetzt)
@@ -321,17 +417,20 @@ function M.start(karte)
 			knopf = was == "Licht" and "Licht aus" or was and "Pappfigur versetzen"
 		end
 		schirm.trick(knopf and sag(knopf) or nil)
+		local station = karte:GetAttribute("Station")
+		aus(station)
+		local kopf, aufgabe, marke
+		if stationen[station] then
+			kopf, aufgabe, marke = stationen[station](ort)
+		end
 		if jetzt < privatBis then
 			return "NUR DU SIEHST DAS", "Stör die anderen. Lass dich nicht erwischen.", hinweis
 		elseif karte:GetAttribute("Alles") then
 			return "BUDENGASSE", "Alles gefunden. Gleich geht es ins Zelt.", hinweis
 		elseif karte:GetAttribute("Fertig") then
 			return "BUDENGASSE", "Geschafft! Sucht noch Spuren.", hinweis
-		elseif (me:GetAttribute("Baelle") or 0) == 0 then
-			return "BUDENGASSE", "Hol dir Bälle aus dem Korb.", hinweis, korb(ort)
 		end
-		local zahl = `{karte:GetAttribute("Treffer")}/{karte:GetAttribute("Ziel")}`
-		return "BUDENGASSE", "Triff Masken, die blinzeln.  " .. zahl, hinweis
+		return kopf, aufgabe, hinweis, marke
 	end
 	local function zeige(dt)
 		local jetzt = os.clock()
@@ -345,6 +444,11 @@ function M.start(karte)
 			beweisBis = 0
 			schirm.beweis(nil)
 		end
+		if zettelBis > 0 and (jetzt > zettelBis or beweisBis > 0) then
+			zettelBis = 0
+			schirm.zettel(nil)
+		end
+		schirm.muenze(phase == "Fahrt" and karte:GetAttribute("Muenze") == true)
 		local kopf, aufgabe, hinweis, marke
 		if phase == "Einlass" then
 			kopf, aufgabe = "AUFGABE", "Geht nach rechts in die Budengasse."
@@ -356,6 +460,7 @@ function M.start(karte)
 			gefahr = 0
 			schirm.untersuchen(nil)
 			schirm.trick(nil)
+			aus(nil)
 		end
 		local imZelt = ((ort - Vector3.new(Z.mitte[1], 0, Z.mitte[2])) * flach).Magnitude <= Z.radius
 		if phase == "Zelt" or phase == "Anklage" and not imZelt then
@@ -368,7 +473,7 @@ function M.start(karte)
 			phase == "Anklage" and imZelt,
 			sag(`{karte:GetAttribute("Stimmen") or 0} von {karte:GetAttribute("Waehler") or 0} haben gewählt`)
 		)
-		schirm.baelle(me:GetAttribute("Baelle") or 0, phase == "Fahrt", sag("Werfen"))
+		schirm.baelle(me:GetAttribute("Baelle") or 0, karte:GetAttribute("Station") == "Masken", sag("Werfen"))
 		if phase == "Ende" and aufloesung then
 			local keiner = aufloesung == "niemand"
 			schirm.ende({

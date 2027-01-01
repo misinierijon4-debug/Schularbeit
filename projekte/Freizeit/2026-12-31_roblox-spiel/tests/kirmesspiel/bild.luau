@@ -83,8 +83,15 @@ function M.speichere(s, datei)
 			table.insert(aus.gui, gui(g))
 		end
 	end
+	-- Bilder auf Flächen der Welt (Glücksrad, Bildtafeln)
+	aus.flaechen = {}
 	local auge = kamera.CFrame.Position
 	for _, o in s.welt.workspace:GetDescendants() do
+		if o.ClassName == "SurfaceGui" and o.Name == "Bild" and (o.Parent.Position - auge).Magnitude < 40 then
+			local x = gui(o)
+			x.ort, x.mass, x.feld = wert(o.Parent.CFrame), wert(o.Parent.Size), wert(o.CanvasSize)
+			table.insert(aus.flaechen, x)
+		end
 		if o:IsA("BasePart") and o.Transparency < 0.95 and (o.Position - auge).Magnitude < 110 then
 			table.insert(aus.teile, {
 				ort = wert(o.CFrame),

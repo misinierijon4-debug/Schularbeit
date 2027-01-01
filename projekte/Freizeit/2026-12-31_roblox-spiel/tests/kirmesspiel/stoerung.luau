@@ -9,6 +9,7 @@ local V = r.Vector3.new
 do
 	local s = Welt.neu({ "Eins", "Zwei" }, {
 		saat = 3,
+		reihe = { "Masken", "Rad", "Zucker" },
 		tausch = function()
 			return false, 0.1 -- Eins wird gefragt und lehnt ab
 		end,
@@ -76,6 +77,65 @@ do
 		s.sage(zwei, "Wurf", V(0, 0, -1))
 	end
 	assert(zwei:GetAttribute("Baelle") == 2, "Ein Wurf nach dem anderen")
+end
+
+-- Glücksrad und Zuckermaschine: von fern, mit dem Rücken dazu, ohne Zucker oder ohne Hinterherrühren passiert nichts
+do
+	local Zahlen = Welt.neu({ "Eins" }).welt.lade("src/shared/Kirmes/Zahlen")
+	local function beginne(reihe)
+		local s = Welt.neu({ "Eins" }, { saat = 8, reihe = reihe })
+		s.laufe(200, function()
+			s.sage(s.leute[1], "Weiter")
+			s.setze(s.leute[1], V(54, 3, 40), V(0, 0, -1))
+			return s.a("Phase") == "Fahrt"
+		end)
+		return s, s.leute[1], s.welt.lade("src/shared/Kirmes/Bahn")
+	end
+	local s, p = beginne({ "Rad", "Masken", "Zucker" })
+	local am = V(Zahlen.RAD.ort[1], 3, Zahlen.RAD.ort[2] - 4)
+	local function dreht(ort, blick)
+		s.setze(p, ort, blick)
+		s.sage(p, "Drehen", true)
+		s.laufe(0.5)
+		return s.a("RadDreht")
+	end
+	assert(not dreht(V(66, 3, 40), V(0, 0, 1)), "Das Rad dreht sich von fern")
+	assert(not dreht(am, V(0, 0, -1)), "Das Rad dreht sich hinter dem Rücken")
+	assert(dreht(am, V(0, 0, 1)), "Das Rad dreht sich nicht")
+	s.setze(p, V(66, 3, 40), V(0, 0, 1))
+	s.laufe(3)
+	assert(not s.a("RadDreht"), "Wer weggeht, lässt los")
+
+	local bahn
+	s, p, bahn = beginne({ "Zucker", "Masken", "Rad" })
+	local K = Zahlen.ZUCKER
+	am = V(K.ort[1], 3, K.ort[2] + 4)
+	local function ruehre(ort, blick, daneben)
+		s.setze(p, ort, blick)
+		s.laufe(3, function()
+			s.sage(p, "Ruehren", bahn.licht(s.welt.zeit - s.a("LichtSeit")) + daneben)
+		end)
+		return s.a("Treffer")
+	end
+	assert(ruehre(am, V(0, 0, -1), 0) == 0, "Ohne Zucker kocht nichts")
+	s.laufe(20, function() -- einen Sack holen und bringen
+		for _, x in s.welt.workspace.KirmesSpiel:GetChildren() do
+			if x:GetAttribute("Sack") and not p:GetAttribute("Sack") then
+				s.setze(p, x:GetAttribute("Ort") + V(0, 3, 2), V(0, 0, -1))
+				return false
+			end
+		end
+		s.setze(p, am, V(0, 0, -1))
+		return s.a("Saecke") >= 1
+	end)
+	assert(s.a("Saecke") == 1, "Der Sack kommt an")
+	assert(ruehre(V(50, 3, 40), V(0, 0, -1), 0) == 0, "Von fern rührt niemand")
+	assert(ruehre(am, V(0, 0, -1), 180) == 0, "Danebengerührt zählt nicht")
+	assert(ruehre(am, V(0, 0, -1), 0) > 5, "Richtig gerührt zählt")
+	s.laufe(20, function()
+		ruehre(am, V(0, 0, -1), 0)
+	end)
+	assert(s.a("Treffer") <= 50, "Mit halbem Zucker wird es nicht fertig")
 end
 
 -- 2. Jemand geht, in jedem Abschnitt einmal. Auch der Getauschte

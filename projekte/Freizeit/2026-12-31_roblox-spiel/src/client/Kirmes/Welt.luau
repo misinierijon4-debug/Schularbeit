@@ -10,6 +10,8 @@ local Anzeige = require(Client:WaitForChild("Anzeige"))
 local Zeichen = require(Client:WaitForChild("Zeichen"))
 local Geraeusch = require(Client:WaitForChild("Geraeusch"))
 local Bewegung = require(Client:WaitForChild("Monster"):WaitForChild("Hasan"))
+local Dinge = require(script.Parent:WaitForChild("Dinge"))
+local Schreck = require(script.Parent:WaitForChild("Schreck"))
 local neu, rund = Anzeige.bau.neu, Anzeige.bau.rund
 local flach = Vector3.new(1, 0, 1)
 local BERNSTEIN = Color3.fromRGB(240, 185, 90)
@@ -110,7 +112,7 @@ function M.neu(karte)
 		for nr, m in masken do
 			local an = m.modell:GetAttribute("Blinzelt") == true
 			-- Auf, auf, zu: Die Augen gehen kurz zu, jede Maske in ihrem eigenen Takt
-			local offen = an and (jetzt + nr * 0.37) % Zahlen.BLINZELN.takt > 0.3
+			local offen = m.spuk or an and (jetzt + nr * 0.37) % Zahlen.BLINZELN.takt > 0.3
 			if m.offen ~= offen then
 				m.offen = offen
 				for _, a in m.augen do
@@ -313,7 +315,7 @@ function M.neu(karte)
 		for _, l in lichter do
 			if l.aus and jetzt >= l.bis then
 				l.aus = false
-				l.licht.Enabled = true
+				l.licht.Enabled = not l.spuk
 			end
 		end
 	end
@@ -378,6 +380,10 @@ function M.neu(karte)
 		end
 	end
 
+	api.dinge = Dinge.neu(karte, ordner, teil)
+	local schreck = Schreck.neu({ karte = karte, ordner = ordner, teil = teil, masken = masken, lichter = lichter })
+	api.grusel = schreck.zeige
+
 	-- Solange ein Film läuft, leuchtet nichts von hier hinein
 	function api.schritt(dt, jetzt, film)
 		leuchten(jetzt)
@@ -390,6 +396,8 @@ function M.neu(karte)
 		fliegen(jetzt)
 		huepfen(jetzt)
 		strom(jetzt)
+		api.dinge.schritt(dt, jetzt)
+		schreck.schritt(dt)
 	end
 	return api
 end

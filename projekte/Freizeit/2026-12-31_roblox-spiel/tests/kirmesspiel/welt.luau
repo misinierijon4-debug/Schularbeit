@@ -30,7 +30,9 @@ function M.neu(namen, o)
 		welt.task.delay(0, f, ...)
 	end
 	dienste.InsertService = welt.neu("InsertService")
-	dienste.UserInputService.InputBegan = welt.signal()
+	for _, name in { "InputBegan", "InputChanged", "InputEnded" } do
+		dienste.UserInputService[name] = welt.signal()
+	end
 	Spieler.FindFirstChild = function(_, name)
 		for _, p in Spieler.GetPlayers() do
 			if p.Name == name then
@@ -163,6 +165,7 @@ function M.neu(namen, o)
 		s.runde = welt.lade("src/server/Kirmes/Runde").start(s.karte, {
 			zufall = M.zufall(o.saat or 1),
 			tausch = o.tausch,
+			reihe = o.reihe,
 			geschafft = function(gut)
 				table.insert(s.geschafft, gut)
 			end,

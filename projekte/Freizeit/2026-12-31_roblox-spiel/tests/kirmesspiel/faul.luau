@@ -16,7 +16,7 @@ for art, fall in FAELLE do
 		continue
 	end
 	local gewonnen, treffer, klau, zeit = 0, 0, 0, 0
-	local LAEUFE = 8
+	local LAEUFE = fall[3] and 24 or 8 -- knapper Ausgang braucht mehr Runden
 	for saat = 1, LAEUFE do
 		local anzahl = fall[3] and 1 or saat % 3 == 0 and 4 or 1
 		local s = Welt.neu({ table.unpack({ "Eins", "Zwei", "Drei", "Vier" }, 1, anzahl) }, { saat = saat * 17 })

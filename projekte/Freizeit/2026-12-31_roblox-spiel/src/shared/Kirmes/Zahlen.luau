@@ -69,7 +69,7 @@ return {
 		dann = { 6, 11 },
 		ruhe = { 22, 34 },
 		hoechstens = 3,
-		vorboten = { "Koepfe", "Lampen", "Kichern" },
+		vorboten = { "Koepfe", "Lampen", "Kichern", "Schritte" },
 		schrecken = { "Bude", "Ring", "Masken", "Gesicht" },
 	},
 
@@ -82,7 +82,8 @@ return {
 		blick = 0.9, -- Kosinus: So genau muss man ihn anschauen
 		blickdauer = 1.1,
 		geduld = 16, -- kommt er so lange nicht an, geht er wieder
-		klaut = 3, -- so viele Masken stehen wieder auf
+		mutig = 0.5, -- nach einem geglückten Griff ist die Pause so viel kürzer
+		klaut = 4, -- so viele Masken stehen wieder auf
 	},
 
 	-- Der Tausch

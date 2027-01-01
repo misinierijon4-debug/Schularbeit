@@ -5,6 +5,8 @@ local Client = script.Parent.Parent
 local Anzeige = require(Client:WaitForChild("Anzeige"))
 local Zusatzanzeige = require(Client:WaitForChild("Zusatzanzeige"))
 local Zeichen = require(Client:WaitForChild("Zeichen"))
+local Dinge = require(script.Parent:WaitForChild("Dinge"))
+local Maus = game:GetService("UserInputService")
 local Zahlen =
 	require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Kirmes"):WaitForChild("Zahlen"))
 local bau = Anzeige.bau
@@ -105,7 +107,7 @@ local function reihe(anzahl, nr, y, hoch, punkte)
 	}
 end
 
--- melde(was, wert): Wurf, Trick, Maske, Stimme, Nochmal
+-- melde(was, wert): Wurf, Drehen, Ruehren, Trick, Maske, Stimme, Nochmal
 function M.neu(gui, touch, melde)
 	local api = {}
 	local schirm = neu("ScreenGui", "Kirmes", gui, {
@@ -181,6 +183,199 @@ function M.neu(gui, touch, melde)
 		end
 	end
 
+	------------------------------------------------------------------ Glücksrad: So lange der Daumen drauf ist, dreht es sich
+	local drehen = neu("TextButton", "Drehen", schirm, {
+		AnchorPoint = Vector2.one,
+		Position = UDim2.new(1, -18, 1, -18),
+		Size = UDim2.fromOffset(96, 96),
+		BackgroundColor3 = DUNKEL,
+		BackgroundTransparency = 0.25,
+		AutoButtonColor = false,
+		Font = Enum.Font.GothamBold,
+		TextColor3 = CREME,
+		TextSize = 16,
+		Text = "",
+		Modal = true,
+		Visible = false,
+	})
+	rund(drehen)
+	rand(drehen, BERNSTEIN, 2)
+	-- finger[knopf] ist die Berührung, die gerade auf dem Knopf liegt
+	local finger = {}
+	local function lasse(knopf)
+		if finger[knopf] then
+			finger[knopf] = nil
+			if knopf == drehen then
+				drehen.BackgroundColor3, drehen.TextColor3 = DUNKEL, CREME
+				melde("Drehen", false)
+			end
+		end
+	end
+	drehen.InputBegan:Connect(function(eingabe)
+		if gedrueckt(eingabe) and not finger[drehen] then
+			finger[drehen] = eingabe
+			drehen.BackgroundColor3, drehen.TextColor3 = BERNSTEIN, DUNKEL
+			melde("Drehen", true)
+		end
+	end)
+	function api.drehen(an, wort)
+		drehen.Visible = an
+		drehen.Text = wort
+		if not an then
+			lasse(drehen)
+		end
+	end
+
+	------------------------------------------------------------------ Zuckerkessel: Der Daumen rührt im Kreis dem Licht nach. Oben ist 0 Grad
+	local kessel = neu("TextButton", "Kessel", schirm, {
+		AnchorPoint = Vector2.one,
+		Position = UDim2.new(1, -14, 1, -14),
+		Size = UDim2.fromOffset(164, 164),
+		BackgroundColor3 = DUNKEL,
+		BackgroundTransparency = 0.25,
+		AutoButtonColor = false,
+		Text = "",
+		Modal = true,
+		Visible = false,
+	})
+	rund(kessel)
+	local kesselrand = rand(kessel, BERNSTEIN, 3)
+	local function punkt(name, groesse, farbe)
+		local p = neu("Frame", name, kessel, {
+			AnchorPoint = mitte,
+			Size = UDim2.fromOffset(groesse, groesse),
+			BackgroundColor3 = farbe,
+			BorderSizePixel = 0,
+		})
+		rund(p)
+		return p
+	end
+	local function lege(p, winkel, weit)
+		local w = math.rad(winkel)
+		p.Position = UDim2.fromScale(0.5 + weit * math.sin(w), 0.5 - weit * math.cos(w))
+	end
+	local licht = punkt("Licht", 40, Color3.fromRGB(255, 140, 180))
+	local loeffel = punkt("Loeffel", 22, CREME)
+	local hand, gemeldet = nil, 0
+	local function ruehre(eingabe)
+		local hin = Vector2.new(eingabe.Position.X, eingabe.Position.Y)
+			- kessel.AbsolutePosition
+			- kessel.AbsoluteSize / 2
+		if hin.Magnitude > 8 then
+			hand = math.deg(math.atan2(hin.X, -hin.Y)) % 360
+		end
+	end
+	kessel.InputBegan:Connect(function(eingabe)
+		if gedrueckt(eingabe) and not finger[kessel] then
+			finger[kessel] = eingabe
+			ruehre(eingabe)
+		end
+	end)
+	Maus.InputChanged:Connect(function(eingabe)
+		local f = finger[kessel]
+		if
+			f
+			and (
+				eingabe == f
+				or f.UserInputType == Enum.UserInputType.MouseButton1
+					and eingabe.UserInputType == Enum.UserInputType.MouseMovement
+			)
+		then
+			ruehre(eingabe)
+		end
+	end)
+	Maus.InputEnded:Connect(function(eingabe)
+		for _, knopf in { drehen, kessel } do
+			if eingabe == finger[knopf] then
+				lasse(knopf)
+			end
+		end
+	end)
+	-- winkel: wo das Licht steht. gut: Der Server sieht, dass richtig gerührt wird
+	function api.kessel(an, winkel, gut)
+		kessel.Visible = an
+		if not an then
+			lasse(kessel)
+			hand = nil
+			return
+		end
+		lege(licht, winkel, 0.37)
+		loeffel.Visible = hand ~= nil
+		kesselrand.Color = gut and Color3.fromRGB(120, 200, 110) or BERNSTEIN
+		if hand then
+			lege(loeffel, hand, 0.37)
+			if finger[kessel] and os.clock() - gemeldet >= 0.1 then
+				gemeldet = os.clock()
+				melde("Ruehren", hand)
+			end
+		end
+	end
+
+	------------------------------------------------------------------ Glücksmünze, Bilder einer Tafel und der gefundene Zettel
+	local muenze = neu("Frame", "Muenze", schirm, {
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -24, 0, 74),
+		Size = UDim2.fromOffset(30, 30),
+		BackgroundColor3 = BERNSTEIN,
+		Visible = false,
+	})
+	rund(muenze)
+	rand(muenze, Color3.fromRGB(150, 100, 40), 2)
+	Zeichen.bild(bau, muenze, 6, 0.7).ImageColor3 = Color3.fromRGB(110, 66, 24)
+	function api.muenze(an)
+		muenze.Visible = an
+	end
+	local zettel
+	local streifen = neu("Frame", "Bilder", schirm, {
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 146),
+		Size = UDim2.fromOffset(300, 70),
+		BackgroundTransparency = 1,
+		Visible = false,
+	})
+	local gezeigt
+	-- worte: „1:4,2:6“ oder nil
+	function api.bilder(worte)
+		streifen.Visible = worte ~= nil and not zettel.Visible
+		if worte and worte ~= gezeigt then
+			gezeigt = worte
+			for _, x in streifen:GetChildren() do
+				x:Destroy()
+			end
+			local liste = Dinge.lies(worte)
+			for i, x in liste do
+				local wo = (i - (#liste + 1) / 2) * 64
+				local zahl = text(streifen, "Nummer", 15, Enum.Font.GothamBold, CREME)
+				zahl.AnchorPoint = Vector2.new(0.5, 0)
+				zahl.Position = UDim2.new(0.5, wo, 0, 0)
+				zahl.Size = UDim2.fromOffset(40, 18)
+				zahl.TextStrokeTransparency = 0.4
+				zahl.Text = tostring(x.nr)
+				Dinge.kreis(streifen, x.bild, UDim2.new(0.5, wo, 0, 44), UDim2.fromOffset(46, 46))
+			end
+		end
+	end
+	zettel = neu("Frame", "Zettel", schirm, {
+		AnchorPoint = mitte,
+		Position = UDim2.fromScale(0.5, 0.58),
+		Size = UDim2.fromOffset(330, 130),
+		BackgroundColor3 = Color3.fromRGB(226, 208, 168),
+		BorderSizePixel = 0,
+		Rotation = -2,
+		Visible = false,
+	})
+	neu("UICorner", "Ecke", zettel, { CornerRadius = UDim.new(0, 4) })
+	local schrift = text(zettel, "Schrift", 18, Enum.Font.GothamMedium, Color3.fromRGB(58, 38, 24))
+	schrift.AnchorPoint = mitte
+	schrift.Position = UDim2.fromScale(0.5, 0.5)
+	schrift.Size = UDim2.new(1, -36, 1, -24)
+	schrift.TextWrapped = true
+	passend(schrift, 14, 19)
+	function api.zettel(satz)
+		zettel.Visible = satz ~= nil
+		schrift.Text = satz or ""
+	end
+
 	------------------------------------------------------------------ Der Knopf, den nur einer sieht, und der Balken beim Untersuchen
 	local function breiterKnopf(eltern, name, melden, hoch)
 		local k = neu("TextButton", name, eltern, {
@@ -204,7 +399,7 @@ function M.neu(gui, touch, melde)
 		return k
 	end
 	local trick = breiterKnopf(schirm, "Trick", "Trick", 50)
-	trick.Position = UDim2.new(0.5, 0, 1, -80) -- darunter steht der Hinweis
+	trick.Position = UDim2.new(0.5, -18, 1, -80) -- darunter steht der Hinweis
 	function api.trick(wort)
 		trick.Visible = wort ~= nil
 		trick.Text = wort or ""
@@ -383,8 +578,10 @@ function M.neu(gui, touch, melde)
 		nacht.Enabled = dunkel == true
 		zusatz.still()
 		schirm.Enabled = not an
+		lasse(drehen)
+		lasse(kessel)
 		flaeche.Enabled = not an
-		maus.Visible = an
+		maus.Visible = an and not touch
 		maske.Visible = knopf ~= nil
 		maske.Text = knopf or ""
 		maske.BackgroundColor3, maske.TextColor3 = DUNKEL, CREME
@@ -404,6 +601,8 @@ function M.neu(gui, touch, melde)
 			versteckt = true, -- die Knöpfe der Fabrik (Rennen, Schleichen, Lampe) gibt es hier nicht
 			lauscht = true,
 		})
+		-- Der Zettel macht Platz, sobald die Hände etwas zu tun haben
+		zettel.Visible = schrift.Text ~= "" and not drehen.Visible and not kessel.Visible
 		-- Je näher Hasan von hinten kommt, desto dunkler der Rand
 		zusatz.rand("Hasan", d.gefahr or 0)
 		zusatz.schritt(d.dt or 0)

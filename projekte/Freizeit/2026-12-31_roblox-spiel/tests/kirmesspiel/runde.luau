@@ -19,7 +19,7 @@ for _, anzahl in nur and { nur } or { 1, 2, 3, 4 } do
 		local s = Welt.neu({ table.unpack(NAMEN, 1, anzahl) }, { saat = saat * 31 + anzahl })
 		local bots = {}
 		for nr, p in s.leute do
-			bots[nr] = Spieler.neu(s, p, { nr = nr, zufall = Welt.zufall(saat * 100 + nr) })
+			bots[nr] = Spieler.neu(s, p, { nr = nr, neugierig = nr == anzahl, zufall = Welt.zufall(saat * 100 + nr) })
 		end
 		local letzte = {}
 		local d = Spieler.spiele(s, bots, 900, function(phase)

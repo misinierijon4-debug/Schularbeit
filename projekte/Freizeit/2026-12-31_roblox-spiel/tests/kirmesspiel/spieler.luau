@@ -122,7 +122,7 @@ function M.neu(s, p, o)
 		return true
 	end
 	local R, Z = Zahlen.RAD, Zahlen.ZUCKER
-	local radort, zuckerort = V(R.ort[1], 0, R.ort[2] - 3.5), V(Z.ort[1], 0, Z.ort[2] + 3.9)
+	local radort, zuckerort = V(R.ort[1], 0, R.ort[2] - 5), V(Z.ort[1], 0, Z.ort[2] + 3.9)
 	-- s.gelesen: Was die Gruppe sich schon zugerufen hat (Nummer -> Bild)
 	local function station(dt)
 		local jetzt = s.welt.zeit
@@ -344,6 +344,15 @@ function M.neu(s, p, o)
 		end
 		if s.a("Fertig") then
 			return
+		end
+		-- Wer neugierig ist, schaut sich unterwegs Automat und Zettel an
+		if o.neugierig and not p:GetAttribute("Sack") and not b.dreht then
+			for _, x in spielzeug("Fund") do
+				if x:GetAttribute("Anteil") < 1 then
+					hin(x:GetAttribute("Ort"), 3.5, dt)
+					return
+				end
+			end
 		end
 		if s.a("Station") ~= "Masken" then
 			station(dt)

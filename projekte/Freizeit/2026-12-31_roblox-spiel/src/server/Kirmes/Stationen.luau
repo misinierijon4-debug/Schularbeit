@@ -72,8 +72,8 @@ function M.neu(o)
 			m:SetAttribute("Bilder", table.concat(liste, ","))
 			local zur = ort.Z < 40 and 1 or -1
 			local cf = CFrame.lookAt(ort, ort + Vector3.new(0, 0, zur)) * CFrame.Angles(0.16, 0, 0)
-			teil(m, "Brett", cf + Vector3.new(0, 2.3, 0), Vector3.new(3.4, 2.5, 0.2), Color3.fromRGB(46, 32, 26))
-			teil(m, "Fuss", cf + Vector3.new(0, 0.6, 0), Vector3.new(0.3, 1.4, 0.3), Color3.fromRGB(70, 48, 34))
+			teil(m, "Brett", cf + Vector3.new(0, 3.3, 0), Vector3.new(3.4, 2.5, 0.2), Color3.fromRGB(46, 32, 26))
+			teil(m, "Fuss", cf + Vector3.new(0, 1.05, 0), Vector3.new(0.3, 2.3, 0.3), Color3.fromRGB(70, 48, 34))
 		end
 		o.setze("RadWinkel", rad.winkel)
 		o.setze("RadDreht", false)

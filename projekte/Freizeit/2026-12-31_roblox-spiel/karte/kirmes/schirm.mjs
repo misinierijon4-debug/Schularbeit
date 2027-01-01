@@ -64,9 +64,11 @@ function male({ d, SYMBOLE, B, H }) {
 	const px = (v) => v + "px", f = (k, a) => `rgba(${k.map((v) => Math.round(v * 255))},${a})`
 	const mess = document.createElement("canvas").getContext("2d")
 	const SCHRIFT = "Inter,'DejaVu Sans',sans-serif"
+	let wohin = document.body
 	const geh = (o, x, y, b, h, z, sicht = 1) => {
 		o.kinder = Array.isArray(o.kinder) ? o.kinder : [] // leere Listen kommen als {} an
-		if (o.ClassName === "ScreenGui") {
+		if (o.ClassName === "SurfaceGui") {
+		} else if (o.ClassName === "ScreenGui") {
 			if (o.ScreenInsets === "DeviceSafeInsets") { x += 47; b -= 94 }
 		} else if (Array.isArray(o.Size) && o.Size.length === 4) {
 			const g = o.Size, p = o.Position || [0, 0, 0, 0], a = o.AnchorPoint || [0, 0]
@@ -120,10 +122,36 @@ function male({ d, SYMBOLE, B, H }) {
 				e.append(Object.assign(document.createElement("span"), { textContent: o.Text }))
 				window.klein = Math.min(window.klein || 99, n)
 			}
-			document.body.append(e)
+			if (o.Rotation) s.transform = `rotate(${o.Rotation}deg)`
+			wohin.append(e)
+			if (o.Rotation) { // Kinder drehen sich mit
+				const alt = wohin; wohin = e
+				for (const k of o.kinder) geh(k, 0, 0, b, h, z + 1, 1)
+				wohin = alt
+				return
+			}
 		}
 		for (const k of o.kinder) geh(k, x, y, b, h, z + 1, sicht)
 	}
+	// Flächen in der Welt: die vordere Seite des Teils perspektivisch auf den Schirm gelegt (Verdeckung wird nicht beachtet)
+	for (const o of Array.isArray(d.flaechen) ? d.flaechen : []) {
+		const [W, H2] = o.feld, [sx, sy, sz] = o.mass
+		const teil = new T.Object3D()
+		lage(teil, o.ort)
+		const lokal = new T.Matrix4().set(-sx / W, 0, 0, sx / 2, 0, -sy / H2, 0, sy / 2, 0, 0, 1, -sz / 2, 0, 0, 0, 1)
+		const schirm = new T.Matrix4().set(B / 2, 0, 0, B / 2, 0, -H / 2, 0, H / 2, 0, 0, 1, 0, 0, 0, 0, 1)
+		const mitte = new T.Vector3(o.ort[0], o.ort[1], o.ort[2])
+		if (mitte.clone().applyMatrix4(kamera.matrixWorldInverse).z > -1) continue
+		const normal = new T.Vector3(-o.ort[5], -o.ort[8], -o.ort[11])
+		if (normal.dot(ort.clone().sub(mitte)) < 0) continue
+		const m = schirm.multiply(kamera.projectionMatrix).multiply(kamera.matrixWorldInverse).multiply(teil.matrixWorld).multiply(lokal)
+		m.elements[2] = m.elements[6] = m.elements[14] = 0; m.elements[10] = 1
+		wohin = document.createElement("div")
+		wohin.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H2}px;z-index:1;transform-origin:0 0;transform:matrix3d(${m.elements.join()})`
+		document.body.append(wohin)
+		geh(o, 0, 0, W, H2, 1)
+	}
+	wohin = document.body
 	d.gui.sort((a, b) => (a.DisplayOrder || 0) - (b.DisplayOrder || 0)).forEach((g, i) => geh(g, 0, 0, B, H, 10 + i * 50))
 	return { zuEng: window.zuEng || [], klein: window.klein }
 }

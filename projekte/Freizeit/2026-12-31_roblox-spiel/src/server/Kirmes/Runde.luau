@@ -17,7 +17,7 @@ local Grusel = require(script.Parent.Grusel)
 local flach = Vector3.new(1, 0, 1)
 local M = {}
 
--- opt.zufall(): 0 bis 1, opt.tausch(): niemand?, wer (beide nur für Tests), opt.geschafft(gut): genau einmal je Runde, opt.beginn(): vor der ersten Runde
+-- opt.zufall(): 0 bis 1, opt.tausch(): niemand?, wer, opt.reihe: Aufgaben (alle drei nur für Tests), opt.geschafft(gut): genau einmal je Runde, opt.beginn(): vor der ersten Runde
 function M.start(karte, opt)
 	opt = opt or {}
 	local wuerfel = opt.zufall or math.random
@@ -573,7 +573,7 @@ function M.start(karte, opt)
 		end
 	end
 	local function fahrt()
-		station, reihe = 0, Stationen.mische({ "Masken", "Rad", "Zucker" }, zufall)
+		station, reihe = 0, opt.reihe or Stationen.mische({ "Masken", "Rad", "Zucker" }, zufall)
 		naechste()
 		funde = Funde.neu({
 			eltern = ordner,

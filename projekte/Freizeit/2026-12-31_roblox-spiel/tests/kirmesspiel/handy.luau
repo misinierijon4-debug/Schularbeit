@@ -69,6 +69,7 @@ local function spiele(name, o)
 	end
 
 	-- Was Spieler Eins tut, geht über die echten Knöpfe
+	local eingabe, daumen = s.welt.dienste.UserInputService, { UserInputType = r.Enum.UserInputType.Touch }
 	local sage, wuerfe, trickknopf, fehlt = s.sage, 0, 0, 0
 	function s.sage(p, was, wert, punkt)
 		if p ~= me then
@@ -85,6 +86,21 @@ local function spiele(name, o)
 			blicke(punkt)
 			schirm.Wurf.InputBegan.feuere(finger)
 			wuerfe += 1
+		elseif was == "Drehen" then
+			if wert and schirm.Drehen.Visible and schirm.Enabled then
+				schirm.Drehen.InputBegan.feuere(finger)
+			elseif not wert then
+				eingabe.InputEnded.feuere(finger)
+			end
+		elseif was == "Ruehren" then
+			local k = schirm.Kessel
+			if k.Visible and schirm.Enabled then
+				local w = math.rad(wert)
+				local wo = k.AbsolutePosition + k.AbsoluteSize / 2 + r.Vector2.new(math.sin(w), -math.cos(w)) * 60
+				daumen.Position = V(wo.X, wo.Y, 0)
+				k.InputBegan.feuere(daumen)
+				eingabe.InputChanged.feuere(daumen)
+			end
 		elseif was == "Maske" then
 			assert(vorn.Maske.Visible and vorn.Maske.Text == Texte.sag("Maske annehmen"))
 			vorn.Maske.Activated.feuere()
@@ -118,10 +134,12 @@ local function spiele(name, o)
 			nr = nr,
 			zufall = Welt.zufall(o.saat * 100 + nr),
 			wackel = 0.045,
+			neugierig = nr == 1,
 			ueberspringt = o.schnell,
 		})
 	end
 	local seit = {}
+	local grusel, gruselZeit, gelesen = nil, 0, 0
 	local function dauert(was, an, zeit)
 		seit[was] = an and (seit[was] or s.welt.zeit) or nil
 		if an and s.welt.zeit - seit[was] >= (zeit or 0.3) then
@@ -129,6 +147,13 @@ local function spiele(name, o)
 		end
 	end
 	local dauer = Spieler.spiele(s, bots, 900, function(phase)
+		while gelesen < #s.post do
+			gelesen += 1
+			local g = s.post[gelesen]
+			if g.p == me and g.name == "Grusel" then
+				grusel, gruselZeit = g.daten.art, s.welt.zeit
+			end
+		end
 		local f = filme[#filme]
 		local laeuft = f ~= nil and f.grund == nil
 		if laeuft then
@@ -145,6 +170,16 @@ local function spiele(name, o)
 		local ziel, hinweis = schirm.Aufgabe.Ziel.Text, schirm.Hinweis.Text
 		dauert("Einlass", phase == "Einlass")
 		dauert("Korb", ziel == Texte.sag("Hol dir Bälle aus dem Korb."))
+		dauert("Tafel", schirm.Bilder.Visible, 0.6)
+		dauert("Rad", schirm.Drehen.Visible and s.a("RadDreht"), 0.6)
+		dauert("Zuckersuche", s.a("Station") == "Zucker" and string.find(ziel, "%d/%d") ~= nil, 1)
+		dauert("Sack", me:GetAttribute("Sack") == true, 0.6)
+		dauert("Ruehren", schirm.Kessel.Visible and s.a("Ruehrt"), 1)
+		dauert("Zettel", schirm.Zettel.Visible, 0.3)
+		dauert("Muenze", schirm.Muenze.Visible, 0.3)
+		for _, art in { "Koepfe", "Auftritt", "Bude", "Ring", "Masken", "Gesicht" } do
+			dauert("Grusel" .. art, grusel == art and s.welt.zeit - gruselZeit < 1.2, 0.35)
+		end
 		dauert("Masken", schirm.Wurf.Visible, 2)
 		local warnung = schirm.Warnung.TextTransparency == 0 and schirm.Warnung.Text or ""
 		dauert("Hasan", warnung == Texte.sag("Hasan ist hinter dir. Schau ihn an!"))
@@ -164,10 +199,10 @@ local function spiele(name, o)
 		assert(f.bilder > 20 or f.nr == 2 or f.grund == "übersprungen", `Film {f.nr} war nicht zu sehen`)
 	end
 	assert(filme[1].nr == 0 and filme[2].nr == 1 and filme[#filme].nr >= 5)
-	assert(wuerfe > 5, "Kaum geworfen")
+	assert(wuerfe > 2, "Kaum geworfen")
 	assert(not o.film or filme[#filme - 1].nr == o.film, "Der Film zur richtigen Anklage fehlt")
 	for _, was in o.braucht do
-		assert(gesehen[was], `{name}: Der Bildschirm „{was}“ kam nie vor`)
+		assert(gesehen[was], `{name}: Der Bildschirm „{was}“ kam nie vor. Gesehen: {table.concat(folge, " ")}`)
 	end
 	-- Noch eine Runde
 	s.laufe(3)
@@ -190,7 +225,22 @@ local function immer(niemand, wer)
 		return niemand, wer
 	end
 end
-local GEMEINSAM = { "Einlass", "Korb", "Masken", "Spur", "Beweis", "Zelt", "Anklage", "Ende" }
+local GEMEINSAM = {
+	"Einlass",
+	"Korb",
+	"Masken",
+	"Rad",
+	"Zuckersuche",
+	"Ruehren",
+	"Zettel",
+	"Muenze",
+	"GruselAuftritt",
+	"Spur",
+	"Beweis",
+	"Zelt",
+	"Anklage",
+	"Ende",
+}
 local function dazu(...)
 	local liste = table.clone(GEMEINSAM)
 	for _, x in { ... } do
@@ -198,7 +248,7 @@ local function dazu(...)
 	end
 	return liste
 end
-spiele("allein-de", { anzahl = 1, saat = 4, sprache = "de", braucht = dazu("Hasan", "Festhalten") })
+spiele("allein-de", { anzahl = 1, saat = 4, sprache = "de", braucht = dazu("Hasan", "Festhalten", "Sack") })
 spiele("vier-de", {
 	anzahl = 4,
 	saat = 5,
