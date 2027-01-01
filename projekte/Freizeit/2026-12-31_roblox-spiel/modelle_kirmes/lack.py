@@ -236,18 +236,6 @@ def vereinfachen(hoch, name, dreiecke):
         m = o.modifiers.new("Weniger", "DECIMATE")
         m.ratio = dreiecke / ist
         bpy.ops.object.modifier_apply(modifier=m.name)
-    # An langen Kanten bleiben manchmal Splitterdreiecke stehen: eng Beieinanderliegendes verschmelzen, dann weiter
-    for weite in (0.02, 0.035, 0.05):
-        ist = len(o.data.polygons)
-        if ist <= dreiecke * 1.15:
-            break
-        for art, wert in (("WELD", weite), ("DECIMATE", None)):
-            m = o.modifiers.new("Weniger", art)
-            if wert:
-                m.merge_threshold = wert
-            else:
-                m.ratio = min(1.0, dreiecke / len(o.data.polygons))
-            bpy.ops.object.modifier_apply(modifier=m.name)
     return o
 
 
@@ -332,6 +320,13 @@ def fertigen(name, skulptur, palette, dreiecke, px, ziel, **wie):
     leeren()
     hoch = fein("Hoch", v, f, art, palette, skulptur.offenheit(v, wie.get("massstab", 1.0)))
     o = vereinfachen(hoch, name, dreiecke)
+    if len(o.data.polygons) > dreiecke * 1.1:
+        # Treppchen an scharfen Kanten halten das Vereinfachen auf: dann von einer leicht geglätteten Form ausgehen
+        bpy.data.objects.remove(o)
+        v2, f2 = skulptur.glatt()
+        roh = fein("Glatt", v2, f2, np.zeros(len(v2), int), palette, np.ones(len(v2)))
+        o = vereinfachen(roh, name, dreiecke)
+        bpy.data.objects.remove(roh)
     backen(hoch, o, px, weit=max(0.03, skulptur.h * 3), **wie)
     bpy.data.objects.remove(hoch)
     e = np.array([c[:] for c in o.bound_box])

@@ -121,7 +121,7 @@ dazu("PflasterA", lambda: pt.pflaster(0), "Platzboden", STEINE, 2200, 2048, saat
 dazu("PflasterB", lambda: pt.pflaster(1), "Platzboden", STEINE, 2200, 2048, saat=42, massstab=1.5)
 dazu("Matschspur", pt.matschspur, "Platzboden", STEINE, 2400, 2048, saat=43)
 dazu("Kiesfeld", pt.kiesfeld, "Platzboden", STEINE, 1800, 2048, saat=44)
-dazu("Laubhaufen", pt.laub, "Platzsachen", BLATT, 2000, 1024, saat=45, massstab=0.6)
+dazu("Laubhaufen", pt.laub, "Platzsachen", BLATT, 3000, 1024, saat=45, massstab=0.6)
 dazu("Kabelbruecke", pt.kabelbruecke, "Platzsachen", GUMMI, 2200, 1024, saat=46)
 dazu("Fahrscheine", pt.karten, "Platzsachen", SCHEIN, 1500, 1024, saat=47, massstab=0.5)
 dazu("Luftballon", pt.ballon, "Platzsachen", [stoff((0.3, 0.008, 0.01), 0.16, 0, 0, tuch=0), stoff((0.3, 0.27, 0.2), 0.9, 0, 0, tuch=1)], 1600, 1024, saat=48)

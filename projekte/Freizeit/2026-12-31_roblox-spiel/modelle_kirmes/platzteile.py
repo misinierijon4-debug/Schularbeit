@@ -80,7 +80,7 @@ def pflaster(nr):
         h = np.where(nass, wasser, h)
         rand8 = np.abs(np.arctan2(q[..., 0], -q[..., 1])) * r - r * W8
         aus = np.maximum(np.maximum(15.55 - r, rand8 + 0.005), r - 30.6 - 0.35 * rauschen(p3, 0.35, 76))
-        return np.where(aus > 0, -0.4, h), art
+        return np.where(aus > 0, -0.4, np.maximum(h, -0.13)), art  # nie bis unten durch
 
     speicher = {}
 
@@ -175,7 +175,7 @@ def laub():
     """Nasses, zusammengewehtes Herbstlaub."""
     s = Skulptur((-2.3, -2.3, -0.06), (2.3, 2.3, 0.5), 0.0135)
     rnd = np.random.default_rng(95)
-    for j in range(85):
+    for j in range(48):
         r, w = 2.0 * rnd.random() ** 0.75, rnd.uniform(0, 2 * np.pi)
         g = rnd.uniform(0.2, 0.34)
         m = dreh("z", rnd.uniform(0, 6.3)) @ dreh("x", rnd.normal(0, 0.25)) @ dreh("y", rnd.normal(0, 0.25))
