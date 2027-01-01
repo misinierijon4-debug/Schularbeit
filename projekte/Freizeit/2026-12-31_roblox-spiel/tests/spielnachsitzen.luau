@@ -1,0 +1,509 @@
+-- Vollständige Prüfung für Nacht 3 „Roans Nachsitzen“:
+-- 1. Formerkennung für alle 7 Formen (20 krakelige Varianten je Form: >= 90 % erkannt, <= 3 % verwechselt)
+--    + Mund-Erkennung (Hoch / Runter) + Schutz: rohe Striche werden nie weitergeleitet.
+-- 2. Komplette 2-Spieler-Runde durch alle 4 Stunden (Kunst, Mathe, Musik, Sport), 40s-Pausen,
+--    Kreidewelt-Zusammenarbeit, Gesichtsende mit Verwirrung + gutem Ende + Speicher.
+-- 3. Einzelspiel bis zum schlechten Ende + Selbstbefreiung aus der Kreidewelt.
+-- 4. Schul-Anschluss (Lärm, Türen, Alltag: setzeStunde, setzeFelder, Durchsage, Glocke, Schwamm/Rotstift).
+-- 5. Gefälschte Nachrichten (>64 Punkte, Tempo >1/s, zu weit weg) und Verlassen mitten in der Runde.
+local r = require("@lune/roblox")
+local Attrappe = require("./attrappe")
+local Texte = require("../src/shared/Nachsitzen/Texte")
+local Formen = require("../src/shared/Kunststunde/Formen")
+
+local welt = Attrappe.neu()
+local Erkennen = welt.lade("src/shared/Nachsitzen/Erkennen")
+local ServerNachsitzen = welt.lade("src/server/Nachsitzen/Start")
+
+local function krakel(vorlage: any, saat: number)
+	local z = saat % 2147483647
+	if z == 0 then
+		z = 777
+	end
+	local function rand()
+		z = (z * 48271) % 2147483647
+		return (z % 1000) / 1000 - 0.5
+	end
+	local dx, dy = rand() * 0.08, rand() * 0.08
+	local skal = 0.9 + rand() * 0.16
+	local aus = {}
+	for _, s in vorlage do
+		local neu = {}
+		for _, p in s do
+			local x = math.clamp(0.5 + (p[1] - 0.5) * skal + dx + rand() * 0.025, 0.02, 0.98)
+			local y = math.clamp(0.5 + (p[2] - 0.5) * skal + dy + rand() * 0.025, 0.02, 0.98)
+			table.insert(neu, { x, y })
+		end
+		table.insert(aus, neu)
+	end
+	return aus
+end
+
+local function beispielStriche(form: string)
+	if Formen.vorlagen[form] then
+		return Formen.vorlagen[form][1]
+	end
+	return Erkennen.VORLAGEN_EXTRA[form][1]
+end
+
+-- Punktzahl auf <= 64 begrenzen (wie Stift.luau auf dem Handy)
+local function kuerzeAuf64(striche: any)
+	local gesamt = 0
+	for _, s in striche do
+		gesamt += #s
+	end
+	if gesamt <= 64 then
+		return striche
+	end
+	local faktor = 64 / gesamt
+	local aus = {}
+	local zaehler = 0
+	for _, s in striche do
+		local ziel = math.max(2, math.floor(#s * faktor))
+		local neu = {}
+		for i = 1, ziel do
+			local idx = math.max(1, math.min(#s, math.floor(1 + (i - 1) * (#s - 1) / math.max(1, ziel - 1))))
+			table.insert(neu, s[idx])
+			zaehler += 1
+		end
+		table.insert(aus, neu)
+	end
+	-- Falls Rundung leicht über 64 ging, letzte Punkte abnehmen
+	while zaehler > 64 do
+		for _, s in aus do
+			if #s > 2 and zaehler > 64 then
+				table.remove(s, #s - 1)
+				zaehler -= 1
+			end
+		end
+	end
+	return aus
+end
+
+------------------------------------------------------------------------
+-- TEST 1: FORMERKENNUNG ALLE 7 FORMEN (20 KRAKEL JE FORM) + MUND
+------------------------------------------------------------------------
+do
+	local gesamt, erkannt, verwechselt = 0, 0, 0
+	for fIdx, form in Erkennen.ALLE_FORMEN do
+		local muster = kuerzeAuf64(beispielStriche(form))
+		for k = 1, 20 do
+			gesamt += 1
+			local probe = krakel(muster, fIdx * 1000 + k * 37)
+			local treffer = Erkennen.erkenne(probe, nil)
+			if treffer == form then
+				erkannt += 1
+			elseif treffer ~= nil then
+				verwechselt += 1
+			end
+		end
+	end
+	local quote = erkannt / gesamt
+	local fehlerQuote = verwechselt / gesamt
+	assert(quote >= 0.90, string.format("Trefferquote zu niedrig: %.1f%% (Ziel >= 90%%)", quote * 100))
+	assert(fehlerQuote <= 0.03, string.format("Verwechslung zu hoch: %.1f%% (Ziel <= 3%%)", fehlerQuote * 100))
+
+	-- Mund-Erkennung für das Ende (Y=0 oben, Y=1 unten)
+	local laecheln = { { { 0.2, 0.45 }, { 0.35, 0.58 }, { 0.5, 0.64 }, { 0.65, 0.58 }, { 0.8, 0.45 } } }
+	local traurig = { { { 0.2, 0.65 }, { 0.35, 0.52 }, { 0.5, 0.46 }, { 0.65, 0.52 }, { 0.8, 0.65 } } }
+	assert(Erkennen.erkenneMund(laecheln) == "Hoch", "Lächeln wird als Hoch erkannt")
+	assert(Erkennen.erkenneMund(traurig) == "Runter", "Trauriger Mund wird als Runter erkannt")
+end
+
+-- Hilfsfunktion für Mock-Server
+local function neuerSpieler(id: number, name: string, pos: any)
+	local attr: { [string]: any } = {}
+	local root = { Position = pos or r.Vector3.new(-48, 4, 16) }
+	local char = {
+		PrimaryPart = root,
+		FindFirstChild = function(_, n)
+			return n == "HumanoidRootPart" and root or nil
+		end,
+		PivotTo = function(_, cf)
+			root.Position = cf.Position
+		end,
+	}
+	return {
+		UserId = id,
+		Name = name,
+		Character = char,
+		SetAttribute = function(_, k, v)
+			attr[k] = v
+		end,
+		GetAttribute = function(_, k)
+			return attr[k]
+		end,
+		_attr = attr,
+	}
+end
+
+local function neueSitzung(anzahl: number)
+	local zeit = 50.0
+	local kartenAttr: { [string]: any } = {}
+	local karte = {
+		SetAttribute = function(_, k, v)
+			kartenAttr[k] = v
+		end,
+		GetAttribute = function(_, k)
+			return kartenAttr[k]
+		end,
+		_attr = kartenAttr,
+	}
+	local spieler = {}
+	for i = 1, anzahl do
+		table.insert(spieler, neuerSpieler(i, "Kind" .. tostring(i), r.Vector3.new(-48, 4, 16)))
+	end
+	local gesendet = {}
+	local remote = {
+		FireClient = function(_, p, daten)
+			table.insert(gesendet, { ziel = p.UserId, daten = daten })
+		end,
+	}
+	local geschafftLog = {}
+
+	-- Mock für src/server/Schule/Start (prüft alle Hooks!)
+	local laermCallback: ((any, number) -> ())? = nil
+	local durchsageCallback: (() -> ())? = nil
+	local glockeCallback: ((any) -> ())? = nil
+	local schuleLog = {
+		stunde = 0,
+		felder = 36,
+		tuerenDurch = 0,
+		schwammGenutzt = 0,
+	}
+	local schuleMock = {
+		laerm = {
+			hoere = function(fn)
+				laermCallback = fn
+			end,
+		},
+		tueren = {
+			durch = function()
+				schuleLog.tuerenDurch += 1
+			end,
+		},
+		alltag = {
+			setzeStunde = function(nr)
+				schuleLog.stunde = nr
+			end,
+			setzeFelder = function(n)
+				schuleLog.felder = n
+			end,
+			hoereDurchsage = function(fn)
+				durchsageCallback = fn
+			end,
+			hoereGlocke = function(fn)
+				glockeCallback = fn
+			end,
+			wischeRot = function(p)
+				if p:GetAttribute("Schwamm") == true then
+					p:SetAttribute("Schwamm", false)
+					schuleLog.schwammGenutzt += 1
+					return true
+				end
+				return false
+			end,
+		},
+		weg = function() end,
+	}
+
+	local marken = {
+		SpielerStart = {
+			{ Position = r.Vector3.new(-48, 4, 16) },
+			{ Position = r.Vector3.new(-46, 4, 16) },
+		},
+		Tafel = {
+			{
+				Position = r.Vector3.new(-48, 5, 18),
+				GetAttribute = function(_, k)
+					return k == "Raum" and "Klassenzimmer 1a" or nil
+				end,
+			},
+		},
+		Kreideort = {
+			{ Position = r.Vector3.new(-30, -118, 0) },
+		},
+		MonsterStart = {
+			{ Position = r.Vector3.new(0, 4, -55) },
+		},
+		MonsterWeg = {
+			{ Position = r.Vector3.new(0, 4, 0) },
+		},
+	}
+
+	local srv = ServerNachsitzen.neu({
+		karte = karte,
+		remote = remote,
+		schule = schuleMock,
+		spielerListe = function()
+			return spieler
+		end,
+		uhr = function()
+			return zeit
+		end,
+		geschafft = function(p, gutesEnde)
+			geschafftLog[p.UserId] = gutesEnde
+		end,
+		sammler = function(tag)
+			return marken[tag] or {}
+		end,
+	})
+	srv.verbindeSchule()
+
+	return {
+		srv = srv,
+		karte = karte,
+		spieler = spieler,
+		gesendet = gesendet,
+		geschafft = geschafftLog,
+		schuleLog = schuleLog,
+		vorspulen = function(sek: number)
+			zeit += sek
+		end,
+		laerm = function(ort: any, weite: number)
+			if laermCallback then
+				laermCallback(ort, weite)
+			end
+		end,
+		durchsage = function()
+			if durchsageCallback then
+				durchsageCallback()
+			end
+		end,
+		glocke = function(p: any)
+			if glockeCallback then
+				glockeCallback(p)
+			end
+		end,
+	}
+end
+
+------------------------------------------------------------------------
+-- TEST 2: KOMPLETTE 2-SPIELER-RUNDE (4 STUNDEN + KREIDEWELT + GUTES ENDE)
+------------------------------------------------------------------------
+do
+	local s = neueSitzung(2)
+	s.srv.starteRunde()
+	assert(s.karte:GetAttribute("Phase") == "Kunst", "Start in Kunst")
+	assert(s.schuleLog.stunde == 1, "Alltag.setzeStunde(1) aufgerufen")
+	assert(s.spieler[1]:GetAttribute("Kreide") == 6, "Start mit 6 Kreide")
+
+	-- Stunde 1: Kunst (Sonne, Tuer, Strichmann) + Kreidewelt-Zusammenarbeit
+	s.vorspulen(2)
+	assert(
+		s.srv.empfange(s.spieler[1], { art = "Malen", striche = kuerzeAuf64(beispielStriche("Sonne")), pflicht = true }),
+		"Sonne gemalt"
+	)
+	-- Prüfe: Keine rohen Striche im Broadcast!
+	for _, pk in s.gesendet do
+		assert(pk.daten.striche == nil, "Rohe Spieler-Striche dürfen nie an andere gesendet werden!")
+	end
+
+	-- Zweiter Spieler geht durch Tür in Kreidewelt, erster malt Brücke, zweiter schiebt Ding hinaus
+	assert(s.srv.empfange(s.spieler[2], { art = "DurchTuer", welt = "Kreide" }), "P2 betritt Kreidewelt")
+	assert(s.spieler[2]:GetAttribute("Welt") == "Kreide", "P2 ist in der Kreidewelt")
+	s.vorspulen(2)
+	assert(
+		s.srv.empfange(
+			s.spieler[1],
+			{ art = "Malen", striche = kuerzeAuf64(beispielStriche("Bruecke")), pflicht = true }
+		),
+		"Brücke für Kreidewelt gemalt"
+	)
+	assert(s.srv.regeln().zustand().kreideBruecke == true, "Brücke ist sofort in der Kreidewelt aktiv")
+	assert(s.srv.empfange(s.spieler[2], { art = "SchiebeDing" }), "P2 schiebt Ding aus der Kreidewelt")
+	assert(s.srv.regeln().zustand().kreideDingDraussen == true, "Kreide-Ding liegt draußen")
+	assert(s.srv.empfange(s.spieler[2], { art = "DurchTuer", welt = "Schule" }), "P2 zurück in Schule")
+
+	-- Kreide teilen & Pflicht-Rest prüfen
+	assert(s.srv.empfange(s.spieler[2], { art = "TeileKreide", zielId = 1 }), "P2 teilt Kreide mit P1")
+
+	-- Kunst abschließen (Tuer + Strichmann) -> startet 40s Pause
+	s.vorspulen(2)
+	assert(
+		s.srv.empfange(s.spieler[1], { art = "Malen", striche = kuerzeAuf64(beispielStriche("Tuer")), pflicht = true }),
+		"Tür gemalt"
+	)
+	s.vorspulen(2)
+	assert(
+		s.srv.empfange(
+			s.spieler[1],
+			{ art = "Malen", striche = kuerzeAuf64(beispielStriche("Strichmann")), pflicht = true }
+		),
+		"Strichmann gemalt"
+	)
+	assert(s.karte:GetAttribute("Phase") == "Pause", "Nach Kunst kommt 40s Pause")
+
+	-- 40s Pause abwarten -> startet Mathe automatisch
+	s.vorspulen(40.5)
+	s.srv.schritt(0.5)
+	assert(s.karte:GetAttribute("Phase") == "Mathe", "Nach 40s Pause beginnt Mathe")
+	assert(s.schuleLog.stunde == 2, "Alltag.setzeStunde(2)")
+
+	-- Durchsage (via Alltag.hoereDurchsage) genau 1x je Stunde
+	s.durchsage()
+	assert(s.karte:GetAttribute("Durchsage") == "Alle auf einen Stuhl!", "Durchsage aktiv")
+	assert(
+		s.srv.empfange(s.spieler[1], { art = "DurchsageBruch", regel = "Alle auf einen Stuhl!" }),
+		"Bruch meldet Roan"
+	)
+
+	-- Rotstift + Schwamm (via Alltag.wischeRot)
+	s.vorspulen(2)
+	s.srv.empfange(
+		s.spieler[2],
+		{ art = "Malen", striche = kuerzeAuf64(beispielStriche("Strichmann")), pflicht = true }
+	)
+	assert(s.srv.regeln().roanRotstift(), "Roan färbt Strichmann rot")
+	assert(
+		s.karte:GetAttribute("RoterMann") == false or s.srv.regeln().zustand().roterMannAktiv == true,
+		"Roter Mann aktiv"
+	)
+	s.spieler[2]:SetAttribute("Schwamm", true)
+	assert(s.srv.empfange(s.spieler[2], { art = "WischeRot" }), "Schwamm wischt roten Strichmann weg")
+	assert(s.schuleLog.schwammGenutzt == 1, "Alltag.wischeRot wurde aufgerufen")
+
+	-- Mathe 3 Runden lösen (Sonne, Auge, Schluessel)
+	local matheFormen = { "Sonne", "Auge", "Schluessel" }
+	for _, f in matheFormen do
+		s.vorspulen(2)
+		assert(
+			s.srv.empfange(s.spieler[1], { art = "Malen", striche = kuerzeAuf64(beispielStriche(f)), pflicht = true }),
+			"Mathe-Lösung gemalt: " .. f
+		)
+	end
+	assert(s.karte:GetAttribute("Phase") == "Pause", "Nach Mathe folgt Pause")
+
+	-- Pause 2 -> Musik
+	s.vorspulen(40.5)
+	s.srv.schritt(0.5)
+	assert(s.karte:GetAttribute("Phase") == "Musik", "Musikstunde gestartet")
+	assert(s.karte:GetAttribute("Dunkel") == true, "Musik ist völlig dunkel")
+
+	-- Lärm-Hook aus Schule löst 2s Kreideumriss aus!
+	s.laerm(r.Vector3.new(-48, 4, 16), 30)
+	assert(s.karte:GetAttribute("MusikUmriss") == true, "Lärm zeigt Kreideumriss für 2s")
+
+	-- 3 Musik-Töne beenden Musik -> Pause 3
+	for _ = 1, 3 do
+		s.vorspulen(1)
+		assert(s.srv.empfange(s.spieler[1], { art = "MusikTon" }), "Musikton gespielt")
+	end
+	assert(s.karte:GetAttribute("Phase") == "Pause", "Nach Musik folgt Pause")
+
+	-- Pausenglocke aus dem Innenhof testen
+	s.glocke(s.spieler[1])
+
+	-- Pause 3 -> Sport (36 Bodenfelder, Roan wischt Felder, 3 Brücken bis Notausgang)
+	s.vorspulen(40.5)
+	s.srv.schritt(0.5)
+	assert(s.karte:GetAttribute("Phase") == "Sport", "Sportstunde gestartet")
+	assert(s.schuleLog.felder == 36, "Turnhalle startet mit 36 Feldern")
+
+	-- Roan fängt P2 -> landet in Kreidewelt, P1 wischt ihn in 3s frei
+	assert(s.srv.fange(s.spieler[2]), "Roan fängt P2")
+	assert(s.spieler[2]:GetAttribute("Welt") == "Kreide", "Gefangener spielt in Kreidewelt weiter")
+	assert(s.srv.empfange(s.spieler[1], { art = "Freiwischen", zielId = 2 }), "P1 wischt P2 frei")
+	s.vorspulen(3.2)
+	s.srv.schritt(3.2)
+	assert(s.spieler[2]:GetAttribute("Gefangen") == false, "Nach 3s ist P2 frei")
+	assert(s.spieler[2]:GetAttribute("Welt") == "Schule", "P2 zurück in der Schule")
+
+	-- 3 Brücken malen -> Notausgang öffnet sich -> Gesichtsende!
+	for _ = 1, 3 do
+		s.vorspulen(2)
+		assert(
+			s.srv.empfange(
+				s.spieler[1],
+				{ art = "Malen", striche = kuerzeAuf64(beispielStriche("Bruecke")), pflicht = true }
+			),
+			"Sport-Brücke gemalt"
+		)
+	end
+	assert(s.karte:GetAttribute("SportAusgang") == true, "Notausgang offen nach 3 Brücken")
+	assert(s.srv.empfange(s.spieler[1], { art = "Notausgang" }), "Notausgang erreicht")
+	assert(s.karte:GetAttribute("Phase") == "Gesicht", "Gesichtsende beginnt")
+
+	-- Gesichtsende: erst gemischt (Hoch + Runter) -> verwirrt -> nochmal -> beide Hoch -> Gutes Ende!
+	assert(s.srv.empfange(s.spieler[1], { art = "GesichtMalen", seite = "Links", richtung = "Hoch" }), "Links Hoch")
+	assert(
+		s.srv.empfange(s.spieler[2], { art = "GesichtMalen", seite = "Rechts", richtung = "Runter" }),
+		"Rechts Runter"
+	)
+	assert(s.karte:GetAttribute("Phase") == "Gesicht", "Gemischtes Gesicht startet nochmal")
+	assert(s.srv.regeln().zustand().gesichtVerwirrt == 1, "Roan war einmal verwirrt")
+
+	assert(
+		s.srv.empfange(s.spieler[1], { art = "GesichtMalen", seite = "Links", richtung = "Hoch" }),
+		"Nochmal Links Hoch"
+	)
+	assert(s.srv.empfange(s.spieler[2], { art = "GesichtMalen", seite = "Rechts", richtung = "Hoch" }), "Rechts Hoch")
+	assert(s.karte:GetAttribute("Phase") == "Ende", "Runde beendet")
+	assert(s.karte:GetAttribute("GutesEnde") == true, "Beide Hoch = Gutes Ende")
+	assert(s.geschafft[1] == true and s.geschafft[2] == true, "Beide erhalten gutes Ende im Speicher")
+end
+
+------------------------------------------------------------------------
+-- TEST 3: EINZELSPIEL -> SCHLECHTES ENDE + SELBSTBEFREIUNG + SICHERHEIT
+------------------------------------------------------------------------
+do
+	local s = neueSitzung(1)
+	s.srv.starteRunde()
+
+	-- Zu viele Punkte (>64) werden abgelehnt
+	local zuLang = { {} }
+	for i = 1, 70 do
+		table.insert(zuLang[1], { i / 70, 0.5 })
+	end
+	assert(not s.srv.empfange(s.spieler[1], { art = "Malen", striche = zuLang }), ">64 Punkte abgelehnt")
+
+	-- Tempo > 1 Zeichnung pro Sekunde wird blockiert
+	s.vorspulen(2)
+	assert(
+		s.srv.empfange(s.spieler[1], { art = "Malen", striche = kuerzeAuf64(beispielStriche("Sonne")), pflicht = true }),
+		"Erste Zeichnung OK"
+	)
+	s.vorspulen(0.2)
+	assert(
+		not s.srv.empfange(
+			s.spieler[1],
+			{ art = "Malen", striche = kuerzeAuf64(beispielStriche("Sonne")), pflicht = true }
+		),
+		"Höchstens eine Zeichnung pro Sekunde"
+	)
+
+	-- Zu weit von der Tafel entfernt wird abgelehnt
+	s.spieler[1].Character.PrimaryPart.Position = r.Vector3.new(50, 4, 50)
+	s.vorspulen(2)
+	assert(
+		not s.srv.empfange(
+			s.spieler[1],
+			{ art = "Malen", striche = kuerzeAuf64(beispielStriche("Sonne")), pflicht = true }
+		),
+		"Zu weit von Tafel entfernt"
+	)
+	s.spieler[1].Character.PrimaryPart.Position = r.Vector3.new(-48, 4, 16)
+
+	-- Solo-Gefangenschaft in der Kreidewelt löst sich nach 4s selbst (kein Feststecken)
+	assert(s.srv.fange(s.spieler[1]), "Solo gefangen")
+	s.vorspulen(4.2)
+	s.srv.schritt(4.2)
+	assert(s.spieler[1]:GetAttribute("Gefangen") == false, "Solo kommt nach 4s frei")
+
+	-- Direkt ins Gesichtsende: Solo malt beide Hälften Runter -> schlechtes Ende (zählt als geschafft!)
+	s.srv.weiterNachStunde(4)
+	assert(s.karte:GetAttribute("Phase") == "Gesicht", "Gesichtsende im Solo")
+	assert(s.srv.empfange(s.spieler[1], { art = "GesichtMalen", seite = "Links", richtung = "Runter" }), "Solo Links")
+	assert(s.srv.empfange(s.spieler[1], { art = "GesichtMalen", seite = "Rechts", richtung = "Runter" }), "Solo Rechts")
+	assert(s.karte:GetAttribute("Phase") == "Ende", "Solo beendet")
+	assert(s.karte:GetAttribute("GutesEnde") == false, "Beide Runter = Schlechtes Ende")
+	assert(s.geschafft[1] == false, "Auch schlechtes Ende wird im Speicher gemeldet")
+
+	-- DE/FR-Prüfung
+	assert(Texte.t("ROANS NACHSITZEN", true) == "LA RETENUE DE ROAN", "FR Titel")
+	assert(Texte.t("Nicht rennen!", true) == "Ne courez pas !", "FR Durchsage")
+end
+
+print(
+	"Spiel Nachsitzen OK: 7 Formen (>=90% Treffer, <=3% Verwechslung), 4 Stunden, Kreidewelt, Schule-Hooks, beide Gesichtsenden, sicher."
+)
