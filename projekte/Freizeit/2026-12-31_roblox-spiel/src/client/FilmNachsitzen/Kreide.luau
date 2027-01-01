@@ -1,6 +1,13 @@
 -- Zeichenfläche 1600 × 900. Reihenfolge = Schreibreihenfolge, keine Bilddateien.
-local function zeichnung(n,spieler)
+local function zeichnung(n,spieler,zeit)
     local liste = {}
+    local t=zeit or 0
+    local function k(a,b)
+        return math.min(1,math.max(0,(t-a)/(b-a)))
+    end
+    local function anfang(index,anteil)
+        for i=#liste,index+math.floor((#liste-index)*anteil)+1,-1 do liste[i]=nil end
+    end
     local function linie(w,...)
         local p={...}
         for i=1,#p-2,2 do
@@ -34,11 +41,20 @@ local function zeichnung(n,spieler)
             local a=i*math.pi/6
             f(4,88*math.cos(a),88*math.sin(a),76*math.cos(a),76*math.sin(a))
         end
-        f(9,-28,-47,0,0,69*math.cos(t),69*math.sin(t))
+        local stunde=-2.1
+        if zeit and n==4 then
+            t=1.4+1.2*(zeit-14)^2
+            stunde=stunde+(t-1.4)/12
+        end
+        f(9,55*math.cos(stunde),55*math.sin(stunde),0,0,69*math.cos(t),69*math.sin(t))
     end
     local function schnee(k)
         for i=1,k do
             local x,y=88+i*277%1430,63+i*i*19%555
+            if zeit then
+                x=x+14*math.sin(t*1.5+i)
+                y=55+(y+t*(42+13*(i%7)))%634
+            end
             linie(3+i%6,x,y,x-2,y+4+i%7)
         end
     end
@@ -64,15 +80,28 @@ local function zeichnung(n,spieler)
         f(5,-26,67,7,85,27,66)
         if aktion=="weg" then
             f(8,-39,78,-74,73,-91,129,-50,139,-36,86,5,119)
-            f(7,-22,143,-65,174,-99,149,-105,166,-66,195,-6,168)
-            f(8,12,144,52,156,78,201,102,191,78,190)
+            local schritt=zeit and math.sin(t*12+art)*32 or 0
+            f(7,-22,143,-65,174,-99+schritt,149,-105+schritt,166,-66,195,-6,168)
+            f(8,12,144,52,156,78-schritt,201,102-schritt,191,78-schritt,190)
             f(7,29,82,79,108,119,62,119,42,127,56,141,42)
             f(5,-116,87,-158,87)
             f(5,-110,105,-135,106)
             f(6,-28,72,-98,48,-132,59)
         elseif aktion=="hand" then
-            f(8,32,76,84,49,109,-91,95,-119,112,-109,112,-146,123,-117,135,-137,129,-98,114,-89)
-            f(6,88,47,126,-83)
+            local a=zeit and k(32.84,33.62) or 1
+            a=a*a*(3-2*a)
+            f(8,32,76,74+10*a,117-68*a)
+            local function arm(w,...)
+                local p={...}
+                for j=1,#p,2 do
+                    p[j]=29+(p[j]-29)*a
+                    p[j+1]=118+(p[j+1]-118)*a
+                end
+                f(w,74+10*a,117-68*a,table.unpack(p))
+            end
+            arm(8,109,-91,95,-119,112,-109,112,-146,123,-117,135,-137,129,-98,114,-89)
+            if a>.2 then arm(6,126,-83) end
+            f(7,-39,78,-75,120,-27,121)
         else
             f(7,35,78,74,117,29,118)
             f(7,-39,78,-75,120,-27,121)
@@ -96,7 +125,10 @@ local function zeichnung(n,spieler)
             f(6,a-17,-38,a+15,-47)
         end
         f(5,-10,-4,9,-6,3,16,-5,25,9,26)
-        if traurig then f(4,-26,56,1,53,24,58) else bogen(f,8,0,36,44,30,.2,2.9,9) end
+        if traurig then
+            local m=zeit and k(22.3,24.6) or 1
+            if m<1 then bogen(f,8,0,36+14*m,44,30-26*m,.2+m,2.9-m,9) else f(4,-26,56,1,53,24,58) end
+        else bogen(f,8,0,36,44,30,.2,2.9,9) end
         f(7,-32,94,-102,123,-90,318,-12,314,2,273,24,316,97,311,88,122,31,91)
         f(5,-32,97,-54,140,-33,149,-49,164,3,265,44,159,31,143,49,128,34,93)
         f(7,-27,98,1,128,30,97)
@@ -152,14 +184,17 @@ local function zeichnung(n,spieler)
         schnee(86)
         for i=0,5 do linie(-12,622+i*13,504,623+i*13,599) end
     elseif n==2 or n==3 then
-        linie(6,124,99,1006,96,1001,429,128,431,124,99)
-        linie(8,110,446,1018,444)
+        local rand=n==3 and 865 or 1006
+        linie(6,124,99,rand,96,rand-5,429,128,431,124,99)
+        linie(8,110,446,rand+12,444)
         if n==2 then
             linie(7,235,331,370,162,512,332,235,331,370,165,417,332)
             bogen(linie,6,614,254,96,96,0,6.3,25)
             linie(5,524,284,704,225,614,254,640,344)
         else
+            local start=#liste
             uhr(586,261,127,1.4)
+            if zeit then anfang(start,k(9,10.65)) end
             linie(8,1107,700,1108,111,1408,106,1415,689,1107,700)
             linie(6,1413,108,1516,56,1523,734,1416,691)
             linie(12,1495,408,1495,419)
@@ -168,7 +203,19 @@ local function zeichnung(n,spieler)
             kind(12+270*i,507,.84,i,"")
             bank(12+270*i,621,.93)
         end
-        lehrer(n==2 and 1200 or 1280,249,.92,false)
+        if n==3 and zeit then
+            local weg=k(10.75,13.75)
+            if weg<1 then
+                local x=1008+277*weg
+                local y=249-12*math.abs(math.sin(weg*13))
+                local s=.92-.16*k(12.7,13.8)
+                lehrer(x,y,s,false)
+                if t<10.875 then
+                    local a=math.min(1,(t-9)/1.12)*6.32
+                    linie(5,x-213*s,y+162*s,586+126*math.cos(a),261+126*math.sin(a))
+                end
+            end
+        else lehrer(n==2 and 1200 or 1280,249,.92,false) end
     elseif n==4 then
         uhr(274,238,139,5.7)
         for i=0,1 do
@@ -184,9 +231,22 @@ local function zeichnung(n,spieler)
         for _,x in ipairs({1210,1400}) do
             linie(5,x-32,350,x+28,349,x+29,415,x-34,415,x-32,350,x,415,x+28,350)
         end
-        kind(708,478,1.08,1,"weg")
-        kind(965,408,.98,2,"weg")
-        kind(1192,553,.79,3,"weg")
+        if zeit then
+            for i=1,3 do
+                local start=14.3+(3-i)*1.03
+                local lauf=k(start,start+3.22)
+                local heim=k(start+2.55,start+3.22)
+                if t>=start and lauf<1 then
+                    local x=599+710*lauf
+                    local y=465+(i-2)*52-19*math.abs(math.sin(12*t+i))
+                    kind(x,y*(1-heim)+424*heim,1.01-.78*heim,i,"weg")
+                end
+            end
+        else
+            kind(708,478,1.08,1,"weg")
+            kind(965,408,.98,2,"weg")
+            kind(1192,553,.79,3,"weg")
+        end
         schnee(89)
     elseif n==5 then
         linie(5,172,126,641,122,641,430,175,431,172,126)
@@ -196,9 +256,15 @@ local function zeichnung(n,spieler)
             linie(7,x-95,601,x-93,470,x+92,476,x+96,587)
             bank(x,590,1.12)
         end
-        lehrer(1130,262,1.18,true)
+        if zeit and t<21.4 then
+            local a=k(20,21.4)
+            lehrer(1390-260*a,211-13*math.abs(math.sin(t*9)),.99,false)
+        else
+            local a=zeit and k(21.4,22.14) or 1
+            lehrer(1130,211+51*a,1.08+.1*a,true)
+        end
     elseif n==6 or n==7 then
-        for i=1,5 do
+        for _,i in ipairs({3,2,1,5,4}) do
             local x=274*i-14
             kind(x,407,.99,1+(i+1)%3,(n==7 and i==4) and "hand" or "")
             bank(x,548,.97)
@@ -244,6 +310,30 @@ local function zeichnung(n,spieler)
         linie(6,612,804,608,112,982,108,984,790)
         bogen(linie,12,926,495,26,26,0,6.3,14)
         for i=1,14 do linie(5,597,130+i*44,609,115+i*44) end
+    end
+    if zeit then
+        if n==1 then anfang(0,k(-.07,2.42))
+        elseif n==2 then anfang(0,k(3,7.5))
+        elseif n==5 and t>=26 then
+            for _,s in ipairs(liste) do s[6]=1-k(26.15,27.47) end
+        elseif n==6 then anfang(0,k(26.95,30.72))
+        elseif n==9 then anfang(0,k(39,42.88))
+        elseif n==10 then
+            anfang(0,k(44.84,46.56))
+            local w=k(46.78,47.6)
+            w=w*w*(3-2*w)
+            if w>0 then
+                local rest={}
+                for _,s in ipairs(liste) do
+                    local grenze=1045-512*w
+                    if math.min(s[1],s[3])<grenze then
+                        s[1],s[3]=math.min(grenze,s[1]),math.min(grenze,s[3])
+                        if w<1 then rest[#rest+1]=s end
+                    end
+                end
+                liste=rest
+            end
+        end
     end
     assert(#liste<=500,"Zu viele Striche")
     return liste

@@ -1,4 +1,6 @@
 return {
+    ["Überspringen"] = "Passer",
+    ["Stimme abgegeben"] = "Vote envoyé",
     ["Vor vielen Jahren, in einer Schule …"] = "Il y a bien longtemps, dans une école…",
     ["Herr Roan war streng, aber er mochte seine Klasse."] = "M. Roan était sévère, mais il aimait sa classe.",
     ["„Bin gleich wieder da“, sagte er."] = "« Je reviens tout de suite », dit-il.",

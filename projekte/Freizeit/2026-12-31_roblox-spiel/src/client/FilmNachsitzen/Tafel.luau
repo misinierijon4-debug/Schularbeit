@@ -28,10 +28,14 @@ function M.neu(eltern)
             liste = zeichne(n, spieler)
             bild, anzahl = n, spieler
         end
+        api.linien(liste,ebene,breite,hoehe,math.floor(math.clamp(fortschritt,0,1)*#liste))
+    end
+
+    function api.linien(striche,ebene,breite,hoehe,ende)
         local sx, sy = breite / 1600, hoehe / 900
-        local ende = math.floor(math.clamp(fortschritt, 0, 1) * #liste)
+        ende=ende or #striche
         for i = 1, ende do
-            local s = liste[i]
+            local s = striche[i]
             local dx, dy = (s[3]-s[1])*sx, (s[2]-s[4])*sy
             local p = teil(i)
             p.Size = Vector3.new(math.max(.001, math.sqrt(dx*dx+dy*dy)),
@@ -40,7 +44,7 @@ function M.neu(eltern)
                 (450-(s[2]+s[4])*.5)*sy, .005+.0001*(i%7))
                 * CFrame.Angles(0, 0, math.atan2(dy,dx))
             p.Color = s[5]<0 and Color3.fromRGB(255,192,55) or Color3.fromRGB(236,233,220)
-            p.Transparency = .08+.13*(.5+.5*math.sin(i*19))
+            p.Transparency = 1-(s[6] or 1)*(.92-.13*(.5+.5*math.sin(i*19)))
         end
         for i = ende+1, sichtbar or 0 do pool[i].Transparency = 1 end
         sichtbar = ende

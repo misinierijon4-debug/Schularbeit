@@ -1,20 +1,26 @@
-# Gleich wieder da · Standbilder
+# Gleich wieder da · Vorspann
 
-Stand 1 von 3. Die zehn Einstellungen sind **einzelne Zeitpunkte**. Bild 6 zeigt das Ziel der Rückfahrt, Bild 8 das Ende des Kreidestrichs nach dem leeren Gesicht und Bild 10 die erste Berührung der Tür. Noch kein durchlaufender Film. Vor dem nächsten Schritt die Bildfreigabe abwarten.
+Etappe 2 von 3. Die zehn Standbilder wurden freigegeben. Vor den Filmen während der Runde und den beiden Enden die Freigabe der Videos abwarten.
 
-## Was echt ist
+## Ablauf
 
-- Die Zeichnungen kommen aus `src/client/FilmNachsitzen/Kreide.luau`. Ein Eintrag enthält Start, Ende und Strichbreite. Negatives Vorzeichen markiert nur das Fensterlicht. Die lokale Tafel kann die Striche als nicht kollidierende Neon-Teile darstellen. Für die Standbilder simuliert ein Software-Renderer Kreidestaub und körnige Strichränder. Es werden keine Bilddateien im Spiel benötigt.
-- Die Vorschau wertet den vorderen Bereich von Klasse 1a direkt aus den Schulskripten aus. Die Geometrie von Roan entsteht aus dem Modellcode mit Originalknochen, inklusive Tafelrahmen, Beschlägen und Fingern. Für den leeren Schiefer ist das Relief der vier vorgefertigten Gesichter ausgeschaltet. Der Mund ist eine eigene Zeichnung.
-- Die Kameras beziehen sich auf die Schule. Die erste Zeile der Rückfahrt ist der geplante Anschluss an Bild 5. **Noch zu lösen** ist die freie Sicht beim Rückzug aus der Nahaufnahme. Die Figur darf die Kamera dabei nicht durchdringen. Die ebene Zeichnung muss beim Übergang deckungsgleich bleiben.
-- Für die Vorschau wird Deutsch oder Französisch ausgewählt. Bild 9 zeigt standardmäßig zwei Plätze. Die Zeichnung unterstützt ein bis vier.
+- 48 Sekunden beim ersten Mal, 6 Sekunden bei Wiederholung. Das Drehbuch liefert den Zustand für jeden Zeitpunkt. Der kurze Film beschleunigt Bild 9 und übernimmt Bild 10. Beide Vorschauen sind stumm. Die Tonliste steht in NachsitzenFilm.toene und kurzToene. Der Ruck beginnt bei 36,4 s, die erste bewegte Aufnahme liegt bei 36,417 s. Der Mund entsteht von 37,18 bis 38,38 s.
+- Die Kreide entsteht aus den Luau-Linien. Ein Strich enthält Anfang, Ende, Breite und optional Deckkraft. Negative Breite markiert das Fensterlicht. Die Vergangenheit verwendet acht Zeichenschritte pro Sekunde. Die Rückfahrt beginnt rechts von Roan vor derselben Zeichnung auf der Tafel in Klasse 1a. Ausgangshöhe, Kameradistanz und Bildwinkel sind aufeinander abgestimmt. Die Kamera fährt ohne Schnitt zurück.
+- Der Vorschaurenderer liest die Originalgeometrie aus dem Modellbau und den vorderen Teil des Raumbauers. Er bewegt die Skelettgelenke mit inverser Kinematik und projiziert die Striche mit Tiefentest auf Schiefertafel und Kopf. haltung.py exportiert hierfür auch die relativen Drehungen fürs Spiel. Der Renderer ist nur ein Prüfwerkzeug. Es werden weder Bilddateien noch Videos für die Wiedergabe im Spiel geladen.
 
-## Vorläufig
+## Anschluss durch die Hauptsitzung
 
-1. Eigene Materialien, Beleuchtung und Standposen. Die Sitzhaltung, die Finger am Brett und das Wischen sind im Blender-Skelett gestellt. Aktuell kein Anschluss an RoanPosen. Kopf und Hände brauchen für die Bewegung eine Kollisionsprüfung.
-2. Der Exportadapter vereinfacht Rohre und Pultzubehör. Frontwand, Stuhl und Schülertischkante sind ergänzt. Keine Beschriftungen, Schmutzaufkleber oder vollständige Raumhülle. Die Tafel muss für die Szene lokal von Strafsätzen befreit werden. Kein Schreiben in die fremde Karte.
-3. Spielerumrisse statt persönlicher Avatare. Die Untertitel und Lichtstreuung sind Annäherungen. Die Standbilder belegen weder die Bildrate noch die Wirkung der Bewegung bei 36,4 Sekunden.
-4. Noch offen nach Freigabe sind Zeitsteuerung, Übergänge, Amplituden der Lichtwechsel, Tonliste, Kurzfassung, Überspringen und Tests in Roblox Studio. Die Hauptsitzung schließt den Film später an die Levelauswahl an.
+Das Modul FilmNachsitzen bietet spiele mit einer Tabelle als Argument an. Es liefert eine Funktion zum sofortigen Beenden zurück.
+
+- klasse ist das aktive Model der 1a an den Koordinaten der Schule. roan ist eine klonbare lokale Vorlage mit den benannten Originalknochen, neutralem Schiefer ohne gemaltes Gesicht und ohne eigene Animation. Die freigegebene Spielfigur muss diese Variante noch bereitstellen.
+- wiederholung ist ein Wahrheitswert, spieler eine Zahl von 1 bis 4, sprache ist de oder fr. start ist der gemeinsame Startzeitpunkt in Serversekunden. Bei Gruppen nimmt der Server über den Callback stimme die Stimmen entgegen. Bei Einstimmigkeit die zurückgegebene Funktion auf allen Geräten aufrufen. fertig signalisiert das lokale Ende.
+- Die Hauptsitzung verbindet die Auswahl mit Levelstart, Spielerschutz, Eingabesperre, Verbergen der Avatare und Spielanzeige, Ton sowie synchronem Abbruch. Das Modul setzt Kamera und Tafelbeschriftung auch beim lokalen Abbruch zurück. Es startet keine Runde.
+
+## Grenzen der Prüfung
+
+Die Vorschaumaterialien, Beleuchtung, Pultdetails, Stuhl, Heft und Stift sind Annäherungen. Spieler erscheinen als Umrisse. Die Vorschau verwendet die Filmposen des Originalskeletts. Die separaten Bewegungen für die laufende Runde bleiben unberührt. In der Vorschau wird das Skelett mit vollständigen Matrizen bewegt, im Client interpolieren die reduzierten Drehspuren. Die schnelle Fassung verwendet in der Zeichnung das jeweils vorherige verfügbare Bild des langen Films.
+
+Geprüft sind Zeitplan, endliche Zahlen, Textpaare, Strichgrenze, Wiederverwendung der Teile, Kamerakorridore, Anschluss der Projektion und Schreckzeit. Keine vollständige Kollisionsprüfung der importierten Karte. Roblox Studio, endgültige Bone-Ausrichtung, Abdeckung der vorgefertigten Gesichter, Kontakt der Hand, freie Sicht auf echten Geräten, Leistung und gemeinsames Überspringen sind offen.
 
 ## Nachbauen ohne Änderungen an anderen Zweigen
 
@@ -39,3 +45,14 @@ python "$D/tafel.py" film
 ```
 
 Für Französisch `fr` statt `de`. BREITE ist der Prozentsatz der 1600 × 900 großen Ausgabe. Die vier 3D-Ansichten werden mit 1280 × 720 berechnet. Die JPGs sind nur zur Sichtprüfung.
+
+## Video und Sichtprüfung
+
+Nach dem Bau von figur.blend und raum.txt im selben Arbeitsverzeichnis ausführen. Zusätzlich g++ mit OpenMP und FFmpeg mit libx264 und libass bereitstellen.
+
+```sh
+bash karte/filmnachsitzen/video.sh 2
+bash karte/filmnachsitzen/bogen.sh
+```
+
+Die Zahl gibt die Gruppengröße vor. Bei geänderter Raum- oder Modellgeometrie netz.bin vor dem nächsten Export neu erzeugen. Die Bögen enthalten mindestens zwei Zeitpunkte je Einstellung. Die Videos verwenden H.264, 1280 × 720, 24 Bilder pro Sekunde und eingebrannte Untertitel in der jeweiligen Sprache.
