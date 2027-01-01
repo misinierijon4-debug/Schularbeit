@@ -150,6 +150,12 @@ function M.start()
 	end
 
 	local karte = workspace:WaitForChild("Nachsitzen")
+	local shared = ReplicatedStorage:WaitForChild("Shared")
+	local texte = require(shared:WaitForChild("Schule"):WaitForChild("Texte"))
+	local sprache = require(shared:WaitForChild("Sprache"))
+	require(Client:WaitForChild("PromptSprache")).binde(karte, me, function(text)
+		return texte.fr[text] or (sprache.franzoesisch(text))
+	end)
 	uebersetzeSchilder(karte, me:GetAttribute("Sprache") == "fr")
 	me:GetAttributeChangedSignal("Sprache"):Connect(function()
 		uebersetzeSchilder(karte, me:GetAttribute("Sprache") == "fr")

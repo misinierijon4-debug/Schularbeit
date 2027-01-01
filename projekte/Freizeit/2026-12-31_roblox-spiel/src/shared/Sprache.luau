@@ -4,6 +4,11 @@
 local M = { aktuell = "de", SPRACHEN = { "de", "fr" } }
 
 local FR = {
+	-- Standard-Prompts der zusätzlichen Nächte
+	["Tafel"] = "Tableau",
+	["Malen"] = "Dessiner",
+	["Über den Zaun!"] = "Passe la clôture !",
+	["Entkommen!"] = "Échappe-toi !",
 	["Gelbe Sicherung am Empfang"] = "Fusible jaune à l’accueil",
 	["Gelbe Sicherungen suchen"] = "Cherche les fusibles jaunes",
 	["Lärm lockt Alan an."] = "Le bruit attire Alan.",

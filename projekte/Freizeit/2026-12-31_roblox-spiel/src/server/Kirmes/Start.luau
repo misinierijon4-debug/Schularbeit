@@ -115,6 +115,8 @@ function M.neu(env: {
 
 	local phaseSeit = uhr()
 	local tauschSeit = 0
+	local tauschFenster = Regeln.DAUER.TauschWahl
+	local beobachtenBis = 0
 	local dunkelBis = 0
 	local klatschBis = 0
 	local tauschAusgeloest = false
@@ -289,6 +291,7 @@ function M.neu(env: {
 		table.clear(wahrsagerinBekommen)
 		table.clear(wahrsagerinAkt)
 		tauschSeit, dunkelBis, klatschBis = 0, 0, 0
+		beobachtenBis = 0
 		tauschAusgeloest, hasanWegIndex = false, 1
 		setzeKarte("LichtWinkel", 0)
 		fluchtpfeileAn(false)
@@ -336,6 +339,7 @@ function M.neu(env: {
 		local fahrt = regeln.starteAkt(aktNr)
 		phaseSeit = uhr()
 		tauschAusgeloest = false
+		beobachtenBis = 0
 		table.clear(wahrsagerinBekommen)
 
 		local ids = {}
@@ -376,6 +380,8 @@ function M.neu(env: {
 		local liste = sortierteSpieler()
 		local jetzt = uhr()
 		tauschSeit = jetzt
+		-- Solo braucht kein fünfsekündiges Fenster für einen menschlichen Empfänger.
+		tauschFenster = if regeln.istSolo() then Regeln.DAUER.TauschDunkel else Regeln.DAUER.TauschWahl
 		dunkelBis = jetzt + Regeln.DAUER.TauschDunkel
 		local pakete = regeln.starteTausch(jetzt, wahlSpielerId)
 		aktualisiereOeffentlich()
@@ -396,6 +402,9 @@ function M.neu(env: {
 		local liste = sortierteSpieler()
 		local jetzt = uhr()
 		local pakete = regeln.beendeTausch(jetzt)
+		-- Gleiche Zeit für alle Maskenausgänge: Die Chance auf einen zweiten
+		-- Trick darf nicht vom geheimen Rollenstatus nach außen erkennbar sein.
+		beobachtenBis = jetzt + Regeln.DAUER.TrickSperre + 1
 		aktualisiereOeffentlich()
 		for _, p in liste do
 			local paket = pakete[p.UserId]
@@ -542,7 +551,12 @@ function M.neu(env: {
 			end
 			aktualisiereOeffentlich()
 			if fertig then
-				api.starteAnklage()
+				if not tauschAusgeloest then
+					-- Eine schnelle Fahrt beendet nicht den vorgesehenen Maskentausch.
+					api.loeseTauschAus(nil)
+				elseif jetzt >= beobachtenBis then
+					api.starteAnklage()
+				end
 			end
 			return true
 		elseif art == "Trick" then
@@ -715,7 +729,7 @@ function M.neu(env: {
 				api.starteAkt(1)
 			end
 		elseif z.phase == "Tausch" then
-			if jetzt - tauschSeit >= Regeln.DAUER.TauschWahl then
+			if jetzt - tauschSeit >= tauschFenster then
 				api.beendeTausch()
 			end
 		elseif z.phase == "Akt" then
@@ -731,7 +745,14 @@ function M.neu(env: {
 					end
 				end
 			end
-			if jetzt - phaseSeit >= Regeln.DAUER.Akt then
+			-- Trotz einem sehr späten Server-Takt nie den noch offenen Tausch
+			-- überspringen. Nach dem Fenster geht es ohne zusätzlichen Tipp weiter.
+			if
+				z.phase == "Akt"
+				and tauschAusgeloest
+				and jetzt >= beobachtenBis
+				and (z.fahrtStand >= z.fahrtZiel or jetzt - phaseSeit >= Regeln.DAUER.Akt)
+			then
 				api.starteAnklage()
 			end
 		elseif z.phase == "Anklage" then

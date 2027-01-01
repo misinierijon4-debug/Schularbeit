@@ -16,11 +16,11 @@ M.freiesFeld = {
 -- Weltwechsel noch nach einer Zieländerung einen neuen Kurs überschreiben.
 function M.neu(frei, boden, berechne, uhr, spaeter)
 	local route, index, auftrag, geplant, zielort = {}, 1, 0, false, nil
-	local ab = 0
+	local ab, frist = 0, 0
 	local letzterOrt
 	local function leer()
 		auftrag += 1
-		route, index, geplant, zielort, letzterOrt, ab = {}, 1, false, nil, nil, 0
+		route, index, geplant, zielort, letzterOrt, ab, frist = {}, 1, false, nil, nil, 0, 0
 	end
 	local function pruefeSchritt(a, b)
 		if not frei(a, b) then
@@ -46,6 +46,11 @@ function M.neu(frei, boden, berechne, uhr, spaeter)
 			leer()
 		end
 		letzterOrt = von
+		-- Eine alte, hängende Engine-Anfrage blockiert nicht die gesamte Jagd.
+		-- Die Generationsnummer schützt auch bei verspäteter Rückgabe.
+		if geplant and jetzt >= frist then
+			leer()
+		end
 		if math.abs(ziel.Y - von.Y) < 2.5 and frei(von, ziel) then
 			local schritt = pruefeSchritt(von, vor(von, ziel, maxWeg))
 			if schritt then
@@ -60,14 +65,14 @@ function M.neu(frei, boden, berechne, uhr, spaeter)
 		end
 		if not geplant and jetzt >= ab and (#route == 0 or index > #route or (ziel - zielort).Magnitude > 4) then
 			geplant, zielort = true, ziel
-			ab = jetzt + 1
+			ab, frist = jetzt + 1, jetzt + 5
 			local id = auftrag
 			spaeter(function()
 				local ok, neu = pcall(berechne, von, ziel)
 				if id ~= auftrag then
 					return
 				end
-				geplant = false
+				geplant, frist = false, 0
 				if ok and neu and #neu > 1 then
 					route, index = neu, 2
 				else

@@ -207,6 +207,18 @@ local function neueSitzung(anzahl: number, fangAmStart: boolean?)
 		weg = function() end,
 	}
 
+	local function marke(ort, attribute)
+		return {
+			Position = ort,
+			CFrame = r.CFrame.new(ort),
+			GetAttribute = function(_, k)
+				return attribute[k]
+			end,
+			SetAttribute = function(_, k, v)
+				attribute[k] = v
+			end,
+		}
+	end
 	local marken = {
 		SpielerStart = {
 			{ Position = r.Vector3.new(-48, 4, 16) },
@@ -220,8 +232,14 @@ local function neueSitzung(anzahl: number, fangAmStart: boolean?)
 				end,
 			},
 		},
+		Maltuer = {
+			marke(r.Vector3.new(-44, 4.5, 14), { Raum = "Klassenzimmer 1a" }),
+			marke(r.Vector3.new(-44, 4.5, -20), { Raum = "Klassenzimmer 1b" }),
+		},
 		Kreideort = {
-			{ Position = r.Vector3.new(-30, -118, 0) },
+			-- Absichtlich nicht in der semantischen Reihenfolge wie GetTagged().
+			marke(r.Vector3.new(68.5, -117, 0), { Abschnitt = 6, Platz = 2 }),
+			marke(r.Vector3.new(-68.5, -117, 0), { Abschnitt = 1, Platz = 1 }),
 		},
 		Heftplatz = {
 			{ Position = r.Vector3.new(-48, 5, 19) },
@@ -311,8 +329,33 @@ do
 		assert(pk.daten.striche == nil, "Rohe Spieler-Striche dürfen nie an andere gesendet werden!")
 	end
 
-	-- Zweiter Spieler geht durch Tür in Kreidewelt, erster malt Brücke, zweiter schiebt Ding hinaus
-	assert(s.srv.empfange(s.spieler[2], { art = "DurchTuer", welt = "Kreide" }), "P2 betritt Kreidewelt")
+	-- Erst eine Tür malen, dann nur im selben Raum und aus Griffdistanz die Kreidewelt betreten.
+	assert(
+		not s.srv.empfange(s.spieler[2], { art = "DurchTuer", welt = "Kreide" }),
+		"Ohne gemalte Tuer bleibt die Wand zu"
+	)
+	s.vorspulen(2)
+	assert(
+		s.srv.empfange(s.spieler[1], { art = "Malen", striche = kuerzeAuf64(beispielStriche("Tuer")), pflicht = true }),
+		"Tür gemalt"
+	)
+	s.spieler[2].Character.PrimaryPart.Position = r.Vector3.new(-44, 4, -20)
+	assert(
+		not s.srv.empfange(s.spieler[2], { art = "DurchTuer", welt = "Kreide" }),
+		"Tuer im anderen Raum bleibt geschlossen"
+	)
+	local tuer = s.marken.Maltuer[1]
+	s.spieler[2].Character.PrimaryPart.Position = tuer.Position - tuer.CFrame.LookVector * 2
+	assert(
+		not s.srv.empfange(s.spieler[2], { art = "DurchTuer", welt = "Kreide" }),
+		"Die Tür lässt sich nicht durch die Rückwand nutzen"
+	)
+	s.spieler[2].Character.PrimaryPart.Position = tuer.Position + tuer.CFrame.LookVector * 2
+	assert(s.srv.empfange(s.spieler[2], { art = "DurchTuer", welt = "Kreide" }), "P2 betritt bemalte Tür")
+	assert(
+		(s.spieler[2].Character.PrimaryPart.Position - r.Vector3.new(-68.5, -117, 0)).Magnitude < 0.01,
+		"Kreidewelt startet am gezeichneten Eingang auf Wurzelhoehe"
+	)
 	assert(s.spieler[2]:GetAttribute("Welt") == "Kreide", "P2 ist in der Kreidewelt")
 	s.vorspulen(2)
 	assert(
@@ -323,19 +366,19 @@ do
 		"Brücke für Kreidewelt gemalt"
 	)
 	assert(s.srv.regeln().zustand().kreideBruecke == true, "Brücke ist sofort in der Kreidewelt aktiv")
-	assert(s.srv.empfange(s.spieler[2], { art = "SchiebeDing" }), "P2 schiebt Ding aus der Kreidewelt")
+	assert(not s.srv.empfange(s.spieler[2], { art = "SchiebeDing" }), "Am Eingang kein Fund")
+	s.spieler[2].Character.PrimaryPart.Position = r.Vector3.new(0, -117, 0)
+	assert(not s.srv.empfange(s.spieler[2], { art = "DurchTuer", welt = "Schule" }), "In Korridormitte keine Tür")
+	s.spieler[2].Character.PrimaryPart.Position = r.Vector3.new(68.5, -117, 0)
+	assert(s.srv.empfange(s.spieler[2], { art = "SchiebeDing" }), "P2 schiebt Ding am Ende aus der Kreidewelt")
+	assert(not s.srv.empfange(s.spieler[2], { art = "SchiebeDing" }), "Fund nur einmal")
 	assert(s.srv.regeln().zustand().kreideDingDraussen == true, "Kreide-Ding liegt draußen")
 	assert(s.srv.empfange(s.spieler[2], { art = "DurchTuer", welt = "Schule" }), "P2 zurück in Schule")
 
 	-- Kreide teilen & Pflicht-Rest prüfen
 	assert(s.srv.empfange(s.spieler[2], { art = "TeileKreide", zielId = 1 }), "P2 teilt Kreide mit P1")
 
-	-- Kunst abschließen (Tuer + Strichmann) -> startet 40s Pause
-	s.vorspulen(2)
-	assert(
-		s.srv.empfange(s.spieler[1], { art = "Malen", striche = kuerzeAuf64(beispielStriche("Tuer")), pflicht = true }),
-		"Tür gemalt"
-	)
+	-- Kunst mit der fehlenden Form Strichmann abschließen -> startet 40s Pause
 	s.vorspulen(2)
 	assert(
 		s.srv.empfange(
@@ -419,6 +462,10 @@ do
 	-- Roan fängt P2 -> landet in Kreidewelt, P1 wischt ihn in 3s frei
 	assert(s.srv.fange(s.spieler[2]), "Roan fängt P2")
 	assert(s.spieler[2]:GetAttribute("Welt") == "Kreide", "Gefangener spielt in Kreidewelt weiter")
+	assert(
+		not s.srv.empfange(s.spieler[2], { art = "DurchTuer", welt = "Schule" }),
+		"Gefangenschaft nicht durch Tuer-Wunsch umgehen"
+	)
 	assert(s.srv.empfange(s.spieler[1], { art = "Freiwischen", zielId = 2 }), "P1 wischt P2 frei")
 	s.vorspulen(3.2)
 	s.srv.schritt(3.2)
@@ -688,3 +735,36 @@ do
 end
 
 print("Roan: Solo/Sicherheitsnetz und Freundbefreiung geben 2,5 Sekunden Fangschutz.")
+
+-- Nach einem alten offenen Bild oder einer Pause darf der Rückweg nicht
+-- verschwinden: Sonst könnte ein freiwilliger Gast bis zum Spielende unten hängen.
+do
+	local s = neueSitzung(1)
+	local p = s.spieler[1]
+	s.srv.starteRunde()
+	assert(s.marken.Maltuer[1]:GetAttribute("KreideTuerOffen") == false, "Tür am Anfang geschlossen")
+	assert(s.srv.empfange(p, { art = "Malen", striche = kuerzeAuf64(beispielStriche("Tuer")) }), "Pflichttür gemalt")
+	assert(s.marken.Maltuer[1]:GetAttribute("KreideTuerOffen") == true, "Nur gemalte Tür öffnet sich")
+	assert(s.marken.Maltuer[2]:GetAttribute("KreideTuerOffen") == false, "Andere Wand bleibt geschlossen")
+	p.Character.PrimaryPart.Position = r.Vector3.new(-70, 4, 14)
+	assert(not s.srv.empfange(p, { art = "DurchTuer", welt = "Kreide" }), "Entfernte Tuer unbenutzbar")
+	p.Character.PrimaryPart.Position = s.marken.Maltuer[1].Position + s.marken.Maltuer[1].CFrame.LookVector * 2
+	assert(s.srv.empfange(p, { art = "DurchTuer", welt = "Kreide" }), "Eingang benutzbar")
+	-- Ohne Brücke kann am gezeichneten Ende noch kein Fund herausgeschoben werden.
+	p.Character.PrimaryPart.Position = r.Vector3.new(68.5, -117, 0)
+	assert(not s.srv.empfange(p, { art = "SchiebeDing" }), "Fund erst mit Brücke")
+	p.Character.PrimaryPart.Position = r.Vector3.new(-68.5, -117, 0)
+	s.vorspulen(41)
+	s.srv.schritt(0.2)
+	assert(s.marken.Maltuer[1]:GetAttribute("KreideTuerOffen") == false, "Das abgelaufene Bild schließt den Eingang")
+	s.srv.weiterNachStunde(1)
+	assert(
+		s.srv.empfange(p, { art = "DurchTuer", welt = "Schule" }),
+		"Aus der Kreidewelt kommt man auch nach dem Wischen in der Pause zurück"
+	)
+	assert(
+		p:GetAttribute("Welt") == "Schule" and p.Character.PrimaryPart.Position.Y > 0,
+		"Rückweg tatsächlich oberhalb der Schule"
+	)
+end
+print("✓ Kreidewelt: Raumbindung, Distanz, sichere Eingangsposition, einmaliger Fund, Rückweg nach Ablauf und Pause")

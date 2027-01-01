@@ -91,7 +91,18 @@ local function handy(o)
 		end
 		return nil
 	end
-	methoden.WaitForChild = methoden.FindFirstChild
+	function methoden:WaitForChild(name, timeout)
+		local gefunden = self:FindFirstChild(name)
+		if gefunden or not timeout then
+			return gefunden
+		end
+		local bis = uhr + timeout
+		repeat
+			coroutine.yield("warte", math.min(uhr + 0.1, bis))
+			gefunden = self:FindFirstChild(name)
+		until gefunden or uhr >= bis
+		return gefunden
+	end
 	function methoden:FindFirstChildOfClass(art)
 		for _, k in rawget(self, "_kinder") do
 			if k.ClassName == art then
@@ -220,6 +231,8 @@ local function handy(o)
 			-- ein Mesh lange fehlen, ohne dass die Methode sofort einen Fehler wirft.
 			if d.ClassName == "Model" and o.ladeFigur then
 				coroutine.yield("warte", uhr + o.ladeFigur)
+			elseif d.Name == "Tonspur" and o.ladeTon then
+				coroutine.yield("warte", uhr + o.ladeTon)
 			end
 			d.IsLoaded, d.TimePosition = true, 0
 		end
@@ -271,6 +284,15 @@ local function handy(o)
 	end
 	local kulisse = neu("Model", "Kulisse", dienste.ReplicatedStorage)
 	neu("TextLabel", "Schild", kulisse, { Text = "WERK 13" })
+	if o.kulisseAb then
+		kulisse.Parent = nil
+		table.insert(spaeter, {
+			o.kulisseAb,
+			function()
+				kulisse.Parent = dienste.ReplicatedStorage
+			end,
+		})
+	end
 	local figur = neu("Model", "Erscheinung", dienste.ReplicatedStorage)
 	figur.PrimaryPart = neu("Part", "HumanoidRootPart", figur, { Transparency = 1 })
 	neu("Motor6D", "Neck", figur.PrimaryPart)
@@ -479,6 +501,58 @@ do
 	w.knopf()
 	w.vor(4)
 	w.frei("bereit nach Replikation")
+end
+
+-- Nach Ablauf der serverseitigen Startbarriere fehlen auf diesem Gerät noch
+-- replizierte Bühnenteile. Erst nach 12 Sekunden ist die Bühne vorhanden.
+-- Der lange Intro passt trotzdem in die 75s Gesamtfrist.
+do
+	local w = handy({ kulisseAb = 12.5, film = true })
+	w.waehle()
+	w.me:SetAttribute("Film", "lang")
+	w.vor(14)
+	assert(
+		w.film.laeuft() and w.kamera.CameraType == "CameraType.Scriptable",
+		"Intro trotz noch verbleibender Zeit übersprungen"
+	)
+	assert(w.kamera.CFrame.Position.Z > 2900)
+	w.vor(60)
+	assert(#w.gesendet == 1 and w.gesendet[1][2] <= 75 and #w.warnungen == 0)
+	w.frei("spät replizierte Kulisse")
+end
+
+-- Kommt die Bühne erst kurz vor dem letzten Ladefenster, wartet die
+-- optionale Dialogtonspur nicht mehr die vollen fünf Sekunden.
+do
+	local w = handy({ kulisseAb = 15, ladeTon = 30, film = true })
+	w.me:SetAttribute("Film", "lang")
+	w.vor(18)
+	assert(w.film.laeuft() and w.kamera.CameraType == "CameraType.Scriptable")
+	w.vor(57)
+	assert(#w.gesendet == 1 and w.gesendet[1][2] <= 75 and #w.warnungen == 0)
+	w.vor(3)
+	w.frei("Tonspur überschreitet Ladebudget")
+end
+
+-- Bei fehlender Bühne ist Skip sofort nutzbar und ein Serverwechsel lässt
+-- weder einen alten Wartefaden noch später angelegte Filmteile zurück.
+for _, skip in { true, false } do
+	local w = handy({ kulisseAb = 40 })
+	w.me:SetAttribute("Film", "lang")
+	w.vor(1)
+	if skip then
+		w.knopf()
+	else
+		w.me:SetAttribute("Film", "aus")
+	end
+	w.vor(3)
+	if skip then
+		assert(#w.gesendet == 1, "Skip wartet auf Replikation")
+	end
+	w.frei("Abbruch vor Ankunft der Kulisse")
+	w.vor(45)
+	w.frei("Späte Kulisse nach Abbruch")
+	assert(#w.warnungen == 0)
 end
 
 -- Ganzer Film, mit und ohne Tonspur

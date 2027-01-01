@@ -33,52 +33,76 @@ local NACHSITZEN_MODELLE = {
 }
 local M = {}
 local function setze(vorlage, platz, ziel)
-	local neu = vorlage:Clone()
-	neu.Size = platz.Size
-	neu.CFrame = platz.CFrame
-	-- Bewegliche Kirmesgruppen drehen sich beim Client bereits, wenn das Mesh
-	-- später eintrifft. Er braucht die unveränderte serverseitige Ruhelage.
-	neu:SetAttribute("BauteilRuhe", platz.CFrame)
-	neu.Anchored = true
-	neu.CanCollide = false
-	neu.CanTouch = false
-	neu.CanQuery = false
-	neu.Parent = ziel
+	-- Erst das neue Bauteil vollständig vorbereiten. Ein fehlender Clone oder
+	-- ein Enginefehler darf nie die sichtbare Ersatzgeometrie löschen.
+	local neu
+	local ok = pcall(function()
+		neu = vorlage:Clone()
+		assert(neu and neu:IsA("MeshPart"), "Mesh nicht klonbar")
+		for _, d in neu:GetDescendants() do
+			if d:IsA("LuaSourceContainer") then
+				d:Destroy() -- importierte Geometrie ist keine ausführbare Spielskript-Vorlage
+			end
+		end
+		neu.Size = platz.Size
+		neu.CFrame = platz.CFrame
+		-- Bewegliche Kirmesgruppen drehen sich beim Client bereits, wenn das Mesh
+		-- später eintrifft. Er braucht die unveränderte serverseitige Ruhelage.
+		neu:SetAttribute("BauteilRuhe", platz.CFrame)
+		neu.Anchored = true
+		neu.CanCollide = false
+		neu.CanTouch = false
+		neu.CanQuery = false
+		neu.Parent = ziel
+	end)
+	if not ok then
+		if neu then
+			neu:Destroy()
+		end
+		return nil
+	end
 	return neu
 end
 -- Gruppe: mehrere Ersatzteile und ein unsichtbarer „Platz“ mit Größe und Lage
 local function gruppeTauschen(gruppe, vorlage)
 	local platz = gruppe:FindFirstChild("Platz")
-	if not platz then
+	if not platz or not platz:IsA("BasePart") then
 		return false
 	end
-	local neu = setze(vorlage, platz, nil)
-	for _, p in gruppe:GetChildren() do
-		if p.CanCollide then
-			p.Transparency = 1 -- bleibt als unsichtbares Hindernis
-			p.CastShadow = false
-		else
-			p:Destroy()
+	local kinder = gruppe:GetChildren()
+	if not setze(vorlage, platz, gruppe) then
+		return false
+	end
+	for _, p in kinder do
+		if p:IsA("BasePart") then
+			if p.CanCollide then
+				p.Transparency = 1 -- bleibt als unsichtbares Hindernis
+				p.CastShadow = false
+			else
+				p:Destroy()
+			end
 		end
 	end
-	neu.Parent = gruppe
 	return true
 end
 -- Einzelteil: Das 3D-Teil hat genau dessen Größe und Lage
 local function teilTauschen(teil, vorlage)
 	local gebraucht = teil.CanCollide or #teil:GetTags() > 0
 	gebraucht = gebraucht or (teil.Parent:IsA("Model") and teil.Parent.PrimaryPart == teil)
-	if not gebraucht then
-		setze(vorlage, teil, teil.Parent)
-		teil:Destroy()
-		return
+	local kinder = teil:GetChildren()
+	local neu = setze(vorlage, teil, if gebraucht then teil else teil.Parent)
+	if not neu then
+		return false
 	end
-	for _, p in teil:GetChildren() do
+	if not gebraucht then
+		teil:Destroy()
+		return true
+	end
+	for _, p in kinder do
 		if p:IsA("BasePart") then
 			p:Destroy()
 		end
 	end
-	local neu = setze(vorlage, teil, teil)
 	teil.Transparency = 1
 	teil.CastShadow = false
 	-- Die Tafeln wandern mit dem Band, das 3D-Teil hängt über die vorbereitete Naht daran
@@ -89,6 +113,7 @@ local function teilTauschen(teil, vorlage)
 		neu.Massless = true
 		neu.Anchored = false
 	end
+	return true
 end
 local function hatMeshUri(v)
 	local function belegt(uri)
@@ -108,7 +133,7 @@ end
 function M.einrichten(karte, vorlagen)
 	local teile = {}
 	for _, v in vorlagen and vorlagen:GetDescendants() or {} do
-		if v:IsA("MeshPart") and hatMeshUri(v) then
+		if v:IsA("MeshPart") and v.Archivable ~= false and v.Transparency < 1 and hatMeshUri(v) then
 			-- Ohne eine Mesh-URI ist der Import keine brauchbare, zum Client
 			-- replizierbare Geometrie. In diesem Fall bleibt der Platzhalter sichtbar.
 			-- Studio hängt beim Import manchmal etwas an den Namen an
@@ -127,17 +152,31 @@ function M.einrichten(karte, vorlagen)
 	local anzahl = 0
 	for _, s in stellen do
 		local v, vorlage = table.unpack(s)
-		if v:IsA("BasePart") then
-			teilTauschen(v, vorlage)
-			anzahl += 1
-		elseif gruppeTauschen(v, vorlage) then
+		-- Ein defekter oder inzwischen entfernter Einzelplatz darf die anderen
+		-- Bauteile derselben Datei nicht am Import hindern.
+		local ok, ersetzt = pcall(function()
+			if v:IsA("BasePart") then
+				return teilTauschen(v, vorlage)
+			end
+			return gruppeTauschen(v, vorlage)
+		end)
+		if ok and ersetzt then
 			anzahl += 1
 		end
 	end
 	return anzahl
 end
-local function holen(nummer)
+local function nochDa(karte)
+	local ok, aktiv = pcall(function()
+		return karte ~= nil and karte.Parent ~= nil
+	end)
+	return ok and aktiv
+end
+local function holen(karte, nummer)
 	for versuch = 1, 3 do
+		if not nochDa(karte) then
+			return nil
+		end
 		local ok, ergebnis = pcall(function()
 			return game:GetService("InsertService"):LoadAsset(nummer)
 		end)
@@ -149,7 +188,29 @@ local function holen(nummer)
 	end
 	return nil
 end
+local function importiere(karte, nummer)
+	if nummer == 0 then
+		return 0
+	end
+	local vorlagen = holen(karte, nummer)
+	if not vorlagen then
+		return 0
+	end
+	local ok, zahl = pcall(function()
+		-- LoadAsset darf nach dem Nachtwechsel zurückkehren.
+		return if nochDa(karte) then M.einrichten(karte, vorlagen) else 0
+	end)
+	vorlagen:Destroy() -- es werden ausschließlich einzelne unabhängige Meshes geklont
+	if not ok then
+		warn("Bauteil-Import abgebrochen: " .. tostring(zahl))
+		return 0
+	end
+	return zahl
+end
 function M.laden(karte)
+	if not nochDa(karte) then
+		return 0
+	end
 	local liste = if karte and karte.Name == "Kirmes"
 		then KIRMES_MODELLE
 		elseif karte and karte.Name == "Nachsitzen" then NACHSITZEN_MODELLE
@@ -160,9 +221,7 @@ function M.laden(karte)
 		local offen = #liste
 		for _, nummer in liste do
 			task.spawn(function()
-				if nummer ~= 0 then
-					anzahl += M.einrichten(karte, holen(nummer))
-				end
+				anzahl += importiere(karte, nummer)
 				offen -= 1
 			end)
 		end
@@ -173,9 +232,7 @@ function M.laden(karte)
 		return anzahl
 	end
 	for _, nummer in liste do
-		if nummer ~= 0 then
-			anzahl += M.einrichten(karte, holen(nummer))
-		end
+		anzahl += importiere(karte, nummer)
 	end
 	return anzahl
 end

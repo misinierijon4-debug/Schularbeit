@@ -234,6 +234,74 @@ do
 	end
 end
 -- Reise
+-- Echtes Ankunfts-Ladebild: gültiger Reisezustand kann vor Sprache und Angekommen replizieren.
+do
+	local w = require("./attrappe").neu()
+	local me = w.spieler("Ankunft", 0, 0)
+	local g = w.neu("PlayerGui")
+	g.Parent = me
+	me.PlayerGui = g
+	local alt = w.neu("ScreenGui", { Name = "Reisebild", Enabled = true, DisplayOrder = 90 })
+	w.dienste.TeleportService.GetArrivingTeleportGui = function()
+		return alt
+	end
+	w.lade("src/client/Reisebild").start(me)
+	assert(alt.Parent == g and g.Reisebild ~= alt, "Mitgebrachte und aktuelle GUI dürfen nicht denselben Namen haben")
+	me:SetAttribute("Reise", "wartet")
+	w.laufe(0.3)
+	assert(
+		alt.Parent == nil and g.Reisebild.Enabled and g.Reisebild.Schwarz.Active,
+		"Aktuelles Wartebild übernimmt sofort, auch wenn Angekommen noch fehlt"
+	)
+	me:SetAttribute("Sprache", "fr")
+	w.shared:SetAttribute("GruppeSoll", 2)
+	w.shared:SetAttribute("GruppeDa", 1)
+	w.laufe(0.3)
+	assert(
+		g.Reisebild.Schwarz.Titel.Text == "Ça commence bientôt …",
+		"Spät replizierte Sprachwahl fehlt beim Wartebild"
+	)
+	assert(string.find(g.Reisebild.Schwarz.Unter.Text, "amis", 1, true))
+	w.laufe(41)
+	assert(not g.Reisebild.Enabled and not g.Reisebild.Schwarz.Active, "Zeitlimit entfernt die GUI vollständig")
+	me:SetAttribute("Reise", "unerwartet")
+	w.laufe(1)
+	assert(not g.Reisebild.Enabled, "Unbekannter Reise-Zustand darf keine GUI zurücklassen")
+	me:SetAttribute("Reise", "los")
+	w.laufe(1)
+	assert(g.Reisebild.Enabled and g.Reisebild.Schwarz.Active, "Neue gültige Abfahrt bleibt möglich")
+end
+-- Roblox-GUI-API ist optional; absichtlich scheiternde Engine-Adapter dürfen die Steuerung nicht sperren.
+do
+	local w = require("./attrappe").neu()
+	local me = w.spieler("Ohne Teleportbild", 0, 0)
+	local g = w.neu("PlayerGui")
+	g.Parent = me
+	me.PlayerGui = g
+	w.dienste.TeleportService.GetArrivingTeleportGui = function()
+		error("Kein mitgebrachtes Bild")
+	end
+	w.dienste.TeleportService.SetTeleportGui = function()
+		error("Benutzerdefiniertes Teleportbild nicht verfügbar")
+	end
+	w.lade("src/client/Reisebild").start(me)
+	me:SetAttribute("Reise", "los")
+	w.laufe(1)
+	assert(g.Reisebild.Enabled and g.Reisebild.Schwarz.Active, "Lokales Bild auch ohne Roblox-API")
+	me:SetAttribute("Reise", "wartet")
+	w.shared:SetAttribute("GruppeDa", "unbekannt")
+	w.shared:SetAttribute("GruppeSoll", -1)
+	assert(g.Reisebild.Schwarz.Unter.Text == "", "Vorläufige falsche Gruppenzahl macht keinen unsinnigen Text")
+	w.shared:SetAttribute("GruppeSoll", 2)
+	w.shared:SetAttribute("GruppeDa", 1)
+	assert(g.Reisebild.Schwarz.Unter.Text ~= "")
+	me:SetAttribute("Reise", "fehler")
+	w.laufe(1)
+	assert(g.Reisebild.Meldung.Visible and not g.Reisebild.Schwarz.Active)
+	me:SetAttribute("Reise", nil)
+	w.laufe(1)
+	assert(not g.Reisebild.Enabled)
+end
 local s = gui.Reisebild.Schwarz
 local function bild(z)
 	ich:SetAttribute("Reise", z)

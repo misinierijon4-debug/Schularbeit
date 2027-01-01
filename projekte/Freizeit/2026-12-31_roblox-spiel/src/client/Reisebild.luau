@@ -38,16 +38,31 @@ end
 function M.start(me)
 	local spielerGui = me:WaitForChild("PlayerGui")
 	-- Das Bild von der Abreise bleibt stehen, bis hier alles bereit ist
-	local mitgebracht = TeleportService:GetArrivingTeleportGui()
+	local ok, mitgebracht = pcall(function()
+		return TeleportService:GetArrivingTeleportGui()
+	end)
+	if not ok or not mitgebracht or not mitgebracht:IsA("ScreenGui") then
+		mitgebracht = nil
+	end
+	local function entferneMitgebracht()
+		if mitgebracht then
+			local alt = mitgebracht
+			mitgebracht = nil
+			alt:Destroy()
+		end
+	end
 	if mitgebracht then
+		-- Nicht mit der neuen GUI verwechseln. Falls ein lokales Wartebild schon bereit
+		-- ist, übernimmt es auch vor dem separat replizierten Angekommen-Attribut.
+		mitgebracht.Name = "Ankunftsbild"
 		mitgebracht.Parent = spielerGui
 		task.spawn(function()
 			local seit = os.clock()
-			while not me:GetAttribute("Angekommen") and os.clock() - seit < 8 do
+			while mitgebracht and not me:GetAttribute("Angekommen") and os.clock() - seit < 8 do
 				task.wait(0.1)
 			end
 			task.wait(0.4)
-			mitgebracht:Destroy()
+			entferneMitgebracht()
 		end)
 	end
 
@@ -91,15 +106,16 @@ function M.start(me)
 		end
 	end
 	local function gruppe()
-		local da, soll =
-			ReplicatedStorage:GetAttribute("GruppeDa") or 1, ReplicatedStorage:GetAttribute("GruppeSoll") or 1
+		local da, soll = ReplicatedStorage:GetAttribute("GruppeDa"), ReplicatedStorage:GetAttribute("GruppeSoll")
+		if type(da) ~= "number" or da < 0 or da % 1 ~= 0 then
+			da = 1
+		end
+		if type(soll) ~= "number" or soll < 1 or soll % 1 ~= 0 then
+			soll = 1
+		end
 		unter.Text = soll > 1 and da < soll and t(`Warte auf deine Freunde {da}/{soll}`) or ""
 	end
-	local function zeige()
-		nr += 1
-		local jetzt = nr
-		local zustand = me:GetAttribute("Reise")
-		-- Hier zählt die mitgebrachte Sprache schon, bevor das Spiel sie einstellt
+	local function beschrifte(zustand)
 		local sprache = me:GetAttribute("Sprache")
 		if sprache == "de" or sprache == "fr" then
 			Sprache.aktuell = sprache
@@ -107,17 +123,6 @@ function M.start(me)
 		meldung.Visible = zustand == "fehler"
 		meldung.Text = t("Das hat nicht geklappt. Versuch es gleich noch einmal.")
 		if not GRENZE[zustand] then
-			if zu then
-				zu = false
-				sanft(0.6, 1)
-			end
-			gui.Enabled = true
-			schwarz.Active = false
-			task.delay(0.7, function()
-				if nr == jetzt and zustand == nil then
-					gui.Enabled = false
-				end
-			end)
 			return
 		end
 		unter.Text = ""
@@ -132,28 +137,67 @@ function M.start(me)
 			titel.Text = t("Gleich geht es los …")
 			gruppe()
 		end
+	end
+	local function zeige()
+		nr += 1
+		local jetzt = nr
+		local zustand = me:GetAttribute("Reise")
+		beschrifte(zustand)
+		if not GRENZE[zustand] then
+			local warZu = zu
+			if zu then
+				zu = false
+				sanft(0.6, 1)
+			end
+			gui.Enabled = zustand == "fehler" or warZu
+			schwarz.Active = false
+			task.delay(0.7, function()
+				if nr == jetzt and zustand ~= "fehler" then
+					gui.Enabled = false
+				end
+			end)
+			return
+		end
 		gui.Enabled = true
 		schwarz.Active = true
-		sanft(zu and 0.05 or zustand == "wartet" and 0.05 or 0.7, 0)
+		local einblenden = (zu or zustand == "wartet") and 0.05 or 0.7
+		sanft(einblenden, 0)
 		zu = true
+		if mitgebracht then
+			task.delay(einblenden + 0.05, entferneMitgebracht)
+		end
 		if zustand ~= "wartet" then
-			-- Dasselbe Bild zeigt Roblox, während der andere Server lädt
+			-- Ein Fehler im optionalen Roblox-Ladebild darf den lokalen Wechsel nie unterbrechen.
 			local kopie = gui:Clone()
 			kopie.Schwarz.BackgroundTransparency = 0
 			kopie.Schwarz.Titel.TextTransparency = 0
 			kopie.Schwarz.Unter.TextTransparency = 0
 			kopie.Meldung.Visible = false
-			TeleportService:SetTeleportGui(kopie)
+			local gesetzt = pcall(function()
+				TeleportService:SetTeleportGui(kopie)
+			end)
+			if not gesetzt then
+				kopie:Destroy()
+			end
 		end
 		task.delay(GRENZE[zustand], function()
 			if nr == jetzt then
 				zu = false
 				schwarz.Active = false
 				sanft(0.6, 1)
+				task.delay(0.7, function()
+					if nr == jetzt then
+						gui.Enabled = false
+					end
+				end)
 			end
 		end)
 	end
 	me:GetAttributeChangedSignal("Reise"):Connect(zeige)
+	-- Die Sprache kann später als Reise replizieren; nur den Text ändern, nie die Zeitgrenze verlängern.
+	me:GetAttributeChangedSignal("Sprache"):Connect(function()
+		beschrifte(me:GetAttribute("Reise"))
+	end)
 	for _, name in { "GruppeDa", "GruppeSoll" } do
 		ReplicatedStorage:GetAttributeChangedSignal(name):Connect(function()
 			if me:GetAttribute("Reise") == "wartet" then

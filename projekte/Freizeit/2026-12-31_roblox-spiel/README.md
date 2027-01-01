@@ -1,10 +1,10 @@
 # Nachtschicht in der Schokoladenfabrik
 
-Private Testversion für 1 bis 4 Personen. Der überarbeitete Debug-Build auf Grundlage von Revision 24 ist in `DEBUG-2027-01-01.md` dokumentiert. `spiel.rbxl` ist die aktuelle, kompakte Studio-Datei. Die ältere `spiel.rbxlx` stammt noch von Revision 24; `./pruefen.sh` erzeugt sie aus den aktuellen Quellen neu. Öffne den neuen `spiel.rbxl`-Build auf einem PC oder Mac in Roblox Studio. Mit F5 startest du allein in der Lobby (siehe „Lobby“). Für zwei Fenster wähle im Testmenü „Server & Clients“, stelle zwei Spieler ein und starte den Test.
+Private Testversion für 1 bis 4 Personen. Der überarbeitete Debug-Build auf Grundlage von Revision 24 ist in `DEBUG-2027-01-01.md` dokumentiert. `spiel.rbxl` ist die aktuelle, kompakte Studio-Datei im Repo. Die XML-Fassung `spiel.rbxlx` wird von `./pruefen.sh` lokal neu erzeugt und nicht mehr mit einem älteren Stand eingecheckt. Öffne den neuen `spiel.rbxl`-Build auf einem PC oder Mac in Roblox Studio. Mit F5 startest du allein in der Lobby (siehe „Lobby“). Für zwei Fenster wähle im Testmenü „Server & Clients“, stelle zwei Spieler ein und starte den Test.
 
 ## Lobby
 
-Das Spiel beginnt auf dem Hof vor Werk 13. Dort wählt jeder Deutsch oder Französisch, die Runde läuft noch nicht. Vier Lastenaufzüge führen ins Spiel, in jeden passen vier Personen. Allein fährt ein Aufzug nach 30 Sekunden los, zu zweit oder dritt nach 10, zu viert nach 5. Wer aussteigt, startet die Zeit für die anderen neu. Jede Gruppe spielt auf einem eigenen Server. Nach der Runde wählt jeder „Nochmal“ oder „Zur Lobby“, ohne Wahl geht es nach 22 Sekunden weiter.
+Das Spiel beginnt auf dem Hof vor Werk 13. Dort wählt jeder Deutsch oder Französisch, die Runde läuft noch nicht. Unten im Sprachfenster zeigt D03 die Debug-Fassung und v… die tatsächliche Roblox-Ortsrevision (bei vollständigem Neueinstieg). Vier Lastenaufzüge führen ins Spiel, in jeden passen vier Personen. Allein fährt ein Aufzug nach 30 Sekunden los, zu zweit oder dritt nach 10, zu viert nach 5. Wer aussteigt, startet die Zeit für die anderen neu. Jede Gruppe spielt auf einem eigenen Server. Nach der Runde wählt jeder „Nochmal“ oder „Zur Lobby“, ohne Wahl geht es nach 22 Sekunden weiter.
 
 ### Schwierigkeit
 
@@ -47,7 +47,7 @@ Die Regeln stehen in `src/shared/Portalregeln.luau`, der Hof in `karte/lobby.lua
 ## Am Handy spielen
 
 Das Spiel ist privat veröffentlicht: <https://www.roblox.com/games/83765488165545>. Eine neue Version lädt
-`./veroeffentlichen.sh` hoch (nur in der Cloud-Umgebung „Roblox“, dort ist der Zugang hinterlegt).
+`./veroeffentlichen.sh` hoch (nur in der Cloud-Umgebung „Roblox“, dort ist der Zugang hinterlegt). Mit `./veroeffentlichen.sh --check-only` kannst du denselben Kandidaten ohne Upload vorbereiten und prüfen. Die Veröffentlichung meldet erst nach erfolgreicher Roblox-Operation die genaue neue Revision und den SHA-256 des geprüften Binärexports.
 
 ## Licht, Ton und Schreckmomente testen
 

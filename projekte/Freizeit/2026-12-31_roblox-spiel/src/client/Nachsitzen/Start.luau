@@ -271,9 +271,14 @@ function M.start(karte: Instance)
 	tafelTitel.TextWrapped = true
 	tafelTitel.Text = "✎ " .. tr("KUNST")
 	tafelTitel.Parent = malTafel
+	local function schulAktionErlaubt()
+		return not me:GetAttribute("FilmLaeuft")
+			and not me:GetAttribute("Gefangen")
+			and me:GetAttribute("Welt") ~= "Kreide"
+	end
 	local malZeigen, malEnde = Maltafel.neu(malTafel, tafelTitel, knopf, tr, function(striche)
 		local phase = karte:GetAttribute("Phase")
-		if phase == "Kunst" or phase == "Mathe" or phase == "Sport" then
+		if schulAktionErlaubt() and (phase == "Kunst" or phase == "Mathe" or phase == "Sport") then
 			remote:FireServer({ art = "Malen", striche = striche })
 		end
 	end)
@@ -311,10 +316,20 @@ function M.start(karte: Instance)
 		malZeigen(false)
 	end
 	local function malOeffnen()
+		if not schulAktionErlaubt() then
+			return
+		end
 		malZeigen(false)
 		malAuswahl.Visible = true
 	end
 	karte:GetAttributeChangedSignal("Phase"):Connect(malSchliessen)
+	for _, a in { "Welt", "Gefangen" } do
+		me:GetAttributeChangedSignal(a):Connect(function()
+			if not schulAktionErlaubt() then
+				malSchliessen()
+			end
+		end)
+	end
 
 	local zuKnopf =
 		knopf(malAuswahl, "Zu", "✕", UDim2.new(1, -44, 0, 8), UDim2.fromOffset(36, 36), Color3.fromRGB(76, 38, 38))
@@ -347,7 +362,7 @@ function M.start(karte: Instance)
 				local phase = karte:GetAttribute("Phase")
 				if
 					malAuswahl.Visible
-					and not me:GetAttribute("FilmLaeuft")
+					and schulAktionErlaubt()
 					and (phase == "Kunst" or phase == "Mathe" or phase == "Sport")
 				then
 					malSchliessen()
@@ -468,12 +483,14 @@ function M.start(karte: Instance)
 		end
 	end)
 
+	local rennFokus = input.WindowFocusReleased and input.WindowFocusReleased:Connect(rennEnde)
+
 	local aktionKnopf =
 		knopf(gui, "Aktion", "✎", UDim2.new(1, -172, 1, -110), UDim2.fromOffset(156, 62), Color3.fromRGB(54, 108, 76))
 	aktionKnopf.Visible = false
 
 	local function nutzeAktion()
-		if me:GetAttribute("FilmLaeuft") then
+		if not schulAktionErlaubt() then
 			return
 		end
 		local phase = karte:GetAttribute("Phase")
@@ -644,6 +661,113 @@ function M.start(karte: Instance)
 		end)
 	end
 	task.defer(pruefeFilmAttribut)
+
+	-- Die bereits im Level angelegten Maltüren und Kreideort-Marken können auch
+	-- mit dem Daumen bedient werden. Alle Regeln und Teleports prüft der Server.
+	local weltKnopf =
+		knopf(gui, "WeltAktion", "", UDim2.new(0.5, 0, 1, -24), UDim2.fromOffset(150, 50), Color3.fromRGB(56, 81, 73))
+	weltKnopf.AnchorPoint = Vector2.new(0.5, 1)
+	weltKnopf.Visible = false
+	local function weltAktion()
+		local phase = karte:GetAttribute("Phase")
+		if
+			phase == "Gesicht"
+			or phase == "Ende"
+			or not gui.Enabled
+			or filmStop
+			or malOffen()
+			or me:GetAttribute("Gefangen")
+		then
+			return nil
+		end
+		local c = me.Character
+		local wurzel = c and (c.PrimaryPart or c:FindFirstChild("HumanoidRootPart"))
+		if not wurzel then
+			return nil
+		end
+		if me:GetAttribute("Welt") == "Schule" and phase ~= "Pause" then
+			local markeNah = false
+			for _, marke in CollectionService:GetTagged("Maltuer") do
+				if
+					marke:IsA("BasePart")
+					and marke:IsDescendantOf(karte)
+					and (marke.Position - wurzel.Position).Magnitude <= 12
+					and (wurzel.Position - marke.Position):Dot(marke.CFrame.LookVector) > 0.3
+				then
+					if marke:GetAttribute("KreideTuerOffen") == true then
+						return "Kreide"
+					end
+					markeNah = true
+				end
+			end
+			return markeNah and "ErstMalen" or nil
+		elseif me:GetAttribute("Welt") == "Kreide" then
+			local rueckweg = false
+			for _, marke in CollectionService:GetTagged("Kreideort") do
+				if
+					marke:IsA("BasePart")
+					and marke:IsDescendantOf(karte)
+					and (marke.Position - wurzel.Position).Magnitude <= 12
+				then
+					local abschnitt, platz = marke:GetAttribute("Abschnitt"), marke:GetAttribute("Platz")
+					if abschnitt == 6 and platz == 2 then
+						if
+							karte:GetAttribute("KreideBruecke") == true and not karte:GetAttribute("KreideDingDraussen")
+						then
+							return "Schieben"
+						end
+						rueckweg = true
+					elseif abschnitt == 1 and platz == 1 then
+						rueckweg = true
+					end
+				end
+			end
+			return rueckweg and "Schule" or nil
+		end
+		return nil
+	end
+	local weltTexte = {
+		Kreide = "In die Kreidewelt",
+		Schule = "Zurück in die Schule",
+		ErstMalen = "Erst Tür malen",
+		Schieben = "Ding hinausschieben",
+	}
+	local weltGezeigt, weltGesperrtBis = nil, 0
+	local function nutzeWeltAktion()
+		local neu = weltAktion()
+		if not neu or neu ~= weltGezeigt or os.clock() < weltGesperrtBis then
+			return -- die gerade gesehene Aktion, niemals Überraschung durch einen Wechsel
+		end
+		weltGesperrtBis = os.clock() + 0.5
+		if neu == "ErstMalen" then
+			zeigeMeldung(tr("Male eine Tür an der Tafel."), 4)
+		elseif neu == "Schieben" then
+			remote:FireServer({ art = "SchiebeDing" })
+		else
+			remote:FireServer({ art = "DurchTuer", welt = neu })
+		end
+	end
+	weltKnopf.Activated:Connect(nutzeWeltAktion)
+	local weltTaste = "NachsitzenWelt"
+	if input.KeyboardEnabled then
+		binding:BindAction(weltTaste, function(_, state)
+			if state ~= Enum.UserInputState.Begin or not weltKnopf.Visible or input:GetFocusedTextBox() then
+				return Enum.ContextActionResult.Pass
+			end
+			nutzeWeltAktion()
+			return Enum.ContextActionResult.Sink
+		end, false, Enum.KeyCode.T)
+	end
+	local function weltAnzeigen()
+		weltGezeigt = weltAktion()
+		weltKnopf.Visible = weltGezeigt ~= nil
+		if weltGezeigt then
+			weltKnopf.Text = tr(weltTexte[weltGezeigt])
+			if input.KeyboardEnabled and not input.TouchEnabled then
+				weltKnopf.Text ..= "  [T]"
+			end
+		end
+	end
 
 	-- Freiwischen: am Brett in der Schule, nie im Film oder mitten in einer Zeichnung.
 	local rettung =
@@ -817,7 +941,7 @@ function M.start(karte: Instance)
 			local musikDunkel = karte:GetAttribute("Dunkel") == true and karte:GetAttribute("MusikUmriss") ~= true
 			musikSchwarz.Visible = musikDunkel
 
-			aktionKnopf.Visible = phase ~= "Ende" and phase ~= "Gesicht" and phase ~= "Pause"
+			aktionKnopf.Visible = schulAktionErlaubt() and phase ~= "Ende" and phase ~= "Gesicht" and phase ~= "Pause"
 			local freieDaumen = input.TouchEnabled
 				and phase ~= "Ende"
 				and phase ~= "Gesicht"
@@ -838,6 +962,7 @@ function M.start(karte: Instance)
 			if aktionKnopf.Visible and input.KeyboardEnabled and not input.TouchEnabled then
 				aktionKnopf.Text ..= "  [Q]"
 			end
+			weltAnzeigen()
 			rettungAnzeigen()
 			if meldung.Visible and os.clock() > meldungBis then
 				meldung.Visible = false
@@ -846,10 +971,14 @@ function M.start(karte: Instance)
 		end
 		binding:UnbindAction(tasteName)
 		binding:UnbindAction(rettungsTaste)
+		binding:UnbindAction(weltTaste)
 		kameraVerbindung:Disconnect()
 		stoppeFilm()
 		rennEnde()
 		rennVerbindung:Disconnect()
+		if rennFokus then
+			rennFokus:Disconnect()
+		end
 		kino:Destroy()
 		beendeSeitenblick()
 		malEnde()

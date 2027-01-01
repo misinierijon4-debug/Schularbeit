@@ -2,12 +2,26 @@
 -- Mittendrin: ein kleines Leuchtschild mit Knopf zum Halten. Am Ende: ein Knopf auf dem Bildschirm
 -- (client/Nacht/Heimweg.luau). Jeder geht für sich, die anderen spielen weiter.
 local Reise = require(script.Parent.Reise)
+local Speicher = require(script.Parent.Speicher)
+local players = game:GetService("Players")
 local M = {}
 
 -- lage: Mitte des Schilds, seine Vorderseite (Z) zeigt in den Raum
 function M.start(lage)
+	local speichert = {}
 	local function heim(p)
-		if not Reise.unterwegs(p) then
+		if not p or p.Parent ~= players or speichert[p] or Reise.unterwegs(p) then
+			return
+		end
+		-- Wie nach der Fabrik: Der Zielserver soll den jüngsten Fortschritt sehen.
+		-- Ein langsamer oder ausgefallener Speicher hält niemand in der Nacht fest.
+		speichert[p] = true
+		local ok, gespeichert = pcall(Speicher.sichere, p, 3)
+		speichert[p] = nil
+		if not ok or gespeichert ~= true then
+			warn("Heimweg: Letzter Speicherstand noch nicht bestätigt")
+		end
+		if p.Parent == players and not Reise.unterwegs(p) then
 			Reise.schicke({ p }, "Lobby")
 		end
 	end

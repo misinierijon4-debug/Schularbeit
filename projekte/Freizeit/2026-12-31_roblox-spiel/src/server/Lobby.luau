@@ -273,7 +273,12 @@ function M.start(studio)
 				end
 				return nacht, stufe -- Karten.luau stellt alle auf die Startpunkte
 			end
-			Reise.schicke(gruppe, "Spiel", nacht, stufe)
+			Reise.schicke(gruppe, "Spiel", nacht, stufe, function(liste)
+				local nochErlaubt = Naechte.erlaubt(a.portal, liste, function(p)
+					return p.Parent == players and Naechte.frei(a.portal, spielerStand(p).geschafft)
+				end)
+				return #nochErlaubt == #liste
+			end)
 		end
 		task.wait(0.2)
 	end

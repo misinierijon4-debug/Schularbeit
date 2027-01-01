@@ -383,7 +383,9 @@ do
 	-- Bei einem Wiederholungsversuch bleibt die ursprüngliche Reisegruppe zusammen.
 	b = reisebuero(function() end)
 	a, c = mensch(1), mensch(2)
-	b.api.schicke({ a, c }, "Spiel", "Kirmes", "Schwer")
+	b.api.schicke({ a, c }, "Spiel", "Kirmes", "Schwer", function(liste)
+		return table.find(liste, a) ~= nil -- der Gastgeber reist zuerst
+	end)
 	vor(2)
 	geht(a)
 	b.api.fehlschlag(c, "Failure", b.kennung[1])

@@ -714,3 +714,43 @@ do
 end
 
 print("Hasan: Solo/Sicherheitsnetz und Freundbefreiung geben 2,5 Sekunden Fangschutz.")
+
+-- Ein schneller Mitspieler darf die ganze Maskenmechanik nicht durch fünf
+-- Fahrttipps überspringen. Die Anklage muss auch dann nach einem Tausch kommen.
+for _, n in { 1, 2 } do
+	local s = neueSitzung(n, { saat = 777, erstFahrt = "Budengasse" })
+	s.srv.starteEinlass()
+	s.srv.starteAkt(1)
+	s.bewegeZurFahrt(s.spieler[1])
+	for _ = 1, Regeln.FAHRT_NACH_ID.Budengasse.ziel do
+		s.vorspulen(0.4)
+		assert(s.srv.empfange(s.spieler[1], { art = "FahrtAktion" }), "Fahrtaktion zählt")
+	end
+	assert(s.karte:GetAttribute("Phase") == "Tausch", "Schnelle Fahrt löst erst Maskentausch aus")
+	local fenster = if n == 1 then Regeln.DAUER.TauschDunkel else Regeln.DAUER.TauschWahl
+	s.vorspulen(fenster + 0.1)
+	s.srv.schritt(0.2)
+	assert(s.karte:GetAttribute("Phase") == "Akt", "Nach der Maskenwahl Gelegenheit zur Beobachtung")
+	s.vorspulen(Regeln.DAUER.TrickSperre + 1.1)
+	s.srv.schritt(0.2)
+	assert(s.karte:GetAttribute("Phase") == "Anklage", "Fertige Fahrt kommt ohne weiteren Klick zur Anklage")
+end
+print("✓ Schnelle Fahrten: Tausch und Beobachtung im Solo und Duo, anschließende automatische Anklage")
+
+-- Auch wenn die Gruppe keine Fahrtaktion macht, bleibt das vorgesehene
+-- Zeitlimit wirksam (erst Maskentausch abschließen, danach Anklage).
+do
+	local s = neueSitzung(2)
+	s.srv.starteEinlass()
+	s.srv.starteAkt(1)
+	s.vorspulen(Regeln.DAUER.Akt + 1)
+	s.srv.schritt(0.2)
+	assert(s.karte:GetAttribute("Phase") == "Tausch", "Der Zeitablauf überspringt den Tausch nicht")
+	s.vorspulen(Regeln.DAUER.TauschWahl + 0.1)
+	s.srv.schritt(0.2)
+	assert(s.karte:GetAttribute("Phase") == "Akt", "Fester Rollen-Zeitablauf vor dem Timeout")
+	s.vorspulen(Regeln.DAUER.TrickSperre + 1.1)
+	s.srv.schritt(0.2)
+	assert(s.karte:GetAttribute("Phase") == "Anklage", "Nicht fertige Fahrt kann nach Ablauf nicht feststecken")
+end
+print("✓ Zeitlimit auch ohne eine einzige Fahrtaktion")

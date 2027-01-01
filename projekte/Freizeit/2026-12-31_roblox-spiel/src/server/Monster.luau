@@ -86,8 +86,12 @@ end
 local function geradeaus(model, origin, ziel, char)
 	if Regeln.halt(tore, origin, ziel) then
 		return false
-	elseif ((ziel - origin) * Vector3.new(1, 0, 1)).Magnitude < 4 then
-		return true
+	end
+	local delta = ziel - origin
+	if delta.Magnitude < 0.05 then
+		return true -- dieselbe Stelle; Spherecast erwartet eine Richtung.
+	elseif math.abs(delta.Y) > 2.5 then
+		return false -- nicht über eine andere Etage abkürzen.
 	end
 	local filter = RaycastParams.new()
 	filter.FilterType = Enum.RaycastFilterType.Exclude
@@ -97,7 +101,7 @@ local function geradeaus(model, origin, ziel, char)
 	if workspace:Spherecast(origin + knie, 1.1, ziel - origin, filter) then
 		return false
 	end
-	local schritte = math.ceil((ziel - origin).Magnitude / 3)
+	local schritte = math.ceil(delta.Magnitude / 1.5)
 	for i = 1, schritte do
 		if not workspace:Raycast(origin:Lerp(ziel, i / schritte), Vector3.new(0, -6, 0), filter) then
 			return false
@@ -360,6 +364,7 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 				if
 					(goal - origin).Magnitude < 3.5
 					and not Regeln.getrennt(tore, origin, spind.Character.PrimaryPart.Position)
+					and geradeaus(model, origin, goal, spind.Character)
 				then
 					found[spind] = nil
 					seen[spind] = nil
@@ -394,7 +399,11 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 				local slot = pruefen and pruefen[1]
 				if slot then
 					goal = slot.Position + Vector3.new(0, -0.8, 4.5)
-					if (goal - origin).Magnitude < 3 and not Regeln.getrennt(tore, origin, slot.Position) then
+					if
+						(goal - origin).Magnitude < 3
+						and not Regeln.getrennt(tore, origin, slot.Position)
+						and geradeaus(model, origin, goal, nil)
+					then
 						-- Steht vor der Tür und lauscht. Hört er jemanden atmen, reißt er sie auf
 						warten = warten or now + 1.8
 						schaue(root, slot.Position)
@@ -490,19 +499,24 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 				repath = 0
 			else
 				if now >= repath or not previous or (goal - previous).Magnitude > 4 then
-					local path = paths:CreatePath({
-						AgentRadius = 2,
-						AgentHeight = 8,
-						AgentCanJump = false,
-						WaypointSpacing = 5,
-					})
-					local ok = pcall(function()
+					local path
+					local ok, neu = pcall(function()
+						path = paths:CreatePath({
+							AgentRadius = 2,
+							AgentHeight = 8,
+							AgentCanJump = false,
+							WaypointSpacing = 5,
+						})
 						path:ComputeAsync(origin, goal)
+						return if path.Status == Enum.PathStatus.Success then path:GetWaypoints() else {}
 					end)
+					if path and path.Destroy then
+						path:Destroy()
+					end
 					if not model.Parent or not active() then
 						break
 					end
-					route = ok and path.Status == Enum.PathStatus.Success and path:GetWaypoints() or {}
+					route = if ok then neu else {}
 					index = 2
 					previous = goal
 					repath = now + (alarm and 0.45 or 1.25)
@@ -510,10 +524,25 @@ function M.start(start, nodes, active, catch, pull, phase, keyPosition)
 						patrolUntil = 0
 					end
 				end
-				while route[index] and ((route[index].Position - origin) * Vector3.new(1, 0, 1)).Magnitude < 2 do
+				while
+					route[index]
+					and flach(route[index].Position, origin) < 2
+					and math.abs(route[index].Position.Y - origin.Y) < 3.5
+				do
 					index += 1
 				end
-				geh(route[index] and route[index].Position or goal)
+				if route[index] then
+					geh(route[index].Position)
+				elseif
+					Regeln.halt(tore, origin, goal) or geradeaus(model, origin, goal, nearest and nearest.Character)
+				then
+					-- Ein Fallgitter behält seinen vorgesehenen Haltpunkt; sonst
+					-- nur eine tatsächlich freie Abkürzung wählen.
+					geh(goal)
+				else
+					model:SetAttribute("Haengt", false)
+					hum:MoveTo(origin)
+				end
 			end
 			task.wait(0.12)
 		end

@@ -83,7 +83,15 @@ local function server(o)
 		welt.ersetze(pfad, { start = function() end })
 	end
 	leise("src/server/Sprachwahl")
-	leise("src/server/Speicher")
+	welt.ersetze("src/server/Speicher", {
+		start = function() end,
+		sichere = function(p, grenze)
+			if o.sichere then
+				return o.sichere(s, p, grenze)
+			end
+			return true
+		end,
+	})
 	leise("src/server/Heft")
 	welt.ersetze("src/server/Ausstattung", {
 		laden = function(k)
@@ -205,6 +213,40 @@ do
 	hof.stelle(d, V(0, 3, 805))
 	hof.laufe(20)
 	assert(#hof.abreisen == 2 and d:GetAttribute("Portal") == nil)
+end
+
+------------------------------------------------------------------ Der Gastgeber geht während des schwarzen Abfahrt-Vorlaufs
+do
+	local hof = server({})
+	local frei = {}
+	hof.welt.ersetze("src/server/Speicher", {
+		start = function() end,
+		stand = function(p)
+			return { geschafft = frei[p] and { Fabrik = true } or {}, stuecke = {} }
+		end,
+	})
+	hof.an()
+	local gast, gastgeber = hof.kommt(10), hof.kommt(11)
+	frei[gastgeber] = true
+	gast:SetAttribute("Sprache", "de")
+	gastgeber:SetAttribute("Sprache", "fr")
+	hof.stelle(gast, hof.feld[2])
+	hof.stelle(gastgeber, hof.feld[2])
+	hof.laufe(10.7)
+	assert(gast:GetAttribute("Reise") == "los" and gastgeber:GetAttribute("Reise") == "los")
+	assert(#hof.abreisen == 0, "Die Gruppe sieht noch die schwarze Abfahrt")
+	hof.geht(gastgeber)
+	hof.laufe(2)
+	assert(#hof.abreisen == 0, "Ein allein gebliebener Gast darf nach dem Abfahrtbild nicht ohne Gastgeber reisen")
+	assert(gast:GetAttribute("Reise") == "fehler", "Gast muss es von der Lobby aus erneut versuchen können")
+	hof.laufe(7)
+	local neuerGastgeber = hof.kommt(12)
+	frei[neuerGastgeber] = true
+	neuerGastgeber:SetAttribute("Sprache", "fr")
+	hof.stelle(neuerGastgeber, hof.feld[2])
+	hof.stelle(gast, hof.feld[2])
+	hof.laufe(13)
+	assert(#hof.abreisen == 1 and #hof.abreisen[1].liste == 2 and hof.abreisen[1].daten.Nacht == "Kirmes")
 end
 
 ------------------------------------------------------------------ Der Server der Gruppe: Jede Nacht lädt nur ihre Karte
@@ -406,6 +448,52 @@ do
 	assert(#s.abreisen == 2)
 end
 
+------------------------------------------------------------------ Auch der Heimweg anderer Nächte berücksichtigt die letzten Speichervorgänge
+do
+	local speicherAufrufe, gespeichert = 0, false
+	local s = server({
+		privat = true,
+		sichere = function(w, p, grenze)
+			speicherAufrufe += 1
+			assert(grenze == 3, "Speicher darf Heimweg nicht unbegrenzt aufhalten")
+			w.welt.task.wait(2.8)
+			gespeichert = true
+			return true
+		end,
+		teleport = function(w, liste)
+			assert(gespeichert, "Heimweg wartet nicht auf letzten Speicherstand")
+			for _, p in liste do
+				w.geht(p)
+			end
+		end,
+	})
+	s.an()
+	local a, b = s.kommt(1, { Nacht = "Kirmes" }), s.kommt(2, { Nacht = "Kirmes" })
+	s.laufe(4)
+	local heimweg = s.welt.workspace.Heimweg.Griff.ProximityPrompt
+	heimweg.Triggered.feuere(a)
+	s.welt.shared.Heimweg.OnServerEvent.feuere(a) -- derselbe Spieler tippt gleich noch einmal
+	s.laufe(1.5)
+	assert(speicherAufrufe == 1 and #s.abreisen == 0, "Vor dem Wechsel genau einmal speichern")
+	s.laufe(3)
+	assert(#s.abreisen == 1 and s.abreisen[1].liste[1] == a and b.Parent, "Er wartet nicht auf andere Spieler")
+
+	-- Speicherausfall: Die Person muss trotzdem aus der Nacht zurückkehren dürfen.
+	s = server({
+		privat = true,
+		sichere = function(w, _, grenze)
+			w.welt.task.wait(grenze)
+			return false
+		end,
+	})
+	s.an()
+	a = s.kommt(1, { Nacht = "Nachsitzen" })
+	s.laufe(4)
+	s.welt.shared.Heimweg.OnServerEvent.feuere(a)
+	s.laufe(5)
+	assert(#s.abreisen == 1, "Ein fehlgeschlagener Speicher darf den Heimweg nicht sperren")
+end
+
 ------------------------------------------------------------------ Studio: Hof, Tür und Aufzug auf demselben Server
 for nr, name in { [1] = "Fabrik", [5] = "Kunststunde" } do
 	local s = server({ studio = true })
@@ -434,13 +522,17 @@ do
 	ich:SetAttribute("Angekommen", true)
 	-- Auf dem echten Client können die beiden Attribute zu verschiedenen Zeiten ankommen.
 	-- Nacht/Fabrik existiert gar nicht: Der Client darf bei fehlendem Nachtschlüssel nicht dahin springen.
-	welt.shared:SetAttribute("Betriebsart", "Nacht")
-	local modus
+	welt.shared:SetAttribute("Betriebsart", "unbekannt")
+	local modus, modusFertig
 	welt.task.spawn(function()
 		modus = welt.lade("src/client/Betriebsart").start()
+		modusFertig = true
 	end)
 	welt.laufe(0.2)
-	assert(modus == nil, "Bei verspätetem Nacht-Attribut hat der Client voreilig das falsche Modul gewählt")
+	assert(not modusFertig, "Unerwarteter Modus darf nicht vorzeitig die Fabrik starten")
+	welt.shared:SetAttribute("Betriebsart", "Nacht")
+	welt.laufe(0.2)
+	assert(not modusFertig, "Bei verspätetem Nacht-Attribut hat der Client voreilig das falsche Modul gewählt")
 	welt.shared:SetAttribute("Nacht", "Kirmes")
 	welt.laufe(0.2)
 	assert(modus == "Kirmes", "Sobald der Schlüssel repliziert ist, startet die gewählte Nacht")

@@ -97,16 +97,25 @@ function M.neu(tafel, titel, knopf, tr, sende)
 		end
 	end
 	local bewegen = input.InputChanged:Connect(weiter)
+	local function strichEnde()
+		if not finger then
+			return
+		end
+		if #striche[#striche] == 1 then
+			table.remove(striche)
+			punkte -= 1
+		end
+		finger = nil
+	end
 	local loslassen = input.InputEnded:Connect(function(e)
 		if e == finger then
 			weiter(e)
-			if #striche[#striche] == 1 then
-				table.remove(striche)
-				punkte -= 1
-			end
-			finger = nil
+			strichEnde()
 		end
 	end)
+	-- Beim Wechsel der App kommt eventuell kein InputEnded mehr. Die Zeichnung
+	-- selbst behalten; nur den alten, nicht mehr existierenden Finger loslassen.
+	local fokus = input.WindowFocusReleased and input.WindowFocusReleased:Connect(strichEnde)
 	fertig.Activated:Connect(function()
 		if finger or not tafel.Visible or #striche == 0 then
 			return
@@ -126,10 +135,14 @@ function M.neu(tafel, titel, knopf, tr, sende)
 		sende(paket)
 		zeigen(false)
 	end)
-	return zeigen, function()
-		bewegen:Disconnect()
-		loslassen:Disconnect()
-	end
+	return zeigen,
+		function()
+			bewegen:Disconnect()
+			loslassen:Disconnect()
+			if fokus then
+				fokus:Disconnect()
+			end
+		end
 end
 
 return M

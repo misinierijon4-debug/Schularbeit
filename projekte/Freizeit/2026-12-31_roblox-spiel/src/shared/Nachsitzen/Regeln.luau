@@ -367,11 +367,15 @@ function M.neu(optionen: { stufe: string? }?)
 
 	-- Zwei Welten: Durch eine gemalte Tür (oder falsche Roan-Tür ohne Griff) wechseln
 	function api.wechsleWelt(spielerId: number, zielWelt: string?): boolean
-		if not s.spielerAktiv[spielerId] then
+		if not s.spielerAktiv[spielerId] or s.gefangene[spielerId] or s.phase == "Gesicht" or s.phase == "Ende" then
 			return false
 		end
 		local neu = zielWelt or (s.welt[spielerId] == "Kreide" and "Schule" or "Kreide")
-		if neu ~= "Schule" and neu ~= "Kreide" then
+		if
+			neu == s.welt[spielerId]
+			or (neu == "Kreide" and s.phase == "Pause")
+			or (neu ~= "Schule" and neu ~= "Kreide")
+		then
 			return false
 		end
 		s.welt[spielerId] = neu
@@ -380,7 +384,15 @@ function M.neu(optionen: { stufe: string? }?)
 
 	-- Wer in der Kreidewelt ist, schiebt ein gefundenes Ding durch die Tafel hinaus
 	function api.schiebeDingHinaus(spielerId: number): boolean
-		if not s.spielerAktiv[spielerId] or s.welt[spielerId] ~= "Kreide" then
+		if
+			not s.spielerAktiv[spielerId]
+			or s.gefangene[spielerId]
+			or s.welt[spielerId] ~= "Kreide"
+			or s.phase == "Gesicht"
+			or s.phase == "Ende"
+			or not s.kreideBruecke
+			or s.kreideDingDraussen
+		then
 			return false
 		end
 		s.kreideDingDraussen = true

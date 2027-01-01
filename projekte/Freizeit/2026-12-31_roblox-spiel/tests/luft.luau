@@ -18,8 +18,10 @@ local function versuch(art)
 	end
 	local start = welt.neu("Part", { CFrame = r.CFrame.new(0, 3, 50) }, { "MonsterStart" })
 	local wege = { start, welt.neu("Part", { CFrame = r.CFrame.new(30, 3, 50) }) }
-	welt.blockiert = function() -- überall Wände, damit er niemanden sieht
-		return { Instance = karte, Position = r.Vector3.new(0, 11, 0) }
+	welt.blockiert = function(von) -- Sichtstrahl blockiert, der tatsächliche Gang zur Spindtür bleibt frei
+		if von.Y > 5 then
+			return { Instance = karte, Position = r.Vector3.new(0, 11, 0) }
+		end
 	end
 	local monster, versteck, luft =
 		welt.lade("src/server/Monster"), welt.lade("src/server/Versteck"), welt.lade("src/server/Luft")

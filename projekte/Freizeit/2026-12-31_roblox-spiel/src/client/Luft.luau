@@ -43,6 +43,9 @@ function M.neu(k)
 		end
 	end
 	anzeige.luftknopf(function(eingabe)
+		if finger or haelt or not lauscht or luft <= 0 then
+			return
+		end
 		finger = eingabe
 		halte(true)
 	end)
@@ -53,6 +56,12 @@ function M.neu(k)
 			halte(false)
 		end
 	end)
+	if input.WindowFocusReleased then
+		input.WindowFocusReleased:Connect(function()
+			finger = nil
+			halte(false)
+		end)
+	end
 	local function taste(_, zustand)
 		halte(zustand == Enum.UserInputState.Begin)
 		return Enum.ContextActionResult.Sink
@@ -65,6 +74,7 @@ function M.neu(k)
 			anzeige.warne(k.t(k.touch and "Halt die Luft an!" or "Leertaste halten: Luft anhalten!"), 6, true)
 			binding:BindAction("Luft", taste, false, Enum.KeyCode.Space)
 		else
+			finger = nil
 			local geschafft = haelt and me:GetAttribute("Versteckt") and not me:GetAttribute("Statue")
 			halte(false)
 			binding:UnbindAction("Luft")

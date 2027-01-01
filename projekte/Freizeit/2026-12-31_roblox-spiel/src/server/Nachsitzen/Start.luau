@@ -28,7 +28,7 @@ end
 local function versetze(p: any, pos: Vector3)
 	local c = p and p.Character
 	if c and c.PivotTo then
-		local ziel = Vector3.new(pos.X, pos.Y < 1 and pos.Y + 3.2 or pos.Y, pos.Z)
+		local ziel = Vector3.new(pos.X, math.abs(pos.Y) < 1 and pos.Y + 3.2 or pos.Y, pos.Z)
 		c:PivotTo(CFrame.new(ziel))
 	end
 end
@@ -127,6 +127,33 @@ function M.neu(env: {
 		end
 	end
 
+	-- Jede Tafelzeichnung öffnet nur die Wände ihres eigenen Raums.
+	local function offeneMaltueren(z, jetzt)
+		local raeume = {}
+		for _, g in z.gemalt do
+			if g.form == "Tuer" and (not g.ablauf or g.ablauf > jetzt) then
+				raeume[g.raum] = true
+			end
+		end
+		return raeume
+	end
+
+	-- GetTagged gibt keine garantierte Reihenfolge. Die beiden Kreidetüren
+	-- liegen physisch an den Enden der Karte: Abschnitt 1 Platz 1 / 6 Platz 2.
+	local function kreideMarke(abschnitt: number, platz: number)
+		for _, m in marken.kreideort do
+			if m.GetAttribute and m:GetAttribute("Abschnitt") == abschnitt and m:GetAttribute("Platz") == platz then
+				return m
+			end
+		end
+		return nil
+	end
+
+	local function nahAn(p: any, marke: any): boolean
+		local pos = spielerPos(p)
+		return pos ~= nil and marke ~= nil and marke.Position ~= nil and abstand(pos, marke.Position) <= 12
+	end
+
 	local function aktualisiereOeffentlich()
 		local z = regeln.zustand()
 		setzeKarte("Phase", z.phase)
@@ -142,6 +169,17 @@ function M.neu(env: {
 		setzeKarte("MusikToene", z.musikToene)
 		setzeKarte("MusikUmriss", uhr() < z.musikUmrissBis)
 		setzeKarte("AugeAktiv", uhr() < z.augeBis)
+		setzeKarte("KreideBruecke", z.kreideBruecke)
+		setzeKarte("KreideDingDraussen", z.kreideDingDraussen)
+		local offen = offeneMaltueren(z, uhr())
+		for _, m in marken.maltuer do
+			if m.SetAttribute and m.GetAttribute then
+				local an = offen[m:GetAttribute("Raum")] == true
+				if m:GetAttribute("KreideTuerOffen") ~= an then
+					m:SetAttribute("KreideTuerOffen", an)
+				end
+			end
+		end
 		if z.gutesEnde ~= nil then
 			setzeKarte("GutesEnde", z.gutesEnde)
 		end
@@ -181,7 +219,8 @@ function M.neu(env: {
 
 	local function versetzeInWelt(p: any, zielWelt: string)
 		if zielWelt == "Kreide" then
-			local ort = marken.kreideort[1] and marken.kreideort[1].Position or Vector3.new(-30, -118, 0)
+			local marke = kreideMarke(1, 1) or marken.kreideort[1]
+			local ort = marke and marke.Position or Vector3.new(-30, -117, 0)
 			versetze(p, ort)
 		else
 			local ort = marken.start[1] and marken.start[1].Position or Vector3.new(-48, 3, 16)
@@ -466,7 +505,38 @@ function M.neu(env: {
 			end
 			return true
 		elseif art == "DurchTuer" then
-			local ziel = daten.welt == "Kreide" and "Kreide" or (daten.welt == "Schule" and "Schule" or nil)
+			if z.gefangene[id] or z.phase == "Gesicht" or z.phase == "Ende" then
+				return false
+			end
+			local ziel = daten.welt
+			if ziel == "Kreide" and z.welt[id] == "Schule" and z.phase ~= "Pause" then
+				local offen, nah = offeneMaltueren(z, jetzt), false
+				local pos = spielerPos(p)
+				for _, m in marken.maltuer do
+					if
+						m.GetAttribute
+						and offen[m:GetAttribute("Raum")]
+						and nahAn(p, m)
+						and pos
+						and m.CFrame
+						and (pos - m.CFrame.Position):Dot(m.CFrame.LookVector) > 0.3
+					then
+						nah = true
+						break
+					end
+				end
+				if not nah or not kreideMarke(1, 1) then
+					return false
+				end
+			elseif ziel == "Schule" and z.welt[id] == "Kreide" then
+				-- Der Rückweg bleibt offen, auch wenn Roan das ursprüngliche Bild
+				-- gewischt hat oder inzwischen die Pause begann.
+				if not nahAn(p, kreideMarke(1, 1)) and not nahAn(p, kreideMarke(6, 2)) then
+					return false
+				end
+			else
+				return false
+			end
 			if not regeln.wechsleWelt(id, ziel) then
 				return false
 			end
@@ -478,7 +548,7 @@ function M.neu(env: {
 			aktualisiereOeffentlich()
 			return true
 		elseif art == "SchiebeDing" then
-			if not regeln.schiebeDingHinaus(id) then
+			if not nahAn(p, kreideMarke(6, 2)) or not regeln.schiebeDingHinaus(id) then
 				return false
 			end
 			sendeAlle({ art = "KreideDingDraussen" })

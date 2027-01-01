@@ -72,21 +72,58 @@ local FARBEN = {
 	Kordeln = Color3.fromRGB(80, 62, 54),
 }
 
+-- Diese elf Meshes sind in der Originaldatei die sichtbaren Körperkerne.
+-- Die 18 übrigen Details (Haare, Schmelze, Zähne, Knöpfe usw.) dürfen fehlen,
+-- ohne einen ansonsten brauchbaren Import zu verwerfen.
+local NOETIG = {
+	"Head_Gesicht",
+	"Head_GlutL",
+	"LeftArm_Aermel",
+	"LeftArm_Hand",
+	"LeftLeg_Hose",
+	"LeftLeg_Schuh",
+	"RightArm_Aermel",
+	"RightArm_Hand",
+	"RightLeg_Hose",
+	"RightLeg_Schuh",
+	"Torso_Jacke",
+}
+local function brauchbar(objekt)
+	if not objekt:IsA("MeshPart") or objekt.Transparency >= 1 or objekt.Archivable == false then
+		return false
+	end
+	local function belegt(uri)
+		return type(uri) == "string" and uri ~= "" and uri ~= "rbxassetid://0"
+	end
+	if belegt(objekt.MeshId) then
+		return true
+	end
+	local ok, uri = pcall(function()
+		return objekt.MeshContent.Uri
+	end)
+	return ok and belegt(uri)
+end
+local function einheit(v)
+	local d = v.Magnitude
+	assert(d > 0.0001 and d < math.huge, "Alan: unplausible Importachse")
+	return v.Unit
+end
+
 function Figur.bauen(import: Instance): Model
 	local teile = {}
 	for _, objekt in import:GetDescendants() do
-		if objekt:IsA("MeshPart") then
-			teile[objekt.Name] = objekt
+		if brauchbar(objekt) then
+			teile[objekt.Name] = teile[objekt.Name] or objekt
 		end
 	end
-	for _, name in { "Head_GlutL", "LeftLeg_Schuh", "RightLeg_Schuh" } do
-		assert(teile[name], name .. " fehlt im Modell")
+	for _, name in NOETIG do
+		assert(teile[name], name .. " fehlt oder ist im Modell unsichtbar")
 	end
 
 	-- Größe und Drehung des Imports an drei bekannten Punkten ablesen
 	local function rahmen(auge, links, rechts)
-		local seite = (rechts - links).Unit
-		local vor = seite:Cross((auge - links).Unit).Unit
+		local seite = einheit(rechts - links)
+		local vor = einheit(seite:Cross(einheit(auge - links)))
 		return CFrame.fromMatrix(links, seite, vor:Cross(seite), vor)
 	end
 	local SOLL_AUGE = Vector3.new(-0.2099, 4.6560, -0.8111)
@@ -95,6 +132,7 @@ function Figur.bauen(import: Instance): Model
 	local auge, links, rechts =
 		teile.Head_GlutL.CFrame.Position, teile.LeftLeg_Schuh.CFrame.Position, teile.RightLeg_Schuh.CFrame.Position
 	local groesse = (SOLL_AUGE - SOLL_LINKS).Magnitude / (auge - links).Magnitude
+	assert(groesse > 0 and groesse < math.huge, "Alan: unplausible Importgroesse")
 	local ist, soll = rahmen(auge, links, rechts), rahmen(SOLL_AUGE, SOLL_LINKS, SOLL_RECHTS)
 
 	local figur = Instance.new("Model")
@@ -138,11 +176,20 @@ function Figur.bauen(import: Instance): Model
 		local haupt, g = kerne[gruppe], GRUPPEN[gruppe]
 		if haupt then
 			local p = original:Clone()
+			assert(p, "Alan: Mesh nicht klonbar")
+			for _, d in p:GetDescendants() do
+				if d:IsA("LuaSourceContainer") then
+					d:Destroy()
+				end
+			end
 			local lage = ist:ToObjectSpace(p.CFrame)
 			local cf = soll * (lage - lage.Position + lage.Position * groesse)
 			local streckung = if string.find(name, "Schuh") then SCHUH else g.Streckung
 			p.Size = p.Size * groesse * streckung
 			p.CFrame = cf - cf.Position + g.Neu + (cf.Position - g.Alt) * streckung
+			for _, wert in { p.CFrame:GetComponents() } do
+				assert(math.abs(wert) < math.huge, "Alan: unplausible Meshposition")
+			end
 			p.Anchored = false
 			p.CanCollide = false
 			p.Massless = true
@@ -183,16 +230,27 @@ end
 function Figur.laden(): boolean
 	local ordner = ServerStorage:WaitForChild("Monster")
 	for versuch = 1, 3 do
+		local paket
 		local ok, ergebnis = pcall(function()
-			return Figur.bauen(InsertService:LoadAsset(MODELL))
+			paket = InsertService:LoadAsset(MODELL)
+			return Figur.bauen(paket)
 		end)
+		if paket then
+			paket:Destroy()
+		end
 		if ok then
 			local alt = ordner:FindFirstChild("ChocoAlan")
-			if alt then
-				alt:Destroy()
+			local eingesetzt, fehler = pcall(function()
+				ergebnis.Parent = ordner
+			end)
+			if eingesetzt then
+				if alt then
+					alt:Destroy()
+				end
+				return true
 			end
-			ergebnis.Parent = ordner
-			return true
+			ergebnis:Destroy()
+			ergebnis = fehler
 		end
 		warn(`Choco-Alan lädt nicht (Versuch {versuch}): {ergebnis}`)
 		task.wait(1)

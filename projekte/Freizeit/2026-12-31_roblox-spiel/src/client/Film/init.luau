@@ -127,11 +127,7 @@ local function leinwand(gui, breit, ueberspringen)
 end
 
 ------------------------------------------------------------------ Choco-Alan im Film
-local function darsteller()
-	local vorlage = ReplicatedStorage:WaitForChild("Erscheinung", 5)
-	if not vorlage then
-		return nil
-	end
+local function darsteller(vorlage)
 	local modell = vorlage:Clone()
 	modell.Name = "Filmfigur"
 	local wurzel = modell.PrimaryPart
@@ -235,7 +231,7 @@ local function mitlauf(s, start, dauer)
 		end
 	end
 end
-local function tonspur(art, ordner)
+local function tonspur(art, ordner, wartezeit, aktiv)
 	local film = Drehbuch.Filme[art]
 	local gruppe = neu("SoundGroup", "Film", ordner, {})
 	local api = {}
@@ -265,12 +261,15 @@ local function tonspur(art, ordner)
 			SoundGroup = gruppe,
 		})
 		local start = FilmZeiten[art]
-		local bis = os.clock() + 5
+		local bis = os.clock() + wartezeit
 		task.spawn(function()
 			pcall(ContentProvider.PreloadAsync, ContentProvider, { s })
 		end)
-		while not s.IsLoaded and os.clock() < bis do
+		while not s.IsLoaded and os.clock() < bis and aktiv() do
 			task.wait(0.05)
+		end
+		if not aktiv() then
+			return nil -- Abbruch, bevor nachträglich weitere Töne angelegt werden
 		end
 		if s.IsLoaded then
 			local schritt = mitlauf(s, start, film.dauer)
@@ -467,13 +466,42 @@ function M.neu(map, me, remote, guis)
 	local function spielen(l)
 		local art = l.art
 		local film = Drehbuch.Filme[art]
+		local function aktiv()
+			return lauf == l and not l.sprung and not l.frei()
+		end
+		-- Der Server hat eine feste Filmfrist. Was für replizierte Teile gebraucht
+		-- wird, darf nicht noch ein zweites Mal von der Tonspur verbraucht werden.
+		local ladezeit = art == "lang" and (Drehbuch.GRENZE - film.dauer - 1) or 10
+		local budgetBis = l.beginn + ladezeit
+		local function vorlage(name, laengstens)
+			local bis = math.min(budgetBis, os.clock() + laengstens)
+			local ding = ReplicatedStorage:FindFirstChild(name)
+			while aktiv() and not ding and os.clock() < bis do
+				task.wait(0.05)
+				ding = ReplicatedStorage:FindFirstChild(name)
+			end
+			return aktiv() and ding or nil
+		end
+
+		-- Bei langsamer Replikation bleibt die Bühne zunächst schwarz, Skip wirkt
+		-- aber sofort. Erst danach anlegen: So kann kein verspäteter Wartefaden
+		-- Filmteile in einen schon zerstörten Ordner hängen.
+		local kulissenVorlage = vorlage("Kulisse", art == "lang" and Drehbuch.NACHZUEGLER or 10)
+		if not kulissenVorlage then
+			return false
+		end
+		local figurVorlage = #film.alan > 0 and vorlage("Erscheinung", 5) or nil
+		if not aktiv() then
+			return false
+		end
+
 		local ordner = neu("Folder", "Film", workspace, {})
 		table.insert(l.muell, ordner)
-		local figur = #film.alan > 0 and darsteller() or nil
+		local figur = figurVorlage and darsteller(figurVorlage)
 		if figur then
 			table.insert(l.muell, figur.modell)
 		end
-		local kulisse = ReplicatedStorage:WaitForChild("Kulisse", 10):Clone()
+		local kulisse = kulissenVorlage:Clone()
 		table.insert(l.muell, kulisse)
 		for _, o in kulisse:GetDescendants() do
 			if o:IsA("TextLabel") then
@@ -489,11 +517,11 @@ function M.neu(map, me, remote, guis)
 				pcall(ContentProvider.PreloadAsync, ContentProvider, { figur.modell })
 			end)
 		end
-		local spur = tonspur(art, ordner)
-		l.spur = spur
-		if lauf ~= l then
-			return
+		local spur = tonspur(art, ordner, math.clamp(budgetBis - os.clock(), 0, 5), aktiv)
+		if not spur or not aktiv() then
+			return false
 		end
+		l.spur = spur
 
 		local beginn = os.clock()
 		local letztes

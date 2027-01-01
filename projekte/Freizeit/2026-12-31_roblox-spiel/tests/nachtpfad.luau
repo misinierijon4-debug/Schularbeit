@@ -61,3 +61,29 @@ rechnen()
 assert(weg.laufen(start, ziel, 1) == start, "Verspäteter Pfad aus alter Welt")
 assert(weg.laufen(start, V(1, 3, 0), 0.4).X >= 0.39)
 print("Nachtpfad: Sichtfang, Mauerumweg, Abgrund, veraltete Anfrage und freie Gerade geprüft.")
+
+-- Ein hängender Roblox-Wegdienst darf nicht die Jagd bis zum Rundenende
+-- einfrieren. Nach der Frist wird eine neue Anfrage gestartet, die alte
+-- Antwort kann auch bei extrem später Rückgabe keinen Kurs überschreiben.
+local queue, berechnet = {}, 0
+local uhr = 0
+local wieder = N.neu(sperre, function(p)
+	return V(p.X, 3, p.Z)
+end, function(a, b)
+	berechnet += 1
+	if berechnet == 1 then
+		return { a, V(0, 3, 5), V(8, 3, 5), b }
+	end
+	return { a, V(0, 3, -5), V(8, 3, -5), b }
+end, function()
+	return uhr
+end, function(f)
+	table.insert(queue, f)
+end)
+assert(wieder.laufen(start, ziel, 1) == start and #queue == 1)
+uhr = 6
+assert(wieder.laufen(start, ziel, 1) == start and #queue == 2, "Hängender Pfad wird nie ersetzt")
+queue[2]() -- zweite Berechnung kommt als erstes zurück
+queue[1]() -- viel zu spät; alter Kurs darf nicht gelten
+assert(wieder.laufen(start, ziel, 1).Z > 0.5, "Verspäteter Kurs überschreibt neue Berechnung")
+print("Nachtpfad: Hängende Weganfrage erholt sich; verspätete Antwort bleibt unwirksam.")

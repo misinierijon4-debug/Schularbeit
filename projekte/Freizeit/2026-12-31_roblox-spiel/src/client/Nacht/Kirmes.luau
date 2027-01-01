@@ -256,6 +256,12 @@ function M.start()
 	end
 
 	local karte = workspace:WaitForChild("Kirmes")
+	local shared = ReplicatedStorage:WaitForChild("Shared")
+	local texte = require(shared:WaitForChild("Kirmes"):WaitForChild("Texte"))
+	local sprache = require(shared:WaitForChild("Sprache"))
+	require(Client:WaitForChild("PromptSprache")).binde(karte, me, function(text)
+		return texte.FR[text] or (sprache.franzoesisch(text))
+	end)
 	versteckeFremdsprache(karte, me:GetAttribute("Sprache") == "fr")
 	me:GetAttributeChangedSignal("Sprache"):Connect(function()
 		versteckeFremdsprache(karte, me:GetAttribute("Sprache") == "fr")

@@ -75,6 +75,15 @@ function M.neu(d)
 		-- Erst beim ersten echten Versand steht fest, wer nach dem Vorlauf noch da ist.
 		-- Nachzügler behalten bei Wiederholungen dieselbe Gruppengröße und dieselben Sprachen.
 		if not reise.daten then
+			-- Ein gerade abgereister Gastgeber darf keine reine Gastgruppe zurücklassen.
+			-- Nur beim ersten Versand prüfen: Bei späteren Wiederholungen ist der Gastgeber
+			-- möglicherweise schon auf dem Zielserver, auf dem die Gruppe wieder zusammentrifft.
+			if reise.freigabe and not reise.freigabe(liste) then
+				for _, p in liste do
+					aufgeben(p, unterwegs[p])
+				end
+				return
+			end
 			reise.daten = Reisedaten.packen(liste, reise.nacht, reise.stufe)
 		end
 		local ok, fehler = pcall(d.teleport, liste, reise, kennung)
@@ -86,13 +95,14 @@ function M.neu(d)
 
 	-- ziel: „Spiel“ (eigener Server für die Gruppe) oder „Lobby“ (öffentlicher Server).
 	-- nacht: Schlüssel aus Naechte.luau. stufe: gewählte Schwierigkeit, nur für „Spiel“
-	function api.schicke(gruppe, ziel, nacht, stufe)
+	function api.schicke(gruppe, ziel, nacht, stufe, freigabe)
 		-- Alle Versuche benutzen dieselbe Nummer, damit Nachzügler bei ihrer Gruppe ankommen
 		local reise = {
 			ziel = ziel,
 			server = ziel == "Spiel" and d.nummer() or nil,
 			nacht = nacht,
 			stufe = stufe,
+			freigabe = freigabe,
 		}
 		local liste = {}
 		for _, p in gruppe do
@@ -184,8 +194,8 @@ local function holen()
 	return dienst
 end
 
-function M.schicke(gruppe, ziel, nacht, stufe)
-	holen().schicke(gruppe, ziel, nacht, stufe)
+function M.schicke(gruppe, ziel, nacht, stufe, freigabe)
+	holen().schicke(gruppe, ziel, nacht, stufe, freigabe)
 end
 
 function M.unterwegs(p)
