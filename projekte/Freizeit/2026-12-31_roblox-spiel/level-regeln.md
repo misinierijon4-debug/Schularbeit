@@ -1,7 +1,7 @@
 # Gemeinsame Regeln für neue Level
 
-Gilt für jede neue Karte neben der Schokoladenfabrik. Die Pläne stehen in `plan-kirmes.md` (Hasan) und
-`plan-nachsitzen.md` (Roan). Mehrere Agenten arbeiten gleichzeitig. Deshalb bleibt jeder in seinen eigenen Dateien.
+Gilt für jede neue Karte neben der Schokoladenfabrik. Der große Plan samt Regeln für
+Szenen steht in `plan-vier-naechte.md`, dazu `plan-kirmes.md` (Hasan), `plan-nachsitzen.md` (Roan) und `plan-puppenhaus.md` (Rita). Mehrere Agenten arbeiten gleichzeitig. Deshalb bleibt jeder in seinen eigenen Dateien.
 
 ## Wem gehört was
 
@@ -19,6 +19,9 @@ Gilt für jede neue Karte neben der Schokoladenfabrik. Die Pläne stehen in `pla
 Alles andere ist tabu, auch `default.project.json`, `pruefen.sh`, `spiel.rbxlx`, `Sprache.luau` und der Code der Fabrik.
 Braucht ihr dort eine Änderung, schreibt sie in die PR. Werkzeuge aus `karte/werkzeug.luau`, `karte/raumwerk.luau` und
 `karte/anbauwerkzeug.luau` darf man benutzen, aber nicht ändern.
+
+Für **Ritas Puppenhaus** gilt dasselbe mit dem Namen `puppenhaus` / `Puppenhaus`: Zweig `erijon/level-puppenhaus`, Ordner
+`karte/puppenhaus/`, `src/shared/Level/Puppenhaus.luau` und so weiter. Ihr Modell kommt nach `figuren/rita/`.
 
 ## Etappen
 
@@ -64,3 +67,38 @@ Braucht ihr dort eine Änderung, schreibt sie in die PR. Werkzeuge aus `karte/we
 - Für die Kontrolle mit eigenen Augen: `karte/ausgeben.luau` und `karte/ansicht.py`. Mindestens ein Bild von oben und
   eines aus Augenhöhe je Raum, einmal mit Lampe und einmal hell. Alle Bilder selbst ansehen und Fehler beheben.
 - Ehrlich aufschreiben, was nur hier und nicht in Roblox geprüft ist.
+
+## Animationen der Monster
+
+Pläne: `animation-hasan.md` und `animation-roan.md`. Die Modelle samt Grundbewegungen kommen von den Modell-Agenten.
+Die Animations-Agenten fangen an, wenn das Modell im Repo liegt, und bauen darauf auf.
+
+| | Hasan | Roan |
+|---|---|---|
+| Zweig | `erijon/anim-hasan` | `erijon/anim-roan` |
+| Haltungen, nur Mathematik | `src/shared/HasanPosen.luau` | `src/shared/RoanPosen.luau` |
+| Effekte und Fangszene | `src/client/Monster/Hasan.luau` | `src/client/Monster/Roan.luau` |
+| Zeiten und Zahlen | `src/shared/Level/HasanBewegung.luau` | `src/shared/Level/RoanBewegung.luau` |
+| Tests | `tests/hasanposen.luau`, `tests/hasan/` | `tests/roanposen.luau`, `tests/roan/` |
+| Vorschau bauen | `figuren/hasan/bewegung/` | `figuren/roan/bewegung/` |
+
+- **Bewegt wird mit Code**, wie bei Alan (`MonsterPosen.luau`, `client/Monster/Figur.luau`): über `Motor6D.Transform` oder,
+  falls das Modell ein Skelett hat, über `Bone.Transform`. Keine Roblox-Animationen hochladen. Animationen aus einer
+  GLB-Datei dienen nur als Vorlage.
+- **Alan bleibt genau, wie er ist.** `MonsterPosen.luau`, `Figur.luau`, `Jumpscare.luau` und `client/Monster/init.client.luau`
+  nicht weiter ändern. Was zum Anschließen fehlt, steht in der PR. Das erledigt die Hauptsitzung.
+- **Schnittstelle:** Der Server setzt am Modell `Zustand` und `ZustandSeit` (`workspace:GetServerTimeNow()`). Daraus
+  rechnet jedes Handy dieselbe Haltung aus, also sehen alle dasselbe. Die Funktionen sind rein: gleiche Eingabe,
+  gleiches Ergebnis, kein `math.random`. Unbekannter Zustand = Streife.
+- **Fair bleibt fair:** Die Animation ändert weder Tempo noch Reichweite noch Fangzeit. Warnzeichen sind aus 40 Studs,
+  im Dunkeln und ohne Ton zu erkennen.
+- **Technik:** Füße rutschen höchstens 0,15 Studs und stecken nicht im Boden. Kopf und Hut bleiben beim Gehen unter
+  8 Studs, notfalls geduckt. Kein Teil reißt ab, keine Hand geht durch das Gesicht. Übergänge 0,1 bis 0,25 Sekunden,
+  außer ein harter Ruck ist gewollt.
+- **Handy:** höchstens 0,5 Millisekunden je Bild und Monster, höchstens 40 Partikel gleichzeitig. Weiter als 90 Studs
+  weg nur noch 10 Haltungen pro Sekunde.
+- **Kein Stroboskop:** höchstens 3 helle Blitze pro Sekunde, kein rotes Flackern. Die Kamera dreht sich in Fangszenen
+  höchstens 10 Grad und ist nach spätestens 2,5 Sekunden wieder frei, auch bei einem Fehler.
+- **Kein Blut, keine Verletzung, keine Schmerzen** beim Gefangenen.
+- **Zeigen:** Von jeder Bewegung ein kurzes Video (MP4, 30 Bilder pro Sekunde) in Spielbeleuchtung aus Augenhöhe und
+  eines hell von der Seite. Dazu ein Bogen mit Einzelbildern, den der Agent selbst Bild für Bild prüft.
