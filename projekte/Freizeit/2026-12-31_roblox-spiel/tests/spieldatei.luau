@@ -38,6 +38,8 @@ assert(rig:FindFirstChildWhichIsA("Motor6D", true))
 for _, obj in spiel:GetDescendants() do
 	if obj:IsA("LuaSourceContainer") then
 		assert(loadstring(obj.Source, obj.Name))
+	elseif (obj:IsA("TextLabel") or obj:IsA("TextButton")) and obj.TextScaled then
+		assert(obj.TextWrapped, `Schild ohne TextWrapped=true (bricht TextScaled in .rbxl): {obj:GetFullName()}`)
 	end
 end
 local startpunkte = 0

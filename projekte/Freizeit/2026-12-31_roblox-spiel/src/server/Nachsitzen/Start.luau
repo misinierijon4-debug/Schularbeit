@@ -27,7 +27,8 @@ end
 local function versetze(p: any, pos: Vector3)
 	local c = p and p.Character
 	if c and c.PivotTo then
-		c:PivotTo(CFrame.new(pos + Vector3.new(0, 3, 0)))
+		local ziel = Vector3.new(pos.X, pos.Y < 1 and pos.Y + 3.2 or pos.Y, pos.Z)
+		c:PivotTo(CFrame.new(ziel))
 	end
 end
 
@@ -623,6 +624,43 @@ function M.neu(env: {
 	return api
 end
 
+local ROAN_ASSET = 132523602320311 -- figuren/roan/Roan_Bewegt.glb
+
+local function ladeRoanFigur(karte: Instance): Model
+	local ok, paket = pcall(function()
+		return game:GetService("InsertService"):LoadAsset(ROAN_ASSET)
+	end)
+	if ok and paket then
+		local m = paket:FindFirstChildOfClass("Model") or paket
+		m.Name = "RoanFigur"
+		for _, d in m:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.Anchored = true
+				d.CanCollide = false
+			end
+		end
+		m.Parent = karte
+		if paket ~= m then
+			paket:Destroy()
+		end
+		return m
+	end
+	-- Einfacher Ersatz, falls LoadAsset fehlschlägt
+	local m = Instance.new("Model")
+	m.Name = "RoanFigur"
+	local p = Instance.new("Part")
+	p.Name = "Torso"
+	p.Size = Vector3.new(2, 7.5, 1.4)
+	p.Anchored = true
+	p.CanCollide = false
+	p.Color = Color3.fromRGB(36, 40, 42)
+	p.Material = Enum.Material.Slate
+	p.Parent = m
+	m.PrimaryPart = p
+	m.Parent = karte
+	return m
+end
+
 -- Roblox-Einstieg für Nacht/Nachsitzen.luau
 function M.start(karte, stufe: string?)
 	local Speicher = require(script.Parent.Parent.Speicher)
@@ -675,9 +713,46 @@ function M.start(karte, stufe: string?)
 	})
 	steuerung.verbindeSchule()
 
+	-- 3D-Prompts an Tafeln (Malen öffnen) und Kreide-Plätzen (Heftplatz)
+	for _, tafel in CollectionService:GetTagged("Tafel") do
+		if tafel:IsDescendantOf(karte) and tafel:IsA("BasePart") then
+			local pr = Instance.new("ProximityPrompt")
+			pr.ObjectText = "Tafel"
+			pr.ActionText = "Malen"
+			pr.MaxActivationDistance = 12
+			pr.RequiresLineOfSight = false
+			pr.Parent = tafel
+			pr.Triggered:Connect(function(p)
+				remote:FireClient(p, { art = "TafelOeffnen" })
+			end)
+		end
+	end
+	for _, kreideOrt in CollectionService:GetTagged("Heftplatz") do
+		if kreideOrt:IsDescendantOf(karte) and kreideOrt:IsA("BasePart") then
+			local pr = Instance.new("ProximityPrompt")
+			pr.ObjectText = "Kreide"
+			pr.ActionText = "Nehmen"
+			pr.MaxActivationDistance = 10
+			pr.RequiresLineOfSight = false
+			pr.Parent = kreideOrt
+			pr.Triggered:Connect(function(p)
+				steuerung.empfange(p, { art = "NimmKreide" })
+			end)
+		end
+	end
+
+	-- 3D-Roan-Figur nebenher laden
+	local roanModell: Model? = nil
+	task.spawn(function()
+		roanModell = ladeRoanFigur(karte)
+	end)
+
 	remote.OnServerEvent:Connect(function(p, daten)
 		steuerung.empfange(p, daten)
 	end)
+	for _, p in Players:GetPlayers() do
+		steuerung.spielerKommt(p)
+	end
 	Players.PlayerAdded:Connect(function(p)
 		steuerung.spielerKommt(p)
 	end)
@@ -685,6 +760,11 @@ function M.start(karte, stufe: string?)
 		steuerung.spielerGeht(p)
 	end)
 
+	task.wait(0.6)
+	-- Intro-Szene über Attribute auslösen, damit jedes Handy sie sicher sieht
+	karte:SetAttribute("FilmName", "Intro")
+	karte:SetAttribute("FilmStart", workspace:GetServerTimeNow())
+	karte:SetAttribute("FilmDauer", 8)
 	steuerung.starteRunde()
 
 	task.spawn(function()
@@ -694,6 +774,10 @@ function M.start(karte, stufe: string?)
 			local jetzt = workspace:GetServerTimeNow()
 			steuerung.schritt(math.clamp(jetzt - letzte, 0.05, 1))
 			letzte = jetzt
+			local rOrt = karte:GetAttribute("RoanOrt")
+			if roanModell and typeof(rOrt) == "Vector3" then
+				roanModell:PivotTo(CFrame.new(rOrt.X, 4, rOrt.Z))
+			end
 		end
 	end)
 

@@ -23,11 +23,87 @@ local function spielerPos(p: any): Vector3?
 	return r and r.Position or nil
 end
 
-local function versetze(p: any, pos: Vector3)
+local function versetze(p: any, pos: Vector3, blick: Vector3?)
 	local c = p and p.Character
 	if c and c.PivotTo then
-		c:PivotTo(CFrame.new(pos + Vector3.new(0, 3, 0)))
+		-- Sicher auf Boden + 3.2 Studs (nie doppelt addieren, wenn pos schon bei Y=3 liegt)
+		local ziel = Vector3.new(pos.X, math.max(pos.Y, 3.2), pos.Z)
+		if blick and (blick - ziel).Magnitude > 1 then
+			c:PivotTo(CFrame.lookAt(ziel, Vector3.new(blick.X, ziel.Y, blick.Z)))
+		else
+			c:PivotTo(CFrame.new(ziel))
+		end
 	end
+end
+
+-- Einfache, unheimliche 3D-Figur für Hasan (Zylinder, Samtmantel, lachende Holzmaske, glühendes Auge)
+local function baueHasanFigur(eltern: Instance, ort: Vector3): Model
+	local m = Instance.new("Model")
+	m.Name = "HasanFigur"
+	local function teil(name: string, groesse: Vector3, versatz: Vector3, farbe: Color3, mat: Enum.Material)
+		local p = Instance.new("Part")
+		p.Name = name
+		p.Size = groesse
+		p.CFrame = CFrame.new(ort + versatz)
+		p.Anchored = true
+		p.CanCollide = false
+		p.Color = farbe
+		p.Material = mat
+		p.Parent = m
+		return p
+	end
+	local kern = teil(
+		"HumanoidRootPart",
+		Vector3.new(2, 4, 1.4),
+		Vector3.new(0, 3.2, 0),
+		Color3.fromRGB(116, 16, 26),
+		Enum.Material.Fabric
+	)
+	m.PrimaryPart = kern
+	-- Beine & Schuhe
+	for _, s in { -0.5, 0.5 } do
+		teil(
+			"Bein",
+			Vector3.new(0.6, 2.8, 0.6),
+			Vector3.new(s, 1.4, 0),
+			Color3.fromRGB(24, 18, 22),
+			Enum.Material.Fabric
+		)
+	end
+	-- Goldknöpfe am Mantel
+	for _, y in { 2.6, 3.4, 4.2 } do
+		teil(
+			"Knopf",
+			Vector3.new(0.24, 0.24, 0.2),
+			Vector3.new(0, y, -0.72),
+			Color3.fromRGB(224, 178, 76),
+			Enum.Material.Metal
+		)
+	end
+	-- Holzmaske + Zylinder
+	teil("Kopf", Vector3.new(1.5, 1.9, 1.4), Vector3.new(0, 6.2, 0), Color3.fromRGB(186, 162, 126), Enum.Material.Wood)
+	teil(
+		"AugeGlut",
+		Vector3.new(0.28, 0.28, 0.2),
+		Vector3.new(0.32, 6.35, -0.72),
+		Color3.fromRGB(255, 86, 48),
+		Enum.Material.Neon
+	)
+	teil("Krempe", Vector3.new(2.3, 0.2, 2.3), Vector3.new(0, 7.2, 0), Color3.fromRGB(20, 14, 22), Enum.Material.Fabric)
+	teil(
+		"Zylinder",
+		Vector3.new(1.5, 1.5, 1.5),
+		Vector3.new(0, 8.0, 0),
+		Color3.fromRGB(20, 14, 22),
+		Enum.Material.Fabric
+	)
+	local licht = Instance.new("PointLight")
+	licht.Color = Color3.fromRGB(255, 110, 60)
+	licht.Range = 16
+	licht.Brightness = 1.4
+	licht.Parent = kern
+	m.Parent = eltern
+	return m
 end
 
 -- Kern-Controller: funktioniert sowohl im echten Roblox-Server als auch in Lune-Tests (mit Mock-Umgebung).
@@ -41,11 +117,13 @@ function M.neu(env: {
 	saat: number?,
 	erstFahrt: string?,
 	keinTauschRunde: boolean?,
+	einlassDauer: number?,
 	sammler: ((tag: string) -> { any })?,
 })
 	local karte = env.karte
 	local remote = env.remote
 	local uhr = env.uhr
+	local einlassDauer = env.einlassDauer or Regeln.DAUER.Einlass
 	local sammler = env.sammler
 		or function(tag: string)
 			local liste = {}
@@ -98,7 +176,7 @@ function M.neu(env: {
 	local dunkelBis = 0
 	local klatschBis = 0
 	local tauschAusgeloest = false
-	local hasanOrt = Vector3.new(-60, 4, -60)
+	local hasanOrt = Vector3.new(-60, 0, -60)
 	local hasanWegIndex = 1
 	local filmPauseBis = 0
 	local beendetGemeldet = false
@@ -158,6 +236,10 @@ function M.neu(env: {
 			if pfeil.SetAttribute then
 				pfeil:SetAttribute("Aktiv", an)
 			end
+			if pfeil.IsA and pfeil:IsA("BasePart") then
+				pfeil.Transparency = an and 0.05 or 1
+				pfeil.Material = an and Enum.Material.Neon or Enum.Material.SmoothPlastic
+			end
 		end
 	end
 
@@ -179,6 +261,10 @@ function M.neu(env: {
 	local function starteFilm(rundeNr: number, dauer: number, wahlIndex: number?)
 		local t0 = uhr()
 		filmPauseBis = t0 + dauer
+		-- Als Attribut speichern, damit auch etwas später verbundene Handys das Intro sicher sehen!
+		setzeKarte("FilmRunde", rundeNr)
+		setzeKarte("FilmStart", t0)
+		setzeKarte("FilmDauer", dauer)
 		sendeAlle({
 			art = "Film",
 			runde = rundeNr,
@@ -204,7 +290,7 @@ function M.neu(env: {
 		if #startTeile > 0 then
 			local idx = ((p.UserId - 1) % #startTeile) + 1
 			if startTeile[idx] and startTeile[idx].Position then
-				versetze(p, startTeile[idx].Position)
+				versetze(p, startTeile[idx].Position, Vector3.new(0, 3.2, 0))
 			end
 		end
 		aktualisiereOeffentlich()
@@ -220,7 +306,6 @@ function M.neu(env: {
 		nochmalStimmen[id] = nil
 		regeln.spielerWeg(id)
 		local z = regeln.zustand()
-		-- Wenn während der Anklage jemand geht, prüfen ob alle übrigen schon gestimmt haben
 		if z.phase == "Anklage" and #z.spieler > 0 then
 			local alle = true
 			for _, pid in z.spieler do
@@ -255,8 +340,9 @@ function M.neu(env: {
 		for i, p in liste do
 			setzeSpieler(p, "Gefangen", false)
 			setzeSpieler(p, "Entkommen", false)
-			if marken.start[i] and marken.start[i].Position then
-				versetze(p, marken.start[i].Position)
+			local startTeil = marken.start[((i - 1) % math.max(1, #marken.start)) + 1]
+			if startTeil and startTeil.Position then
+				versetze(p, startTeil.Position, Vector3.new(0, 3.2, 0))
 			end
 		end
 		if marken.monsterStart[1] and marken.monsterStart[1].Position then
@@ -347,8 +433,9 @@ function M.neu(env: {
 		local ziele = regeln.starteAnklage()
 		phaseSeit = uhr()
 		for i, p in liste do
-			if marken.anklage[i] and marken.anklage[i].Position then
-				versetze(p, marken.anklage[i].Position)
+			local pl = marken.anklage[((i - 1) % math.max(1, #marken.anklage)) + 1]
+			if pl and pl.Position then
+				versetze(p, pl.Position, Vector3.new(58, 3.2, -62))
 			end
 		end
 		aktualisiereOeffentlich()
@@ -418,7 +505,7 @@ function M.neu(env: {
 		beendetGemeldet = true
 		local gutesEnde = regeln.beendeRunde()
 		aktualisiereOeffentlich()
-		starteFilm(gutesEnde and 5 or 6, gutesEnde and 20 or 15, 0)
+		starteFilm(gutesEnde and 5 or 6, gutesEnde and 12 or 10, 0)
 		for _, p in sortierteSpieler() do
 			env.geschafft(p, gutesEnde)
 		end
@@ -430,7 +517,6 @@ function M.neu(env: {
 		return gutesEnde
 	end
 
-	-- Verarbeitet alle Wünsche vom Handy (streng geprüft: Typ, Phase, Sperrzeit, Abstand, Rolle).
 	function api.empfange(p: any, daten: any): boolean
 		if not p or type(p.UserId) ~= "number" or type(daten) ~= "table" then
 			return false
@@ -443,7 +529,6 @@ function M.neu(env: {
 		local jetzt = uhr()
 		local z = regeln.zustand()
 
-		-- Tausch-Antwort: nur im Tausch-Fenster, kein Broadcast, kein Leak!
 		if art == "TauschWahl" then
 			if type(daten.annehmen) ~= "boolean" then
 				return false
@@ -451,7 +536,6 @@ function M.neu(env: {
 			return regeln.beantworteTausch(id, daten.annehmen)
 		end
 
-		-- Kurze Spamsperre für Spielaktionen
 		if art ~= "Stimme" and art ~= "Nochmal" then
 			if aktionsSperre[id] and jetzt - aktionsSperre[id] < 0.3 then
 				return false
@@ -595,7 +679,6 @@ function M.neu(env: {
 		return false
 	end
 
-	-- Fang-Helfer (wird im Finale oder Solo von der KI aufgerufen)
 	function api.fange(p: any): boolean
 		if not p or type(p.UserId) ~= "number" then
 			return false
@@ -607,7 +690,7 @@ function M.neu(env: {
 		local g = regeln.zustand().gefangene[p.UserId]
 		setzeSpieler(p, "Gefangen", true)
 		if g and marken.masken[g.platz] and marken.masken[g.platz].Position then
-			versetze(p, marken.masken[g.platz].Position)
+			versetze(p, marken.masken[g.platz].Position, Vector3.new(0, 3.2, 0))
 		end
 		sendeAlle({
 			art = "Gefangen",
@@ -617,12 +700,10 @@ function M.neu(env: {
 		return true
 	end
 
-	-- Regelmäßiger Server-Tick (dt in Sekunden). Treibt Phasen, Tausch-Zeitfenster, Solo-KI und Befreiungen.
 	function api.schritt(dt: number)
 		local jetzt = uhr()
 		local z = regeln.zustand()
 
-		-- Befreiungen am Karussell prüfen (3s durch Freund oder 4s im Solo/Sicherheitsnetz)
 		local befreit = regeln.pruefeBefreien(jetzt)
 		for _, pid in befreit do
 			local sp = spielerNachId[pid]
@@ -633,7 +714,7 @@ function M.neu(env: {
 		end
 
 		if z.phase == "Einlass" then
-			if jetzt - phaseSeit >= Regeln.DAUER.Einlass then
+			if jetzt - phaseSeit >= einlassDauer then
 				api.starteAkt(1)
 			end
 		elseif z.phase == "Tausch" then
@@ -641,11 +722,9 @@ function M.neu(env: {
 				api.beendeTausch()
 			end
 		elseif z.phase == "Akt" then
-			-- Nach ~20 Sekunden im Akt löst der Tausch automatisch aus
 			if not tauschAusgeloest and jetzt - phaseSeit >= 20 then
 				api.loeseTauschAus(nil)
 			elseif regeln.istSolo() and tauschAusgeloest and z.hasan ~= nil and z.tricksUebrig > 0 then
-				-- Im Einzelspiel spielt der Computer-Hasan ab und zu einen sichtbaren Trick
 				if jetzt - z.letzterTrick >= Regeln.DAUER.TrickSperre * 2 then
 					local trickId = Regeln.TRICK_REIHE[((z.akt + z.tricksUebrig) % #Regeln.TRICK_REIHE) + 1]
 					local ok, effekt = regeln.nutzeTrick(nil, trickId, jetzt, nil)
@@ -663,7 +742,6 @@ function M.neu(env: {
 				api.beendeAnklage()
 			end
 		elseif z.phase == "Finale" then
-			-- Computer-Hasan jagt im Finale über die Wegpunkte auf den nächsten freien Spieler zu
 			if jetzt >= filmPauseBis then
 				local zielSpieler, besteWeite = nil, math.huge
 				for _, p in sortierteSpieler() do
@@ -715,7 +793,8 @@ function M.neu(env: {
 	return api
 end
 
--- Roblox-Einstieg für Nacht/Kirmes.luau
+-- Roblox-Einstieg für Nacht/Kirmes.luau: fügt echte 3D-Knöpfe (ProximityPrompts),
+-- leuchtende Zielmarkierungen und die sichtbare 3D-Hasan-Figur hinzu.
 function M.start(karte, stufe: string?)
 	local Speicher = require(script.Parent.Parent.Speicher)
 	local remote = Instance.new("RemoteEvent")
@@ -726,6 +805,7 @@ function M.start(karte, stufe: string?)
 		karte = karte,
 		remote = remote,
 		stufe = stufe,
+		einlassDauer = 9, -- direkt nach dem 8s-Intro startet Akt 1 ohne 60s Leerlauf
 		spielerListe = function()
 			return Players:GetPlayers()
 		end,
@@ -737,9 +817,111 @@ function M.start(karte, stufe: string?)
 		end,
 	})
 
+	-- Leuchtender Gold-Strahl für das aktive Ziel (damit man sich auf der großen Kirmes sofort zurechtfindet)
+	local zielSaeule = Instance.new("Part")
+	zielSaeule.Name = "KirmesZielLicht"
+	zielSaeule.Shape = Enum.PartType.Cylinder
+	zielSaeule.Size = Vector3.new(26, 2.2, 2.2)
+	zielSaeule.Anchored = true
+	zielSaeule.CanCollide = false
+	zielSaeule.CanTouch = false
+	zielSaeule.CanQuery = false
+	zielSaeule.Material = Enum.Material.Neon
+	zielSaeule.Color = Color3.fromRGB(255, 204, 88)
+	zielSaeule.Transparency = 0.72
+	zielSaeule.Parent = karte
+
+	-- 3D-ProximityPrompts an allen 5 Attraktionen, Wahrsagerin, Riesenrad und Haupttor
+	local fahrtPrompts: { [string]: ProximityPrompt } = {}
+	for _, fInfo in Regeln.FAHRTEN do
+		local anker = Instance.new("Part")
+		anker.Name = "Aufgabe_" .. fInfo.id
+		anker.Size = Vector3.new(3, 3, 3)
+		anker.Position = Vector3.new(fInfo.ort[1], 3.5, fInfo.ort[3])
+		anker.Anchored = true
+		anker.CanCollide = false
+		anker.Transparency = 1
+		anker.Parent = karte
+		local pr = Instance.new("ProximityPrompt")
+		pr.ObjectText = fInfo.id
+		pr.ActionText = fInfo.aufgabe
+		pr.MaxActivationDistance = 16
+		pr.RequiresLineOfSight = false
+		pr.Enabled = false
+		pr.Parent = anker
+		pr.Triggered:Connect(function(p)
+			steuerung.empfange(p, { art = "FahrtAktion", stoeren = false })
+		end)
+		fahrtPrompts[fInfo.id] = pr
+	end
+
+	-- Wahrsagerin in der Wagenburg
+	local wahrAnker = Instance.new("Part")
+	wahrAnker.Name = "WahrsagerinPlatz"
+	wahrAnker.Size = Vector3.new(3, 3, 3)
+	wahrAnker.Position = Vector3.new(-58, 3.5, -56)
+	wahrAnker.Anchored = true
+	wahrAnker.CanCollide = false
+	wahrAnker.Transparency = 1
+	wahrAnker.Parent = karte
+	local wahrPrompt = Instance.new("ProximityPrompt")
+	wahrPrompt.ObjectText = "Wahrsagerin"
+	wahrPrompt.ActionText = "Hinweis"
+	wahrPrompt.MaxActivationDistance = 14
+	wahrPrompt.RequiresLineOfSight = false
+	wahrPrompt.Parent = wahrAnker
+	wahrPrompt.Triggered:Connect(function(p)
+		steuerung.empfange(p, { art = "Wahrsagerin" })
+	end)
+
+	-- Finale-Prompts am Riesenrad und am Haupttor
+	local radAnker = Instance.new("Part")
+	radAnker.Name = "FinaleRiesenrad"
+	radAnker.Size = Vector3.new(4, 4, 4)
+	radAnker.Position = Vector3.new(0, 3.5, -54)
+	radAnker.Anchored = true
+	radAnker.CanCollide = false
+	radAnker.Transparency = 1
+	radAnker.Parent = karte
+	local radPrompt = Instance.new("ProximityPrompt")
+	radPrompt.ObjectText = "Riesenrad"
+	radPrompt.ActionText = "Über den Zaun!"
+	radPrompt.MaxActivationDistance = 18
+	radPrompt.RequiresLineOfSight = false
+	radPrompt.Enabled = false
+	radPrompt.Parent = radAnker
+	radPrompt.Triggered:Connect(function(p)
+		steuerung.empfange(p, { art = "Riesenrad" })
+	end)
+
+	local torAnker = Instance.new("Part")
+	torAnker.Name = "FinaleHaupttor"
+	torAnker.Size = Vector3.new(5, 4, 4)
+	torAnker.Position = Vector3.new(0, 3.5, 73)
+	torAnker.Anchored = true
+	torAnker.CanCollide = false
+	torAnker.Transparency = 1
+	torAnker.Parent = karte
+	local torPrompt = Instance.new("ProximityPrompt")
+	torPrompt.ObjectText = "Haupttor"
+	torPrompt.ActionText = "Entkommen!"
+	torPrompt.MaxActivationDistance = 18
+	torPrompt.RequiresLineOfSight = false
+	torPrompt.Enabled = false
+	torPrompt.Parent = torAnker
+	torPrompt.Triggered:Connect(function(p)
+		steuerung.empfange(p, { art = "Haupttor" })
+	end)
+
+	-- Sichtbare 3D-Hasan-Figur (im Finale aktiv auf der Jagd)
+	local hasanModell = baueHasanFigur(karte, Vector3.new(-60, -40, -60))
+
 	remote.OnServerEvent:Connect(function(p, daten)
 		steuerung.empfange(p, daten)
 	end)
+	for _, p in Players:GetPlayers() do
+		steuerung.spielerKommt(p)
+	end
 	Players.PlayerAdded:Connect(function(p)
 		steuerung.spielerKommt(p)
 	end)
@@ -747,6 +929,8 @@ function M.start(karte, stufe: string?)
 		steuerung.spielerGeht(p)
 	end)
 
+	-- Kurz warten, damit Handys RemoteEvent verbunden haben, dann Intro starten!
+	task.wait(0.6)
 	steuerung.starteEinlass()
 
 	task.spawn(function()
@@ -756,6 +940,36 @@ function M.start(karte, stufe: string?)
 			local jetzt = workspace:GetServerTimeNow()
 			steuerung.schritt(math.clamp(jetzt - letzte, 0.05, 1))
 			letzte = jetzt
+
+			-- Prompts, Ziel-Lichtstrahl und 3D-Hasan-Figur aktualisieren
+			local phase = karte:GetAttribute("Phase")
+			local aktiveFahrt = karte:GetAttribute("Fahrt")
+			local torOffen = karte:GetAttribute("TorOffen") == true
+			for fId, pr in fahrtPrompts do
+				pr.Enabled = (phase == "Akt" and aktiveFahrt == fId)
+			end
+			radPrompt.Enabled = (phase == "Finale" and not torOffen)
+			torPrompt.Enabled = (phase == "Finale" and torOffen)
+
+			if phase == "Akt" and type(aktiveFahrt) == "string" and Regeln.FAHRT_NACH_ID[aktiveFahrt] then
+				local o = Regeln.FAHRT_NACH_ID[aktiveFahrt].ort
+				zielSaeule.Transparency = 0.72
+				zielSaeule.CFrame = CFrame.new(o[1], 13, o[3]) * CFrame.Angles(0, 0, math.pi / 2)
+			elseif phase == "Finale" then
+				local tx, tz = if torOffen then 0 else 0, if torOffen then 73 else -54
+				zielSaeule.Transparency = 0.65
+				zielSaeule.Color = torOffen and Color3.fromRGB(110, 240, 140) or Color3.fromRGB(255, 204, 88)
+				zielSaeule.CFrame = CFrame.new(tx, 13, tz) * CFrame.Angles(0, 0, math.pi / 2)
+			else
+				zielSaeule.Transparency = 1
+			end
+
+			local hOrt = karte:GetAttribute("HasanOrt")
+			if phase == "Finale" and typeof(hOrt) == "Vector3" then
+				hasanModell:PivotTo(CFrame.new(hOrt.X, 3.2, hOrt.Z))
+			else
+				hasanModell:PivotTo(CFrame.new(-60, -40, -60))
+			end
 		end
 	end)
 

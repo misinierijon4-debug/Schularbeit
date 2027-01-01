@@ -1,14 +1,45 @@
 -- Handy-Oberfläche für Nacht 2 „Hasans Kirmes“.
 -- Sparsame Anzeigen, zwei Daumen genügen, Deutsch & Französisch, ohne Lesen über Symbole verständlich.
--- Der Client zeigt nur das, was der Server ihm sendet – er kennt nie, wer ein anderer Hasan ist.
+-- Spielt echte Kamerafahrten für Intro/Rundenfilme an den Szene-Marken ab (synchron über Attribute),
+-- zeigt klares Richtungsziel, Taschenlampen-/Renn-Knopf und die geheime Tausch-/Anklage-Auswahl.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local CollectionService = game:GetService("CollectionService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Regeln = require(Shared:WaitForChild("Kirmes"):WaitForChild("Regeln"))
 local Texte = require(Shared:WaitForChild("Kirmes"):WaitForChild("Texte"))
 
 local M = {}
+
+local SZENE_NACH_RUNDE = {
+	[1] = {
+		kamera = "Einlass",
+		de = "Willkommen auf Hasans Kirmes. Das Karussell dreht sich rückwärts...",
+		fr = "Bienvenue à la fête foraine de Hasan. Le carrousel tourne à l'envers...",
+	},
+	[3] = {
+		kamera = "AnklageRichtig",
+		de = "Die Maske reißt auf — Hasan applaudiert euch langsam!",
+		fr = "Le masque se fissure — Hasan vous applaudit lentement !",
+	},
+	[4] = {
+		kamera = "Finale",
+		de = "Hasan dreht den Kopf nach hinten. Ab jetzt spielen alle zusammen! Zum Riesenrad!",
+		fr = "Hasan tourne la tête. Maintenant tous ensemble ! Vers la grande roue !",
+	},
+	[5] = {
+		kamera = "GutesEnde",
+		de = "Hasan nimmt die Maske ab und reicht euch das Schokoladenstück. Die Lichter gehen warm an.",
+		fr = "Hasan retire son masque et vous offre le morceau de chocolat. Les lumières s'allument.",
+	},
+	[6] = {
+		kamera = "SchlechtesEnde",
+		de = "Ihr rennt durchs Tor — doch in der Scheibe der Kasse tragt ihr alle Masken.",
+		fr = "Vous franchissez l'entrée — mais dans la vitre, vous portez tous des masques.",
+	},
+}
 
 local function istFr(spieler: Player): boolean
 	return spieler:GetAttribute("Sprache") == "fr"
@@ -32,12 +63,22 @@ local function knopf(
 	b.TextColor3 = Color3.fromRGB(248, 236, 212)
 	b.Font = Enum.Font.GothamBold
 	b.TextScaled = true
+	b.TextWrapped = true
 	b.AutoButtonColor = true
 	b.Parent = eltern
 	local ecke = Instance.new("UICorner")
 	ecke.CornerRadius = UDim.new(0, 14)
 	ecke.Parent = b
 	return b
+end
+
+local function findeSzeneKamera(karte: Instance, name: string): CFrame?
+	for _, o in CollectionService:GetTagged("Szene") do
+		if o:IsDescendantOf(karte) and o:GetAttribute("Name") == name and o:IsA("BasePart") then
+			return o.CFrame
+		end
+	end
+	return nil
 end
 
 function M.start(karte: Instance)
@@ -55,36 +96,41 @@ function M.start(karte: Instance)
 		return Texte.t(s, istFr(me))
 	end
 
-	-- Oben Mitte: schmale Statuszeile (Akt / Chips / Fortschritt)
+	-- Oben Mitte: schmale Statuszeile (Akt / Chips / Ziel + Entfernung)
 	local status = Instance.new("TextLabel")
 	status.Name = "Status"
 	status.AnchorPoint = Vector2.new(0.5, 0)
 	status.Position = UDim2.new(0.5, 0, 0, 12)
-	status.Size = UDim2.fromOffset(320, 42)
+	status.Size = UDim2.fromOffset(360, 44)
 	status.BackgroundColor3 = Color3.fromRGB(24, 15, 18)
-	status.BackgroundTransparency = 0.25
+	status.BackgroundTransparency = 0.22
 	status.TextColor3 = Color3.fromRGB(252, 224, 168)
 	status.Font = Enum.Font.GothamBold
 	status.TextScaled = true
+	status.TextWrapped = true
 	status.Text = tr("HASANS KIRMES")
 	status.Parent = gui
 	local stEcke = Instance.new("UICorner")
 	stEcke.CornerRadius = UDim.new(0, 14)
 	stEcke.Parent = status
 
-	-- Kurzer Hinweis-Balken (Spuren, Klatschen, Wahrsagerin, geheimer Auftrag)
+	-- Kurzer Hinweis-Balken
 	local meldung = Instance.new("TextLabel")
 	meldung.Name = "Meldung"
 	meldung.AnchorPoint = Vector2.new(0.5, 0)
-	meldung.Position = UDim2.new(0.5, 0, 0, 62)
-	meldung.Size = UDim2.fromOffset(360, 36)
+	meldung.Position = UDim2.new(0.5, 0, 0, 64)
+	meldung.Size = UDim2.fromOffset(380, 38)
 	meldung.BackgroundColor3 = Color3.fromRGB(36, 18, 24)
-	meldung.BackgroundTransparency = 0.2
+	meldung.BackgroundTransparency = 0.16
 	meldung.TextColor3 = Color3.fromRGB(255, 232, 188)
 	meldung.Font = Enum.Font.GothamMedium
 	meldung.TextScaled = true
+	meldung.TextWrapped = true
 	meldung.Visible = false
 	meldung.Parent = gui
+	local mEcke = Instance.new("UICorner")
+	mEcke.CornerRadius = UDim.new(0, 12)
+	mEcke.Parent = meldung
 
 	local meldungBis = 0
 	local function zeigeMeldung(text: string, sek: number)
@@ -93,7 +139,52 @@ function M.start(karte: Instance)
 		meldungBis = os.clock() + sek
 	end
 
-	-- Vollbild-Dunkelheit & private Tausch-Wahl (nur beim Getauschten sichtbar, alle anderen sehen 5s Schwarz)
+	-- Kino-Balken + Untertitel + Überspringen-Knopf für Intro & Rundenfilme
+	local kino = Instance.new("ScreenGui")
+	kino.Name = "KirmesKino"
+	kino.ResetOnSpawn = false
+	kino.IgnoreGuiInset = true
+	kino.ScreenInsets = Enum.ScreenInsets.None
+	kino.DisplayOrder = 20
+	kino.Enabled = false
+	kino.Parent = me:WaitForChild("PlayerGui")
+
+	local obenBalken = Instance.new("Frame")
+	obenBalken.Size = UDim2.fromScale(1, 0.11)
+	obenBalken.BackgroundColor3 = Color3.new(0, 0, 0)
+	obenBalken.BorderSizePixel = 0
+	obenBalken.Parent = kino
+
+	local untenBalken = Instance.new("Frame")
+	untenBalken.AnchorPoint = Vector2.new(0, 1)
+	untenBalken.Position = UDim2.fromScale(0, 1)
+	untenBalken.Size = UDim2.fromScale(1, 0.16)
+	untenBalken.BackgroundColor3 = Color3.new(0, 0, 0)
+	untenBalken.BorderSizePixel = 0
+	untenBalken.Parent = kino
+
+	local untertitel = Instance.new("TextLabel")
+	untertitel.AnchorPoint = Vector2.new(0.5, 0.5)
+	untertitel.Position = UDim2.fromScale(0.5, 0.5)
+	untertitel.Size = UDim2.fromScale(0.84, 0.72)
+	untertitel.BackgroundTransparency = 1
+	untertitel.TextColor3 = Color3.fromRGB(252, 232, 186)
+	untertitel.Font = Enum.Font.GothamMedium
+	untertitel.TextScaled = true
+	untertitel.TextWrapped = true
+	untertitel.Text = ""
+	untertitel.Parent = untenBalken
+
+	local skipKnopf = knopf(
+		kino,
+		"Ueberspringen",
+		"⏭",
+		UDim2.new(1, -96, 0, 18),
+		UDim2.fromOffset(76, 40),
+		Color3.fromRGB(48, 30, 34)
+	)
+
+	-- Vollbild-Dunkelheit & private Tausch-Wahl
 	local dunkel = Instance.new("Frame")
 	dunkel.Name = "Dunkelheit"
 	dunkel.Size = UDim2.fromScale(1, 1)
@@ -123,6 +214,7 @@ function M.start(karte: Instance)
 	tauschTitel.TextColor3 = Color3.fromRGB(255, 224, 160)
 	tauschTitel.Font = Enum.Font.GothamBold
 	tauschTitel.TextScaled = true
+	tauschTitel.TextWrapped = true
 	tauschTitel.Text = tr("Maske annehmen?")
 	tauschTitel.ZIndex = 12
 	tauschTitel.Parent = tauschBox
@@ -155,7 +247,26 @@ function M.start(karte: Instance)
 		remote:FireServer({ art = "TauschWahl", annehmen = false })
 	end)
 
-	-- Rechter Daumen: kontextabhängige Aktionsknöpfe (Fahrt / Riesenrad / Haupttor / Befreien)
+	-- Zwei kleine Daumenknöpfe rechts unten: Taschenlampe & Rennen (immer griffbereit)
+	local lampeKnopf =
+		knopf(gui, "Lampe", "🔦", UDim2.new(1, -74, 1, -184), UDim2.fromOffset(58, 52), Color3.fromRGB(68, 52, 30))
+	lampeKnopf.Activated:Connect(function()
+		me:SetAttribute("KirmesLampeAn", not (me:GetAttribute("KirmesLampeAn") ~= false))
+	end)
+
+	local rennKnopf =
+		knopf(gui, "Rennen", "⚡", UDim2.new(1, -142, 1, -184), UDim2.fromOffset(58, 52), Color3.fromRGB(52, 68, 86))
+	rennKnopf.MouseButton1Down:Connect(function()
+		me:SetAttribute("KirmesRennt", true)
+	end)
+	rennKnopf.MouseButton1Up:Connect(function()
+		me:SetAttribute("KirmesRennt", false)
+	end)
+	rennKnopf.MouseLeave:Connect(function()
+		me:SetAttribute("KirmesRennt", false)
+	end)
+
+	-- Kontextabhängiger Aktionsknopf (Fahrt / Riesenrad / Haupttor / Nochmal)
 	local aktionKnopf = knopf(
 		gui,
 		"Aktion",
@@ -166,11 +277,11 @@ function M.start(karte: Instance)
 	)
 	aktionKnopf.Visible = false
 
-	-- Private Hasan-Trickleiste (nur sichtbar, wenn der Server status == 1 gesendet hat)
+	-- Private Hasan-Trickleiste (nur sichtbar, wenn Server status == 1 gesendet hat)
 	local trickLeiste = Instance.new("Frame")
 	trickLeiste.Name = "Tricks"
 	trickLeiste.AnchorPoint = Vector2.new(1, 1)
-	trickLeiste.Position = UDim2.new(1, -16, 1, -184)
+	trickLeiste.Position = UDim2.new(1, -16, 1, -248)
 	trickLeiste.Size = UDim2.fromOffset(320, 56)
 	trickLeiste.BackgroundTransparency = 1
 	trickLeiste.Visible = false
@@ -253,6 +364,7 @@ function M.start(karte: Instance)
 	anklageTitel.TextColor3 = Color3.fromRGB(255, 224, 160)
 	anklageTitel.Font = Enum.Font.GothamBold
 	anklageTitel.TextScaled = true
+	anklageTitel.TextWrapped = true
 	anklageTitel.Text = tr("Wer war Hasan?")
 	anklageTitel.Parent = anklageBox
 
@@ -293,49 +405,79 @@ function M.start(karte: Instance)
 		anklageBox.Visible = true
 	end
 
-	-- Film-Schnittstelle (nutzt FilmKirmes wenn Vorlagen da sind, sonst ruhiger Platzhalter)
-	local aktuellerFilmStop: (() -> ())? = nil
-	local function spieleFilm(rundeNr: number, dauer: number)
-		if aktuellerFilmStop then
-			aktuellerFilmStop()
-			aktuellerFilmStop = nil
+	-- Echte Intro- & Rundenfilm-Kamerafahrt an den Szene-Marken von Kirmes.rbxm
+	local filmConn: RBXScriptConnection? = nil
+	local letzteFilmId = ""
+
+	local function stoppeFilm()
+		if filmConn then
+			filmConn:Disconnect()
+			filmConn = nil
 		end
-		local filmOrdner = script.Parent.Parent:FindFirstChild("FilmKirmes")
-		local levelOrdner = Shared:FindFirstChild("Level")
-		local filmDaten = levelOrdner and levelOrdner:FindFirstChild("KirmesFilm")
-		local filmTexte = levelOrdner and levelOrdner:FindFirstChild("KirmesFilmTexte")
-		local karussell = karte:FindFirstChild("Karussell")
-		local hasanVorlage = ReplicatedStorage:FindFirstChild("Hasan")
-		local maskeVorlage = ReplicatedStorage:FindFirstChild("MaskeLacht")
-		if filmOrdner and filmDaten and filmTexte and karussell and hasanVorlage and maskeVorlage then
-			local ok, stopFn = pcall(function()
-				return require(filmOrdner).start({
-					film = require(filmDaten),
-					texte = require(filmTexte),
-					fr = istFr(me),
-					runde = rundeNr,
-					start = workspace:GetServerTimeNow(),
-					los = rundeNr * 17,
-					gui = me.PlayerGui,
-					gaeste = me.Character and { me.Character } or {},
-					karussell = karussell,
-					kartenNull = CFrame.new(),
-					hasan = hasanVorlage,
-					maske = maskeVorlage,
-				})
-			end)
-			if ok and type(stopFn) == "function" then
-				aktuellerFilmStop = stopFn
-				return
-			end
-		end
-		-- Platzhalter-Einblendung, falls Filmmodelle noch nicht montiert sind
-		if rundeNr == 5 then
-			zeigeMeldung(tr("Gutes Ende: Hasan gibt das Schokoladenstück."), math.min(dauer, 8))
-		elseif rundeNr == 6 then
-			zeigeMeldung(tr("Schlechtes Ende: In der Scheibe tragt ihr Masken."), math.min(dauer, 8))
+		kino.Enabled = false
+		gui.Enabled = true
+		me:SetAttribute("FilmLaeuft", false)
+		local kam = workspace.CurrentCamera
+		if kam then
+			kam.CameraType = Enum.CameraType.Custom
 		end
 	end
+
+	skipKnopf.Activated:Connect(stoppeFilm)
+
+	local function spieleFilm(rundeNr: number, startZeit: number, dauer: number)
+		local filmId = `{rundeNr}:{math.floor(startZeit)}`
+		if filmId == letzteFilmId then
+			return
+		end
+		letzteFilmId = filmId
+		stoppeFilm()
+
+		local info = SZENE_NACH_RUNDE[rundeNr]
+		if not info then
+			return
+		end
+		local basisCF = findeSzeneKamera(karte, info.kamera)
+			or CFrame.lookAt(Vector3.new(0, 7, 38), Vector3.new(0, 8, 0))
+		local t0 = os.clock()
+		local laenge = math.max(4, math.min(dauer, 12))
+
+		me:SetAttribute("FilmLaeuft", true)
+		gui.Enabled = false
+		kino.Enabled = true
+		untertitel.Text = istFr(me) and info.fr or info.de
+
+		filmConn = RunService.RenderStepped:Connect(function()
+			local vergangen = os.clock() - t0
+			if vergangen >= laenge then
+				stoppeFilm()
+				return
+			end
+			local kam = workspace.CurrentCamera
+			if kam then
+				local u = vergangen / laenge
+				kam.CameraType = Enum.CameraType.Scriptable
+				-- Sanfte Kamerafahrt um die Szene-Marke
+				local schwenk = CFrame.new(math.sin(u * math.pi) * 3.5, math.sin(u * math.pi) * 1.2, -u * 4.0)
+				kam.CFrame = basisCF * schwenk
+			end
+		end)
+	end
+
+	-- Falls der Server das Intro schon vor dem Verbinden gestartet hat, sofort nachholen!
+	local function pruefeFilmAttribut()
+		local rundeNr = karte:GetAttribute("FilmRunde")
+		local startZeit = karte:GetAttribute("FilmStart")
+		local dauer = karte:GetAttribute("FilmDauer")
+		if type(rundeNr) == "number" and type(startZeit) == "number" and type(dauer) == "number" then
+			local rest = (startZeit + dauer) - workspace:GetServerTimeNow()
+			if rest > 1.5 then
+				spieleFilm(rundeNr, startZeit, rest)
+			end
+		end
+	end
+	karte:GetAttributeChangedSignal("FilmStart"):Connect(pruefeFilmAttribut)
+	task.defer(pruefeFilmAttribut)
 
 	aktionKnopf.Activated:Connect(function()
 		local phase = karte:GetAttribute("Phase")
@@ -362,9 +504,8 @@ function M.start(karte: Instance)
 			tricksUebrig = 0
 			trickLeiste.Visible = false
 			anklageBox.Visible = false
-			zeigeMeldung(tr(paket.fahrt or "") .. " — " .. tr(paket.aufgabe or ""), 5)
+			zeigeMeldung(tr(paket.fahrt or "") .. " — " .. tr(paket.aufgabe or ""), 6)
 		elseif art == "Tausch" then
-			-- Alle sehen 5 Sekunden Dunkelheit; nur wer rolle == 1 bekam, sieht die private Masken-Wahl
 			dunkel.Visible = true
 			tauschTitel.Text = tr("Maske annehmen?")
 			tauschBox.Visible = (paket.rolle == 1)
@@ -418,7 +559,7 @@ function M.start(karte: Instance)
 		elseif art == "Befreit" then
 			zeigeMeldung(tr("Freund befreit!"), 3)
 		elseif art == "Film" then
-			spieleFilm(paket.runde or 1, paket.dauer or 6)
+			spieleFilm(paket.runde or 1, paket.start or workspace:GetServerTimeNow(), paket.dauer or 8)
 		elseif art == "Ende" then
 			trickLeiste.Visible = false
 			anklageBox.Visible = false
@@ -429,7 +570,17 @@ function M.start(karte: Instance)
 		end
 	end)
 
-	-- Laufende Anzeige-Aktualisierung (sparsam alle 0.25 s)
+	-- Laufende Anzeige mit Entfernung zum aktuellen Ziel
+	local function zielAbstandText(zielPos: Vector3?): string
+		local c = me.Character
+		local r = c and (c.PrimaryPart or c:FindFirstChild("HumanoidRootPart"))
+		if not r or not zielPos then
+			return ""
+		end
+		local m = math.floor((r.Position - zielPos).Magnitude / 3.5)
+		return ` ({m} m)`
+	end
+
 	task.spawn(function()
 		while gui.Parent do
 			local phase = karte:GetAttribute("Phase") or "Einlass"
@@ -441,19 +592,26 @@ function M.start(karte: Instance)
 
 			if phase == "Akt" then
 				local fahrt = karte:GetAttribute("Fahrt") or ""
-				status.Text = `{tr("AKT " .. tostring(akt))} · {tr(fahrt)} ({stand}/{ziel}) · ★ {chips}`
+				local fInfo = Regeln.FAHRT_NACH_ID[fahrt]
+				local zielPos = fInfo and Vector3.new(fInfo.ort[1], fInfo.ort[2], fInfo.ort[3]) or nil
+				status.Text =
+					`{tr("AKT " .. tostring(akt))} · → {tr(fahrt)}{zielAbstandText(zielPos)} · {stand}/{ziel} · ★ {chips}`
 				aktionKnopf.Visible = not gefangen
 				aktionKnopf.Text = tr(fahrt)
 			elseif phase == "Finale" then
-				status.Text = `{tr("FINALE")} · ★ {chips}`
+				local tor = karte:GetAttribute("TorOffen") == true
+				local zielPos = tor and Vector3.new(0, 4, 74) or Vector3.new(0, 4, -56)
+				status.Text = `{tr("FINALE")} · → {tor and tr("HAUPTTOR") or tr("Riesenrad")}{zielAbstandText(
+					zielPos
+				)} · ★ {chips}`
 				aktionKnopf.Visible = not gefangen
-				aktionKnopf.Text = karte:GetAttribute("TorOffen") and tr("HAUPTTOR") or tr("Riesenrad")
+				aktionKnopf.Text = tor and tr("HAUPTTOR") or tr("Riesenrad")
 			elseif phase == "Ende" then
 				status.Text = `{tr("HASANS KIRMES")} · ★ {chips}`
 				aktionKnopf.Visible = true
 				aktionKnopf.Text = tr("NOCH EINMAL")
 			else
-				status.Text = `{tr("HASANS KIRMES")} · ★ {chips}`
+				status.Text = `{tr("HASANS KIRMES")} · {tr("EINLASS")} · ★ {chips}`
 				aktionKnopf.Visible = false
 			end
 

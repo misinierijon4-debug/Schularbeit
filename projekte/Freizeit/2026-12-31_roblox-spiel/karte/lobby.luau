@@ -60,6 +60,7 @@ end
 local function schrift(p, text, seite, farbe, leuchtet, art)
 	local gui = neu("SurfaceGui", "Aufschrift", p)
 	gui.Face = E.NormalId[seite or "Back"]
+	gui.SizingMode = E.SurfaceGuiSizingMode.FixedSize
 	local breit = p.Size.X > p.Size.Z and p.Size.X or p.Size.Z
 	gui.CanvasSize = r.Vector2.new(600, math.floor(600 * p.Size.Y / breit))
 	gui.LightInfluence = leuchtet and 0 or 0.8

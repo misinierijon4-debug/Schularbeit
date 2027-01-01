@@ -45,6 +45,7 @@ end
 local function sign(p, txt, face, lit)
 	local gui = new("SurfaceGui", "Aufschrift", p)
 	gui.Face = E.NormalId[face or "Back"]
+	gui.SizingMode = E.SurfaceGuiSizingMode.FixedSize
 	gui.CanvasSize = r.Vector2.new(600, math.floor(600 * p.Size.Y / (p.Size.Z > p.Size.X and p.Size.Z or p.Size.X)))
 	gui.LightInfluence = lit and 0 or 0.85
 	local l = new("TextLabel", "Text", gui)
@@ -52,6 +53,7 @@ local function sign(p, txt, face, lit)
 	l.BackgroundTransparency = 1
 	l.TextColor3 = cream
 	l.TextScaled = true
+	l.TextWrapped = true
 	l.Text = txt
 end
 local function light(p, on)

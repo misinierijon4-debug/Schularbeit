@@ -27,6 +27,7 @@ function M.start(lage)
 	local gui = Instance.new("SurfaceGui")
 	gui.Name = "Aufschrift"
 	gui.Face = Enum.NormalId.Back
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
 	gui.CanvasSize = Vector2.new(600, 143)
 	gui.LightInfluence = 0
 	gui.Parent = schild
@@ -36,6 +37,7 @@ function M.start(lage)
 	text.Position = UDim2.fromScale(0.04, 0.1)
 	text.BackgroundTransparency = 1
 	text.TextScaled = true
+	text.TextWrapped = true
 	text.Font = Enum.Font.Oswald
 	text.TextColor3 = Color3.fromRGB(120, 214, 150)
 	text.Text = "ZUR LOBBY"

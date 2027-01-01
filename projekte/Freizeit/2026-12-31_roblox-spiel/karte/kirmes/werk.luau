@@ -94,6 +94,7 @@ return function(map)
 	local function sign(p, txt, face, lit, farbe)
 		local gui = neu("SurfaceGui", "Aufschrift", p)
 		gui.Face = E.NormalId[face or "Back"]
+		gui.SizingMode = E.SurfaceGuiSizingMode.FixedSize
 		local breite = math.max(p.Size.X, p.Size.Z)
 		gui.CanvasSize = r.Vector2.new(600, math.max(60, math.floor(600 * p.Size.Y / math.max(breite, 0.1))))
 		gui.LightInfluence = lit and 0 or 0.85
@@ -102,6 +103,7 @@ return function(map)
 		l.BackgroundTransparency = 1
 		l.TextColor3 = farbe or FARBE.elfenbein
 		l.TextScaled = true
+		l.TextWrapped = true
 		l.Text = txt
 		return gui
 	end

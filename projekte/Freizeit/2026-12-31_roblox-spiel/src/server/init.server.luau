@@ -17,6 +17,11 @@ if art == "Lobby" then
 	-- Kehrt nur in Studio zurück, wenn eine Gruppe losfährt
 	gewaehlt, stufe = require(script.Lobby).start(game:GetService("RunService"):IsStudio())
 else
+	-- Auf privaten Spielservern wird die Lobby nie gebraucht – sofort entfernen, damit niemand bei Z=800 spawnt
+	local hof = workspace:FindFirstChild("Lobby")
+	if hof then
+		hof:Destroy()
+	end
 	-- Fast immer ist es die Fabrik. Sie lädt schon, während die Gruppe noch unterwegs ist
 	require(script.Nacht.Fabrik).vorladen(workspace:WaitForChild("Fabrik"))
 end
@@ -27,6 +32,9 @@ Ankunft.halten(gewaehlt, function(schluessel)
 	karte = Karten.hole(nacht, gewaehlt ~= nil)
 	Betriebsart.setzeNacht(nacht)
 end)
-workspace:WaitForChild("Lobby"):Destroy()
+local restHof = workspace:FindFirstChild("Lobby")
+if restHof then
+	restHof:Destroy()
+end
 local nacht = Naechte.pruefe(Ankunft.nacht())
 require(script.Nacht[nacht.start]).start(karte, stufe)

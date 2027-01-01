@@ -71,6 +71,7 @@ end
 local function schrift(p, seite, text, farbe, art, leuchtet)
 	local gui = neu("SurfaceGui", "Aufschrift", p)
 	gui.Face = E.NormalId[seite]
+	gui.SizingMode = E.SurfaceGuiSizingMode.FixedSize
 	local breit = (seite == "Left" or seite == "Right") and p.Size.Z or p.Size.X
 	gui.CanvasSize = r.Vector2.new(600, math.floor(600 * p.Size.Y / breit))
 	gui.LightInfluence = leuchtet and 0 or 1
@@ -79,6 +80,7 @@ local function schrift(p, seite, text, farbe, art, leuchtet)
 	l.Position = r.UDim2.fromScale(0.03, 0.03)
 	l.BackgroundTransparency = 1
 	l.TextScaled = true
+	l.TextWrapped = true
 	l.TextColor3 = farbe
 	l.FontFace = r.Font.fromEnum(E.Font[art or "Oswald"])
 	l.Text = text

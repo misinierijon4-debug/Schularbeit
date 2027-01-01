@@ -6,6 +6,31 @@ local MODELLE = {
 	72393836301042, -- modelle_fabrik/Raumteile.glb
 	76757535549671, -- modelle_fabrik/Museumsteile.glb
 }
+local KIRMES_MODELLE = {
+	122754233720534, -- modelle_kirmes/Autoscooter.glb
+	126333840751848, -- modelle_kirmes/Pferde.glb
+	129716347680254, -- modelle_kirmes/Masken.glb
+	139795088776760, -- modelle_kirmes/Karussellbau.glb
+	120589025922427, -- modelle_kirmes/Karussellmitte.glb
+	106539757831687, -- modelle_kirmes/Karusselldach.glb
+	113521835955665, -- modelle_kirmes/Platzboden.glb
+	95076816343592, -- modelle_kirmes/Platzsachen.glb
+	117197035798752, -- modelle_kirmes/Bausatz.glb
+	140358019377209, -- modelle_kirmes/Puppen.glb
+	87783897922803, -- modelle_kirmes/Tafeln.glb
+	92272694031064, -- modelle_kirmes/Haupttor.glb
+	87361302562472, -- modelle_kirmes/Kasse.glb
+	71289896422318, -- modelle_kirmes/Riesenrad.glb
+	125949781574557, -- modelle_kirmes/Geisterbahn.glb
+	75304101179155, -- modelle_kirmes/Spiegelkabinett.glb
+	112108165373514, -- modelle_kirmes/Budengasse.glb
+	137611033202260, -- modelle_kirmes/Zirkuszelt.glb
+	135189872372176, -- modelle_kirmes/Wagenburg.glb
+}
+local NACHSITZEN_MODELLE = {
+	111220464682286, -- modelle_nachsitzen/Schulteile.glb
+	87224050351441, -- modelle_nachsitzen/Detailteile.glb
+}
 local M = {}
 local function setze(vorlage, platz, ziel)
 	local neu = vorlage:Clone()
@@ -105,8 +130,29 @@ local function holen(nummer)
 	return nil
 end
 function M.laden(karte)
+	local liste = if karte and karte.Name == "Kirmes"
+		then KIRMES_MODELLE
+		elseif karte and karte.Name == "Nachsitzen" then NACHSITZEN_MODELLE
+		else MODELLE
 	local anzahl = 0
-	for _, nummer in MODELLE do
+	if #liste > 4 then
+		-- Große Karten (Kirmes) parallel laden, damit alle 3D-Teile sofort erscheinen
+		local offen = #liste
+		for _, nummer in liste do
+			task.spawn(function()
+				if nummer ~= 0 then
+					anzahl += M.einrichten(karte, holen(nummer))
+				end
+				offen -= 1
+			end)
+		end
+		local seit = os.clock()
+		while offen > 0 and os.clock() - seit < 20 do
+			task.wait(0.1)
+		end
+		return anzahl
+	end
+	for _, nummer in liste do
 		if nummer ~= 0 then
 			anzahl += M.einrichten(karte, holen(nummer))
 		end

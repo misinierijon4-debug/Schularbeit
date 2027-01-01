@@ -1,6 +1,6 @@
 -- Handy-Oberfläche für Nacht 3 „Roans Nachsitzen“.
--- Sparsame Anzeigen, zwei Daumen, Deutsch & Französisch, Malfläche mit <= 64 Punkten,
--- Seitenansicht in der Kreidewelt, 2s-Kreideumriss in Musik und Gesichtsmalen am Ende.
+-- Sparsame Anzeigen, zwei Daumen, Deutsch & Französisch, Mal-Auswahl für alle 7 Formen (<= 64 Punkte),
+-- Intro-Kamerafahrt, Taschenlampen-/Renn-Knopf, Seitenansicht in der Kreidewelt und Gesichtsende.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -8,8 +8,43 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Texte = require(Shared:WaitForChild("Nachsitzen"):WaitForChild("Texte"))
 local Regeln = require(Shared:WaitForChild("Nachsitzen"):WaitForChild("Regeln"))
+local Erkennen = require(Shared:WaitForChild("Nachsitzen"):WaitForChild("Erkennen"))
+local Formen = require(Shared:WaitForChild("Kunststunde"):WaitForChild("Formen"))
 
 local M = {}
+
+local SZENEN = {
+	Intro = {
+		von = Vector3.new(-48, 6.5, 22),
+		nach = Vector3.new(-48, 5.2, 2),
+		de = "Nachsitzen bis 6 Uhr. Was du an die Tafel malst, wird echt — aber Roan malt mit.",
+		fr = "Retenue jusqu'à 6 heures. Ce que tu dessines au tableau devient réel — mais Roan dessine aussi.",
+	},
+	Kunst = {
+		von = Vector3.new(-44, 6, 16),
+		nach = Vector3.new(-48, 5, 2),
+		de = "Roan malt euch von hinten an die Tafel...",
+		fr = "Roan vous dessine de dos sur le tableau...",
+	},
+	Sport = {
+		von = Vector3.new(0, 14, -44),
+		nach = Vector3.new(0, 4, -76),
+		de = "Die Lichter der Turnhalle gehen aus. Malt Brücken bis zum Notausgang!",
+		fr = "Les lumières du gymnase s'éteignent. Dessinez des ponts vers la sortie !",
+	},
+	Gut = {
+		von = Vector3.new(-44, 6, 18),
+		nach = Vector3.new(-48, 5, 2),
+		de = "Es klingelt! Roan lächelt und reicht euch das Schokoladenstück.",
+		fr = "La cloche sonne ! Roan sourit et vous offre le morceau de chocolat.",
+	},
+	Schlecht = {
+		von = Vector3.new(0, 5, 44),
+		nach = Vector3.new(0, 5, 58),
+		de = "Auf dem Klassenfoto in der Vitrine sitzen jetzt auch ihr — aus Kreide.",
+		fr = "Sur la photo de classe dans la vitrine, vous êtes maintenant dessinés à la craie.",
+	},
+}
 
 local function istFr(spieler: Player): boolean
 	return spieler:GetAttribute("Sprache") == "fr"
@@ -33,11 +68,54 @@ local function knopf(
 	b.TextColor3 = Color3.fromRGB(246, 244, 236)
 	b.Font = Enum.Font.GothamBold
 	b.TextScaled = true
+	b.TextWrapped = true
 	b.Parent = eltern
 	local ecke = Instance.new("UICorner")
 	ecke.CornerRadius = UDim.new(0, 14)
 	ecke.Parent = b
 	return b
+end
+
+local function kuerzeAuf64(striche: any)
+	local gesamt = 0
+	for _, s in striche do
+		gesamt += #s
+	end
+	if gesamt <= 64 then
+		return striche
+	end
+	local faktor = 64 / gesamt
+	local aus = {}
+	local zaehler = 0
+	for _, s in striche do
+		local ziel = math.max(2, math.floor(#s * faktor))
+		local neu = {}
+		for i = 1, ziel do
+			local idx = math.max(1, math.min(#s, math.floor(1 + (i - 1) * (#s - 1) / math.max(1, ziel - 1))))
+			table.insert(neu, s[idx])
+			zaehler += 1
+		end
+		table.insert(aus, neu)
+	end
+	while zaehler > 64 do
+		for _, s in aus do
+			if #s > 2 and zaehler > 64 then
+				table.remove(s, #s - 1)
+				zaehler -= 1
+			end
+		end
+	end
+	return aus
+end
+
+local function vorlageFuer(form: string)
+	if Formen.vorlagen[form] then
+		return kuerzeAuf64(Formen.vorlagen[form][1])
+	end
+	if Erkennen.VORLAGEN_EXTRA[form] then
+		return kuerzeAuf64(Erkennen.VORLAGEN_EXTRA[form][1])
+	end
+	return nil
 end
 
 function M.start(karte: Instance)
@@ -64,17 +142,18 @@ function M.start(karte: Instance)
 		return Texte.t(s, istFr(me))
 	end
 
-	-- Obere Statuszeile (Stunde & Kreide-Stückanzeige ohne lange Texte)
+	-- Obere Statuszeile (Stunde & Kreide-Stückanzeige)
 	local status = Instance.new("TextLabel")
 	status.Name = "Status"
 	status.AnchorPoint = Vector2.new(0.5, 0)
 	status.Position = UDim2.new(0.5, 0, 0, 12)
-	status.Size = UDim2.fromOffset(330, 42)
+	status.Size = UDim2.fromOffset(350, 42)
 	status.BackgroundColor3 = Color3.fromRGB(20, 24, 22)
 	status.BackgroundTransparency = 0.22
 	status.TextColor3 = Color3.fromRGB(240, 244, 232)
 	status.Font = Enum.Font.GothamBold
 	status.TextScaled = true
+	status.TextWrapped = true
 	status.Text = tr("ROANS NACHSITZEN")
 	status.Parent = gui
 	local stEcke = Instance.new("UICorner")
@@ -85,14 +164,18 @@ function M.start(karte: Instance)
 	meldung.Name = "Meldung"
 	meldung.AnchorPoint = Vector2.new(0.5, 0)
 	meldung.Position = UDim2.new(0.5, 0, 0, 62)
-	meldung.Size = UDim2.fromOffset(360, 36)
+	meldung.Size = UDim2.fromOffset(370, 38)
 	meldung.BackgroundColor3 = Color3.fromRGB(28, 34, 30)
-	meldung.BackgroundTransparency = 0.18
+	meldung.BackgroundTransparency = 0.16
 	meldung.TextColor3 = Color3.fromRGB(252, 248, 220)
 	meldung.Font = Enum.Font.GothamMedium
 	meldung.TextScaled = true
+	meldung.TextWrapped = true
 	meldung.Visible = false
 	meldung.Parent = gui
+	local mlEcke = Instance.new("UICorner")
+	mlEcke.CornerRadius = UDim.new(0, 12)
+	mlEcke.Parent = meldung
 
 	local meldungBis = 0
 	local function zeigeMeldung(text: string, sek: number)
@@ -101,7 +184,52 @@ function M.start(karte: Instance)
 		meldungBis = os.clock() + sek
 	end
 
-	-- Musik-Dunkelheit & 2-Sekunden-Kreideumriss-Blitz
+	-- Kino-Balken für Intro & Szenen
+	local kino = Instance.new("ScreenGui")
+	kino.Name = "NachsitzenKino"
+	kino.ResetOnSpawn = false
+	kino.IgnoreGuiInset = true
+	kino.ScreenInsets = Enum.ScreenInsets.None
+	kino.DisplayOrder = 20
+	kino.Enabled = false
+	kino.Parent = me:WaitForChild("PlayerGui")
+
+	local oben = Instance.new("Frame")
+	oben.Size = UDim2.fromScale(1, 0.11)
+	oben.BackgroundColor3 = Color3.new(0, 0, 0)
+	oben.BorderSizePixel = 0
+	oben.Parent = kino
+
+	local unten = Instance.new("Frame")
+	unten.AnchorPoint = Vector2.new(0, 1)
+	unten.Position = UDim2.fromScale(0, 1)
+	unten.Size = UDim2.fromScale(1, 0.16)
+	unten.BackgroundColor3 = Color3.new(0, 0, 0)
+	unten.BorderSizePixel = 0
+	unten.Parent = kino
+
+	local untertitel = Instance.new("TextLabel")
+	untertitel.AnchorPoint = Vector2.new(0.5, 0.5)
+	untertitel.Position = UDim2.fromScale(0.5, 0.5)
+	untertitel.Size = UDim2.fromScale(0.84, 0.72)
+	untertitel.BackgroundTransparency = 1
+	untertitel.TextColor3 = Color3.fromRGB(246, 246, 232)
+	untertitel.Font = Enum.Font.GothamMedium
+	untertitel.TextScaled = true
+	untertitel.TextWrapped = true
+	untertitel.Text = ""
+	untertitel.Parent = unten
+
+	local skipKnopf = knopf(
+		kino,
+		"Ueberspringen",
+		"⏭",
+		UDim2.new(1, -96, 0, 18),
+		UDim2.fromOffset(76, 40),
+		Color3.fromRGB(36, 48, 40)
+	)
+
+	-- Musik-Dunkelheit & 2-Sekunden-Kreideumriss
 	local musikSchwarz = Instance.new("Frame")
 	musikSchwarz.Name = "MusikDunkel"
 	musikSchwarz.Size = UDim2.fromScale(1, 1)
@@ -111,14 +239,14 @@ function M.start(karte: Instance)
 	musikSchwarz.ZIndex = 1
 	musikSchwarz.Parent = gui
 
-	-- Mal-Schnellwahl (Tafel auf/zu — schickt Vorlagen-Striche oder gezeichnete Punkte <= 64)
+	-- Mal-Tafel mit allen 7 Formen (schickt echte Striche <= 64 Punkte an den Server!)
 	local malTafel = Instance.new("Frame")
 	malTafel.Name = "MalTafel"
 	malTafel.AnchorPoint = Vector2.new(0.5, 0.5)
 	malTafel.Position = UDim2.fromScale(0.5, 0.52)
-	malTafel.Size = UDim2.fromOffset(350, 220)
-	malTafel.BackgroundColor3 = Color3.fromRGB(24, 38, 30)
-	malTafel.BackgroundTransparency = 0.06
+	malTafel.Size = UDim2.fromOffset(370, 240)
+	malTafel.BackgroundColor3 = Color3.fromRGB(22, 42, 30)
+	malTafel.BackgroundTransparency = 0.04
 	malTafel.Visible = false
 	malTafel.ZIndex = 8
 	malTafel.Parent = gui
@@ -127,16 +255,52 @@ function M.start(karte: Instance)
 	mEcke.Parent = malTafel
 
 	local tafelTitel = Instance.new("TextLabel")
-	tafelTitel.Size = UDim2.new(1, -16, 0, 36)
-	tafelTitel.Position = UDim2.fromOffset(8, 8)
+	tafelTitel.Size = UDim2.new(1, -56, 0, 36)
+	tafelTitel.Position = UDim2.fromOffset(12, 8)
 	tafelTitel.BackgroundTransparency = 1
 	tafelTitel.TextColor3 = Color3.fromRGB(242, 246, 236)
 	tafelTitel.Font = Enum.Font.GothamBold
 	tafelTitel.TextScaled = true
-	tafelTitel.Text = "✎"
+	tafelTitel.TextWrapped = true
+	tafelTitel.Text = "✎ " .. tr("KUNST")
 	tafelTitel.Parent = malTafel
 
-	-- Gesichtsende: Links/Rechts Mund nach oben (gut) oder unten (schlecht)
+	local zuKnopf =
+		knopf(malTafel, "Zu", "✕", UDim2.new(1, -44, 0, 8), UDim2.fromOffset(36, 36), Color3.fromRGB(76, 38, 38))
+	zuKnopf.Activated:Connect(function()
+		malTafel.Visible = false
+	end)
+
+	local FORMEN_SYMBOLE = {
+		{ id = "Sonne", sym = "☀", kosten = 1 },
+		{ id = "Tuer", sym = "🚪", kosten = 3 },
+		{ id = "Strichmann", sym = "🏃", kosten = 2 },
+		{ id = "Bruecke", sym = "🌉", kosten = 2 },
+		{ id = "Leiter", sym = "🪜", kosten = 2 },
+		{ id = "Schluessel", sym = "🔑", kosten = 2 },
+		{ id = "Auge", sym = "👁", kosten = 1 },
+	}
+	for idx, eintrag in FORMEN_SYMBOLE do
+		local sp = (idx - 1) % 4
+		local zl = math.floor((idx - 1) / 4)
+		local b = knopf(
+			malTafel,
+			eintrag.id,
+			`{eintrag.sym} {tr(eintrag.id)} ({eintrag.kosten})`,
+			UDim2.new(sp * 0.25, 6, 0.22 + zl * 0.37, 4),
+			UDim2.new(0.25, -12, 0.33, -6),
+			Color3.fromRGB(40, 68, 50)
+		)
+		b.Activated:Connect(function()
+			local striche = vorlageFuer(eintrag.id)
+			if striche then
+				malTafel.Visible = false
+				remote:FireServer({ art = "Malen", striche = striche, pflicht = true })
+			end
+		end)
+	end
+
+	-- Gesichtsende
 	local gesichtBox = Instance.new("Frame")
 	gesichtBox.Name = "GesichtEnde"
 	gesichtBox.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -157,6 +321,7 @@ function M.start(karte: Instance)
 	gesichtTitel.TextColor3 = Color3.fromRGB(250, 246, 224)
 	gesichtTitel.Font = Enum.Font.GothamBold
 	gesichtTitel.TextScaled = true
+	gesichtTitel.TextWrapped = true
 	gesichtTitel.Text = tr("Male Roans Gesicht neu")
 	gesichtTitel.Parent = gesichtBox
 
@@ -194,7 +359,25 @@ function M.start(karte: Instance)
 		end
 	end)
 
-	-- Rechter Daumen: kontextabhängiger Knopf (Malen / Ton / Notausgang / Schwamm)
+	-- Taschenlampe & Rennen + Haupt-Aktionsknopf
+	local lampeKnopf =
+		knopf(gui, "Lampe", "🔦", UDim2.new(1, -74, 1, -184), UDim2.fromOffset(58, 52), Color3.fromRGB(68, 58, 34))
+	lampeKnopf.Activated:Connect(function()
+		me:SetAttribute("SchuleLampeAn", not (me:GetAttribute("SchuleLampeAn") ~= false))
+	end)
+
+	local rennKnopf =
+		knopf(gui, "Rennen", "⚡", UDim2.new(1, -142, 1, -184), UDim2.fromOffset(58, 52), Color3.fromRGB(48, 66, 82))
+	rennKnopf.MouseButton1Down:Connect(function()
+		me:SetAttribute("SchuleRennt", true)
+	end)
+	rennKnopf.MouseButton1Up:Connect(function()
+		me:SetAttribute("SchuleRennt", false)
+	end)
+	rennKnopf.MouseLeave:Connect(function()
+		me:SetAttribute("SchuleRennt", false)
+	end)
+
 	local aktionKnopf =
 		knopf(gui, "Aktion", "✎", UDim2.new(1, -172, 1, -110), UDim2.fromOffset(156, 62), Color3.fromRGB(54, 108, 76))
 	aktionKnopf.Visible = false
@@ -212,45 +395,81 @@ function M.start(karte: Instance)
 		end
 	end)
 
-	-- Film-Schnittstelle zu FilmNachsitzen (falls Modelle da sind, sonst ruhige Einblendung)
-	local filmStop: (() -> ())? = nil
-	local function spieleFilm(filmName: string, dauer: number)
-		if filmStop then
-			filmStop()
-			filmStop = nil
+	-- Film-Kamerafahrt für Intro & Szenen
+	local filmConn: RBXScriptConnection? = nil
+	local letzteFilmId = ""
+	local function stoppeFilm()
+		if filmConn then
+			filmConn:Disconnect()
+			filmConn = nil
 		end
-		local filmOrdner = script.Parent.Parent:FindFirstChild("FilmNachsitzen")
-		local roanVorlage = ReplicatedStorage:FindFirstChild("Roan")
-		if filmOrdner and roanVorlage then
-			local ok, stopFn = pcall(function()
-				return require(filmOrdner).runde({
-					film = filmName,
-					karte = karte,
-					roan = roanVorlage,
-					spieler = #Players:GetPlayers(),
-					gaeste = me.Character and { me.Character } or {},
-					sprache = istFr(me) and "fr" or "de",
-					start = workspace:GetServerTimeNow(),
-				})
-			end)
-			if ok and type(stopFn) == "function" then
-				filmStop = stopFn
-				return
-			end
-		end
-		if filmName == "Gut" then
-			zeigeMeldung(tr("Gutes Ende: Es klingelt, alle laufen in die Sonne."), math.min(dauer, 10))
-		elseif filmName == "Schlecht" then
-			zeigeMeldung(tr("Schlechtes Ende: Ihr sitzt auf dem Klassenfoto aus Kreide."), math.min(dauer, 10))
+		kino.Enabled = false
+		gui.Enabled = true
+		me:SetAttribute("FilmLaeuft", false)
+		local kam = workspace.CurrentCamera
+		if kam and me:GetAttribute("Welt") ~= "Kreide" then
+			kam.CameraType = Enum.CameraType.Custom
 		end
 	end
+	skipKnopf.Activated:Connect(stoppeFilm)
+
+	local function spieleFilm(filmName: string, startZeit: number, dauer: number)
+		local id = `{filmName}:{math.floor(startZeit)}`
+		if id == letzteFilmId then
+			return
+		end
+		letzteFilmId = id
+		stoppeFilm()
+
+		local info = SZENEN[filmName]
+		if not info then
+			return
+		end
+		local t0 = os.clock()
+		local laenge = math.max(4, math.min(dauer, 12))
+		me:SetAttribute("FilmLaeuft", true)
+		gui.Enabled = false
+		kino.Enabled = true
+		untertitel.Text = istFr(me) and info.fr or info.de
+
+		filmConn = RunService.RenderStepped:Connect(function()
+			local vergangen = os.clock() - t0
+			if vergangen >= laenge then
+				stoppeFilm()
+				return
+			end
+			local kam = workspace.CurrentCamera
+			if kam then
+				local u = vergangen / laenge
+				kam.CameraType = Enum.CameraType.Scriptable
+				local pos = info.von:Lerp(info.nach + (info.von - info.nach).Unit * 6, u)
+				kam.CFrame = CFrame.lookAt(pos, info.nach)
+			end
+		end)
+	end
+
+	local function pruefeFilmAttribut()
+		local name = karte:GetAttribute("FilmName")
+		local startZeit = karte:GetAttribute("FilmStart")
+		local dauer = karte:GetAttribute("FilmDauer")
+		if type(name) == "string" and type(startZeit) == "number" and type(dauer) == "number" then
+			local rest = (startZeit + dauer) - workspace:GetServerTimeNow()
+			if rest > 1.5 then
+				spieleFilm(name, startZeit, rest)
+			end
+		end
+	end
+	karte:GetAttributeChangedSignal("FilmStart"):Connect(pruefeFilmAttribut)
+	task.defer(pruefeFilmAttribut)
 
 	remote.OnClientEvent:Connect(function(paket)
 		if type(paket) ~= "table" then
 			return
 		end
 		local art = paket.art
-		if art == "StundeStart" then
+		if art == "TafelOeffnen" then
+			malTafel.Visible = true
+		elseif art == "StundeStart" then
 			gesichtBox.Visible = false
 			zeigeMeldung(tr(paket.aufgabe or ""), 6)
 		elseif art == "PauseStart" then
@@ -280,17 +499,17 @@ function M.start(karte: Instance)
 		elseif art == "Hinweis" then
 			zeigeMeldung(tr(paket.text or ""), paket.dauer or 4)
 		elseif art == "Film" then
-			spieleFilm(paket.film or "Kunst", paket.dauer or 6)
+			spieleFilm(paket.film or "Kunst", workspace:GetServerTimeNow(), paket.dauer or 8)
 		elseif art == "Ende" then
 			gesichtBox.Visible = false
 			malTafel.Visible = false
 		end
 	end)
 
-	-- Kreidewelt-Seitenansicht (nur wenn Spieler in der Kreidewelt ist)
+	-- Kreidewelt-Seitenansicht
 	local kameraVerbindung = RunService.RenderStepped:Connect(function()
 		local kam = workspace.CurrentCamera
-		if not kam then
+		if not kam or filmConn then
 			return
 		end
 		if me:GetAttribute("Welt") == "Kreide" then
@@ -300,12 +519,11 @@ function M.start(karte: Instance)
 				kam.CameraType = Enum.CameraType.Scriptable
 				kam.CFrame = CFrame.lookAt(r.Position + Vector3.new(0, 2, 18), r.Position + Vector3.new(0, 2, 0))
 			end
-		elseif kam.CameraType == Enum.CameraType.Scriptable and not filmStop then
+		elseif kam.CameraType == Enum.CameraType.Scriptable then
 			kam.CameraType = Enum.CameraType.Custom
 		end
 	end)
 
-	-- Status-Schleife
 	task.spawn(function()
 		while gui.Parent do
 			local phase = karte:GetAttribute("Phase") or "Kunst"

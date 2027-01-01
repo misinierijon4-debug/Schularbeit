@@ -39,12 +39,13 @@ end
 local function schild(p, text, seite, farbe)
 	local gui = neu("SurfaceGui", "Aufschrift", p)
 	gui.Face = E.NormalId[seite]
+	gui.SizingMode = E.SurfaceGuiSizingMode.FixedSize
 	local breit = math.max(p.Size.X, p.Size.Z)
 	gui.CanvasSize = r.Vector2.new(600, math.floor(600 * p.Size.Y / breit))
 	gui.LightInfluence = 0.85
 	local l = neu("TextLabel", "Text", gui)
 	l.Size, l.BackgroundTransparency = r.UDim2.fromScale(1, 1), 1
-	l.TextColor3, l.TextScaled, l.Text = farbe, true, text
+	l.TextColor3, l.TextScaled, l.TextWrapped, l.Text = farbe, true, true, text
 end
 local function marke(tag, x, y, z)
 	local p = part(tag, x, y, z, 0.4, 0.4, 0.4, rgb(200, 190, 160), "SmoothPlastic", true)
