@@ -25,11 +25,42 @@ local function wert(v)
 	return nil
 end
 local FELDER = {
-	"ClassName", "Name", "Position", "Size", "AnchorPoint", "BackgroundColor3", "BackgroundTransparency", "Rotation",
-	"ZIndex", "DisplayOrder", "Text", "TextSize", "TextScaled", "TextColor3", "TextTransparency", "TextStrokeTransparency",
-	"TextWrapped", "TextXAlignment", "TextYAlignment", "Font", "Image", "ImageRectOffset", "ImageColor3", "ImageTransparency",
-	"CornerRadius", "Color", "Thickness", "Transparency", "MaxTextSize", "MinTextSize", "MinSize", "MaxSize", "GroupTransparency",
-	"SizeConstraint", "AutomaticSize", "ScreenInsets",
+	"ClassName",
+	"Name",
+	"Position",
+	"Size",
+	"AnchorPoint",
+	"BackgroundColor3",
+	"BackgroundTransparency",
+	"Rotation",
+	"ZIndex",
+	"DisplayOrder",
+	"Text",
+	"TextSize",
+	"TextScaled",
+	"TextColor3",
+	"TextTransparency",
+	"TextStrokeTransparency",
+	"TextWrapped",
+	"TextXAlignment",
+	"TextYAlignment",
+	"Font",
+	"Image",
+	"ImageRectOffset",
+	"ImageColor3",
+	"ImageTransparency",
+	"CornerRadius",
+	"Color",
+	"Thickness",
+	"Transparency",
+	"MaxTextSize",
+	"MinTextSize",
+	"MinSize",
+	"MaxSize",
+	"GroupTransparency",
+	"SizeConstraint",
+	"AutomaticSize",
+	"ScreenInsets",
 }
 local function gui(o)
 	local x = { kinder = {} }
@@ -66,7 +97,10 @@ function M.speichere(s, datei)
 		elseif o.ClassName == "PointLight" and o.Enabled and o.Parent.CFrame then
 			local ort = o.Parent.Position
 			if (ort - auge).Magnitude < 60 then
-				table.insert(aus.lichter, { ort = wert(ort), farbe = wert(o.Color), weite = o.Range, hell = o.Brightness })
+				table.insert(
+					aus.lichter,
+					{ ort = wert(ort), farbe = wert(o.Color), weite = o.Range, hell = o.Brightness }
+				)
 			end
 		end
 	end

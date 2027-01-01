@@ -6,7 +6,6 @@ local M = {}
 M.FR = {
 	-- Überschriften über dem Satz
 	["AUFGABE"] = "MISSION",
-	["HASAN"] = "HASAN",
 	["BUDENGASSE"] = "ALLÉE DES STANDS",
 	["ZIRKUSZELT"] = "CHAPITEAU",
 	["NUR DU SIEHST DAS"] = "TOI SEUL VOIS ÇA",

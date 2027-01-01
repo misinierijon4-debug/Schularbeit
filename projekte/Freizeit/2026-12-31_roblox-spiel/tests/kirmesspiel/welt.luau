@@ -135,12 +135,15 @@ function M.neu(namen, o)
 	end
 	s.karte = baue(modell, welt.workspace)
 	s.karte.DescendantAdded = welt.signal()
-	welt.lade("src/server/Kirmes/Buden").oeffne(s.karte)
+	if not o.nacht then
+		welt.lade("src/server/Kirmes/Buden").oeffne(s.karte)
+	end
 
 	function s.kommt(name)
 		local p = welt.spieler(name, 0, 62 + #s.leute * 2)
 		p.CharacterAdded = welt.signal()
-		welt.neu("Part", { Name = "Head", Size = V(1.2, 1.2, 1.2), CFrame = r.CFrame.new(0, 4.5, 62) }).Parent = p.Character
+		welt.neu("Part", { Name = "Head", Size = V(1.2, 1.2, 1.2), CFrame = r.CFrame.new(0, 4.5, 62) }).Parent =
+			p.Character
 		table.insert(s.leute, p)
 		return p
 	end
@@ -153,13 +156,18 @@ function M.neu(namen, o)
 		table.remove(s.leute, table.find(s.leute, p))
 	end
 
-	s.runde = welt.lade("src/server/Kirmes/Runde").start(s.karte, {
-		zufall = M.zufall(o.saat or 1),
-		tausch = o.tausch,
-		geschafft = function(gut)
-			table.insert(s.geschafft, gut)
-		end,
-	})
+	if o.nacht then -- wie im fertigen Spiel über src/server/Nacht/Kirmes.luau
+		o.nacht(s)
+		s.runde = {}
+	else
+		s.runde = welt.lade("src/server/Kirmes/Runde").start(s.karte, {
+			zufall = M.zufall(o.saat or 1),
+			tausch = o.tausch,
+			geschafft = function(gut)
+				table.insert(s.geschafft, gut)
+			end,
+		})
+	end
 	local remote = welt.shared.Kirmes
 	s.remote = remote
 	function s.sage(p, name, wert)
@@ -177,7 +185,11 @@ function M.neu(namen, o)
 			welt.ersetze(`{film}/init/{name}`, welt.lade(`{film}/{name}`))
 		end
 		welt.ersetze(film, welt.lade(film .. "/init"))
-		welt.lade("src/client/Kirmes/Start").start(s.karte)
+		if o.nacht then
+			welt.lade("src/client/Nacht/Kirmes").start()
+		else
+			welt.lade("src/client/Kirmes/Start").start(s.karte)
+		end
 		h.groesse(844, 390)
 	end
 

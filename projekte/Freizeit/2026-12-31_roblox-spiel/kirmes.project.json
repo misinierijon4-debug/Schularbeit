@@ -5,18 +5,46 @@
     "ReplicatedStorage": {
       "Shared": {
         "$className": "Folder",
+        "Sprache": { "$path": "src/shared/Sprache.luau" },
+        "Toene": { "$path": "src/shared/Toene.luau" },
+        "ToeneZeiten": { "$path": "src/shared/ToeneZeiten.luau" },
+        "MusikZeiten": { "$path": "src/shared/MusikZeiten.luau" },
+        "HasanPosen": { "$path": "src/shared/HasanPosen.luau" },
+        "Kirmes": { "$path": "src/shared/Kirmes" },
         "Level": {
           "$className": "Folder",
           "Kirmes": { "$path": "src/shared/Level/Kirmes.luau" },
-          "KirmesTexte": { "$path": "src/shared/Level/KirmesTexte.luau" }
+          "KirmesTexte": { "$path": "src/shared/Level/KirmesTexte.luau" },
+          "KirmesFilm": { "$path": "src/shared/Level/KirmesFilm.luau" },
+          "KirmesFilmTexte": { "$path": "src/shared/Level/KirmesFilmTexte.luau" },
+          "HasanBewegung": { "$path": "src/shared/Level/HasanBewegung.luau" }
         }
       }
+    },
+    "ServerScriptService": {
+      "Server": { "$className": "Folder", "Kirmes": { "$path": "src/server/Kirmes" } },
+      "KirmesStart": { "$path": "karte/kirmes/start/Server.server.luau" }
     },
     "StarterPlayer": {
       "$properties": {
         "CameraMode": "LockFirstPerson",
         "CharacterUseJumpPower": false,
-        "CharacterJumpHeight": 0
+        "CharacterJumpHeight": 0,
+        "CharacterWalkSpeed": 13
+      },
+      "StarterPlayerScripts": {
+        "Client": {
+          "$className": "Folder",
+          "Monster": { "$className": "Folder", "Hasan": { "$path": "src/client/Monster/Hasan.luau" } },
+          "Sprachwahl": { "$path": "src/client/Sprachwahl.luau" },
+          "Anzeige": { "$path": "src/client/Anzeige.luau" },
+          "Zusatzanzeige": { "$path": "src/client/Zusatzanzeige.luau" },
+          "Zeichen": { "$path": "src/client/Zeichen.luau" },
+          "Geraeusch": { "$path": "src/client/Geraeusch.luau" },
+          "FilmKirmes": { "$path": "src/client/FilmKirmes" },
+          "Kirmes": { "$path": "src/client/Kirmes" }
+        },
+        "KirmesStart": { "$path": "karte/kirmes/start/Handy.client.luau" }
       }
     },
     "Lighting": {

@@ -16,8 +16,7 @@ local mitte = Vector2.one / 2
 local M = {}
 
 local function gedrueckt(eingabe)
-	return eingabe.UserInputType == Enum.UserInputType.Touch
-		or eingabe.UserInputType == Enum.UserInputType.MouseButton1
+	return eingabe.UserInputType == Enum.UserInputType.Touch or eingabe.UserInputType == Enum.UserInputType.MouseButton1
 end
 local function rand(o, farbe, dick)
 	return neu("UIStroke", "Rand", o, {
@@ -100,7 +99,7 @@ end
 local function reihe(anzahl, nr, y, hoch, punkte)
 	local breit = math.min(0.125, 0.96 / anzahl)
 	return {
-		ort = UDim2.new(0.5 + (nr - (anzahl + 1) / 2) * breit, 0, y, 0),
+		ort = UDim2.fromScale(0.5 + (nr - (anzahl + 1) / 2) * breit, y),
 		groesse = UDim2.new(breit, -8, 0, hoch),
 		punkte = punkte,
 	}
@@ -117,7 +116,8 @@ function M.neu(gui, touch, melde)
 	})
 	local fabrik = Anzeige.neu(schirm, touch, function() end, 0)
 	-- Der dunkle Rand geht bis unter die Kamerakerbe
-	local flaeche = neu("ScreenGui", "KirmesRand", gui, { ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 4 })
+	local flaeche =
+		neu("ScreenGui", "KirmesRand", gui, { ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 4 })
 	flaeche.ScreenInsets = Enum.ScreenInsets.None
 	local zusatz = Zusatzanzeige.neu(bau, schirm, flaeche)
 
@@ -227,7 +227,8 @@ function M.neu(gui, touch, melde)
 
 	------------------------------------------------------------------ Beweis: Wer war bei der Spur?
 	local function tafel(name, y)
-		local f = neu("Frame", name, schirm, { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false })
+		local f =
+			neu("Frame", name, schirm, { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false })
 		local titel = text(f, "Titel", 18, Enum.Font.GothamBold, CREME)
 		titel.AnchorPoint = mitte
 		titel.Position = UDim2.fromScale(0.5, y)
@@ -317,10 +318,15 @@ function M.neu(gui, touch, melde)
 		rund(chip[i])
 		rand(chip[i], BERNSTEIN, 2)
 	end
+	local zahl = text(ende, "Zahl", 14, Enum.Font.GothamMedium, CREME)
+	zahl.AnchorPoint = mitte
+	zahl.Position = UDim2.new(0.5, 0, 0.5, 28)
+	zahl.Size = UDim2.new(0.5, 0, 0, 18)
+	zahl.TextStrokeTransparency = 0.4
 	local nochmal = breiterKnopf(schirm, "Nochmal", "Nochmal", 58)
 	nochmal.Position = UDim2.new(0.5, 0, 1, -26) -- darüber liegt „Zur Lobby“ (Nacht/Heimweg.luau)
 	nochmal.Modal = true
-	-- d: titel, wer (oder nil), chips, knopf
+	-- d: titel, wer, chips, zahl (der Satz dazu), knopf
 	function api.ende(d)
 		leere(ende)
 		ende.Visible = d ~= nil
@@ -330,10 +336,11 @@ function M.neu(gui, touch, melde)
 		end
 		endetitel.Text = d.titel
 		nochmal.Text = d.knopf
+		zahl.Text = d.zahl
 		for i, c in chip do
 			c.BackgroundTransparency = i <= d.chips and 0 or 1
 		end
-		karte(ende, "Frame", d.wer, { ort = UDim2.new(0.5, 0, 0.31, 0), groesse = UDim2.fromOffset(104, 96) })
+		karte(ende, "Frame", d.wer, { ort = UDim2.fromScale(0.5, 0.31), groesse = UDim2.fromOffset(104, 108) })
 	end
 
 	------------------------------------------------------------------ Filme: eigene Anzeige weg. Beim Tausch hat jeder einen Knopf am selben Platz
@@ -359,7 +366,22 @@ function M.neu(gui, touch, melde)
 		Modal = true,
 		Visible = false,
 	})
-	function api.film(an, knopf)
+	-- Beim Tausch ist es für alle anderen ganz dunkel, auch neben der Kamerakerbe
+	local nacht = neu("ScreenGui", "KirmesDunkel", gui, {
+		ResetOnSpawn = false,
+		IgnoreGuiInset = true,
+		DisplayOrder = 890, -- hinter dem Film
+		Enabled = false,
+	})
+	nacht.ScreenInsets = Enum.ScreenInsets.None
+	neu("Frame", "Schwarz", nacht, {
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = Color3.new(0, 0, 0),
+		BorderSizePixel = 0,
+	})
+	function api.film(an, knopf, dunkel)
+		nacht.Enabled = dunkel == true
+		zusatz.still()
 		schirm.Enabled = not an
 		flaeche.Enabled = not an
 		maus.Visible = an
@@ -386,7 +408,7 @@ function M.neu(gui, touch, melde)
 		zusatz.rand("Hasan", d.gefahr or 0)
 		zusatz.schritt(d.dt or 0)
 	end
-	api.warne = zusatz.warne
+	api.warne, api.still = zusatz.warne, zusatz.still
 	api.schirm, api.vorn = schirm, vorn
 	return api
 end

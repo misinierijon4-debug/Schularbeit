@@ -146,7 +146,9 @@ local function spiele(name, o)
 		dauert("Einlass", phase == "Einlass")
 		dauert("Korb", ziel == Texte.sag("Hol dir Bälle aus dem Korb."))
 		dauert("Masken", schirm.Wurf.Visible, 2)
-		dauert("Hasan", hinweis == Texte.sag("Hasan ist hinter dir. Schau ihn an!"))
+		local warnung = schirm.Warnung.TextTransparency == 0 and schirm.Warnung.Text or ""
+		dauert("Hasan", warnung == Texte.sag("Hasan ist hinter dir. Schau ihn an!"))
+		dauert("Angeschaut", hinweis == Texte.sag("Schau ihn weiter an!"), 0.5)
 		dauert("Privat", ziel == Texte.sag("Stör die anderen. Lass dich nicht erwischen."))
 		dauert("Spur", schirm.Untersuchen.Visible, 0.6)
 		dauert("Beweis", schirm.Beweis.Visible)
@@ -213,4 +215,7 @@ spiele("vier-fr", {
 	tausch = immer(false, 0.6),
 	braucht = dazu("Festhalten"),
 })
-spiele("allein-fr", { anzahl = 1, saat = 7, sprache = "fr", schnell = true, tausch = immer(false, 0.3), braucht = GEMEINSAM, film = 3 })
+spiele(
+	"allein-fr",
+	{ anzahl = 1, saat = 7, sprache = "fr", schnell = true, tausch = immer(false, 0.3), braucht = GEMEINSAM, film = 3 }
+)

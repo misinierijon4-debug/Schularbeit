@@ -84,7 +84,11 @@ function M.start(karte)
 			if o:GetAttribute("Bauteil") == "MaskeLacht" then
 				local beste
 				for _, t in o:IsA("BasePart") and { o } or o:GetDescendants() do
-					if t:IsA("BasePart") and t.Transparency < 1 and (not beste or t.Size.Magnitude > beste.Size.Magnitude) then
+					if
+						t:IsA("BasePart")
+						and t.Transparency < 1
+						and (not beste or t.Size.Magnitude > beste.Size.Magnitude)
+					then
 						beste = t
 					end
 				end
@@ -120,7 +124,7 @@ function M.start(karte)
 		if d.nr == 2 then
 			knopf = sag(d.sicht and "Maske annehmen" or "Festhalten")
 		end
-		schirm.film(true, knopf)
+		schirm.film(true, knopf, d.nr == 2 and not d.sicht)
 		local ausgelaufen = false
 		stopp = Film.start({
 			film = KirmesFilm,
@@ -164,7 +168,11 @@ function M.start(karte)
 			id = id,
 			name = p and p.DisplayName or name or "",
 			nummer = p and p.UserId or 0,
-			zeige = id == "hasan" and "Hasan" or id == "niemand" and sag("Niemand") or p and p.DisplayName or name or "",
+			zeige = id == "hasan" and "Hasan"
+				or id == "niemand" and sag("Niemand")
+				or p and p.DisplayName
+				or name
+				or "",
 		}
 	end
 	local post = {}
@@ -255,7 +263,7 @@ function M.start(karte)
 
 	------------------------------------------------------------------ Jedes Bild: Was ist gerade zu tun?
 	local phase, runde
-	local gefahr = 0
+	local gefahr, warnung = 0, 0
 	local function neueRunde()
 		runde = karte:GetAttribute("Runde")
 		tricks, spuren, privatBis, beweisBis, aufloesung = 0, 0, 0, 0, nil
@@ -289,9 +297,16 @@ function M.start(karte)
 			if hin.Magnitude < 15 then
 				if hin.Unit:Dot((kamera.LookVector * flach).Unit) < 0.75 then
 					gefahr = math.clamp((17 - hin.Magnitude) / 12, 0, 0.8)
-					hinweis = "Hasan ist hinter dir. Schau ihn an!"
+					if jetzt > warnung then
+						warnung = jetzt + 1.2
+						schirm.warne(sag("Hasan ist hinter dir. Schau ihn an!"), 1.4, true)
+					end
 				else
 					hinweis = "Schau ihn weiter an!"
+					if warnung > 0 then
+						warnung = 0
+						schirm.still()
+					end
 				end
 			end
 		end
@@ -360,6 +375,7 @@ function M.start(karte)
 				titel = sag(keiner and "Hasan war diesmal niemand von euch." or "Das war Hasan:"),
 				wer = person(aufloesung),
 				chips = karte:GetAttribute("Chips") or 0,
+				zahl = sag(`Fahrchips: {karte:GetAttribute("Chips") or 0} von {Zahlen.CHIPS_GUT}`),
 				knopf = sag("Noch einmal"),
 			})
 			aufloesung = nil

@@ -166,7 +166,14 @@ function M.neu(karte)
 			local b = baelle[i]
 			local t = jetzt - b.seit
 			if t >= b.d.dauer then
-				Geraeusch.spiele("Aufprall", b.teil.Position, b.d.treffer and 0.9 or 0.35, b.d.treffer and 1.3 or 0.8, 60, 2)
+				Geraeusch.spiele(
+					"Aufprall",
+					b.teil.Position,
+					b.d.treffer and 0.9 or 0.35,
+					b.d.treffer and 1.3 or 0.8,
+					60,
+					2
+				)
 				b.teil:Destroy()
 				table.remove(baelle, i)
 			else
@@ -203,7 +210,8 @@ function M.neu(karte)
 			local b = gaeste[modell] or gast(modell, nr)
 			gaeste[modell] = b
 			local von, nach = modell:GetAttribute("Von"), modell:GetAttribute("Nach")
-			local weg = { von = von, nach = nach, seit = modell:GetAttribute("Seit"), tempo = modell:GetAttribute("Tempo") }
+			local weg =
+				{ von = von, nach = nach, seit = modell:GetAttribute("Seit"), tempo = modell:GetAttribute("Tempo") }
 			local ort, geht = Bahn.gang(weg, jetzt)
 			if geht then
 				b.blick = ((nach - von) * flach).Unit
@@ -212,7 +220,9 @@ function M.neu(karte)
 			local wiegen = geht and 0.09 * math.sin(jetzt * 6 + nr) or 0
 			local fuss = ort + Vector3.new(0, b.hoehe + hoch, 0)
 			modell:PivotTo(CFrame.lookAt(fuss, fuss + b.blick) * CFrame.Angles(0, 0, wiegen))
-			local oben = fuss + b.blick:Cross(Vector3.yAxis) * 1.1 + Vector3.new(0, 4.3 + 0.12 * math.sin(jetzt * 1.7 + nr), 0)
+			local oben = fuss
+				+ b.blick:Cross(Vector3.yAxis) * 1.1
+				+ Vector3.new(0, 4.3 + 0.12 * math.sin(jetzt * 1.7 + nr), 0)
 			b.ballon.CFrame = CFrame.new(oben)
 			b.schnur.CFrame = CFrame.new(oben - Vector3.new(0, 2.1, 0))
 		end
@@ -353,7 +363,14 @@ function M.neu(karte)
 		LightInfluence = 0,
 		Enabled = false,
 	})
-	rund(neu("Frame", "Punkt", schild, { Size = UDim2.fromScale(1, 1), BackgroundColor3 = BERNSTEIN, BackgroundTransparency = 0.15 }))
+	rund(
+		neu(
+			"Frame",
+			"Punkt",
+			schild,
+			{ Size = UDim2.fromScale(1, 1), BackgroundColor3 = BERNSTEIN, BackgroundTransparency = 0.15 }
+		)
+	)
 	function api.weise(ort)
 		schild.Enabled = ort ~= nil
 		if ort then
