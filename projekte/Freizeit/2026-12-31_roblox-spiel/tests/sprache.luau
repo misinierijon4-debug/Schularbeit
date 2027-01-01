@@ -14,40 +14,14 @@ local function pruefe(text, woher)
 end
 
 -- Schilder in der Karte
--- Kunststunde, Kirmes und Nachsitzen bringen ihre eigenen Übersetzungen mit
+-- Die Kunststunde bringt ihre eigene Übersetzung mit, dort zählt jede Zeile für sich
 local Kunsttexte = require("./attrappe").neu().lade("src/shared/Kunststunde/Texte").FR
-local Kirmestexte = require("../src/shared/Level/KirmesTexte")
-local Nachsitzentexte = require("../src/shared/Level/NachsitzenTexte")
-local function hatText(tabelle, text)
-	if tabelle[text] then
-		return true
-	end
-	for _, fr in tabelle do
-		if fr == text then
-			return true
-		end
-	end
-	return false
-end
 for _, o in r.deserializePlace(fs.readFile("spiel.rbxlx")):GetDescendants() do
 	if o:IsA("TextLabel") and o:FindFirstAncestor("Karten") then
-		local tabelle = if o:FindFirstAncestor("Kunststunde")
-			then Kunsttexte
-			elseif o:FindFirstAncestor("Kirmes") then Kirmestexte
-			elseif o:FindFirstAncestor("Nachsitzen") then Nachsitzentexte
-			else nil
-		assert(tabelle, "Neue Karte ohne Prüfung der Texte: " .. o:GetFullName())
-		if hatText(tabelle, o.Text) then
+		assert(o:FindFirstAncestor("Kunststunde"), "Neue Karte ohne Prüfung der Texte")
+		for zeile in string.gmatch(o.Text, "[^\n]+") do
 			anzahl += 1
-		else
-			for zeile in string.gmatch(o.Text, "[^\n]+") do
-				if string.match(zeile, "%a") then
-					anzahl += 1
-					if not hatText(tabelle, zeile) then
-						table.insert(fehlt, `"{zeile}" ({o:GetFullName()})`)
-					end
-				end
-			end
+			assert(Kunsttexte[zeile], "Französisch fehlt in der Kunststunde: " .. zeile)
 		end
 	elseif o:IsA("TextLabel") or o:IsA("TextButton") then
 		pruefe(o.Text, "Karte")

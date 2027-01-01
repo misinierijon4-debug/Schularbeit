@@ -327,7 +327,6 @@ local function spiele(touch, sprache, maus)
 	nichtsImBild()
 	return #welt.toene
 end
-require("./handynacht")()
 local toene = spiele(true, "de-de") + spiele(false, "fr-fr") + spiele(true, "fr-fr", true)
 assert(cfg.Luft.Vorrat == 4)
 print(`Bildschirm am Handy und am PC durchgespielt, {toene} Töne gestartet, danach ist er wieder frei.`)

@@ -3,6 +3,7 @@
 -- (Laub, Gully mit Dampf, tropfende Rinne, alte Plakate) und die 3 Dinge beim Warten (Dose, Lichtschalter, Bank).
 local r = require("@lune/roblox")
 local C, E, V, rgb = r.CFrame, r.Enum, r.Vector3.new, r.Color3.fromRGB
+local Naechte = require("../../src/shared/Naechte")
 local KAKAO, GOLD = rgb(62, 34, 20), rgb(196, 154, 76)
 local KREIDE, ZIEGEL = rgb(236, 234, 224), rgb(82, 48, 38)
 local STAHL, DUNKEL = rgb(64, 66, 66), rgb(24, 22, 20)
@@ -38,6 +39,12 @@ return function(h, aufzuege, FZ)
 			local buegel = zier("SchlossBuegel", x, 5.25, kz + 0.2, 0.9, 0.65, 0.26, GOLD, "Metal")
 			buegel.Transparency = 1
 			rolle(buegel, "Schloss", nr)
+			-- Unsichtbare Wand über die ganze Öffnung. Der Client macht sie nur für Spieler auf, die hineindürfen
+			if Naechte.offen(nr) then
+				local riegel = part("Riegel", x, 6, FZ - 0.6, 11.6, 12, 0.8, STAHL)
+				riegel.Transparency, riegel.CastShadow, riegel.CanQuery = 1, false, false
+				rolle(riegel, "Riegel", nr)
+			end
 		end
 	end
 
@@ -137,6 +144,7 @@ return function(h, aufzuege, FZ)
 	local dose = pipe(-5.2, 0.42, 3.8, 0.72, 0.48, "y", ROST)
 	dose.Name = "Kickdose"
 	dose.Material = E.Material.Metal
+	dose.CanCollide = true -- rollt und prallt ab, sobald der Server sie anstößt
 	rolle(dose, "Dose")
 
 	-- 2. Lichtschalter an der linken Hofmauer (flackert kurz die Hoflampen)
@@ -151,12 +159,5 @@ return function(h, aufzuege, FZ)
 	end
 	part("Bankbrett", bx, 1.45, bz, 6.2, 0.22, 1.45, HOLZ, "WoodPlanks")
 	zier("Banklehne", bx, 2.35, bz + 0.65, 6.2, 0.9, 0.18, HOLZ, "WoodPlanks")
-	for _, sx in { -1.5, 1.5 } do
-		local sitz = neu("Seat", "Banksitz", h.raum())
-		sitz.Size = V(2.2, 0.25, 1.3)
-		sitz.CFrame = C.new(bx + sx, 1.56, bz) * C.Angles(0, math.pi, 0)
-		sitz.Anchored = true
-		sitz.Transparency = 1
-		sitz.CanCollide = false
-	end
+	-- Bewusst ohne Seat: Springen ist ausgeschaltet, und nur mit einem Sprung käme man vom Sitz wieder herunter.
 end

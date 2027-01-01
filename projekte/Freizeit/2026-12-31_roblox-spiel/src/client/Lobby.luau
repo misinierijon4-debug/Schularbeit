@@ -178,7 +178,7 @@ function M.zeigen(me, warten)
 	beschrifteHof()
 	local sprachVerbindung = me:GetAttributeChangedSignal("Sprache"):Connect(beschrifteHof)
 	local dosisVerbindung = modell:GetAttributeChangedSignal("DoseTritt"):Connect(function()
-		Geraeusch.spiele("Schalter", nil, 0.35, 1.5)
+		Geraeusch.spiele("Schalter", nil, 0.6, 1.5)
 	end)
 
 	-- Hasans Zylinder dreht sich, wenn jemand näher kommt, und ganz leise leiert dazu eine Drehorgel
@@ -321,11 +321,13 @@ function M.zeigen(me, warten)
 
 			-- Schokoladenschloss und Kette an offenen Nächten 2–4
 			if i >= 2 and not nacht.tuer then
+				je("Riegel" .. i, function(o)
+					o.CanCollide = verriegelt
+				end)
 				if verriegelt then
 					for _, rname in { "Schloss" .. i, "SchlossKette" .. i } do
 						je(rname, function(o)
 							o.Transparency = 0
-							o.CanCollide = rname == "SchlossKette" .. i
 							if schlossBasis[o] then
 								o.CFrame = schlossBasis[o]
 							end
@@ -336,7 +338,6 @@ function M.zeigen(me, warten)
 					local p = math.clamp((uhr - schmelzStart[i]) / 3.5, 0, 1)
 					for _, rname in { "Schloss" .. i, "SchlossKette" .. i } do
 						je(rname, function(o)
-							o.CanCollide = false
 							o.Transparency = p
 							if schlossBasis[o] then
 								o.CFrame = schlossBasis[o] - Vector3.new(0, p * 2.4, 0)
@@ -350,7 +351,6 @@ function M.zeigen(me, warten)
 					for _, rname in { "Schloss" .. i, "SchlossKette" .. i } do
 						je(rname, function(o)
 							o.Transparency = 1
-							o.CanCollide = false
 						end)
 					end
 				end

@@ -51,6 +51,7 @@ end
 local function hofDinge(lobby)
 	local schalterZeit = 0
 	local doseOrt
+	local tritt = 0
 	for _, o in lobby:GetDescendants() do
 		local r = o:GetAttribute("Rolle")
 		if r == "Lichtschalter" then
@@ -85,17 +86,26 @@ local function hofDinge(lobby)
 				if not wurzel then
 					return
 				end
-				local weg = o.Position - wurzel.Position
-				local flach = Vector3.new(weg.X, 0, weg.Z)
-				local richtung = flach.Magnitude > 0.2 and flach.Unit or Vector3.new(1, 0, 0)
-				local ziel = o.Position + richtung * 5
-				local lokal = ziel - doseOrt.Position
-				-- Im Hof halten
-				local neuX = math.clamp(lokal.X, -22, 26)
-				local neuZ = math.clamp(lokal.Z, -18, 14)
-				o.CFrame = CFrame.new(doseOrt.Position + Vector3.new(neuX, 0, neuZ))
-					* CFrame.Angles(math.pi / 2, math.atan2(richtung.X, richtung.Z), 0)
+				-- Ein echter Tritt: Ab hier rechnet Roblox, die Dose fliegt, prallt ab und rollt aus
+				local weg = (o.Position - wurzel.Position) * Vector3.new(1, 0, 1)
+				local richtung = weg.Magnitude > 0.2 and weg.Unit or wurzel.CFrame.LookVector
+				o.Anchored = false
+				o:SetNetworkOwner(nil)
+				o.AssemblyLinearVelocity = richtung * 42 + Vector3.new(0, 30, 0)
+				o.AssemblyAngularVelocity = Vector3.new(richtung.Z, 0.3, -richtung.X) * 22
 				lobby:SetAttribute("DoseTritt", (lobby:GetAttribute("DoseTritt") or 0) + 1)
+				-- Über die Mauer oder in einen Aufzug gekickt: Nach ein paar Sekunden liegt sie wieder am alten Platz
+				tritt += 1
+				local dieser = tritt
+				task.delay(6, function()
+					local weit = o.Position - doseOrt.Position
+					local imHof = math.abs(weit.X) < 35 and math.abs(weit.Y) < 4 and weit.Z > -27 and weit.Z < 20
+					if tritt ~= dieser or imHof then
+						return
+					end
+					o.Anchored = true
+					o.CFrame = doseOrt
+				end)
 			end)
 		end
 	end

@@ -268,7 +268,7 @@ class Skulptur:
             d[np.isin(innen, weg[weg > 0])] = self.h
         v, f, _, _ = marching_cubes(d, 0)
         i = tuple(np.clip(np.round(v - 1).astype(int), 0, np.array(self.form) - 1).T)
-        return (v - 1) * self.h + self.lo, f[:, ::-1], beruhigt(f, self.art[i])
+        return (v - 1) * self.h + self.lo, f, beruhigt(f, self.art[i])
 
     def glatt(self, weich=0.7):
         """Dieselbe Form mit leicht gebrochenen Kanten, nur Punkte und Dreiecke."""
@@ -276,7 +276,7 @@ class Skulptur:
 
         d = gaussian_filter(np.pad(np.clip(self.d / self.h, -1.5, 1.5), 1, constant_values=1.5), weich)
         v, f, _, _ = marching_cubes(d, 0)
-        return (v - 1) * self.h + self.lo, f[:, ::-1]
+        return (v - 1) * self.h + self.lo, f
 
     def offenheit(self, v, mass=1.0):
         """Wie frei liegt jeder Punkt? 1 = offen, 0 = tief in einer Ecke. Direkt aus dem Abstandsfeld, ohne Strahlen."""

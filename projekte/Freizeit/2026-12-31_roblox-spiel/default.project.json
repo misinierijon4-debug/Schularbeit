@@ -4,7 +4,7 @@
     "$className": "DataModel",
     "ReplicatedStorage": {"Shared":{"$path":"src/shared"},"Kulisse":{"$path":"karte/Intro.rbxm"}},
     "ServerScriptService": {"Server":{"$path":"src/server"}},
-    "ServerStorage": {"Monster":{"$className":"Folder","ChocoAlan":{"$path":"karte/Platzhalter.rbxm"}},"Karten":{"$className":"Folder","Kirmes":{"$path":"karte/Kirmes.rbxm"},"Nachsitzen":{"$path":"karte/Nachsitzen.rbxm"},"Kunststunde":{"$path":"karte/kunststunde/Kunststunde.rbxm"}}},
+    "ServerStorage": {"Monster":{"$className":"Folder","ChocoAlan":{"$path":"karte/Platzhalter.rbxm"}},"Karten":{"$className":"Folder","Kunststunde":{"$path":"karte/kunststunde/Kunststunde.rbxm"}}},
     "StarterPlayer": {"$properties":{"CameraMode":"LockFirstPerson","CharacterUseJumpPower":false,"CharacterJumpHeight":0},"StarterPlayerScripts":{"Client":{"$path":"src/client"}}},
     "Lighting": {
       "$properties":{"ClockTime":0.4,"Brightness":0,"GlobalShadows":true,"Technology":"Future","EnvironmentDiffuseScale":0,"EnvironmentSpecularScale":0.2,"Ambient":[0.018,0.015,0.016],"OutdoorAmbient":[0.012,0.013,0.02]},

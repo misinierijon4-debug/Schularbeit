@@ -18,6 +18,22 @@ der eigenen Nacht. Dies ist Etappe 2 aus `level-regeln.md`.
 - Kein Blut, keine verletzten Figuren, keine Ausgrenzung: Niemand scheidet aus, niemand wird ausgelacht.
 - Nichts hochladen, nichts veröffentlichen. Tests wie in der Fabrik mit nachgebautem Spiel: 1 bis 4 Spieler, beide Enden, gefälschte Nachrichten, Abbruch an jeder Stelle.
 
+## Neustart am 01.01.2027 (geht vor, wo es abweicht)
+
+Ein fremder Versuch wurde verworfen, siehe `aufraeumen-2027-01-01.md`. Er hatte viele grüne Tests und war trotzdem nicht spielbar. Deshalb:
+
+- Start ist `erijon/eloquent-planck-vxrxfa`. Dort liegen Karte, Film, Figur und Bewegung schon zusammen. Arbeitszweige: `erijon/nacht-kirmes` und `erijon/nacht-schule`, PR-Ziel ist der Startzweig.
+  Die alten Zweige `erijon/spiel-kirmes` und `erijon/spiel-nachsitzen` nicht verwenden.
+- **Keine Attrappen.** Jede Aufgabe ist eine echte Handlung in der Welt (Ball werfen, Wagen schieben, mit dem Finger malen), nie mehrmals denselben Knopf drücken.
+- **Die echten Filme laufen**, mit Figur, Licht und Untertitel: `src/client/FilmKirmes` bzw. `src/client/FilmNachsitzen`. Ein Kameraschwenk ersetzt keinen Film.
+- **Der Gegner ist das richtige 3D-Modell** mit seinen Bewegungen. Was dafür hochgeladen werden muss, steht in der PR. Bis dahin Ersatz aus der Karte, klar als Ersatz benannt.
+- **Oberfläche wie in der Fabrik** (`src/client/Anzeige.luau`, `Zeichen.luau`): gleiche Schrift, Farben und Abstände, höchstens ein Satz und ein Knopf gleichzeitig. Für jeden Bildschirm ein Bild
+  in Handygröße machen und selbst ansehen.
+- Springen ist aus: kein `Seat`, keine Kante, von der man nicht wegkommt. Verschlossenes ist wirklich dicht.
+- GLB-Dateien vor dem Abgeben mit `werkzeug/flaechen.py` prüfen.
+- Die Nacht bleibt in `Naechte.luau` geschlossen. Öffnen, Hochladen und Veröffentlichen macht die Hauptsitzung.
+- **Sparsam arbeiten:** keine weiteren Agenten, kein Rendern ganzer Filme, kurze Zwischenberichte. Nach dem Prototyp anhalten, pushen und melden. Weitergebaut wird nach dem Spieltest.
+
 ## Hasans Kirmes
 
 - Zweig `erijon/spiel-kirmes`, Start und PR-Ziel `erijon/kirmes-detail`. Davor `erijon/eloquent-planck-vxrxfa` hineinholen.
