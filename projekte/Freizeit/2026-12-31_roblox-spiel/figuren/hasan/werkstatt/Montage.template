@@ -1,15 +1,22 @@
 -- Nur einmal im Bearbeitungsmodus in der Befehlszeile von Roblox Studio ausführen.
 -- Das importierte Modell im Workspace auswählen. Das Original bleibt unverändert.
+-- Erzeugt von werkstatt/bauen.py, Änderungen bitte in werkstatt/Montage.template.
 do
     local selection = game:GetService("Selection")
     local chosen = selection:Get()
     assert(#chosen == 1 and chosen[1]:IsA("Model"), "Wähle das eine importierte Hasan-Modell aus.")
     local source = chosen[1]
     assert(source:IsDescendantOf(workspace), "Wähle den Import im Workspace aus.")
+    local V = Vector3.new
+    -- Name = Mitte, Größe (Studs), Kern
     local spec = {
-SPEZIFIKATION
+TEILELISTE
     }
-    local meshes = {}
+    -- Kern, Gelenk, Elternteil, Drehpunkt, Mitte, Größe, fest
+    local cores = {
+KERNLISTE
+    }
+    local meshes, count = {}, 0
     for _,p in ipairs(source:GetDescendants()) do
         if p:IsA("MeshPart") and spec[p.Name] then
             assert(not meshes[p.Name], "Doppelter Name im Import: "..p.Name)
@@ -17,14 +24,15 @@ SPEZIFIKATION
         end
     end
     for name in pairs(spec) do
-        assert(meshes[name], "Mesh fehlt: "..name..". Beim Import die neun Meshes getrennt lassen.")
+        count = count + 1
+        assert(meshes[name], "Mesh fehlt: "..name..". Beim Import alle Meshes getrennt lassen.")
     end
-    local scale = 0.782
     local box, size = source:GetBoundingBox()
-    local base = CFrame.new(box.Position + Vector3.new(size.X/2 + 3, -size.Y/2, 0))
+    local base = CFrame.new(box.Position + V(size.X/2 + 3, -size.Y/2, 0))
     local turn = CFrame.Angles(0,math.pi,0)
-    local function cf(x,y,z)
-        return base * CFrame.new(-x*scale,y*scale,-z*scale)
+    -- Das Modell blickt in der glTF-Datei nach +Z, in Roblox nach -Z.
+    local function cf(v)
+        return base * CFrame.new(-v.X,v.Y,-v.Z)
     end
     local model = Instance.new("Model")
     model.Name = "Hasan"
@@ -41,26 +49,18 @@ SPEZIFIKATION
         anchors[name] = p
         return p
     end
-    local root = body("HumanoidRootPart",base*CFrame.new(0,2.75,0),Vector3.new(2,2,1),true)
+    -- Wurzel und Hüfthöhe wie bei Choco-Alan
+    local root = body("HumanoidRootPart",cf(V(0,2.6,0)),V(1.6,1.8,1),true)
     model.PrimaryPart = root
     root.RootPriority = 127
-    local torso = body("Torso",cf(0,5.51,.08),Vector3.new(1.42,1.93,.81),true)
-    local head = body("Head",cf(.065,7.61,.94),Vector3.new(1.22,1.34,1.15),true)
-    local function motor(name,a,b,pivot)
+    for _,c in ipairs(cores) do
+        local part = body(c[1],cf(c[5]),c[6],c[7])
+        local parent, pivot = anchors[c[3]], cf(c[4])
         local m = Instance.new("Motor6D")
-        m.Name, m.Part0, m.Part1 = name,a,b
-        m.C0 = a.CFrame:ToObjectSpace(pivot)
-        m.C1 = b.CFrame:ToObjectSpace(pivot)
-        m.Parent = a
-    end
-    motor("RootJoint",root,torso,cf(0,4.2,-.041))
-    motor("Neck",torso,head,cf(0,6.794,.526))
-    for _,s in ipairs({-1,1}) do
-        local side = s < 0 and "Left" or "Right"
-        local arm = body("Arm"..s,cf(-s*1.206,6.4,.229),Vector3.new(.28,.28,.28),false)
-        local leg = body("Bein"..s,cf(-s*.451,4.202,-.041),Vector3.new(.28,.28,.28),false)
-        motor(side.." Shoulder",torso,arm,arm.CFrame)
-        motor(side.." Hip",torso,leg,leg.CFrame)
+        m.Name, m.Part0, m.Part1 = c[2],parent,part
+        m.C0 = parent.CFrame:ToObjectSpace(pivot)
+        m.C1 = part.CFrame:ToObjectSpace(pivot)
+        m.Parent = parent
     end
     for name,d in pairs(spec) do
         local p = meshes[name]:Clone()
@@ -69,9 +69,12 @@ SPEZIFIKATION
         end
         p.Anchored,p.Massless = false,true
         p.CanCollide,p.CanTouch,p.CanQuery = false,false,false
-        p.Size = Vector3.new(d[4],d[5],d[6])*scale
-        p.CFrame = cf(d[1],d[2],d[3])*turn
+        p.Size = V(d[4],d[5],d[6])
+        p.CFrame = cf(V(d[1],d[2],d[3]))*turn
         p.PivotOffset = CFrame.new()
+        -- Handys: entfernte Meshes vereinfachen, Kleinteile werfen keinen eigenen Schatten
+        pcall(function() p.RenderFidelity = Enum.RenderFidelity.Automatic end)
+        p.CastShadow = not (name == "Trophaeen" or name == "Kiefer" or name == "Glut")
         p.Parent = model
         local weld = Instance.new("WeldConstraint")
         weld.Part0,weld.Part1 = anchors[d[7]],p
@@ -80,22 +83,25 @@ SPEZIFIKATION
             local skin = p:FindFirstChildOfClass("SurfaceAppearance")
             if skin then skin:Destroy() end
             p.TextureID = ""
-            p.Color = Color3.fromRGB(255,183,57)
+            p.Color = Color3.fromRGB(255,150,40)
             p.Material = Enum.Material.Neon
-            p.CastShadow = false
             local light = Instance.new("PointLight")
             light.Color = Color3.fromRGB(255,104,16)
-            light.Brightness,light.Range = 1.35,1.13
+            light.Brightness,light.Range = 1.5,1.6
+            light.Shadows = false
             light.Parent = p
         end
     end
     local hum = Instance.new("Humanoid")
     hum.RequiresNeck = false
     hum.RigType = Enum.HumanoidRigType.R15
-    hum.HipHeight = 1.75
+    hum.HipHeight = 1.7
+    hum.WalkSpeed = 12
     hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
     hum.Parent = model
+    -- Schaltet die Zusatzgelenke aus src/shared/HasanPosen.luau frei.
+    model:SetAttribute("Bewegung","Hasan")
     model.Parent = workspace
     selection:Set({model})
-    print("Hasan steht neben dem Import. Das fertige Modell ist ausgewählt.")
+    print("Hasan steht neben dem Import: "..count.." Meshes, "..#cores.." Gelenke. Das fertige Modell ist ausgewählt.")
 end

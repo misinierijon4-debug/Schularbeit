@@ -1,29 +1,60 @@
 # Hasan, der Kirmesdirektor
 
-Die Holzmaske ist Hasans Gesicht. Die kurzen, dunklen Strähnen unter dem Zylinder, die Wangen, das schiefe Grinsen, der Riss und das einzelne leuchtende Auge machen ihn erkennbar. Fünf kleine Masken hängen an seinem Gürtel. Das Modell ist 7,69 Studs hoch und besteht aus neun Meshes mit insgesamt 19.972 Dreiecken.
+Eine überlange Holzmarionette im zerrissenen Zirkusfrack, die ihre Fäden gekappt hat. Die Holzmaske ist Hasans Gesicht. Haaransatz, Brauen, Nase, schiefes Grinsen, rote Dreiecke, geklammerter Riss und das eine leuchtende Auge stammen direkt aus `werkstatt/Gesicht.png` und müssen erkennbar bleiben.
+
+Was an ihm nicht stimmt:
+
+- Der Kiefer klappt an Schlitzen neben dem Mund auf. Dahinter stehen Splitterzähne.
+- Der linke Arm hat zwei Ellbogen, der zweite knickt verkehrt herum. Das rechte Knie klappt nach hinten weg.
+- Der Handschuh rechts hat einen Finger zu viel, Holzspitzen bohren sich durch die Kuppen.
+- Der Brustkorb ist offen. Hinter den Rippen steckt eine Maske, und von innen umklammern Holzfinger die Frackkante.
+- Am Hinterkopf ist ein zweites Gesicht festgeschnallt, das nach hinten schaut. Wirbeldornen haben die Rückennaht gesprengt.
+- Fünf gestohlene Masken hängen am Gürtel.
+
+Blut gibt es nur als eingetrocknete Spuren an Krallen und Handschuh.
+
+## Technik
+
+| | |
+| --- | --- |
+| Höhe | 8,6 Studs (Choco-Alan: 8,5), Türen haben 9 |
+| Meshes | 17, höchstens 15.106 Dreiecke je Mesh, zusammen 50.226 |
+| Materialien | 2 Atlanten mit je Farbe, Relief und Oberfläche (Rauheit/Metall) in 2048 × 2048, dazu das leuchtende Auge |
+| Gelenke | 15 Motor6D |
+
+Die sechs Hauptgelenke heißen und liegen wie bei Choco-Alan. Schrittlänge und Kamera des Jumpscares passen deshalb ohne Anpassung, und `src/shared/MonsterPosen.luau` bleibt unverändert. Kiefer, Ellbogen, Knie, Füße und Frackschöße bewegt `src/shared/HasanPosen.luau`. `src/client/Monster/Figur.luau` schaltet das Modul ein, sobald ein Modell das Attribut `Bewegung = "Hasan"` trägt. Die Montage setzt es. Ohne das Modul bleiben die Zusatzgelenke in Ruhelage.
+
+Für Handys: Die Figur hat etwa ein Fünftel der Dreiecke von Choco-Alan (248.046). Feine Details stecken im Relief statt im Mesh, Transparenz kommt nicht vor, entfernte Meshes vereinfacht Roblox selbst (`RenderFidelity = Automatic`). Kleinteile werfen keinen eigenen Schatten. Sind die Texturen zu schwer, `python bauen.py 1024` ausführen.
 
 ## In Roblox Studio
 
-1. In einer leeren Testwelt im Bearbeitungsmodus `Studio/Hasan.gltf` über den 3D-Import öffnen. `Hasan.bin`, `Frack.jpg` und `Holz.png` im selben Verzeichnis lassen. Alle neun Meshes unter einem Model mit ihren ursprünglichen Namen und Achsen importieren.
-2. Im Explorer das importierte Model im Workspace auswählen. Den vollständigen Inhalt von `Studio/Montage.luau` einmal in der Befehlszeile ausführen. Das ausgewählte Resultat steht neben dem unveränderten Import.
+1. In einer leeren Testwelt im Bearbeitungsmodus `Studio/Hasan.gltf` über den 3D-Import öffnen. `Hasan.bin` und die sechs Texturen müssen im selben Ordner liegen. Alle Meshes getrennt, mit ihren Namen und Achsen importieren.
+2. Das importierte Model im Workspace auswählen und den ganzen Inhalt von `Studio/Montage.luau` einmal in der Befehlszeile ausführen. Das fertige Modell steht neben dem unveränderten Import und ist ausgewählt.
 3. Das neue Model als lokale Modelldatei speichern. Es ist für `ServerStorage.Monster.Hasan` vorgesehen. Das Spiel nutzt weiterhin Choco-Alan. Das Verkleiden und der Wechsel zwischen Monstern sind Spielmechaniken, die der Modellimport allein nicht aktiviert.
 
-Die sechs Motor6D-Gelenke heißen wie in `../../src/shared/MonsterPosen.luau`. Der Montagelauf mit Testobjekten und der erneute glTF-Import in Blender wurden geprüft. Offen ist der Test in Studio, insbesondere Hände bei Jagd und Fang, der Hut an Türrahmen und die Darstellung auf dem Handy.
+**Noch nicht in Studio getestet:** der 3D-Import selbst, das Licht in Roblox und die Bildrate auf einem echten Handy. Geprüft sind die Montage mit echten Roblox-Datentypen (Lune), das erneute Einlesen der glTF-Datei und alle zehn Spielposen auf Bodenkontakt und Türhöhe.
 
 ## Modell ändern und prüfen
 
-Vom Verzeichnis dieser Datei aus ausführen. Der Bau braucht Python 3 mit NumPy. Der Montagetest braucht zusätzlich die Linux-Bibliothek liblua5.4. Die Vorschau wurde mit Blender 4.3.2 erzeugt.
+Braucht Python 3.13 mit `bpy`, `numpy`, `scipy`, `scikit-image` und `pillow` sowie `lune`. Alles im Ordner `werkstatt` ausführen:
 
 ```sh
-python3 werkstatt/bauen.py
-cd Studio
-python3 ../werkstatt/montagetest.py
-blender -b --factory-startup --python-exit-code 1 -P ../werkstatt/pruefung.py
-blender -b --factory-startup --python-exit-code 1 -P ../werkstatt/licht.py -- Ganz 960 52
-blender -b --factory-startup --python-exit-code 1 -P ../werkstatt/licht.py -- Angriff 880 48
+python bauen.py                 # Skulptur, Texturen, glTF und Montage.luau, etwa 4 Minuten
+python bauen.py 512             # schneller Entwurf, 1 Minute
+lune run montagetest            # setzt das Modell probeweise zusammen
+lune run posen posen.json       # Haltungen aus dem Spielcode
+python pruefung.py posen.json   # Dreiecke, UV, Boden und Türhöhe in jeder Pose
+python licht.py posen.json . ruhe_v jagd fang gang   # Bilder, weitere Ansichten stehen in licht.py
 ```
 
-- Form, Proportionen, Haltung und UV-Koordinaten in `werkstatt/direktor.py` bearbeiten. Den Export übernimmt `werkstatt/ausgabe.py`.
-- Gelenke und Licht in `werkstatt/Montage.template` ändern. Bei verschobenen Gelenken auch die Drehpunkte anpassen. `make.py` übernimmt beim Bau die Maße und Zuordnung der Meshes.
-- Der Bau überschreibt `Hasan.gltf`, `Hasan.bin` und `Montage.luau`. Diese Dateien mit den geänderten Quellen einchecken. Die Vorschau `Hasan-Nacht.glb` enthält die Texturen und wird bei jedem Bau lokal erzeugt.
-- Die geschnitzte Maske verwendet `Studio/Holz.png`. Der Materialatlas `Studio/Frack.jpg` liegt fertig bei. Für einen neuen Atlas im Ordner Studio mit C++ und ImageMagick optional `g++ -O3 ../werkstatt/stoff.cpp -o /tmp/hasan-stoff && /tmp/hasan-stoff | convert ppm:- -quality 94 Frack.jpg` ausführen und danach neu bauen.
+Jedes Stück entsteht doppelt: als Skulptur mit zusammen rund 1,4 Millionen Dreiecken und als sparsames Spiel-Mesh. `backen.py` überträgt Farbe, Relief, Rauheit und Verdeckung auf die Texturen.
+
+| Datei | Inhalt |
+| --- | --- |
+| `kopf.py` | Maske, Kiefer, Zähne, Haare, Hut, Gesicht am Hinterkopf |
+| `rumpf.py` | Frack, Brustkorb, Korsett, Kragen, Schöße, Gürtelmasken |
+| `glieder.py` | Arme, Hände, Beine, Schuhe und die Gelenkpunkte |
+| `gelenke.py` | Gelenke und welches Mesh woran hängt |
+| `stoffe.py` | Stoff, Holz, Metall, Leder |
+| `netz.py`, `backen.py` | Geometrie-Werkzeug, Texturen und Export |
+| `Montage.template` | Vorlage für das Studio-Skript |

@@ -1,15 +1,29 @@
 -- Bewegt die Gelenke einer Monsterfigur nach den Vorgaben aus MonsterPosen.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Posen = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MonsterPosen"))
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Posen = require(Shared:WaitForChild("MonsterPosen"))
+-- Modelle mit dem Attribut "Bewegung" haben zusätzliche Gelenke.
+local ZUSATZ = { Hasan = require(Shared:WaitForChild("HasanPosen")) }
+
+local RUCKHAFT = { "Neck", "Left Shoulder", "Right Shoulder" }
 
 local Figur = {}
 Figur.__index = Figur
 
 function Figur.neu(modell: Model)
+	local zusatz = ZUSATZ[modell:GetAttribute("Bewegung")]
+	local ruckhaft = table.clone(RUCKHAFT)
+	local pose: any = Posen.berechne("Ruhe", 0, 0, 0)
+	if zusatz then
+		zusatz.ergaenze(pose, "Ruhe", 0, 0, 0)
+		table.move(zusatz.RUCKHAFT, 1, #zusatz.RUCKHAFT, #ruckhaft + 1, ruckhaft)
+	end
 	return setmetatable({
 		modell = modell,
 		gelenke = {} :: { [string]: Motor6D },
-		pose = Posen.berechne("Ruhe", 0, 0, 0),
+		zusatz = zusatz,
+		ruckhaft = ruckhaft,
+		pose = pose,
 		phase = 0,
 		zeit = 0,
 		tempo = 0,
@@ -23,6 +37,9 @@ function Figur.schritt(self, dt: number, zustand: string, tempo: number, sofort:
 	self.phase += Posen.schrittphase(zustand, self.tempo * dt)
 
 	local ziel = Posen.berechne(zustand, self.zeit, self.phase, self.tempo)
+	if self.zusatz then
+		self.zusatz.ergaenze(ziel, zustand, self.zeit, self.phase, self.tempo)
+	end
 	local neu = Posen.mische(self.pose, ziel, if sofort then 1 else 1 - math.exp(-14 * dt))
 	if not sofort then
 		-- Der Oberkörper bewegt sich nur 11 Mal pro Sekunde, das wirkt unnatürlich. Beine bleiben flüssig.
@@ -30,7 +47,7 @@ function Figur.schritt(self, dt: number, zustand: string, tempo: number, sofort:
 		local springen = bild ~= self.bild
 		self.bild = bild
 		local ruck = Posen.mische(self.pose, ziel, 0.75)
-		for _, name in { "Neck", "Left Shoulder", "Right Shoulder" } do
+		for _, name in self.ruckhaft do
 			neu[name] = if springen then ruck[name] else self.pose[name]
 		end
 	end
