@@ -4,6 +4,7 @@ local CollectionService = game:GetService("CollectionService")
 local RunService = game:GetService("RunService")
 local Dreher = require(script.Parent.Dreher)
 local Bilder = require(script.Parent.Bilder)
+local Kreideblick = require(script.Parent.Kreideblick)
 local M = {}
 function M.start(map)
 	local dinge = {}
@@ -14,12 +15,18 @@ function M.start(map)
 			table.insert(dinge[art], ding)
 		end
 	end
-	local dreher, bilder = Dreher.neu(dinge), Bilder.neu(dinge)
+	local dreher, bilder, kreide = Dreher.neu(dinge), Bilder.neu(dinge), Kreideblick.neu(dinge)
 	RunService.RenderStepped:Connect(function(dt)
 		dreher.schritt(workspace:GetServerTimeNow())
 		local kamera = workspace.CurrentCamera.CFrame
 		bilder.schritt(kamera.Position, kamera.LookVector, dt)
+		kreide.schritt(kamera.Position, kamera.LookVector, dt)
 	end)
-	return { runde = bilder.runde }
+	return {
+		runde = function()
+			bilder.runde()
+			kreide.runde()
+		end,
+	}
 end
 return M

@@ -19,3 +19,11 @@ Noch keine Datei vorhanden. Alle Töne spielen am Ort des Dings (3D), leiser mit
 | Naturwissenschaften | Nebel (Gelb + Rot, 12 s) | langes, weiches Zischen |
 | Naturwissenschaften | Knall (Rot + Blau) | dumpfer Knall, Scherben rieseln, Nachhall |
 | Kunstraum | Roan verschwindet vom letzten Bild | eine Diele knarrt einmal hinter dem Spieler (nur auf dem eigenen Handy) |
+| 1a / 1b | Schwamm nehmen / wischen | feuchtes Rascheln und weiches Wischen über Schiefer |
+| Foyer | Fundkiste durchsuchen | Holzdeckel klappt auf, leises Klappern darin |
+| Lehrerzimmer | Kaffeemaschine (8 s) | lautes Röcheln, Blubbern und Zischen durchs Erdgeschoss |
+| Turnhalle | Turnball werfen | dumpfes Aufprallen, schnelles Rollen auf Hallenboden mit Hall |
+| Musikraum | Klavier, Trommel, Metronom | einzelner klarer Ton mit langem Hall (zeigt Kreideumrisse) |
+| Bibliothek | Geheimregal öffnen / schließen | schweres Holzschleifen über Parkett, leises Einrasten |
+| Direktorat | Durchsage über Mikrofon | Rückkopplungs-Knacken, dann dumpfer Gong über alle Lautsprecher |
+| Innenhof | Hüpfspiel geschafft | alte mechanische Pausenglocke schrillt kurz über den Hof |

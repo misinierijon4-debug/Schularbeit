@@ -14,6 +14,11 @@ M.Zahlen = {
 		Brunnen = 0.55,
 		Knall = 1,
 		Licht = 0.05,
+		Kaffee = 0.7,
+		Ball = 0.75,
+		Musik = 0.65,
+		Durchsage = 0.95,
+		Regal = 0.25,
 	},
 	Tuer = { Leise = 0.9, Knall = 0.2, Pause = 0.8, Nah = 1.7, Hoch = 7 },
 	Licht = { Pause = 3 },
@@ -29,6 +34,11 @@ M.Zahlen = {
 		Klopfen = 3,
 	},
 	Brunnen = { Dauer = 6, Pause = 25, Takt = 2, SelbstAb = 70, SelbstBis = 140 },
+	Kaffee = { Dauer = 8, Takt = 2, Pause = 30 },
+	Ball = { Pause = 8, Weite = 14 },
+	Musik = { Umriss = 2, Pause = 5 },
+	Regal = { Offen = 20, Pause = 3, Nah = 2.6 },
+	Huepfspiel = { Still = 5, Pause = 45, Nah = 2.2 },
 	Mischen = {
 		Tragen = 45, -- so lange darf man ein Glas behalten
 		Zurueck = 10, -- danach steht ein leeres Glas wieder gefüllt da

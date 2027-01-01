@@ -8,15 +8,21 @@
 --   zufall(n),                           -- 1 bis n
 -- }
 local CollectionService = game:GetService("CollectionService")
+local Alltag = require(script.Parent.Alltag)
 local MODULE = {
 	require(script.Parent.Tueren),
 	require(script.Parent.Licht),
 	require(script.Parent.Spinde),
 	require(script.Parent.Brunnen),
 	require(script.Parent.Mischen),
+	Alltag,
 }
 local Schreck = require(script.Parent.Schreck)
-local M = { laerm = require(script.Parent.Laerm), tueren = MODULE[1] }
+local M = {
+	laerm = require(script.Parent.Laerm),
+	tueren = MODULE[1],
+	alltag = Alltag,
+}
 
 function M.start(umgebung)
 	local dinge = {}

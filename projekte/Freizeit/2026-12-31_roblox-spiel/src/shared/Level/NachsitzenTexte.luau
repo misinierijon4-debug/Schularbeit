@@ -87,4 +87,16 @@ return {
 	["DURCHSAGE\nBEREIT"] = "ANNONCE\nPRÊTE",
 	["SPRECHERRAUM\nMIKROFON EIN"] = "CABINE D’ANNONCE\nMICRO ACTIVÉ",
 	["SCHULLEITUNG"] = "DIRECTION DE L’ÉCOLE",
+	-- Neue Details: Hüpfspiel, Fundkiste, Vertretungsplan, Anzeigetafel
+	["1"] = "1",
+	["2"] = "2",
+	["3"] = "3",
+	["4"] = "4",
+	["5"] = "5",
+	["6"] = "6",
+	["7"] = "7",
+	["8"] = "8",
+	["FUNDKISTE"] = "OBJETS TROUVÉS",
+	["VERTRETUNG\n1. Std: Roan\n2. Std: Roan\n3. Std: Roan\n4. Std: Roan"] = "REMPLACEMENTS\n1re h : Roan\n2e h : Roan\n3e h : Roan\n4e h : Roan",
+	["FELDER: 36"] = "CASES : 36",
 }

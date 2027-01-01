@@ -233,7 +233,8 @@ return function(S)
 
 	-- 8. Ostwand: Lautsprecher, 3-Uhr-Uhr, Hinweisplakat + Maltuer #1 (neben vorderer Ecke Nordwand)
 	S.lautsprecher(-34.85, 11.8, 17, "O")
-	local hinweis = part("Plakat", -34.62, 6.4, 17, 0.06, 2.2, 4.2, S.PAPIER, "Fabric", true)
+	-- Ostwand bei Z = 17 bleibt frei für die gemalte Tür aus der Kunststunde
+	local hinweis = part("Plakat", -34.62, 6.4, 22.5, 0.06, 2.2, 4.2, S.PAPIER, "Fabric", true)
 	b.sign(hinweis, "HEFTABGABE\nIM LEHRERZIMMER", "Left", false).TextColor3 = rgb(94, 24, 20)
 	pipe(-34.72, 11.9, 7, 0.24, 2.1, "x", HOLZ_D)
 	pipe(-34.84, 11.9, 7, 0.06, 1.85, "x", rgb(188, 182, 164)).Material = E.Material.SmoothPlastic

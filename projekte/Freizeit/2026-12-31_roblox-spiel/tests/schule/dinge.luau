@@ -452,6 +452,114 @@ do
 		return false
 	end)
 	pruefe((f:GetPivot().RightVector - offen.RightVector).Magnitude < 0.001, "Und wieder ganz offen")
+	-- Alle neuen Funktionen der übrigen Räume (Schwamm, Fundkiste, Kaffee, Postfach, Ball, Musik, Regal, Durchsage, Hüpfspiel, Kreideblick)
+	do
+		local z = neueWelt.neu()
+		local p = z.welt.spieler("A", -38, 32)
+		local p2 = z.welt.spieler("B", 0, 0)
+		local alltag = z.start.alltag
+		-- 1. Schwamm aufnehmen und einmal verbrauchen
+		local schwaemme = z.dinge("Schwamm")
+		pruefe(#schwaemme >= 2, "Schwämme in 1a und 1b")
+		z.hin(p, schwaemme[1])
+		z.tippe(p, schwaemme[1])
+		pruefe(p:GetAttribute("Schwamm") == true, "Schwamm aufgenommen")
+		pruefe(alltag.wischeRot(p) == true and p:GetAttribute("Schwamm") == false, "Schwamm einmal verbraucht")
+		pruefe(alltag.wischeRot(p) == false, "Ohne Schwamm nichts gewischt")
+		-- 2. Fundkiste: ein Fund pro Runde
+		local kiste = z.dinge("Fundkiste")[1]
+		p:SetAttribute("Kreide", 1)
+		z.hin(p, kiste)
+		z.tippe(p, kiste)
+		pruefe(p:GetAttribute("Kreide") == 3, "Fundkiste gibt +2 Kreide")
+		z.hin(p2, kiste)
+		z.tippe(p2, kiste)
+		pruefe((p2:GetAttribute("Kreide") or 0) == 0, "Fundkiste ist danach leer")
+		-- 3. Klassenfoto & Anzeigetafel
+		alltag.setzeStunde(2)
+		pruefe(z.dinge("Klassenfoto")[1]:GetAttribute("Stunde") == 2, "Klassenfoto zeigt Stunde")
+		alltag.setzeFelder(19)
+		pruefe(z.dinge("Anzeigetafel")[1]:GetAttribute("Felder") == 19, "Anzeigetafel zählt Felder")
+		-- 4. Kaffeemaschine lärmt 8 Sekunden
+		local vorher = #z.laerm
+		local kaffee = z.dinge("Kaffeemaschine")[1]
+		z.hin(p, kaffee)
+		z.tippe(p, kaffee)
+		z.welt.laufe(9)
+		pruefe(#z.laerm >= vorher + 4, "Kaffeemaschine lärmt mehrfach über 8 s")
+		-- 5. Postfach gibt Hinweis
+		local post = z.dinge("Postfach")[1]
+		z.hin(p, post)
+		z.tippe(p, post)
+		pruefe(#z.saetze > 0, "Postfach liefert Hinweis")
+		-- 6. Ball werfen macht Lärm
+		vorher = #z.laerm
+		local ball = z.dinge("Ball")[1]
+		z.hin(p, ball)
+		z.tippe(p, ball)
+		pruefe(#z.laerm > vorher, "Ball werfen macht Lärm")
+		-- 7. Musikraum: Umrisse + Lärm
+		vorher = #z.laerm
+		local klavier = z.dinge("Klavier")[1]
+		z.hin(p, klavier)
+		z.tippe(p, klavier)
+		pruefe(
+			(z.map:GetAttribute("UmrissBis") or 0) > z.welt.zeit and #z.laerm > vorher,
+			"Klavier zeigt Umrisse und lärmt"
+		)
+		-- 8. Geheimregal öffnet für 20 s und klemmt niemanden ein
+		local regal = z.dinge("Buchregal")[1]
+		z.hin(p, regal)
+		z.tippe(p, regal)
+		pruefe(regal:GetAttribute("Offen") == true, "Geheimregal offen")
+		p.Character.PrimaryPart.CFrame = r.CFrame.new(regal.Position)
+		z.welt.laufe(22)
+		pruefe(regal:GetAttribute("Offen") == true, "Niemand wird im Geheimregal eingeklemmt")
+		p.Character.PrimaryPart.CFrame = r.CFrame.new(0, 3, 0)
+		z.welt.laufe(1)
+		pruefe(regal:GetAttribute("Offen") == false, "Geheimregal schließt, sobald frei")
+		-- 9. Durchsage einmal pro Stunde
+		local durchsagen = 0
+		alltag.hoereDurchsage(function()
+			durchsagen += 1
+		end)
+		local mikro = z.dinge("Durchsage")[1]
+		z.hin(p, mikro)
+		z.tippe(p, mikro)
+		z.tippe(p, mikro)
+		pruefe(durchsagen == 1, "Durchsage nur einmal pro Stunde")
+		alltag.setzeStunde(3)
+		z.tippe(p, mikro)
+		pruefe(durchsagen == 2, "In neuer Stunde wieder erlaubt")
+		-- 10. Hüpfspiel 1..8 löst Pausenglocke aus
+		local glocken = 0
+		alltag.hoereGlocke(function(dauer)
+			glocken += 1
+			pruefe(dauer == 5, "Pausenglocke hält Roan 5 s an")
+		end)
+		local felder = {}
+		for _, f in z.dinge("Huepfspiel") do
+			felder[f:GetAttribute("Feld")] = f
+		end
+		for nr = 1, 8 do
+			p.Character.PrimaryPart.CFrame = r.CFrame.new(felder[nr].Position)
+			z.welt.laufe(0.25)
+		end
+		pruefe(
+			glocken == 1 and (z.map:GetAttribute("RoanStillBis") or 0) > z.welt.zeit,
+			"Hüpfspiel klingelt Pausenglocke"
+		)
+		-- 11. Kreideblick in 1b dreht Figuren beim Wegsehen
+		local Kreideblick = z.welt.lade("src/client/Schule/Kreideblick")
+		local kreideDinge = { Kreidefigur = z.dinge("Kreidefigur") }
+		pruefe(#kreideDinge.Kreidefigur >= 4, "Vier Kreidefiguren in 1b")
+		local blick = Kreideblick.neu(kreideDinge)
+		local ort = kreideDinge.Kreidefigur[1].Position
+		local auge = ort + V(0, 1, 8)
+		blick.schritt(auge, (ort - auge).Unit, 0.8) -- hinsehen
+		blick.schritt(auge, (auge - ort).Unit, 0.6) -- wegsehen -> dreht sich
+		blick.runde()
+	end
 end
 
 -- Alle Sätze gibt es auf Französisch --------------------------------------------------------------
@@ -461,6 +569,9 @@ do
 	local Texte = z.welt.lade("src/shared/Schule/Texte")
 	for _, zettel in Texte.Zettel do
 		pruefe(Texte.fr[zettel], "Französisch fehlt: " .. zettel)
+	end
+	for _, hinweis in Texte.Hinweise do
+		pruefe(Texte.fr[hinweis], "Französisch fehlt: " .. hinweis)
 	end
 	for _, o in z.map:GetDescendants() do
 		if o.ClassName == "ProximityPrompt" then
@@ -479,9 +590,10 @@ do
 		for satz in string.gmatch(code, 'umgebung%.sage%([%w]+, "(.-)"') do
 			pruefe(Texte.fr[satz], "Französisch fehlt: " .. satz)
 		end
+		for satz in string.gmatch(code, 'u%.sage%([%w]+, "(.-)"') do
+			pruefe(Texte.fr[satz], "Französisch fehlt: " .. satz)
+		end
 	end
 end
 
-print(
-	`Schule OK: {zahl} Prüfungen für Türen, Licht, Spinde, Brunnen, Mischen und Bilder (allein, zu viert, falsche Nachrichten).`
-)
+print(`Schule OK: {zahl} Prüfungen für alle Schul-Funktionen (allein, zu viert, falsche Nachrichten).`)
