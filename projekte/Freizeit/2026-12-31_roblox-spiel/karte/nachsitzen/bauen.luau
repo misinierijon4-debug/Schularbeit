@@ -10,6 +10,7 @@ local flur_unten = require("./flur_unten")
 local erdgeschoss = require("./erdgeschoss")
 local obergeschoss = require("./obergeschoss")
 local kreidewelt = require("./kreidewelt")
+local details_rest = require("./details_rest")
 
 local map = r.Instance.new("Model")
 map.Name = "Nachsitzen"
@@ -22,6 +23,7 @@ rohbau(S, {
 	og = obergeschoss,
 	kreidewelt = kreidewelt,
 })
+details_rest(S)
 
 fs.writeFile("karte/Nachsitzen.rbxm", r.serializeModel({ map }))
 local teile = 0

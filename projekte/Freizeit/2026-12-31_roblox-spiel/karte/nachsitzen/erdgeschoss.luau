@@ -327,41 +327,151 @@ function M.naturwissenschaften(S)
 	end)
 	w.sperre(part("SkelettSperre", 40.2, 3.0, -29.5, 1.7, 6.0, 1.5, S.DUNKEL))
 
-	-- HINGUCKER 2: Zwei geflieste Labortische mit Gasbrennern und 4x 3D-Laborglas (blubbernde Kolben!)
+	-- HINGUCKER 2: Zwei Labortische mit Schubladen, Gashähnen und dem Versuch, der danebenging
 	for i, tz in { -21.5, -11.5 } do
-		part("Labortisch", 49.5, 1.6, tz, 14.2, 3.2, 3.2, rgb(76, 82, 78), "Metal")
+		part("Labortisch", 49.5, 1.7, tz, 14.2, 3.0, 3.1, rgb(64, 78, 70), "Metal")
+		part("Laborsockel", 49.5, 0.1, tz, 13.8, 0.2, 2.7, S.DUNKEL, "Metal", true)
 		part("Laborplatte", 49.5, 3.3, tz, 14.8, 0.22, 3.6, rgb(32, 36, 36), "Slate")
-		-- Kleine Waschmulde + Wasserhahn in der Tischmitte
-		part("Mulde", 49.5, 3.35, tz, 1.8, 0.14, 1.6, rgb(18, 22, 22), "Slate", true)
-		pipe(49.5, 3.9, tz - 0.6, 1.0, 0.12, "y", S.MESSING)
-		-- Zwei 3D-Laborglas-Aufbauten pro Tisch!
-		S.setze("Laborglas", C.new(45.2, 3.41, tz) * C.Angles(0, i * 0.4, 0), 1.05, function(an)
-			an(pipe(0, 0.8, 0, 1.5, 0.8, "y", rgb(62, 124, 84)))
+		for k = 0, 5 do
+			for _, s in { -1, 1 } do
+				local x, z = 43.55 + k * 2.38, tz + s * 1.58
+				local hoch = (k + i) % 3 == 0
+				local offen = k == 3 and s == i * 2 - 3 and 0.5 or 0
+				part(
+					"Schublade",
+					x,
+					2.55,
+					z + s * offen,
+					2.2,
+					0.95,
+					0.1 + offen * 2,
+					ton(rgb(92, 108, 98), 0.12),
+					"CorrodedMetal",
+					true
+				)
+				part("Labortür", x, 1.15, z, 2.2, 1.65, 0.1, ton(rgb(88, 104, 94), 0.12), "CorrodedMetal", true)
+				part(
+					"Griff",
+					x,
+					hoch and 2.5 or 2.6,
+					z + s * (0.1 + offen * 2),
+					0.7,
+					0.09,
+					0.1,
+					S.MESSING,
+					"Metal",
+					true
+				)
+			end
+		end
+		S.stelle("Gashahn", 43.2, 3.41, tz, pi / 2)
+		S.stelle("Gashahn", 51.4, 3.41, tz, pi / 2)
+		S.stuhl(45.2, EG, tz + 2.75, 0.1 * i, S.STAHL)
+		S.stuhl(53.8, EG, tz + 2.75, -0.35, S.STAHL)
+	end
+	-- Tisch hinten: Mikroskop, Waage, ein Aufbau, der noch läuft
+	part("Mulde", 49.3, 3.37, -11.5, 1.8, 0.1, 1.6, rgb(12, 15, 15), "Slate", true)
+	pipe(49.3, 3.9, -12.5, 1.0, 0.12, "y", S.MESSING)
+	pipe(49.3, 4.38, -12.15, 0.75, 0.12, "z", S.MESSING)
+	S.setze("Laborglas", C.new(45.4, 3.41, -11.6) * C.Angles(0, 0.4, 0), 1.05, function(an)
+		an(pipe(0, 0.8, 0, 1.5, 0.8, "y", rgb(62, 124, 84)))
+	end)
+	S.stelle("Mikroskop", 52.9, 3.41, -11.3, 0.3)
+	S.stelle("Waage", 47.3, 3.41, -12.0, 0.15)
+	S.stelle("Schutzbrille", 54.6, 3.41, -10.7, -0.5)
+	S.stelle("Papierblaetter", 51.0, 3.42, -10.9, 0.2, 0.5)
+	-- Tisch vorn: Mischkessel mit Dreibein, Brenner darunter
+	S.setze("Laborglas", C.new(53.6, 3.41, -21.9) * C.Angles(0, pi - 0.4, 0), 1.0, function(an)
+		an(pipe(0, 0.8, 0, 1.5, 0.8, "y", rgb(62, 124, 84)))
+	end)
+	S.gruppe("Mischkessel", function()
+		S.stelle("Mischkessel", 47.2, 3.41, -21.6, 0)
+		S.stelle("Brenner", 47.2, 3.41, -21.6, 0.5, 0.75)
+		local kolben = part("Kolben", 47.2, 5.0, -21.6, 1.5, 1.5, 1.5, rgb(120, 146, 134), "Glass", true)
+		kolben.Shape = E.PartType.Ball
+		kolben.Transparency = 0.6
+		kolben.CastShadow = false
+		local hals = pipe(47.2, 5.95, -21.6, 0.7, 0.55, "y", rgb(120, 146, 134))
+		hals.Material = E.Material.Glass
+		hals.Transparency = 0.6
+		-- Füllung: Der Server färbt sie, solange etwas im Kolben ist
+		local brei = part("Fuellung", 47.2, 4.78, -21.6, 1.0, 0.9, 1.0, rgb(40, 46, 40), "SmoothPlastic", true)
+		b.neu("SpecialMesh", "Form", brei).MeshType = E.MeshType.Sphere
+		brei.Transparency = 1
+		S.ding("Mischkessel", 47.2, 5.0, -21.6)
+	end)
+	-- Drei Gläser im Raum: erst nehmen, dann in den Kolben gießen (Anleitung hängt neben der Tafel)
+	for _, v in
+		{
+			{ "Rot", 44.6, 3.41, -22.4, rgb(178, 34, 26) },
+			{ "Blau", 55.6, 3.41, -12.1, rgb(36, 82, 186) },
+			{ "Gelb", 59.0, 2.95, -30.9, rgb(214, 160, 30) },
+		}
+	do
+		S.gruppe("Glas" .. v[1], function()
+			local saft = pipe(v[2], v[3] + 0.3, v[4], 0.56, 0.5, "y", v[5])
+			saft.Name = "Saft"
+			saft.Material = E.Material.SmoothPlastic
+			local glas = pipe(v[2], v[3] + 0.46, v[4], 0.9, 0.62, "y", rgb(150, 170, 160))
+			glas.Name = "Becher"
+			glas.Material = E.Material.Glass
+			glas.Transparency = 0.8
+			glas.CastShadow = false
+			S.ding("Glas", v[2], v[3] + 0.6, v[4], { Farbe = v[1] })
 		end)
-		S.setze("Laborglas", C.new(53.8, 3.41, tz) * C.Angles(0, pi - i * 0.3, 0), 1.0, function(an)
-			an(pipe(0, 0.8, 0, 1.5, 0.8, "y", rgb(62, 124, 84)))
-		end)
-		S.stuhl(45.2, EG, tz + 2.75, 0, S.STAHL)
-		S.stuhl(53.8, EG, tz + 2.75, 0, S.STAHL)
 	end
 
-	-- Präparate-Glasschrank an der fensterlosen Südwand links (lässt alle Ostfenster frei!)
-	part("Präparateschrank", 40.5, 4.4, -1.8, 7.6, 8.6, 2.2, S.HOLZ_DUNKEL, "Wood")
-	local pg = part("Schrankglas", 40.5, 5.2, -2.95, 6.8, 5.4, 0.06, S.GLAS, "Glass", true)
-	pg.Transparency = 0.72
+	-- Hier ist es passiert: Brandfleck am Boden und an der Decke, Scherben, ein umgeworfener Stuhl
+	S.stelle("Brandfleck", 45.6, EG + 0.05, -16.4, 0.4, 1.15)
+	S.detail("Brandfleck", C.new(45.6, DECK - 0.02, -14.2) * C.Angles(pi, 0.9, 0), 0.95)
+	S.stelle("Scherben", 47.3, EG + 0.05, -15.4, 1.1, 1.2)
+	S.stelle("Scherben", 43.9, EG + 0.05, -17.6, 2.7, 0.8)
+	S.detail("SchulstuhlB", C.new(50.6, EG + 0.85, -16.8) * C.Angles(0, 0.8, 0) * C.Angles(0, 0, pi / 2))
+	S.stelle("Papierblaetter", 56.4, EG + 0.05, -16.6, 2.2, 1.05)
+
+	-- Präparateschrank mit echtem Innenraum: Steine, Pflanzen, eine Hand aus Kreide. Die Ranke wächst heraus
+	local sx, sz = 40.5, -1.75
+	w.sperre(part("Schrankkern", sx, 4.4, sz, 7.6, 8.6, 2.2, S.HOLZ_DUNKEL, "Wood"))
+	part("Schrankrücken", sx, 4.4, -0.75, 7.6, 8.6, 0.14, rgb(36, 26, 18), "Wood", true)
+	part("Schrankunterteil", sx, 1.45, sz, 7.6, 2.7, 2.2, S.HOLZ_DUNKEL, "Wood", true)
+	part("Schrankdach", sx, 8.6, sz, 8.0, 0.35, 2.5, S.HOLZ_DUNKEL, "Wood", true)
+	for _, s in { -1, 1 } do
+		part("Schrankseite", sx + s * 3.72, 4.4, sz, 0.18, 8.4, 2.2, S.HOLZ_DUNKEL, "Wood", true)
+		part("Schranktür", sx + s * 1.85, 1.45, -2.9, 3.5, 2.3, 0.1, rgb(74, 52, 34), "Wood", true)
+		part("Griff", sx + s * 0.35, 1.7, -3.0, 0.12, 0.6, 0.12, S.MESSING, "Metal", true)
+	end
+	part("Schrankpfosten", sx, 5.7, -2.85, 0.16, 5.6, 0.12, S.HOLZ_DUNKEL, "Wood", true)
 	for row = 0, 2 do
+		local y = 2.85 + row * 1.92
+		part("Regalboden", sx, y, sz, 7.3, 0.1, 2.0, rgb(66, 46, 30), "Wood", true)
+		S.stelle(row == 1 and "PraeparateB" or "Praeparate", sx, y + 0.06, sz - 0.3, pi, 1.1)
 		for k = -2, 2 do
-			local gl = pipe(40.5 + k * 1.3, 3.4 + row * 1.75, -2.1, 1.05, 0.68, "y", rgb(86, 118, 92))
+			local gl = pipe(sx + k * 1.375, y + 0.8, sz - 0.3, 1.45, 0.95, "y", rgb(112, 142, 112))
+			gl.Name = "Präparateglas"
 			gl.Material = E.Material.Glass
-			gl.Transparency = 0.42
+			gl.Transparency = 0.68
+			gl.CastShadow = false
 		end
 	end
+	local pg = part("Schrankglas", sx - 1.85, 5.7, -2.86, 3.5, 5.5, 0.05, S.GLAS, "Glass", true)
+	pg.Transparency = 0.8
+	pg.CastShadow = false
+	S.haenge("Ranke", sx + 1.9, 2.9, -2.9, "S", 0.95)
+	S.haenge("RankeB", sx - 2.9, 7.2, -2.95, "S", 0.9, 0.2)
+	S.haenge("RankeB", 34.66, 8.3, -1.9, "W", 0.75, -0.5)
 
-	-- Tafel, Periodensystem-Plakat, Schutzbrillen-Schild, Versteck-Schrank, Maltuer #4
-	S.tafel(49.5, 6.2, -33.24, 13.5, 4.8, "N", "VERSUCH 4\nNICHT ANFASSEN")
-	local per = part("Periodensystem", 34.62, 6.8, -17, 0.06, 3.4, 5.4, rgb(164, 166, 152), "Fabric", true)
-	b.sign(per, "ELEMENTE\nH   C   O   Ca", "Right", false).TextColor3 = rgb(28, 42, 36)
-	local warn = part("Warnschild", 40.5, 9.6, -2.9, 4.2, 1.5, 0.06, rgb(162, 132, 42), "Metal", true)
+	-- Tafel, Lehrtafeln, Kittel am Haken, Beistelltisch mit Planetenmodell, Maltuer #4
+	S.handschrift(S.tafel(49.5, 6.2, -33.24, 13.5, 4.8, "N", "Versuch 4:  Rot + Blau\nNICHT noch einmal machen!"))
+	S.haenge("Elementetafel", 34.66, 7.0, -17, "W", 0.9)
+	S.haenge("Mischtafel", 58.9, 7.9, -33.36, "N", 1.0)
+	S.haenge("Handtafel", 40.6, 6.8, -33.36, "N", 1.0)
+	part("Beistelltisch", 59.0, 1.45, -31.6, 3.4, 2.9, 2.9, rgb(70, 82, 74), "Metal")
+	S.stelle("Planetenmodell", 59.5, 2.91, -32.1, 0.4, 0.72)
+	S.haenge("Laborkittel", 61.34, 3.0, -21.1, "O", 1.0)
+	S.stelle("Flaschenreihe", 61.1, 3.76, -15.4, -pi / 2, 1.05)
+	S.stelle("Papierkorb", 36.0, EG + 0.02, -32.0, 1.2)
+	S.schalter(34.66, 4.1, -17, "W")
+	local warn = part("Warnschild", 45.9, 10.6, -0.7, 4.2, 1.5, 0.06, rgb(206, 168, 48), "SmoothPlastic", true)
 	b.sign(warn, "SCHUTZBRILLE\nPFLICHT", "Front", false).TextColor3 = S.DUNKEL
 
 	S.versteck(59.4, EG, -2.4, 0, S.SPIND_GRAU, "Laborschrank")

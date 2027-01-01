@@ -64,6 +64,7 @@ return {
 	-- Naturwissenschaften
 	["VERSUCH 4\nNICHT ANFASSEN"] = "EXPÉRIENCE 4\nNE PAS TOUCHER",
 	["ELEMENTE\nH   C   O   Ca"] = "ÉLÉMENTS\nH   C   O   Ca",
+	["Versuch 4:  Rot + Blau\nNICHT noch einmal machen!"] = "Expérience 4 :  rouge + bleu\nNE PAS refaire !",
 	["SCHUTZBRILLE\nPFLICHT"] = "LUNETTES\nOBLIGATOIRES",
 	-- Turnhalle
 	["PUNKTE\n0  :  0"] = "SCORE\n0  :  0",
@@ -74,6 +75,7 @@ return {
 	["RUHE BEIM SPIELEN"] = "SILENCE PENDANT LE JEU",
 	-- Kunstraum
 	["PORTRAIT\nHERR ROAN"] = "PORTRAIT\nM. ROAN",
+	["Heute malen wir Herrn Roan.\nEr sitzt ganz still."] = "Aujourd’hui, nous peignons M. Roan.\nIl reste bien assis.",
 	["WAS DU MALST,\nWIRD ECHT."] = "CE QUE TU DESSINES\nDEVIENT RÉEL.",
 	-- Bibliothek
 	["LESESAAL\nFLÜSTERN!"] = "SALLE DE LECTURE\nCHUCHOTEZ !",
@@ -85,4 +87,16 @@ return {
 	["DURCHSAGE\nBEREIT"] = "ANNONCE\nPRÊTE",
 	["SPRECHERRAUM\nMIKROFON EIN"] = "CABINE D’ANNONCE\nMICRO ACTIVÉ",
 	["SCHULLEITUNG"] = "DIRECTION DE L’ÉCOLE",
+	-- Neue Details: Hüpfspiel, Fundkiste, Vertretungsplan, Anzeigetafel
+	["1"] = "1",
+	["2"] = "2",
+	["3"] = "3",
+	["4"] = "4",
+	["5"] = "5",
+	["6"] = "6",
+	["7"] = "7",
+	["8"] = "8",
+	["FUNDKISTE"] = "OBJETS TROUVÉS",
+	["VERTRETUNG\n1. Std: Roan\n2. Std: Roan\n3. Std: Roan\n4. Std: Roan"] = "REMPLACEMENTS\n1re h : Roan\n2e h : Roan\n3e h : Roan\n4e h : Roan",
+	["FELDER: 36"] = "CASES : 36",
 }

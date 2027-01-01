@@ -5,7 +5,15 @@
     "ReplicatedStorage": {
       "Shared": { "$path": "src/shared" }
     },
+    "ServerScriptService": {
+      "Schule": { "$path": "src/server/Schule" },
+      "Server": { "$path": "karte/nachsitzen/start/Server.server.luau" }
+    },
     "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "Schule": { "$path": "src/client/Schule" },
+        "Handy": { "$path": "karte/nachsitzen/start/Handy.client.luau" }
+      },
       "$properties": {
         "CameraMode": "LockFirstPerson",
         "CharacterUseJumpPower": false,
