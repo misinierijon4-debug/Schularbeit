@@ -10,4 +10,13 @@ return {
     ["Ihr seid die Ehrengäste."]="Vous êtes les invités d’honneur.",
     ["Einer von euch gehört schon mir."]="L’un de vous m’appartient déjà.",
     ["Die Vorstellung beginnt."]="Le spectacle commence.",
+    ["Manege frei für meine Ehrengäste!"]="Place à mes invités d’honneur !",
+    ["Die hier passt dir."]="Celui-ci est fait pour toi.",
+    ["Bravo, ihr habt mich gefunden!"]="Bravo, vous m’avez trouvé !",
+    ["Glaubt ihr, ich sehe euch nicht?"]="Vous croyez que je ne vous vois pas ?",
+    ["Diesmal lacht niemand."]="Cette fois, personne ne rit.",
+    ["Du kannst sie abnehmen."]="Tu peux enlever ton masque.",
+    ["Das hier gehört euch."]="C’est à vous.",
+    ["Wir haben es geschafft!"]="On a réussi !",
+    ["Die Vorstellung endet nie."]="Le spectacle ne finit jamais.",
 }

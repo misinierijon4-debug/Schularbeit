@@ -12,3 +12,12 @@ for name,texte in pairs({Lang=film.texte,Kurz=film.kurztexte}) do
         f:close()
     end
 end
+for _,plan in ipairs(film.runden) do
+    for _,lang in ipairs({'de','fr'}) do
+        local f=assert(io.open(plan.name..lang..'.srt','w'))
+        for i,v in ipairs(plan.texte) do
+            f:write(i,'\n',zeit(v[1]),' --> ',zeit(v[2]),'\n',lang=='fr' and fr[v[3]] or v[3],'\n\n')
+        end
+        f:close()
+    end
+end

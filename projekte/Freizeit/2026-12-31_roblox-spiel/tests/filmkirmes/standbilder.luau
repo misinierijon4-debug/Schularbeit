@@ -29,5 +29,5 @@ for de,fr in pairs(texte) do
     assert(#de > 0 and #fr > 0 and de ~= fr)
     zahl = zahl+1
 end
-assert(zahl == 11)
-print("10 Standproben, 11 Textpaare und Schatten für 1–4 Spieler geprüft")
+assert(zahl == 20)
+print("10 Standproben, 20 Textpaare und Schatten für 1–4 Spieler geprüft")

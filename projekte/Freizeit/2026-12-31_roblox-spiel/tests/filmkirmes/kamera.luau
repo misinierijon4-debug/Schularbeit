@@ -22,7 +22,7 @@ local function trifft(v,w,g)
     end
     return l<=r
 end
-local function pruefe(z)
+local function pruefe(z,buehne)
     local cam,ziel=z.kamera.ort,z.kamera.blick
     local stack={}
     local function teil(k,m,x,y,d,w,h,l,a,b,c)
@@ -43,7 +43,7 @@ local function pruefe(z)
             assert(math.abs(v[3])>1 or math.abs(v[1])>1.35 or v[2]>5.8)
         elseif k=="MaskeLacht" then
             assert(math.abs(v[3])>.65 or math.abs(v[1])>.85)
-        elseif m=="Hasan" then
+        elseif m=="Hasan" and not z.id then
             assert(cam[1]^2+cam[3]^2>4^2)
         else
             assert(math.abs(v[1])>w/2+.08 or math.abs(v[2])>h/2+.08 or math.abs(v[3])>l/2+.08,
@@ -55,7 +55,8 @@ local function pruefe(z)
             assert(not trifft(v,bZ,{w/2,h/2,l/2}),"Wand vor Motiv bei "..z.t)
         end
     end
-    bauen(z,teil)
+    local szene=buehne or bauen
+    szene(z,teil)
 end
 for _,kurz in ipairs({false,true}) do
     for i=0,24*(kurz and film.kurz or film.dauer) do pruefe(film.bild(i/24,2,1,kurz)) end
@@ -66,3 +67,10 @@ for n=1,4 do
     end
 end
 print("Kameraraum und Blickstrahl gegen die Bühnenwände geprüft")
+local runde=require("../../src/client/FilmKirmes/Runde")
+for id,plan in ipairs(film.runden) do
+    for i=0,plan.dauer*24 do
+        pruefe(film.rundenbild(id,i/24,2,1,true),runde)
+    end
+end
+print("Kamerabahnen der sechs Rundenfilme geprüft")

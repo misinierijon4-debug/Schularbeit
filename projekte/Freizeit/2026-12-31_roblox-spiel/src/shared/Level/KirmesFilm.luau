@@ -139,4 +139,106 @@ function M.bild(t,gruppe,los,kurz)
     end
     return z
 end
+
+-- Die Nummern 11–21 identifizieren die Motive der Standproben, 22/23 die Anschlüsse.
+M.runden={
+    {name="Einlass",dauer=8,texte={{1.3,5.7,"Manege frei für meine Ehrengäste!"}},
+        toene={{0,"Getriebe","Rückwärts anlaufende Orgelwalze"},{1.26,"Seile","Drei gespannte Fäden"},{4.62,"Schuhe","Beide Sohlen auf dem Holz"},{6.3,"Verbeugung","Frack raschelt, höflicher Trommelschlag"}}},
+    {name="Tausch",dauer=5,privat=true,texte={{1.6,4.85,"Die hier passt dir."}},
+        toene={{.42,"Haken","Metall streift über Holz"},{1.68,"Blättern","Drei Masken schlagen aneinander"},{3.36,"Angebot","Stimme ganz nah"}}},
+    {name="Anklage",dauer=6,texte={{2.8,5.65,"Bravo, ihr habt mich gefunden!"}},
+        toene={{.42,"Verfolger","Schalter"},{.84,"Riss","Splitterndes Holz"},{2.1,"Enttarnung","Maske springt auf"},{3.36,"Beifall","Drei einzelne Schläge, Abstand 0,84 s"}}},
+    {name="Finale",dauer=7,texte={{.45,3.45,"Glaubt ihr, ich sehe euch nicht?"}},
+        toene={{1.26,"Hals","Holzgelenke drehen sich"},{4.62,"Einrasten","Trockenes Klicken"},{5.46,"Stille","Nur ein kurzer Atemzug"}}},
+    {name="Gut",dauer=20,ende=true,texte={{2.15,5.14,"Diesmal lacht niemand."},{9.6,12.9,"Du kannst sie abnehmen."},{15.8,19.3,"Das hier gehört euch."}},
+        toene={{1.26,"Sturz","Der gleiche Hut wie im Vorspann"},{3.36,"Stille","Niemand lacht"},{6.72,"Griff","Handschuhe berühren sich"},{10.08,"Schnalle","Maskenband löst sich"},{12.6,"Applaus","Einzelne Hände, dann das ganze Zelt"},{16.8,"Geschenk","Goldpapier raschelt"}}},
+    {name="Schlecht",dauer=15,ende=true,texte={{.3,3.02,"Wir haben es geschafft!"},{9.4,13.96,"Die Vorstellung endet nie."}},
+        toene={{0,"Flucht","Laufende Schritte"},{3.36,"Scheibe","Leises Glasklirren"},{5.46,"Maske","Zwei Holzschläge"},{8.4,"Schnitt","Dunkelheit"},{9.24,"Publikum","Alle klatschen alle 0,42 Sekunden"}}},
+}
+
+function M.rundenbild(id,t,anzahl,wahl,privat)
+    local plan=assert(M.runden[id])
+    t=math.max(0,math.min(plan.dauer,t))
+    local function w(a,b) return weich(a,b,t) end
+    local z={id=id,t=t,spieler=anzahl,wahl=wahl,augen=0,neigung=0,licht=1,farbe=.58,
+        blende=w(0,.29)*(1-w(plan.dauer-.37,plan.dauer)),schlag=2*math.pi*t/M.schlag}
+    local function cam(n,x,y,d,bx,by,bd,f)
+        z.nr=n
+        z.kamera={ort={x,y,d},blick={bx,by,bd},winkel=f}
+    end
+    if plan.privat and not privat then
+        z.dunkel=true
+        z.blende=0
+        cam(0,0,0,2,0,0,0,40)
+        return z
+    end
+    for _,v in ipairs(plan.texte) do
+        if t>=v[1] and t<v[2] then z.text=v[3] end
+    end
+    if id==1 then
+        local ab=w(.42,4.62)
+        z.hoehe=3.54*(1-ab)+.14*math.abs(math.sin((t-4.62)*8))*w(4.62,4.71)*(1-w(4.62,5.4))
+        z.bogen=.87*(w(5.04,6.37)-w(6.76,7.88))
+        z.rad=-2.6*(1-(1-w(0,5.04))^2)
+        local a=w(4.2,7.9)
+        cam(11+math.floor(a+.5),-1.4+1.4*ab+6*a,3.6+.83*a,36-5*ab-5.4*a,0,8.35-3.91*ab,13+3*a,39+3*a)
+    elseif id==2 then
+        local a=w(0,2.65)
+        z.reichen=w(2.55,4.08)
+        z.farbe=.45
+        cam(t<2.52 and 13 or 14,.57-.57*a,5.68+.18*a,9.2-.84*a,0,5.86+.16*a,0,43-7*a)
+    elseif id==3 then
+        z.riss=w(.84,1.94)
+        z.auf=w(2.1,2.77)
+        z.klatsch=w(2.7,3.27)*(.5+.5*math.cos(z.schlag/2))^2
+        z.licht=.14+.86*w(.32,.45)
+        z.neigung=3*math.sin(t*53)*w(2,2.1)*(1-w(2.11,2.55))
+        if t<2.1 then
+            cam(15,0,4.61,6.3-1.4*w(0,2),0,4.5,0,32)
+        else
+            cam(16,1.3*w(2.8,5.94),4.4,8.2+1.8*z.auf-1.1*w(3,6),0,5.13,0,44-5*w(3,6))
+        end
+    elseif id==4 then
+        local a=w(.2,5.84)
+        z.dreh=math.pi*(.3*w(1.26,2.5)+.53*w(2.55,4.28)+.17*w(4.43,4.62))
+        z.neigung=-3.6*math.sin(math.pi*a)
+        z.farbe=.52-.43*a
+        cam(17,1.56-2.03*a,5.8+.52*a,9.3-4.64*a,0,6.41+.68*a,0,40-4*a)
+    elseif id==5 then
+        z.farbe=.28+.18*w(7,9)+.23*w(11,13)+.31*w(14,16.8)
+        z.licht=.89+.11*w(10,15)
+        z.fall=w(.68,1.7)
+        z.hilfe=w(4.56,6.72)
+        z.hoch=w(7.1,9.36)
+        z.ab=w(10.08,12.58)
+        z.gabe=w(14.65,16.8)
+        if t<1.68 then
+            cam(22,2.5,3.6-1.23*z.fall,13,0,4.32-1.6*z.fall,0,46)
+            z.neigung=-6*z.fall
+        elseif t<7.98 then
+            local a=w(1.68,4.25)
+            cam(18,-1.48+1.48*a,1.58-.53*a+z.hoch,7.41-1.6*a,0,1.22+z.hoch,0,42-5*a)
+        else
+            local a=w(8.2,18)
+            cam(19,-1.3+2.96*a,2.4+3.49*z.hoch,13-4.65*a,-1.16+1.2*a,3.2+1.98*z.hoch,0,45-3*a)
+        end
+    else
+        z.farbe=.45-.36*w(3.1,9.2)
+        z.maske=w(5.22,5.56)
+        if t<3.36 then
+            local a=w(-.6,3.9)
+            cam(23,.14*math.sin(12*t),4.4+.13*math.cos(16*t),24-23*a,0,4,-12,65)
+            z.neigung=2.7*math.sin(t*9)
+        elseif t<8.4 then
+            local a=w(3.36,7.52)
+            cam(20,1.1-.76*a,4.4,10-2*a,0,4.26,0,37+3*(anzahl-2))
+            z.blende=(1-w(5.14,5.38)+w(5.4,5.61))*(1-w(8,8.4))
+        else
+            local a=w(8.4,14.9)
+            cam(21,0,4.49,5.3+4.43*a,0,4.31,0,37+5*a+3*(anzahl-2))
+            z.blende=z.blende*w(8.55,9.2)
+        end
+    end
+    return z
+end
 return M

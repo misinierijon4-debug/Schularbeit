@@ -1,6 +1,7 @@
 -- Aufruf und benötigte Modelle siehe karte/filmkirmes/README.md.
 -- Der Server liefert Startzeit und Los, der Client verändert nur eigene Kopien.
 local bauen=require(script:WaitForChild("Buehne"))
+local rundenBuehne=require(script:WaitForChild("Runde"))
 local RunService=game:GetService("RunService")
 local M={}
 local null=CFrame.new()
@@ -9,10 +10,14 @@ local mitte=Vector2.new(.5,.5)
 local farben={
     Samt=0xAD101E, Gold=0xD99C46, Filz=0x19111B, Haar=0x241917, Hand=0x39221D,
     Licht=0xFFD888, Schatten=0x030104, Rotlicht=0xFF3F21, Boden=0x3C2620, Creme=0xF6CD97,
-    Papier=0xFEE2AD, Leinwand=0xED4434, Regen=0x9FA7B3,
+    Blau=0x295480, Kakao=0x783318, Papier=0xFEE2AD, Leinwand=0xED4434, Regen=0x9FA7B3,
 }
 -- Lokale Mittelpunkte vor der 180-Grad-Drehung in Hasans Studio/Montage.luau.
 local lage={
+    Kopf=CFrame.new(.05851,7.35838,.04087),
+    Kiefer=CFrame.new(-.03805,6.48745,.37750),
+    Glut=CFrame.new(.26838,6.91345,.55904),
+    Trophaeen=CFrame.new(.01199,3.44783,.26498),
     Rumpf=CFrame.new(0.00104,4.98065,-0.37337),
     Schoesse=CFrame.new(-0.01720,2.49740,-0.65530),
     ArmL1=CFrame.new(0.90175,4.99349,-0.17284),
@@ -83,7 +88,11 @@ function M.start(o)
     if lauf then lauf() end
     local kamera=workspace.CurrentCamera
     local vorher={CameraType=kamera.CameraType,CFrame=kamera.CFrame,Focus=kamera.Focus,FieldOfView=kamera.FieldOfView}
-    local dauer=o.kurz and o.film.kurz or o.film.dauer
+    local plan=o.runde and assert(o.film.runden[o.runde],"Unbekannter Kirmesfilm")
+    local dauer=plan and plan.dauer or (o.kurz and o.film.kurz or o.film.dauer)
+    local privat=plan and plan.privat
+    local zeigen=not privat or o.tauschSicht==true
+    local wahl=o.wahl or 1
     local aktiv=true
     local wurzel=Instance.new("Folder")
     local gui=Instance.new("ScreenGui")
@@ -121,7 +130,7 @@ function M.start(o)
         effekt.Parent=kamera
         local ursprung=o.ursprung or CFrame.new(0,3800,0)
         local function text(s) return o.fr and assert(o.texte[s],s) or s end
-        local augen=auge(gui)
+        local augen=plan and function() end or auge(gui)
         local titel=neu("TextLabel",gui,{
             AnchorPoint=mitte,Position=UDim2.fromScale(.5,.87),Size=UDim2.fromScale(.9,.08),
             BackgroundTransparency=1,TextColor3=Color3.fromRGB(255,237,209),TextStrokeTransparency=.15,
@@ -134,6 +143,8 @@ function M.start(o)
             Text=o.fr and "Passer" or "Überspringen",Font=Enum.Font.GothamMedium,TextSize=15,
             BackgroundColor3=schwarz,BackgroundTransparency=.46,TextColor3=Color3.new(1,1,1),ZIndex=6,
         })
+        -- Kein Hinweis auf die Auswahl und kein lokaler vorzeitiger Ausstieg beim Tausch.
+        skip.Visible=not privat and (not plan or o.ueberspringen~=nil)
         skip.Activated:Connect(function()
             sicher(function()
                 if o.ueberspringen then o.ueberspringen() else stopp("übersprungen") end
@@ -149,6 +160,11 @@ function M.start(o)
         local oben=lampe(0,15,4,Vector3.new(0,2,0),Color3.fromRGB(255,183,94),86)
         local rot=lampe(2,8,8,Vector3.new(1,7,-6),Color3.fromRGB(255,74,49),80)
         local birne=lampe(-2,12,17,Vector3.new(0,6,8),Color3.fromRGB(255,40,23),114)
+        local vorn
+        if plan then
+            local z=o.runde==1 and 23 or 7
+            vorn=lampe(-3,8,z,Vector3.new(0,5,z-8),Color3.fromRGB(255,220,188),95)
+        end
         local pool,zahl,stack={},{},{}
         local cf=ursprung
         local function erzeuge(k,m)
@@ -160,6 +176,10 @@ function M.start(o)
                 for _,d in ipairs(teil:GetDescendants()) do
                     if d:IsA("BasePart") and d.Material==Enum.Material.Neon then d.Material=Enum.Material.Metal end
                 end
+            elseif k=="Angebot" then
+                local quelle=assert(o.gaeste[wahl]:FindFirstChild("Head"),"Avatar ohne Kopf")
+                teil=kopie(quelle)
+                r.offset=CFrame.Angles(0,math.pi,0)
             elseif k:sub(1,4)=="Gast" then
                 teil=kopie(o.gaeste[tonumber(k:sub(5))])
                 local box,size=teil:GetBoundingBox()
@@ -168,6 +188,7 @@ function M.start(o)
             elseif lage[k] then
                 teil=kopie(assert(o.hasan:FindFirstChild(k,true),k))
                 r.offset=lage[k]
+                if k=="Glut" then teil.Material=Enum.Material.Neon end
             elseif k=="MaskeLacht" then
                 teil=kopie(o.maske)
                 assert(teil:IsA("BasePart"),"MaskeLacht als MeshPart übergeben")
@@ -217,10 +238,21 @@ function M.start(o)
         end
         local alt=0
         local function bild()
+            if not aktiv then return end
             local t=workspace:GetServerTimeNow()-o.start
             if t>=dauer then stopp("Ende") return end
-            if t<0 then return end
-            local z=o.film.bild(t,#o.gaeste,o.los,o.kurz)
+            if t<0 then
+                if plan then dunkel.BackgroundTransparency=1 end
+                return
+            end
+            if not zeigen then dunkel.BackgroundTransparency=0 return end
+            local z
+            if plan then
+                z=o.film.rundenbild(o.runde,t,#o.gaeste,wahl,zeigen)
+                if z.dunkel then return end
+            else
+                z=o.film.bild(t,#o.gaeste,o.los,o.kurz)
+            end
             local n=z.nr
             if n~=alt then
                 for _,liste in pairs(pool) do
@@ -230,7 +262,7 @@ function M.start(o)
                 alt=n
             end
             zahl={}
-            bauen(z,stelle)
+            if plan then rundenBuehne(z,stelle) else bauen(z,stelle) end
             for id,liste in pairs(pool) do
                 for i=#liste,(zahl[id] or 0)+1,-1 do
                     liste[i].teil:Destroy()
@@ -244,6 +276,13 @@ function M.start(o)
             effekt.Saturation=-.45*(1-z.farbe)
             effekt.TintColor=Color3.new(1,.36+.64*z.farbe,.32+.68*z.farbe)
             if n==7 then effekt.Saturation=-.85 effekt.TintColor=Color3.new(.81,.85,.9) end
+            if plan then
+                vorn.Brightness=4.6*z.licht
+                spot.Brightness=(n==15 or n==17 or n==18) and 6*z.licht or 0
+                oben.Brightness=3.4*z.licht
+                rot.Brightness=(3.5-2.4*z.farbe)*z.licht
+                birne.Brightness=(n==11 or n==12) and 3 or 0
+            end
             effekt.Contrast=.14
             augen(z.augen)
             dunkel.BackgroundTransparency=z.blende
@@ -254,6 +293,16 @@ function M.start(o)
             kamera.CFrame=ursprung*CFrame.lookAt(Vector3.new(table.unpack(k.ort)),blick)*CFrame.Angles(0,0,math.rad(z.neigung))
             kamera.Focus=ursprung*CFrame.new(blick)
             kamera.FieldOfView=k.winkel
+            if plan and (t<.11 or dauer-t<.11) then
+                -- Den Ortswechsel hinter Schwarz halten. Der Avatar bleibt an seinem Platz.
+                local f=math.clamp(math.min(t,dauer-t)/.11,0,1)
+                kamera.CFrame=vorher.CFrame*CFrame.new(0,0,.17*f)
+                effekt.Enabled=false
+                dunkel.BackgroundTransparency=1-f
+                titel.Text=""
+            else
+                effekt.Enabled=true
+            end
         end
         bindung=RunService.RenderStepped:Connect(function() sicher(bild) end)
         bild()

@@ -10,5 +10,14 @@ render(){
         -metadata:s:s:0 language=deu -metadata:s:s:1 language=fra -disposition:s:0 default -disposition:s:1 0 \
         -movflags +faststart "Kirmes-$1.mp4"
 }
-render Kurz 1 144
-render Lang 0 1104
+if [[ ${1:-intro} == runde ]]; then
+    render Einlass 2 192
+    render Tausch 3 120
+    render Anklage 4 144
+    render Finale 5 168
+    render Gut 6 480
+    render Schlecht 7 360
+else
+    render Kurz 1 144
+    render Lang 0 1104
+fi

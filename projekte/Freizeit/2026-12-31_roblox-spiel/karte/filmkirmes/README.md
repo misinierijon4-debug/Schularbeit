@@ -1,10 +1,47 @@
 # Die letzte Vorstellung
 
-## Schritt 3 – Standbilder zur Freigabe
+## Schritt 3 – Vier Filme in der Runde und beide Enden
+
+Die sechs Abläufe verwenden KirmesFilm.rundenbild und FilmKirmes/Runde für die Kamera und die Posen
+in der Vorschau und im Spiel. Die MP4-Dateien dienen nur der Ansicht. Mit den Eingaben und Werkzeugen
+unter „Lokale Vorschau“ nach netze.py starten.
+
+~~~sh
+bash karte/filmkirmes/film.sh runde
+bash karte/filmkirmes/rundenbogen.sh
+~~~
+
+Der Bildbogen zeigt je zwei Bilder aus 13 Einstellungen. Alle sechs Vorschauen laufen mit 24 Bildern/s
+bei 1280 × 720, stumm mit deutschen und französischen Untertiteln. Tonmarken unter KirmesFilm.runden[i].toene.
+
+Zusätzlich zu den Optionen unter „Anschluss“ bestimmt runde den Film. Ohne diese Option läuft der Vorspann.
+
+| runde | Film | Dauer |
+|---|---|---|
+| 1 | Einlass | 8 s |
+| 2 | Tausch | 5 s |
+| 3 | Richtige Anklage | 6 s |
+| 4 | Finale | 7 s |
+| 5 | Gutes Ende | 20 s |
+| 6 | Schlechtes Ende | 15 s |
+
+wahl ist der Index in gaeste für die richtige Anklage und den privaten Tausch. Beim Tausch darf der
+Server nur dem betroffenen Spieler wahl und tauschSicht=true übergeben. Alle anderen erhalten zur selben
+Zeit nur runde=2 ohne Auswahl und sehen fünf Sekunden Schwarz. Kein Überspringen beim Tausch.
+Spielzustand, Berechtigungen, Zeitstopp und Abstimmung bleiben bei der Hauptsitzung.
+
+Die animierte Vorschau verwendet die Holzmasken von Hasans Modell und eigene Filmposen. Im guten Ende
+wird sein Kopf vollständig durch eine rückwärtige Silhouette ersetzt. In der Vorschau sind die Spielerkörper
+und das angebotene Gesicht vereinfacht. Im Spiel werden dafür lokale Kopien der Avatare und des Kopfes verwendet.
+Die Pferde drehen mit dem Karussell, ihre Köpfe sind starr. Die Schritte und Hände der Gäste sind stilisiert.
+Die lokalen Tests prüfen Abläufe, Kameras, Übersetzungen und die verdeckte Tauschansicht für 1–4 Spieler.
+Roblox Studio, echte Geräte und das Zusammenspiel mit dem Server stehen noch aus.
+
+### Archiv der elf Standbilder
 
 Elf gerenderte Kameraproben für vier Rundenfilme und beide Enden. Der freigegebene Vorspann bleibt unverändert.
 Die Zeiten in `runde.luau` zählen ab Beginn des jeweiligen Films. Sie legen die gezeigte Pose fest.
-Im Spiel erscheinen die internen Motivnamen nicht. Noch keine bewegten Szenen oder neuen Dialoge.
+Im Spiel erscheinen die internen Motivnamen nicht.
 
 | Bilder | Szene | Gezeigter Moment |
 |---|---|---|
@@ -28,8 +65,7 @@ Vorläufig sind die Avatare, das angebotene Spielergesicht, die Hände der Gäst
 die Zelt- und Kassenkulisse, die Fäden und der Leuchtriss. Die Spiegelung ist für diesen Blickwinkel
 mit einem zweiten Figurenpaar gestellt. Die Haltungen sind lokale Modellposen. Es werden keine realen
 Gesichter verwendet. Beim Ablegen der Maske ist der gesamte Kopf durch eine Haarsilhouette ersetzt.
-Noch offen sind die Animation, die Reaktion auf Spielerzahl und Auswahl, die Zeit- und Tonspuren,
-die Übergänge und die Prüfung in Roblox Studio und auf dem Handy.
+
 
 ## Die letzte Vorstellung – Vorspann
 
@@ -74,7 +110,7 @@ Optionen für start sind
 - optional ursprung als freier Ort der Filmkopie, ueberspringen als Meldung an die Gruppenlogik,
   fertig(grund) zum Aufräumen. Bei gemeinsamem Überspringen ruft die Gruppenlogik auf allen Handys die Stop-Funktion auf.
 
-Die Kamera wird nach Ende, Abbruch oder Fehler zurückgestellt. Vier lokale Lampen ohne Schatten. Die
+Die Kamera wird nach Ende, Abbruch oder Fehler zurückgestellt. Vier lokale Lampen im Intro, fünf in der Runde, jeweils ohne Schatten. Die
 Schatten sind dunkle Silhouetten, damit der Schreck auch ohne Geräteschatten lesbar bleibt.
 Keine Änderungen an den Hauptskripten, keine neuen Uploads, noch kein automatischer Start im Hauptspiel.
 
@@ -83,7 +119,7 @@ Keine Änderungen an den Hauptskripten, keine neuen Uploads, noch kein automatis
 Die Vorschau verwendet KirmesFilm.bild und FilmKirmes/Buehne direkt. OpenGL ersetzt das Roblox-Licht.
 Das Karussell verwendet die Platzierung der Detailkarte, die geschnitzten Pferde und vereinfachte
 Dach- und Plattformteile. Die maskierte Holzfigur im Publikum und die große Maske stammen aus demselben
-Schnitzmodell. Hasans Körper ist das echte Modell mit lokalen Filmposen. Kopf und Kiefer werden nie geladen.
+Schnitzmodell. Hasans Körper ist das echte Modell mit lokalen Filmposen. Im Vorspann bleiben Kopf und Kiefer ausgeblendet.
 Haar, Handschuhe, Hut, Publikum, Zelt, Riesenrad und Kassenrahmen sind Filmrequisiten. Die zwei Spieler sind
 in der Vorschau Ersatzfiguren. Im Client werden die übergebenen Avatare kopiert. Die Karte im Film
 zeigt in der Vorschau beide Sprachen, im Client nur die gewählte. Die Bildblende durch die Augen ist stilisiert.
@@ -92,7 +128,7 @@ Geprüft unter Lua 5.4 mit umgeleiteten Modulpfaden. Der Test zählt maximal 142
 319 Vorschauobjekten des Karussells. Die Kamera wird gegen die Hüllkörper und der Blickstrahl gegen
 Bühnenwände geprüft. Das ist keine exakte Prüfung der Mesh-Dreiecke, der endgültigen Roblox-Teilezahl
 oder beliebiger Avatar-Accessoires. Studio, Geräteperformance, Spielanschluss, Ton und Gruppensynchronisation
-sind offen. Die Filme während der Runde und die Enden warten auf die nächste Freigabe.
+sind offen.
 
 ---
 

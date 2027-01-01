@@ -101,7 +101,7 @@ void setup(){
     })");
     shader(35632,R"(#version 120
     uniform vec4 tint,film,param;
-    uniform sampler2D atlas,paper;
+    uniform sampler2D atlas,paper,face;
     varying vec3 normal,pos,c,local;
     void main(){
         float shot=film.x,t=film.y,k=tint.w;
@@ -110,6 +110,7 @@ void setup(){
         vec3 base=tint.rgb;
         if(k==5.) base=texture2D(atlas,c.xy).rgb;
         if(k==6.) base=c;
+        if(k==9.) base=texture2D(face,c.xy).rgb;
         if(k==7.) base=texture2D(paper,vec2(.5+local.x,.5-local.y)).rgb*.79;
         vec2 uv=gl_FragCoord.xy/param.xy-.5;uv.x*=1.77778;
         float gleam=pow(max(0.,dot(N,normalize(V+L))),25.);
@@ -147,20 +148,49 @@ void setup(){
             lit=lit*vec3(.77,.24,.22)+glow*(.21+.93*exp(-4.*length(uv-vec2(-.064,.32))))*(.35+.8*abs(N.z));
         }
         if(shot>=3.&&shot!=7.&&k!=1.&&k!=3.)lit.gb*=vec2(.65+.35*film.w,.51+.49*film.w);
-        if(shot>=8.&&k!=2.&&k!=3.)lit=vec3(lit.r+.18*lit.g,.32*lit.g,.35*lit.b);
+        if(shot>=8.&&shot<=10.&&k!=2.&&k!=3.)lit=vec3(lit.r+.18*lit.g,.32*lit.g,.35*lit.b);
         if(shot>=8.&&shot<=9.&&k==8.)lit.gb*=2.8;
         if(k==3.&&shot==10.)lit=vec3(1.,.82,.65)*param.z;
+        if(shot>10.){
+            float focus=1.-smoothstep(.08,.93,length(uv*vec2(1.,.86)));
+            float pulse=.5+.5*cos(t*4.98665);
+            if(k==8.) lit*=.48+.16*focus;
+            if(k==9.||k==5.||k==6.){
+                vec3 edge=vec3(.65,.26,.105)*rim;
+                lit=base*(.54+.66*max(dot(N,L),0.)+.21*focus)+edge+.13*gleam;
+                lit+=vec3(.16,.058,.028)*max(dot(N,normalize(vec3(.88,.12,.15))),0.);
+            }
+            if(k==4.) lit*=.65+.27*pulse;
+            if(k==1.) lit=vec3(1.,.82,.47);
+            if(k==3.) lit=vec3(1.,.27,.11);
+            if(k!=1.&&k!=3.){
+                lit*=mix(vec3(1.,.42,.32),vec3(1.,.96,.96),film.w);
+                lit*=.72+.34*focus;
+                if(shot==11.)lit+=vec3(.11,.061,.027)*pow(focus,3.);
+                if(shot==17.)lit*=.85+.26*focus;
+            }
+            if(shot==18.||shot==22.||shot==19.){
+                lit+=focus*vec3(.11,.068,.053);
+                if(k==4.||k==5.||k==0.)lit*=1.26;
+                if(shot==19.)lit+=max(0.,-N.x)*vec3(.035,.14,.34)*film.w;
+            }
+            if(shot==17.&&k==9.)lit+=vec3(.085,.069,.042);
+            if(shot==20.) {
+                float glass=fract(uv.x-.43*uv.y+.035*sin(t*.8));
+                lit=lit*vec3(.92,.91,.91)+vec3(.96,.82,.63)*(.17*exp(-20.*abs(glass-.54))+.09*exp(-80.*abs(glass-.45)));
+            }
+        }
         gl_FragColor=vec4(lit*film.z,1.);
     })");
     glLinkProgram(program);glUseProgram(program);
     loc=glGetUniformLocation(program,"film");col=glGetUniformLocation(program,"tint");params=glGetUniformLocation(program,"param");
-    for(int i=0;i<2;i++){
-        int w=i?1024:2048,h=i?540:2048;vector<char> raw(w*h*3);
-        if(!ifstream(i?"ticket.rgb":"body.rgb",ios::binary).read(raw.data(),raw.size()))throw runtime_error("Textur");
+    for(int i=0;i<3;i++){
+        int w=i==1?1024:2048,h=i==1?540:2048;vector<char> raw(w*h*3);
+        if(!ifstream(i==2?"kopf.rgb":i?"ticket.rgb":"body.rgb",ios::binary).read(raw.data(),raw.size()))throw runtime_error("Textur");
         U tx;glGenTextures(1,&tx);glActiveTexture(33984+i);glBindTexture(3553,tx);
         glTexParameteri(3553,10241,9729);glTexParameteri(3553,10240,9729);
         glTexImage2D(3553,0,6407,w,h,0,6407,5121,raw.data());
-        glUniform1i(glGetUniformLocation(program,i?"paper":"atlas"),i);
+        glUniform1i(glGetUniformLocation(program,i==2?"face":i?"paper":"atlas"),i);
     }
     glEnable(2929);glEnableClientState(32884);glEnableClientState(32885);glEnableClientState(32886);primitives();
 }
@@ -192,7 +222,7 @@ int part(P l){
         {"Filz",{0x17111c,0}},{"Haar",{0x251a17,0}},{"Hand",{0x341e19,0}},{"Samt",{0xbd101c,8}},
         {"Licht",{0xffe293,1}},{"Gold",{0xe49b45,0}},{"Schatten",{0x030305,2}},{"Rotlicht",{0xff200d,3}},
         {"Boden",{0x452623,4}},{"Hasan",{0xffffff,5}},{"Holz",{0xd49c65,6}},{"Papier",{0xffffff,7}},
-        {"Leinwand",{0xff462a,8}},{"Creme",{0xf4cb96,0}},{"Regen",{0x929397,0}}};
+        {"Maske",{0xefffff,9}},{"Blau",{0x295480,0}},{"Kakao",{0x783318,0}},{"Leinwand",{0xff462a,8}},{"Creme",{0xf4cb96,0}},{"Regen",{0x929397,0}}};
     if(k=="Karussell"){
         for(auto &q:park){
             glPushMatrix();glTranslatef(q.pos[0],q.pos[1],q.pos[2]);glMultMatrixf(q.R);
@@ -201,7 +231,24 @@ int part(P l){
             render(q.name=="Rohr"?"Walze":q.name,q.color,q.name.starts_with("Pferd")?6:0);
             glPopMatrix();
         }
+    }else if(k=="Angebot"){
+        orb(0,0,0,1,1,1,0xf1d4a0);
+        for(int i:{-1,1})orb(i*.159,.091,.47,.095,.151,.09,0x151118);
+        for(int i=0;i<=20;i++){
+            float a=M_PI*i/20;
+            orb(.21*cos(a),-.087-.091*sin(a),.456,.043,.028,.066,0x1a1111);
+        }
     }else if(k.starts_with("Gast")){
+        if(N==20&&num(l,5)==0&&T<5.43){
+            glPushMatrix();glRotatef(180,0,1,0);
+            orb(0,4.57,.21,1.07,1.24,1.07,0xf1d4a0);
+            for(int i:{-1,1})orb(i*.17,4.72,.72,.093,.16,.074,0x201111);
+            for(int i=0;i<=20;i++){
+                float a=M_PI*i/20;
+                orb(.208*cos(a),4.5-.125*sin(a),.703,.043,.04,.062,0x181012);
+            }
+        }
+        if(N==20&&num(l,5)==0&&T<5.43)glPopMatrix();
         orb(0,4.57,0,1.12,1.27,1,0x271921);
         orb(0,4.86,0,1.18,.92,1.09,0x120f18);
         for(int j=0;j<13;j++)orb(.43*sin(j*.49),4.8,.42*cos(j*.49),.32,.57+.19*sin(j),.28,0x1b1316);
@@ -263,8 +310,12 @@ int main(int argc,char** argv){
         }
     };
     run("film=dofile('src/shared/Level/KirmesFilm.luau'); bauen=dofile('src/client/FilmKirmes/Buehne.luau')");
+    int scene=atoi(argv[2]);
+    if(scene>=2)run("bauen=dofile('src/client/FilmKirmes/Runde.luau')");
     for(int i=atoi(argv[3]);i<atoi(argv[4]);i+=atoi(argv[5])){
-        run("z=film.bild("+to_string(i)+"/24,2,1,"+(atoi(argv[2])?"true":"false")+
+        string frame=scene>=2?"z=film.rundenbild("+to_string(scene-1)+","+to_string(i)+"/24,2,1,true":
+            "z=film.bild("+to_string(i)+"/24,2,1,"+(scene?"true":"false");
+        run(frame+
             ");k=z.kamera;o=k.ort;b=k.blick;start(z.nr,z.t,z.blende,z.augen,z.licht,z.farbe,z.lampe or 0,o[1],o[2],o[3],b[1],b[2],b[3],k.winkel,z.neigung);bauen(z,teil)");
         output();
     }

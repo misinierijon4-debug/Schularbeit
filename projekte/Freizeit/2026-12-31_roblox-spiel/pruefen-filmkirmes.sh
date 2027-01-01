@@ -1,6 +1,6 @@
 #!/bin/bash
 set -eu
-for test in standbilder ablauf kamera; do
+for test in standbilder ablauf kamera rundenbilder runde; do
     if command -v lune >/dev/null; then
         lune run "tests/filmkirmes/$test"
     else

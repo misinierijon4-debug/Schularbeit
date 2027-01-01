@@ -47,7 +47,6 @@ def hasan():
         view=a['bufferViews'][x['bufferView']]
         return np.frombuffer(raw,{5126:'f',5123:'H',5125:'I'}[x['componentType']],offset=view.get('byteOffset',0)+x.get('byteOffset',0),count=x['count']*{'VEC3':3,'VEC2':2,'SCALAR':1}[x['type']]).reshape(x['count'],-1)
     for node in a['nodes']:
-        if node['name'] in ('Kopf','Kiefer','Glut','Trophaeen'):continue
         z=a['meshes'][node['mesh']]['primitives'][0]
         p,n,uv=[read(z['attributes'][k]) for k in ('POSITION','NORMAL','TEXCOORD_0')]
         save(node['name'],p+node['translation'],n,np.c_[uv,np.full(len(uv),-1)],read(z['indices']))
