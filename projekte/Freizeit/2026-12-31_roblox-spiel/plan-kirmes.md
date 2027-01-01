@@ -1,43 +1,85 @@
-# Level 2: Hasans Kirmes
+# Nacht 2: Hasans Kirmes – einer von euch ist Hasan
 
-**In einem Satz:** Auf einem verlassenen Jahrmarkt verkleidet sich das Monster als einer von euch.
+**In einem Satz:** Ihr fahrt zusammen Karussell und Geisterbahn, und irgendwann ist einer von euch nicht mehr er selbst.
 
-Zuerst `level-regeln.md` lesen. Dauer einer Runde: 10 bis 15 Minuten, 1 bis 4 Spieler. Alle Zahlen sind erste Testwerte.
+Zuerst `plan-vier-naechte.md` und `level-regeln.md` lesen. Runde: 12 bis 15 Minuten, 1 bis 4 Spieler. Alle Zahlen sind erste
+Testwerte. Diese Fassung ersetzt das alte Spiel mit „Chips sammeln“. **Grundriss und Marken der Karte bleiben gültig.**
 
-## Geschichte
+## Ablauf: eine Show in drei Akten
 
-Die Kirmes ist seit Jahren zu, trotzdem gehen nachts die Lichter an. Direktor Hasan sucht neue Masken für seine
-Sammlung. Ihr seid durch den Haupteingang gekommen, und hinter euch ist das Tor zugefallen. Nur das Riesenrad hat noch
-genug Strom, um das Tor zu öffnen. Im Kassenhaus liegt eine Tafel Schokolade aus Alans Fabrik.
+Die Kirmes ist eine Vorstellung, ihr seid die Gäste. Hasan sagt jeden Akt an, auf den Rängen sitzen Pappfiguren.
 
-## Ablauf
+1. **Einlass (1 Minute):** Lampen am Kassenhaus, das Tor fällt zu.
+2. **Akt 1, 2 und 3:** Jeder Akt hat eine Fahrt mit einer gemeinsamen Aufgabe (3 Minuten), einen **Tausch** und am Ende eine
+   **Anklage**. Die Fahrten wechseln von Runde zu Runde.
+3. **Finale:** Hasan jagt selbst. **Ab hier spielen alle zusammen**, auch wer vorher Hasan war. Alle steigen ins Riesenrad, fahren über
+   den Zaun und rennen zum Haupttor.
 
-1. **Ankommen (1 Minute):** Am Kassenhaus liegen Lampen. Es ist still. In der Ferne dreht sich das Karussell einmal kurz.
-2. **Fahrchips sammeln:** Jede Attraktion gibt einen Chip für eine kleine Aufgabe. Nötig sind 3 / 3 / 4 / 5 Chips
-   (1 / 2 / 3 / 4 Spieler) aus fünf Attraktionen. Ihr sucht euch aus, welche.
-3. **Riesenrad starten:** Chips in den Kasten am Riesenrad stecken. Das Rad läuft an, nach und nach gehen alle Lichter an.
-4. **Finale:** Hasan wirft die Verkleidung ab und jagt in echter Gestalt. Ihr rennt um das Karussell zum Haupttor.
+Jede geschaffte Fahrt bringt einen Fahrchip. Mit 2 oder 3 Chips gibt es das gute Ende, sonst das schlechte. Entkommen kann man immer.
 
-## Hasans Trick: die Verkleidung
+## Der Tausch
 
-- Etwa alle 60 bis 90 Sekunden verschwindet Hasan hinter einer Bude und kommt **als Kopie eines Mitspielers** heraus.
-  Er sucht sich jemanden aus, der gerade weit weg ist, und geht ruhig auf einen anderen zu.
-- **Daran erkennt man ihn** (immer mindestens zwei Zeichen gleichzeitig, nie nur Ton):
-  - Seine Lampe ist immer aus.
-  - Im Spiegel und im Lampenlicht sieht man die Holzmaske durchschimmern.
-  - Er antwortet nie auf Rufe, und kein Pfeil zeigt auf ihn.
-  - Er geht immer genau gleich schnell und bleibt nie stehen.
-- **Leuchtet man ihm 1,5 Sekunden ins Gesicht**, fällt die Maske. Er kreischt, ist 4 Sekunden benommen und verschwindet.
-- Merkt es keiner und er kommt auf 5 Studs heran, schnappt er zu. Vorher zuckt die Maske 1 Sekunde lang, damit man
-  noch wegkommt.
-- **Allein** gibt es keinen Mitspieler zum Kopieren. Dann steht er als **Pappfigur** zwischen den echten Pappfiguren
-  auf dem Platz. Eine steht jedes Mal näher, wenn man sich umdreht.
-- Anleuchten schadet echten Freunden nie. Niemand wird für einen Irrtum bestraft.
+- In jeder Fahrt geht einmal für 2 Sekunden das Licht aus. Vielleicht wird dabei jemand getauscht. **In jeder vierten Runde bleibt es bei
+  niemandem**, und alle verdächtigen sich umsonst.
+- Der Getauschte sieht auf seinem Handy kurz die Hinterbühne. Hasan hält ihm eine Maske hin. **Annehmen** macht ihn heimlich zu Hasan.
+  Tippt er 5 Sekunden nicht, passiert nichts. So muss kein Kind die Rolle spielen.
+- Für die anderen sieht er genauso aus wie vorher.
+- **Seine Aufgabe:** Er soll die Fahrt stören, ohne aufzufallen. Er kann niemanden fangen.
+
+| Trick | Wirkung | Spur |
+|---|---|---|
+| Licht aus | Ein Bereich ist 5 Sekunden dunkel | Konfetti am Boden |
+| Pappfigur | Eine Figur steht plötzlich woanders | Schleifspur |
+| Falscher Ruf | Ein Ruf kommt scheinbar von einem anderen | Der Name darüber flackert |
+| Abkürzung | Er geht hinter eine Bude und kommt an der nächsten heraus | Der Vorhang schwingt nach |
+
+Je Akt höchstens zwei Tricks. Wer Hasan ist, darf **nur sein eigenes Gerät** wissen: nichts in Attributen, die alle lesen können.
+
+## Die Anklage
+
+Im Zirkuszelt geht der Scheinwerfer an. Jeder wählt heimlich auf seinem Handy ein Bild: einen Mitspieler oder „Niemand“.
+
+- **Richtig:** Die Maske fällt. Die Gruppe bekommt den Chip, auch wenn die Fahrt gestört war.
+- **Falsch:** Ein Chip weg. Niemand fliegt raus, niemand wird ausgelacht.
+- Danach ist der Getauschte wieder er selbst.
+
+**Zu zweit** bekommt außerdem jeder in jedem Akt einen geheimen Bildauftrag, zum Beispiel „Stell dich allein ans Karussell“. Manche sind von
+Hasan, manche harmlos. Deshalb benimmt sich jeder mal komisch, und die Frage heißt nur: „Ist das noch mein Freund?“
+
+**Allein** mischt sich ein Computer-Hasan unter sechs Besucher, die herumlaufen und mitfahren. Seine Fehler stehen in
+`animation-hasan.md` (Signatur 2). Man klagt einen Besucher an.
+
+## Die Fahrten
+
+| Fahrt | Gemeinsame Aufgabe | Wie Hasan stört | Besonderheit |
+|---|---|---|---|
+| Geisterbahn | Einer schiebt, einer stellt die Weichen nach Bildern | falsche Weiche | Nach dem Tunnel sitzt vielleicht jemand anderes hinter dir |
+| Riesenrad | Wer oben ist, sieht den Weg, wer unten ist, geht ihn | zeigt den falschen Weg | Beim Umsteigen ist jeder kurz allein |
+| Spiegelkabinett | Den Spiegel finden, der etwas anderes zeigt | dreht einen Spiegel | Das Spiegelbild macht alles nach und hört plötzlich auf |
+| Budengasse | Gemeinsam die Masken umwerfen, die blinzeln | wirft die falschen um | Trifft man die falsche, lacht sie |
+| Autoscooter | Die Lampen in der richtigen Reihenfolge anfahren | rammt | Ein leerer Wagen fährt mit |
+
+Die **Wahrsagerin** in der Wagenburg gibt jedem ein Bild als Hinweis. Genau eines ist falsch. **Die Pappfiguren klatschen**, wenn Hasan einen Trick
+benutzt hat. Einmal pro Runde klatschen sie ohne Grund.
+
+## Szenen während der Runde
+
+| Wann | Art | Was passiert |
+|---|---|---|
+| Nach dem Einlass | Film, 8 s | Das Karussell dreht sich rückwärts, alle Pferde schauen euch an. Hasan steigt aus dem Dach herab wie an Fäden und verbeugt sich |
+| Tausch | Film, 5 s, **nur beim Getauschten** | Hinterbühne: Hunderte Masken, Hasan blättert und hält dir dein eigenes Gesicht hin. Die anderen sehen so lange nur Dunkelheit |
+| In der Geisterbahn | Moment | Der Wagen hält. Alle Puppen drehen den Kopf weg von euch, zu etwas hinter euch |
+| Oben im Riesenrad | Moment | Das Rad bleibt stehen. In der Gondel gegenüber sitzt Hasan und winkt im Walzertakt |
+| Anklage richtig | Film, 6 s | Der Scheinwerfer geht an, ein Riss läuft durch das Gesicht, Hasan klappt heraus und klatscht euch langsam Beifall |
+| Anklage falsch | Moment | Die Ränge lachen. Jede Pappfigur trägt plötzlich das Gesicht des Beschuldigten als Maske |
+| Finale | Film, 7 s | Hasan dreht langsam den Kopf nach hinten: Dort ist ein zweites Gesicht, und das lächelt nicht |
+| Gutes Ende | Film, 20 s | Im Zelt nimmt Hasan die Maske ab. Ihr seht ihn nur von hinten. Keiner lacht, alle klatschen. Er gibt euch das Schokoladenstück, die Lichter gehen warm an |
+| Schlechtes Ende | Film, 15 s | Ihr rennt durchs Tor. In der Spiegelung der Kasse tragt ihr alle Masken |
 
 ## Fangen und Befreien
 
-Wer gefangen wird, bekommt eine Holzmaske auf und steht starr am Rand des Karussells. Ein Freund nimmt sie in
-3 Sekunden ab. Leben, Selbstbefreiung und Klopfen gelten wie in der Fabrik (3 Leben, 18 Sekunden).
+Nur der Computer-Hasan fängt, und nur im Finale oder allein. Wer gefangen wird, steht mit Maske am Karussell, ein Freund nimmt sie in 3 Sekunden
+ab. So lange darf der Gefangene die Karusselllichter steuern und damit seinem Freund den Weg zeigen.
 
 ## Karte
 
@@ -60,10 +102,12 @@ große Rundweg, mindestens 14 breit.
 Spiegel: Roblox spiegelt auf dem Handy nicht richtig. Deshalb sind es dunkle Scheiben mit einer Nische dahinter, in der
 eine Figur stehen kann. Keine doppelt gebauten Räume.
 
-**Verstecke:** 12, verteilt auf alle Gebiete (Losbude, Scooterwagen, Requisitenkiste, unter der Bühne).
-**Jede Aufgabe geht auch allein**, dann mit Einrasten oder mehr Zeit.
+Die Spalte „Aufgabe für den Chip“ ist durch die Tabelle „Die Fahrten“ ersetzt. Die Marken bleiben und bedeuten jetzt: `Chipplatz` = Start
+einer Fahrt, `Umziehplatz` = Abkürzung für Hasan, `Maskenplatz` = Gefangene.
 
-## Marken für Etappe 1
+**Verstecke:** 12, verteilt auf alle Gebiete.
+
+## Marken
 
 | Tag | Anzahl | Zweck |
 |---|---|---|
@@ -82,8 +126,16 @@ eine Figur stehen kann. Keine doppelt gebauten Räume.
 Bewegliches als eigenes Model mit Attribut `Dreht` und gesetztem Drehpunkt: Karussell, Riesenrad, Torflügel,
 Geisterbahnwagen, Weiche, Scheinwerfer.
 
-## Was später besonders geprüft wird
 
-- Die Kopie eines Mitspielers: nur Aussehen von jemandem, der gerade im selben Spiel ist. Nichts speichern.
-- Erkennen Kinder die Zeichen auch auf einem kleinen Handy und ohne Ton?
-- Anfangs soll die erste Verkleidung leicht zu durchschauen sein (Maske schimmert stärker).
+Neu dazu, sobald die Karte gestaltet ist: `Anklageplatz` (4, im Kreis in der Manege), `Logenplatz` (20 Pappfiguren auf den Rängen), `Besucherweg`
+(16, für die Besucher im Einzelspiel), `Szene` (je Szene eine Kameramarke mit Attribut `Name`).
+
+## Prototyp: ein Akt
+
+Budengasse, ein Tausch, zwei Tricks, die Anklage im Zelt. Spielbar zu zweit und allein. Frage an den Nutzer: Wollt ihr sofort noch eine Runde?
+
+## Was besonders geprüft wird
+
+- Kann man im Spiel technisch herausfinden, wer Hasan ist? Das darf nicht gehen.
+- Macht es auch zu zweit auf demselben Sofa Spaß?
+- Ist die Rolle für jüngere Kinder verständlich, nur mit Bildern?

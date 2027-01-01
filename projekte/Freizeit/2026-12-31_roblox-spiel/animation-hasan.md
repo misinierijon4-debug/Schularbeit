@@ -104,3 +104,17 @@ Keine Tondateien bauen. In `HasanBewegung.luau` steht für jede Bewegung, wann e
 - Der Takt stimmt: Jede große Bewegung beginnt höchstens 0,05 Sekunden neben der Eins.
 - Beim Gehen schwankt die Kopfhöhe höchstens 0,1 Studs.
 - Ein Vergleichsbogen zeigt Spieler und Kopie nebeneinander, und die Fehler der Kopie sind zu erkennen.
+
+## Nachtrag: neues Spielprinzip
+
+Seit `plan-vier-naechte.md` wird oft ein **echter Spieler** heimlich zu Hasan. Er läuft dann ganz normal. `Verkleidet` mit den vier Fehlern gilt nur
+für den Computer-Hasan im Einzelspiel. Dazu kommen Bewegungen für die Szenen in `plan-kirmes.md`:
+
+| Zustand | Dauer | Was man sieht |
+|---|---|---|
+| `Herablassen` | 5 s | Kommt an unsichtbaren Fäden aus dem Karusselldach, erst die Füße, zuletzt ruckt der Kopf gerade |
+| `MaskeAnbieten` | 3 s | Hält eine Maske hin und dreht sie langsam um, damit man die Innenseite sieht |
+| `Winken` | Schleife | Nur die Hand, im Walzertakt |
+| `Beifall` | 3 s | Klatscht langsam, auf jede Eins |
+| `ZweitesGesicht` | 4 s | Der Kopf dreht sich halb herum, bis das Gesicht am Hinterkopf vorn ist. Jagt danach rückwärts |
+| `MaskeAbnehmen` | 6 s | Gutes Ende, nur von hinten zu sehen. Die Schultern sinken, zum ersten Mal hängt kein Faden mehr |

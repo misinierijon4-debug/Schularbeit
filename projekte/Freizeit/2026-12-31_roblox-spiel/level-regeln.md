@@ -1,7 +1,7 @@
 # Gemeinsame Regeln für neue Level
 
-Gilt für jede neue Karte neben der Schokoladenfabrik. Die Pläne stehen in `plan-kirmes.md` (Hasan) und
-`plan-nachsitzen.md` (Roan). Mehrere Agenten arbeiten gleichzeitig. Deshalb bleibt jeder in seinen eigenen Dateien.
+Gilt für jede neue Karte neben der Schokoladenfabrik. Der große Plan samt Regeln für
+Szenen steht in `plan-vier-naechte.md`, dazu `plan-kirmes.md` (Hasan), `plan-nachsitzen.md` (Roan) und `plan-puppenhaus.md` (Rita). Mehrere Agenten arbeiten gleichzeitig. Deshalb bleibt jeder in seinen eigenen Dateien.
 
 ## Wem gehört was
 
@@ -19,6 +19,9 @@ Gilt für jede neue Karte neben der Schokoladenfabrik. Die Pläne stehen in `pla
 Alles andere ist tabu, auch `default.project.json`, `pruefen.sh`, `spiel.rbxlx`, `Sprache.luau` und der Code der Fabrik.
 Braucht ihr dort eine Änderung, schreibt sie in die PR. Werkzeuge aus `karte/werkzeug.luau`, `karte/raumwerk.luau` und
 `karte/anbauwerkzeug.luau` darf man benutzen, aber nicht ändern.
+
+Für **Ritas Puppenhaus** gilt dasselbe mit dem Namen `puppenhaus` / `Puppenhaus`: Zweig `erijon/level-puppenhaus`, Ordner
+`karte/puppenhaus/`, `src/shared/Level/Puppenhaus.luau` und so weiter. Ihr Modell kommt nach `figuren/rita/`.
 
 ## Etappen
 
