@@ -117,7 +117,7 @@ return function(map)
 		return w.kasten("Boden", x1, x2, y - 1, y, z1, z2, farbe or S.LINOLEUM, mat or "Concrete")
 	end
 	function S.zwischendecke(x1, x2, z1, z2, y1, y2, farbe, mat)
-		return w.kasten("Decke", x1, x2, y1, y2, z1, z2, farbe or S.DECKE, mat or "Concrete")
+		return w.kasten("Zwischendecke", x1, x2, y1, y2, z1, z2, farbe or S.DECKE, mat or "Concrete")
 	end
 	function S.decke(x1, x2, z1, z2, y, farbe, mat)
 		return w.kasten("Decke", x1, x2, y, y + 1, z1, z2, farbe or S.DECKE, mat or "Concrete")
@@ -200,8 +200,8 @@ return function(map)
 		local blattBreite = math.min(b * 0.48, 4.4)
 		local blatt = part("Türblatt", 0, 0, 0, blattBreite, h - 0.3, 0.32, farbe or S.HOLZ_HELL, "Wood", true)
 		local grundDreh = achse == "x" and 0 or -pi / 2
-		-- Offen in Richtung seite (95 Grad in den Raum, direkt neben der Zarge)
-		local winkel = seite * (pi / 2 + 0.08)
+		-- Offen in Richtung seite (ca. 155 Grad zurück an die Innenwand, damit Sicht und Gang frei bleiben)
+		local winkel = seite * (pi * 0.86)
 		local lageBlatt = C.new(px, y + h / 2, pz) * C.Angles(0, grundDreh + winkel, 0) * C.new(blattBreite / 2, 0, 0)
 		blatt.CFrame = lageBlatt
 		-- Sichtfenster in der Klassentür

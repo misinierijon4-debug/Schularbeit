@@ -39,8 +39,8 @@ return {
 	["SCHULORDNUNG\n\n1. Nicht rennen!\n2. Auf den Platz!\n3. Licht aus!\n4. Still bleiben!"] = "RÈGLEMENT\n\n1. Ne pas courir !\n2. À votre place !\n3. Éteignez la lumière !\n4. Restez calmes !",
 	["STUNDENPLAN 1a\nMo: Ruhe\nDi: Ruhe\nMi: Ruhe\nDo: Ruhe\nFr: Nachsitzen"] = "EMPLOI DU TEMPS 1a\nLun : Silence\nMar : Silence\nMer : Silence\nJeu : Silence\nVen : Retenue",
 	["HEFTABGABE\nIM LEHRERZIMMER"] = "RENDRE LES CAHIERS\nSALLE DES PROFS",
-	["A  B  C  D  E  F  G  H  I  J  K  L  M"] = "A  B  C  D  E  F  G  H  I  J  K  L  M",
-	["N  O  P  Q  R  S  T  U  V  W  X  Y  Z"] = "N  O  P  Q  R  S  T  U  V  W  X  Y  Z",
+	["A  B  C  D\nE  F  G  H\nI  J  K  L  M"] = "A  B  C  D\nE  F  G  H\nI  J  K  L  M",
+	["N  O  P  Q\nR  S  T  U\nV  W  X  Y  Z"] = "N  O  P  Q\nR  S  T  U\nV  W  X  Y  Z",
 	-- Flur unten: Schaukasten, Hinweise, Spindnummern
 	["AUSHANG\n\nNiemand verlässt\ndas Gebäude vor\n6:00 Uhr."] = "AFFICHAGE\n\nPersonne ne quitte\nl’école avant\n6 h 00.",
 	["RUHE IM FLUR!"] = "SILENCE DANS LE COULOIR !",

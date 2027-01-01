@@ -4,12 +4,17 @@ local fs = require("@lune/fs")
 local r = require("@lune/roblox")
 local schulwerk = require("./schulwerk")
 local rohbau = require("./rohbau")
+local klasse1a = require("./klasse1a")
+local flur_unten = require("./flur_unten")
 
 local map = r.Instance.new("Model")
 map.Name = "Nachsitzen"
 
 local S = schulwerk(map)
-rohbau(S, {})
+rohbau(S, {
+	klasse1a = klasse1a,
+	flur_unten = flur_unten,
+})
 
 fs.writeFile("karte/Nachsitzen.rbxm", r.serializeModel({ map }))
 local teile = 0

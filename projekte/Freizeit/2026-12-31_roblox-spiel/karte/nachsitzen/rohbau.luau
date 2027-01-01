@@ -222,11 +222,11 @@ return function(S, fertig)
 	S.tuerschild("z", -34, 27, 11.1, "FLUR", "1a")
 	-- Pflichtmarken Klassenzimmer 1a (4 SpielerStart, 4 Lampenplatz, 1 Tafel, 1 Lautsprecher, 1 Versteck, 1 Heftplatz, 1 Zettelplatz, 8 Sitz, 3 MonsterWeg)
 	for i = 1, 4 do
-		local sx = -54 + (i - 1) * 5.2
-		S.marke("SpielerStart", sx, EG + 3, 21)
+		local sx = -53.5 + (i - 1) * 4.0
+		S.marke("SpielerStart", sx, EG + 3, 27.5)
 		local sp = b.neu("SpawnLocation", "Startpunkt", klasse1a)
 		sp.Size = V(3.6, 0.2, 3.6)
-		sp.CFrame = C.new(sx, EG + 0.1, 21)
+		sp.CFrame = C.new(sx, EG + 0.1, 27.5)
 		sp.Transparency = 1
 		sp.Anchored = true
 		sp.CanCollide = false
