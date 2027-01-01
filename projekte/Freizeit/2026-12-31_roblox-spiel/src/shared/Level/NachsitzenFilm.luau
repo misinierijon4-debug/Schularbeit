@@ -121,4 +121,27 @@ function M.bild(art,t)
     end
     return z
 end
+-- Etappe 3a: nur Bildmuster, bewusst getrennt vom freigegebenen Vorspann.
+-- Jeweils Zeitpunkt, Kameraposition, Blickpunkt, vertikaler Winkel in Klasse/Karte.
+M.runde={
+    {name="Kunst",dauer=8,bilder={
+        {id="Zeichnung",text="Und dann malt er sich.",kamera={5.94,{-49,6.48,9.4},{-48.15,6.2,.91},39}},
+        {id="Dahinter",kamera={7.35,{-48,4.35,9.6},{-48,5.55,17},46}},
+    }},
+    {name="Kreidewelt",dauer=6,bilder={
+        {id="Hand",kamera={3.65,{-48,6.2,5.75},{-48,6.2,.91},40}},
+    }},
+    {name="Sport",dauer=8,bilder={
+        {id="Licht",kamera={4.9,{16,7.4,-42},{11,15.3,-75},42}},
+        {id="Seile",kamera={7.25,{12,12.2,-65},{13,17.7,-76},38}},
+    }},
+    {name="Gut",dauer=22,bilder={
+        {id="Heimweg",text="Die Stunde ist vorbei.",kamera={10.5,{-48,5.75,12.6},{-48,5.58,1},37}},
+        {id="Geschenk",text="Jetzt kann auch ich nach Hause.",kamera={19.4,{-48.2,5.7,9.6},{-48,6,4},45}},
+    }},
+    {name="Schlecht",dauer=15,bilder={
+        {id="Vitrine",kamera={7.1,{1.54,4.45,41.5},{0,4.39,49.5},49}},
+        {id="Foto",text="Alle anwesend.",kamera={13.3,{.17,5.55,47.18},{0,5.4,49.05},41}},
+    }},
+}
 return M

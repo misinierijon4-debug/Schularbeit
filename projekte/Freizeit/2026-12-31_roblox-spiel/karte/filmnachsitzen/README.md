@@ -1,6 +1,6 @@
-# Gleich wieder da · Vorspann
+# Gleich wieder da · Roans Nachsitzen
 
-Etappe 2 von 3. Die zehn Standbilder wurden freigegeben. Vor den Filmen während der Runde und den beiden Enden die Freigabe der Videos abwarten.
+Etappe 3a. Beide Vorspannfassungen wurden freigegeben. Die drei Rundenfilme und die beiden Enden liegen als neun Standbilder zur Freigabe vor. Ihre Bewegungen und Spielanschlüsse folgen erst danach.
 
 ## Ablauf
 
@@ -56,3 +56,23 @@ bash karte/filmnachsitzen/bogen.sh
 ```
 
 Die Zahl gibt die Gruppengröße vor. Bei geänderter Raum- oder Modellgeometrie netz.bin vor dem nächsten Export neu erzeugen. Die Bögen enthalten mindestens zwei Zeitpunkte je Einstellung. Die Videos verwenden H.264, 1280 × 720, 24 Bilder pro Sekunde und eingebrannte Untertitel in der jeweiligen Sprache.
+
+## Standbilder der Runde und Enden
+
+Nach dem Bau von figur.blend und raum.txt zusätzlich die folgenden Quelldateien unter input/ mit demselben relativen Pfad wie im Spielordner bereitstellen. Nur Lesekopien aus den vertrauenswürdigen Projektzweigen verwenden. Der Renderer führt Teile daraus lokal aus.
+
+- erijon/kunststunde (10c47639) liefert src/shared/Kunststunde/Szene.luau für die Tafelumrisse.
+- erijon/level-nachsitzen (f5195f93) liefert modelle_nachsitzen/schulteile.py und karte/nachsitzen/erdgeschoss.luau für Schulausschnitte und Seilpositionen.
+
+Mit Blender, texlua, Pillow, NumPy, SciPy und DejaVu Sans aus dem Arbeitsverzeichnis ausführen.
+
+```sh
+D=karte/filmnachsitzen
+texlua "$D/runde.lua"
+for i in 1 2 3 4 5 6 7 8 9; do
+  BREITE=72 PROBEN=14 OPENBLAS_NUM_THREADS=1 blender -b figur.blend -t 8 --python-exit-code 1 -P "$D/runde.py" -- "$i" || exit 1
+done
+python "$D/abzug.py" ausgabe
+```
+
+M.runde enthält ausgewählte Zeitpunkte und Kameras, noch keine laufenden Filme. Die Vorschau verwendet zwei Beispielavatare, nachgestellte Posen, eigene Beleuchtung und vereinfachte Raumdetails. Das Foto zeigt dieselben Erkennungszeichen wie die Kunststunde. Die Standbilder und das Archiv für beide Sprachen bleiben außerhalb des Spiels. Keine Prüfung in Roblox Studio.

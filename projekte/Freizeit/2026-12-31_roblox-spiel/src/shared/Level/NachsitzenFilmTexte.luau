@@ -1,4 +1,11 @@
 return {
+    ["Er malt euch."] = "Il vous dessine.",
+    ["Er malt dich."] = "Il te dessine.",
+    ["Und dann malt er sich."] = "Puis il se dessine.",
+    ["Die Stunde ist vorbei."] = "Le cours est terminé.",
+    ["Jetzt kann auch ich nach Hause."] = "Maintenant, moi aussi, je peux rentrer.",
+    ["Alle anwesend."] = "Tout le monde est là.",
+    ["Bin gleich wieder da"] = "Je reviens tout de suite",
     ["Überspringen"] = "Passer",
     ["Stimme abgegeben"] = "Vote envoyé",
     ["Vor vielen Jahren, in einer Schule …"] = "Il y a bien longtemps, dans une école…",
