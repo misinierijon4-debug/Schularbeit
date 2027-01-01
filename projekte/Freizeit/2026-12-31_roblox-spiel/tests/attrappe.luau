@@ -395,12 +395,12 @@ function M.neu()
 	welt.dienste, welt.tasten = dienste, {}
 	local workspace = welt.neu("Workspace")
 	workspace.werte.Raycast = nil
-	METHODEN.Raycast = function(_, von, richtung)
+	METHODEN.Raycast = function(_, von, richtung, filter)
 		if richtung.X == 0 and richtung.Z == 0 and richtung.Y < 0 then
 			-- überall ist Boden
 			return von.Y + richtung.Y <= 0 and { Position = r.Vector3.new(von.X, 0, von.Z) } or nil
 		end
-		return welt.blockiert and welt.blockiert(von, richtung) or nil
+		return welt.blockiert and welt.blockiert(von, richtung, filter) or nil
 	end
 	METHODEN.Spherecast = function(_, von, _, richtung)
 		return welt.blockiert and welt.blockiert(von, richtung) or nil

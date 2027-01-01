@@ -130,7 +130,10 @@ function M.neu(namen, o)
 			x:SetAttribute(name, wert)
 		end
 		for _, kind in echt:GetChildren() do
-			baue(kind, x)
+			local kindKopie = baue(kind, x)
+			if echt:IsA("Model") and echt.PrimaryPart == kind then
+				x.PrimaryPart = kindKopie
+			end
 		end
 		x.Parent = eltern
 		return x
@@ -164,10 +167,6 @@ function M.neu(namen, o)
 		s.runde = {}
 	else
 		s.runde = welt.lade("src/server/Kirmes/Runde").start(s.karte, {
-			zufall = M.zufall(o.saat or 1),
-			tausch = o.tausch,
-			reihe = o.reihe,
-			akte = o.akte ~= "alle" and (o.akte or { "Budengasse" }) or nil, -- ohne Angabe nur der erste Akt
 			geschafft = function(gut)
 				table.insert(s.geschafft, gut)
 			end,
@@ -237,22 +236,39 @@ function M.neu(namen, o)
 		return p.Character.PrimaryPart.Position
 	end
 	function s.setze(p, ort, blick)
-		p.Character.PrimaryPart.CFrame = r.CFrame.lookAt(ort, ort + blick)
+		local vorne = blick.Unit
+		local rechts = vorne:Cross(V(0, 1, 0)).Unit
+		p.Character.PrimaryPart.CFrame = r.CFrame.fromMatrix(ort, rechts, rechts:Cross(vorne), -vorne)
 	end
-	local liste
-	function s.masken()
-		if liste then
-			return liste
+	function s.hin(p, ziel)
+		local pos = s.ort(p)
+		local hin = ziel - pos - V(0, 1.5, 0)
+		s.setze(p, pos, hin * V(1, 0, 1))
+		s.sage(p, "Blick", hin.Unit)
+	end
+	function s.start()
+		for _, p in s.leute do
+			s.sage(p, "Weiter")
 		end
-		liste = {}
-		for _, m in s.karte.Budengasse:GetChildren() do
-			if m:GetAttribute("Ziel") then
-				table.insert(liste, m)
+		assert(
+			s.laufe(2, function()
+				return s.a("Phase") == "Fahrt"
+			end),
+			"Intro hängt"
+		)
+	end
+	function s.hasan()
+		return s.welt.workspace.Hasan.PrimaryPart.Position
+	end
+	function s.halte(p, was, dauer)
+		local ab = 0
+		s.laufe(dauer, function()
+			if s.welt.zeit >= ab then
+				s.sage(p, "Halten", was)
+				ab = s.welt.zeit + 0.15
 			end
-		end
-		return liste
+		end)
 	end
 	return s
 end
-
 return M

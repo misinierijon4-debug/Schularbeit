@@ -41,10 +41,10 @@ function M.neu(figur, frei, ton, weg)
 		h.ruhe = t + 1.2
 		h.starr = 0
 	end
-	function h.rueckzug(t)
+	function h.rueckzug(t, anzahl)
 		-- Der Vorhang fällt für den Fang. Erst dahinter wechselt er den Platz.
 		h.weg = t + 0.55
-		h.ruhe = t + 8
+		h.ruhe = t + (anzahl <= 2 and 8 or (anzahl == 3 and 4 or 2.5))
 	end
 	function h.tick(t, dt, k, liste, kurbel)
 		local opfer, abstand = nil, math.huge
@@ -63,7 +63,13 @@ function M.neu(figur, frei, ton, weg)
 			dunkel = true
 			if t >= h.weg then
 				local pause = h.ruhe
-				ring(t)
+				if ziel.Z > 36 then
+					stelle(V(0, 0, 32), ziel)
+				elseif #liste > 2 then
+					stelle(V(14, 0, 9), ziel)
+				else
+					ring(t)
+				end
 				h.weg, h.ruhe = nil, pause
 			end
 		elseif k.ausBis > t then

@@ -25,17 +25,12 @@ function M.neu(gui, me, remote)
 		hinter,
 		{ BackgroundColor3 = Color3.new(), BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), Visible = false }
 	)
-	local vorn = neu(
-		"ScreenGui",
-		"Kirmes",
-		gui,
-		{
-			ResetOnSpawn = false,
-			IgnoreGuiInset = true,
-			DisplayOrder = 5,
-			ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets,
-		}
-	)
+	local vorn = neu("ScreenGui", "Kirmes", gui, {
+		ResetOnSpawn = false,
+		IgnoreGuiInset = true,
+		DisplayOrder = 5,
+		ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets,
+	})
 	local function knopf(name, x, y, b, h)
 		local o = neu("TextButton", name, vorn, {
 			Size = UDim2.fromOffset(b, h),
@@ -89,17 +84,12 @@ function M.neu(gui, me, remote)
 	})
 	local fuellung = neu("Frame", "Gold", balken, { BackgroundColor3 = gold, BorderSizePixel = 0 })
 	for i = 1, 3 do
-		neu(
-			"Frame",
-			"Kerbe",
-			balken,
-			{
-				BackgroundColor3 = dunkel,
-				BorderSizePixel = 0,
-				Position = UDim2.fromScale(i / 4, 0),
-				Size = UDim2.new(0, 3, 1, 0),
-			}
-		)
+		neu("Frame", "Viertelmarkierung", balken, {
+			BackgroundColor3 = dunkel,
+			BorderSizePixel = 0,
+			Position = UDim2.fromScale(i / 4, 0),
+			Size = UDim2.new(0, 3, 1, 0),
+		})
 	end
 	local finger, was, erneuern
 	local function los()

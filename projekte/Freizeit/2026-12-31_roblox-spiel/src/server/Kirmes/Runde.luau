@@ -166,11 +166,11 @@ function M.start(karte, opt)
 		local d = { nr = 0, start = jetzt() + 0.5, kurz = nummer > 1, gaeste = gaeste, los = math.random(1, 999) }
 		film = { daten = d, stimmen = {}, gesehen = {} }
 		for _, p in alle() do
-			if p:GetAttribute("KirmesBereit") then
+			if p:GetAttribute("KirmesBereit") or not opt.warten then
 				film.gesehen[p] = true
+				remote:FireClient(p, "Film", d)
 			end
 		end
-		sende("Film", d)
 		while jetzt() < d.start + (d.kurz and Film.kurz or Film.dauer) do
 			local weiter = true
 			for _, p in alle() do
@@ -299,7 +299,7 @@ function M.start(karte, opt)
 			if fang then
 				Sattel.fange(karte, fang, da, k, t, #da == 1)
 				ton("Fang", fang.w.Position)
-				h.rueckzug(t)
+				h.rueckzug(t, #da)
 				if fang == kurbel then
 					kurbel = nil
 				end

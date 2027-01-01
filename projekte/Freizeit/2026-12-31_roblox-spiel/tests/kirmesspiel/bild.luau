@@ -1,4 +1,4 @@
--- Schreibt Bildschirm und Umgebung des nachgebauten Handys als Liste. karte/kirmes/schirm.py macht daraus ein Bild.
+-- Schreibt Bildschirm und Umgebung des nachgebauten Handys als Liste. karte/kirmes/schirm.mjs macht daraus ein Bild.
 local fs = require("@lune/fs")
 local serde = require("@lune/serde")
 local M = {}
@@ -111,7 +111,7 @@ function M.speichere(s, datei)
 			end
 		end
 	end
-	local lampe = s.welt.workspace.KirmesHandy.Taschenlampe.Kegel
+	local lampe = s.welt.workspace.Handlicht.SpotLight
 	aus.lampe = lampe.Enabled ~= false
 	fs.writeFile(datei, serde.encode("json", aus))
 end

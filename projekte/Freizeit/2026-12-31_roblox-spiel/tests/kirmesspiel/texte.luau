@@ -6,6 +6,7 @@ for _, name in fs.readDir("src/client/Kirmes") do
 end
 local attrappe = require("../attrappe").neu()
 local Texte = attrappe.lade("src/shared/Kirmes/Texte")
+local Sprache = attrappe.lade("src/shared/Sprache")
 local function flach(s)
 	return (string.gsub(string.gsub(s, "{.-}", "#"), "#%.?#", "#"))
 end
@@ -24,7 +25,12 @@ end
 -- Alles, was wie ein Satz aussieht, muss in der Liste stehen
 for satz in glatt do
 	if string.find(satz, "^[%uÄÖÜ][^/]* .+[%.!%?:]$") and not string.find(satz, "fehlt") then
-		assert(not Texte.fehlt(satz), "Ohne Französisch: " .. satz)
+		assert(not Texte.fehlt(satz) or select(2, Sprache.franzoesisch(satz)), "Ohne Französisch: " .. satz)
 	end
 end
 print(`{geprueft} Texte der Kirmes auf Deutsch und Französisch, keiner übrig`)
+
+for _, wort in { "Glocke", "Strahler", "Halten · Kurbeln", "Halten · Retten", "Noch einmal", "Zur Lobby" } do
+	local fr, ok = Sprache.franzoesisch(wort)
+	assert(ok and fr ~= wort, wort)
+end

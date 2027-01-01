@@ -1,7 +1,7 @@
 -- Die Nacht so, wie das fertige Spiel sie starten würde: server/Nacht/Kirmes.luau und client/Nacht/Kirmes.luau, dazu
 -- „Zur Lobby“. Nur Reise, Speicher, Ankunft und die 3D-Teile sind Ersatz. Start: lune run tests/kirmesspiel/nacht
 local Welt = require("./welt")
-local Spieler = require("./spieler")
+local V = require("@lune/roblox").Vector3.new
 local gespeichert, gewartet, geladen, reisen = {}, 0, 0, {}
 local fabrik = {}
 local s = Welt.neu({ "Mika" }, {
@@ -78,17 +78,32 @@ for name, wert in licht.DUNST do
 	gleich(wert, baum.Dunst["$properties"][name], name)
 end
 local me = s.leute[1]
-Spieler.spiele(s, { Spieler.neu(s, me, { nr = 1, zufall = Welt.zufall(3), ueberspringt = true }) }, 3000)
-s.laufe(8)
+assert(s.laufe(3, function()
+	return s.a("Phase") == "Ankunft"
+end))
+s.start()
+s.laufe(14)
+s.setze(me, V(0, 3, 19), V(0, 0, -1))
+s.laufe(0.3)
+assert(s.laufe(100, function()
+	if s.a("Phase") == "Ende" then
+		return true
+	end
+	s.hin(me, s.hasan() + V(0, 2, 0))
+	s.welt.workspace.CurrentCamera.CFrame = me.Character.PrimaryPart.CFrame
+	s.sage(me, "Halten", "Kurbeln")
+end))
+assert(s.a("Gut"))
+s.laufe(3.5)
 assert(#gespeichert == 1 and gespeichert[1][1] == me and gespeichert[1][2] == "Kirmes", "Genau einmal gespeichert")
 assert(gespeichert[1][3] == s.a("Gut"))
 -- Am Ende liegen „Zur Lobby“ und „Noch einmal“ übereinander, ohne sich zu berühren
 local gui = s.h.gui
 assert(gui.Heimweg.Lobby.Visible and gui.Kirmes.Nochmal.Visible)
 s.h.groesse(844, 390)
-local oben, unten, zahl = gui.Heimweg.Lobby, gui.Kirmes.Nochmal, gui.Kirmes.Ende.Zahl
+local oben, unten, zahl = gui.Heimweg.Lobby, gui.Kirmes.Nochmal, gui.Kirmes.Satz
 assert(oben.AbsolutePosition.Y + oben.AbsoluteSize.Y <= unten.AbsolutePosition.Y)
-assert(zahl.AbsolutePosition.Y + zahl.AbsoluteSize.Y <= oben.AbsolutePosition.Y, "Die Chips liegen auf „Zur Lobby“")
+assert(zahl.AbsolutePosition.Y + zahl.AbsoluteSize.Y <= oben.AbsolutePosition.Y, "Die Worte liegen auf „Zur Lobby“")
 if require("@lune/process").args[1] then
 	require("./bild").speichere(s, require("@lune/process").args[1] .. "/nacht-fr-1-EndeLobby.json")
 end
