@@ -29,7 +29,7 @@ return {
 		Falsch = { 1, 1, 2, 2 },
 		Mindestens = 1.3, -- schneller malt niemand. Der Server misst ab „Malen“
 		Gong = 2.5, -- so lange steht das richtige Bild, dann wiederholt sich der Flur
-		Verlust = 45, -- höchstens so oft geht durch Erwischtwerden eine Runde verloren. Falsch gemalt kostet immer eine
+		Verlust = 60, -- höchstens so oft geht durch Erwischtwerden eine Runde verloren. Falsch gemalt kostet immer eine
 		Strichmann = 12,
 		Kreide = 1, -- bekommt jeder nach einer geschafften Runde
 	},

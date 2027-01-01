@@ -17,7 +17,7 @@ local function jetzt()
 	return workspace:GetServerTimeNow()
 end
 
--- c: map, zufall(n), oben() Liste der freien Spieler im Flur, wurzel(p), kann(p, rolle), fertig(), laerm(ort, staerke)
+-- c: map, zufall(n), oben() Liste der freien Spieler im Flur, wurzel(p), kann(p, rolle), fertig(), verliere(), laerm(ort, staerke)
 -- c.prompt, c.halteknopf(teil, ding, tat, dauer, tue), c.roan() Ort, c.hinein(p), c.drin() Zahl, c.bruecke(an), c.brueckeDa(), c.alle(name, daten)
 function M.neu(c)
 	local map, W, G, A = c.map, Zahlen.Wagen, Zahlen.Gang, Zahlen.Auge
@@ -36,7 +36,7 @@ function M.neu(c)
 	------------------------------------------------------------------ Der Wagen
 	local Wagen = {}
 	do
-		local anfang, dreh, s, fallen, letzte
+		local anfang, dreh, s, fallen, letzte, krach
 		local function stelle(weit)
 			local ort, richtung = Weg.ring(anfang + dreh * weit)
 			return ort, richtung * dreh
@@ -46,7 +46,7 @@ function M.neu(c)
 		end
 		function Wagen.start()
 			anfang, dreh = c.zufall(4) * Weg.RUNDE / 4 + 8, c.zufall(2) == 1 and 1 or -1
-			s, letzte, fallen = 0, jetzt(), {}
+			s, letzte, fallen, krach = 0, jetzt(), {}, 0
 			setze("WagenAb", anfang)
 			setze("WagenDreh", dreh)
 			setze("WagenS", 0)
@@ -95,6 +95,10 @@ function M.neu(c)
 					setze("Falle" .. nr, "offen")
 					setze("KrachSeit", jetzt())
 					c.laerm(ort, 1)
+					krach += 1
+					if krach > 1 then
+						c.verliere() -- einmal ist Pech, danach ist es Ungeduld
+					end
 				end
 			end
 			setze("WagenS", s)
@@ -114,7 +118,7 @@ function M.neu(c)
 	------------------------------------------------------------------ Der Gang durch die Tafel
 	local Gang = {}
 	do
-		local ziel, tuer, klopfte, gehoert = 1, nil, -100, -100
+		local ziel, tuer, klopfte, gehoert, daneben = 1, nil, -100, -100, 0
 		local function tuerZu()
 			tuer = nil
 			setze("MaltuerNr", nil)
@@ -126,7 +130,7 @@ function M.neu(c)
 			end
 		end
 		function Gang.start()
-			ziel, klopfte, gehoert = c.zufall(#Weg.TAFELN), -100, -100
+			ziel, klopfte, gehoert, daneben = c.zufall(#Weg.TAFELN), -100, -100, 0
 			tuerZu()
 			setze("KlopfNr", nil)
 		end
@@ -158,6 +162,10 @@ function M.neu(c)
 			else
 				-- Falsche Tafel: Die Kreide ist weg, und Roan hat es quietschen gehört
 				c.laerm(cf.Position, 0.7)
+				daneben += 1
+				if daneben > 1 then
+					c.verliere() -- Wer rät, statt hinzuhören, zahlt dafür
+				end
 				c.sage(p, "Hier klopft niemand. Hör genau hin.")
 			end
 		end
@@ -309,6 +317,15 @@ function M.neu(c)
 			else
 				c.laerm(von + u * weit, treffer and 0.5 or 0.3)
 				if treffer then
+					-- Ein zugekniffenes Auge zu bewerfen weckt ein anderes wieder auf
+					for nr, a in augen do
+						if not a.da and map:GetAttribute("Auge" .. nr) == "aus" then
+							a.da, a.seit, a.zuletzt = true, nil, -100
+							setze("Auge" .. nr, "zu")
+							setze("AugenRest", uebrig())
+							break
+						end
+					end
 					c.sage(p, "Es ist zu. Jemand muss es ansehen.")
 				end
 			end

@@ -106,6 +106,9 @@ function M.neu(d)
 		plan = { drei[1], "Bild", drei[2], drei[3], "Bild", drei[1] }
 	end
 	local function naechsteArt()
+		if api.wunschart then
+			return api.wunschart -- nur für Tests und Bilder
+		end
 		local art = plan[math.min(richtig, #plan - 1) + 1]
 		if art == letzteArt then
 			for _, a in mische({ "Wagen", "Gang", "Augen" }) do
@@ -397,7 +400,9 @@ function M.neu(d)
 				return art0 ~= "Gang" and "Leer" or uebungen.Gang.schon(art)
 			end
 			local t = tafeln[offen[p].nr]
-			if art == "Strichmann" and not (kann(p, "Hand") and (allein(p) or markiert == offen[p].nr)) then
+			if offen[p].runde ~= rundeNr or gongBis then
+				return true
+			elseif art == "Strichmann" and not (kann(p, "Hand") and (allein(p) or markiert == offen[p].nr)) then
 				return lock ~= nil
 			elseif not kann(p, "Hand") or not allein(p) and markiert ~= offen[p].nr then
 				return "Zeigen"
@@ -540,6 +545,7 @@ function M.neu(d)
 		wurzel = d.wurzel,
 		kann = kann,
 		fertig = api.fertig,
+		verliere = verliere,
 		laerm = function(ort, staerke)
 			roan.laerm(ort, staerke)
 		end,
@@ -567,9 +573,7 @@ function M.neu(d)
 			uebungen.Augen.wirf(p, richtung)
 		end
 	end
-	function api.aufgabe()
-		return art0
-	end
+	api.neueRunde = neueRunde
 
 	------------------------------------------------------------------ Ablauf
 	function api.start()

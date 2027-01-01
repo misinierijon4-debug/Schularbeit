@@ -57,12 +57,124 @@ s.laufe(60, function()
 	end
 	return s.a("Phase") == "Mathe"
 end)
-assert(s.a("Phase") == "Mathe" and s.welt.zeit - seit <= 41, "Nachzügler halten nicht länger als die Pause auf")
+assert(
+	s.a("Phase") == "Mathe" and s.welt.zeit - seit <= s.Zahlen.Pause.Dauer + 1,
+	"Nachzügler halten nicht länger als die Pause auf"
+)
 assert(s.ort(d).Y > 20, "Der Nachzügler steht oben")
 
 ------------------------------------------------------------------ Flur: Der Server glaubt nichts
 local schritt = mathe.roan.schritt
 mathe.roan.schritt = function() end
+-- Eine bestimmte Aufgabe, und eine bestimmte Rolle für p
+local function stelle(art, rolle)
+	mathe.wunschart = art
+	for _ = 1, 2 do
+		mathe.neueRunde()
+		if p:GetAttribute("Rolle") == rolle then
+			return
+		end
+	end
+	error("Rolle " .. tostring(p:GetAttribute("Rolle")))
+end
+local function halte(wer, knopf, dauer)
+	knopf.PromptButtonHoldBegan.feuere(wer)
+	s.laufe(dauer)
+	knopf.Triggered.feuere(wer)
+	s.laufe(0.3)
+end
+-- Wagen: Nur das Auge wischt, nur die Hand schiebt
+stelle("Wagen", "Hand")
+s.setze(d, V(0, 21.2, 27), V(0, 0, 1))
+local function punkt(weit)
+	local ort, richtung = s.Weg.ring(s.a("WagenAb") + s.a("WagenDreh") * weit)
+	return ort, richtung * s.a("WagenDreh")
+end
+local ort, richtung = punkt(0)
+local hinten = ort - richtung * s.Zahlen.Wagen.Hinten + V(0, 3.2, 0)
+s.setze(q, hinten, richtung)
+s.laufe(1)
+assert(s.a("WagenS") == 0, "Das Auge kann nicht schieben")
+s.setze(q, V(0, 21.2, -27), V(0, 0, 1))
+s.setze(p, hinten, -richtung)
+s.laufe(1)
+assert(s.a("WagenS") == 0, "Rückwärts schiebt niemand")
+s.setze(p, hinten, richtung)
+s.laufe(1)
+assert(s.a("WagenS") > 3, "Die Hand schiebt")
+local falle
+for _, o in map.Mathebilder:GetChildren() do
+	falle = falle or o.Name == "Falle" and o or nil
+end
+s.setze(p, falle.Position + V(0, 1.5, 0), V(0, 0, 1))
+halte(p, falle.ProximityPrompt, 2.1)
+assert(falle.Parent, "Die Hand darf nicht wischen")
+s.setze(q, falle.Position + V(0, 1.5, 0), V(0, 0, 1))
+halte(q, falle.ProximityPrompt, 1)
+assert(falle.Parent, "Eine Sekunde reicht nicht")
+halte(q, falle.ProximityPrompt, 2.1)
+assert(not falle.Parent, "Das Auge wischt")
+-- Augen: falsche Richtungen, zu schnelle Würfe, geschlossene Augen
+stelle("Augen", "Hand")
+local nr1
+for k = 1, 4 do
+	nr1 = nr1 or s.a("Auge" .. k) and k or nil
+end
+local cf = s.Weg.AUGEN[nr1]
+local function vor(wer, seit)
+	local o = s.Weg.boden((cf * r.CFrame.new(seit, 0, 8)).Position) + V(0, 3.2, 0)
+	s.setze(wer, o, ((cf.Position - o) * V(1, 0, 1)).Unit)
+end
+vor(p, 4)
+for _, wert in { 1, "x", V(0, 0, 0), V(0 / 0, 0, 0), V(math.huge, 0, 0), {} } do
+	post(p, "Wurf", wert)
+end
+local function wirf(wer)
+	post(wer, "Wurf", (cf.Position - s.ort(wer) - V(0, 1.6, 0)).Unit)
+end
+wirf(p)
+assert(s.a("Auge" .. nr1) == "zu", "Ein geschlossenes Auge trifft man nicht")
+vor(q, -2)
+s.laufe(1.5)
+assert(s.a("Auge" .. nr1) == "auf", "Der Blick des Freundes öffnet es")
+wirf(q)
+assert(s.a("Auge" .. nr1) == "auf", "Das Auge kann nicht werfen")
+wirf(p)
+assert(s.a("Auge" .. nr1) == "aus" and s.a("AugenRest") == 2, "Getroffen")
+-- Gang: Die Hand malt die Tür, geht aber nicht selbst hindurch. Drinnen öffnet nur die Brücke an der richtigen Tafel den Weg
+stelle("Gang", "Hand")
+local function male(wer, k, form)
+	s.setze(wer, s.Weg.davor(k) + V(0, 3.2, 0), V(0, 0, 1))
+	s.druecke(s.tafel(k).ProximityPrompt, wer)
+	s.laufe(1.5)
+	return s.sende(wer, form)
+end
+assert(not (male(q, 2, "Tuer") or {}).ok, "Das Auge kann die Tür nicht malen")
+assert(male(p, 2, "Tuer").ok and s.a("MaltuerNr") == 2)
+s.druecke(s.tafel(2).ProximityPrompt, p)
+s.laufe(0.3)
+assert(not p:GetAttribute("Innen"), "Die Hand bleibt draußen")
+s.setze(q, s.Weg.davor(2) + V(0, 3.2, 0), V(0, 0, 1))
+s.druecke(s.tafel(2).ProximityPrompt, q)
+s.laufe(0.3)
+assert(q:GetAttribute("Innen") and s.ort(q).Y < -50 and not s.a("MaltuerNr"))
+s.setze(q, V(27, s.ort(q).Y, 0), V(1, 0, 0))
+s.laufe(0.3)
+assert(s.ort(q).X < 6, "Ohne Brücke kommt auch hier niemand hinüber")
+s.setze(q, V(18, s.ort(q).Y, 0), V(1, 0, 0))
+s.druecke(map.Kreidewelt.Klopfstelle.ProximityPrompt, q)
+local laut = s.a("KlopfNr")
+assert(laut, "Draußen klopft es")
+assert(male(p, laut % 8 + 1, "Bruecke").ok and not s.a("Strafbruecke"), "An der falschen Tafel hilft die Brücke nicht")
+s.laufe(1)
+local stand = s.a("Richtig")
+assert(male(p, laut, "Bruecke").ok and s.a("Strafbruecke"))
+s.setze(q, V(s.Zahlen.Strafe.Fenster + 1, s.ort(q).Y, 0), V(1, 0, 0))
+s.laufe(0.3)
+assert(not q:GetAttribute("Innen") and s.ort(q).Y > 18 and s.a("Richtig") == stand + 1, "Gemeinsam geschafft")
+s.laufe(3)
+-- Das falsche Bild: q sieht und zeigt, p und d malen
+stelle("Bild", "Hand")
 local function finde(ja, nicht)
 	for nr = 1, 8 do
 		local f, art = s.bildfalsch(nr)
@@ -94,19 +206,26 @@ s.druecke(s.tafel(nr).ProximityPrompt, p)
 davor(p, nr)
 s.laufe(0.3)
 s.druecke(s.tafel(nr).ProximityPrompt, p)
-s.druecke(s.tafel(nr).ProximityPrompt, q)
+davor(d, nr)
+s.druecke(s.tafel(nr).ProximityPrompt, d)
 s.laufe(1.5)
-assert(s.sende(q, art).ok)
+assert(s.sende(d, art).grund == "Zeigen", "Ohne Zeigen malt niemand")
+s.druecke(s.tafel(nr).ProximityPrompt, q)
+assert(s.a("Markiert") == nr and not s.sende(q, art).ok, "Das Auge zeigt, malt aber nicht")
+s.laufe(1.5)
+assert(s.sende(d, art).ok)
 local vorher = s.a("Richtig")
 if not s.a("Gong") then -- zu dritt sind zwei Bilder falsch
 	local k, form = finde(true)
 	davor(q, k)
+	davor(d, k)
 	s.laufe(0.3)
 	s.druecke(s.tafel(k).ProximityPrompt, q)
+	s.druecke(s.tafel(k).ProximityPrompt, d)
 	s.laufe(1.5)
-	assert(s.sende(q, form).ok)
+	assert(s.sende(d, form).ok)
 end
-assert(s.a("Gong") and s.a("Richtig") == 1, `Zwei Bilder gerichtet, {vorher} -> {s.a("Richtig")}`)
+assert(s.a("Gong") and s.a("Richtig") == stand + 2, `Zwei Bilder gerichtet, {vorher} -> {s.a("Richtig")}`)
 assert(s.sende(p, art).grund == "Schon", "Zu spät gemalt schadet nicht")
 s.laufe(3)
 assert(not s.a("Gong"))
@@ -272,6 +391,46 @@ for _, phase in { "Ankunft", "Pause", "Mathe", "Ende" } do
 	end
 end
 gibt("KUNST")
+for _, was in { "Bild", "Wagen", "Gang", "Augen" } do
+	for _, rolle in { "Auge", "Hand", "Beide" } do
+		for bits = 0, 31 do
+			local function b(n)
+				return bit32.btest(bits, 2 ^ n)
+			end
+			local z = {
+				Phase = "Mathe",
+				Gefangen = 0,
+				Aufgabe = was,
+				Falsch = b(0) and 2 or 1,
+				Markiert = b(1) and 1 or nil,
+				Tuer = b(1) and 1 or nil,
+				Drin = b(2),
+				Bruecke = b(3),
+			}
+			local ich = { Rolle = rolle, Innen = b(4), Nr = 1 }
+			local _, satz = Ablauf.satz(z, ich)
+			gibt(satz)
+			gibt(Ablauf.knopf(z, ich))
+		end
+	end
+end
+-- Kurze Sätze, die der Server nur einem Spieler schickt
+for _, datei in { "Mathe", "Pause", "Uebungen" } do
+	local text = fs.readFile(`src/server/Nachsitzen/{datei}.luau`)
+	for satz in string.gmatch(text, 'sage%(%w+, "([^"]+)"') do
+		gibt(satz)
+	end
+	for ding, tat in string.gmatch(text, 'prompt%([^\n"]*"([^"]+)", "([^"]+)"') do
+		gibt(ding)
+		gibt(tat)
+	end
+	for ding, tat in string.gmatch(text, 'halteknopf%([^\n"]*"([^"]+)", "([^"]+)"') do
+		gibt(ding)
+		gibt(tat)
+	end
+end
+gibt("Bleib stehen und rüttle am Spind.")
+gibt("Hochsteigen")
 for datei in { Mathe = 1, Spiel = 1, Requisiten = 1 } do
 	for ding, tat in
 		string.gmatch(fs.readFile(`src/server/Nachsitzen/{datei}.luau`), 'prompt%([^\n"]*"([^"]+)", "([^"]+)"')

@@ -74,7 +74,7 @@ function M.satz(z, ich)
 		elseif z.Gong then
 			return "MATHE", "Geschafft! Der Flur beginnt von vorn.", false
 		elseif z.Verdorben then
-			return "MATHE", "Roan hat ein Bild verdorben.", true
+			return "MATHE", "Das hat eine Aufgabe gekostet.", true
 		elseif z.Gefangen > 0 then
 			return "MATHE", "Ein Freund steckt in der Tafel. Wisch ihn frei.", false
 		end
