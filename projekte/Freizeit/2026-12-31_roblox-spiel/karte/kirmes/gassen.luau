@@ -153,7 +153,7 @@ return function(k)
 		-- Ein einzelner Scheinwerfer über der Manege
 		local _, alt = k.drehmodell("Scheinwerfer", 58, 11.5, -62, "y", m)
 		k.bauteil("Strahler", lage(58, 11.5, -62), k.klotz(F.eisen, "Metal", 0.6))
-		local quelle = part("Lichtquelle", 58, 10, -62, 0.3, 0.2, 0.3, F.gluehWarm, "SmoothPlastic", true)
+		local quelle = part("Lichtquelle", 58, 9.3, -62, 0.3, 0.2, 0.3, F.gluehWarm, "SmoothPlastic", true)
 		quelle.Transparency = 1
 		quelle.CastShadow = false
 		k.light(quelle, F.gluehWarm, 42, 2.2, true, "Bottom", 80)
@@ -233,7 +233,7 @@ return function(k)
 		local innen = w.ei("Wagenlampe", -65, 8.9, -65.5, 0.4, 0.5, 0.4, F.gluehWarm, "Neon")
 		innen.CastShadow = false
 		w.strecke("Kabel", -65, 9.1, -65.5, -65, 10.4, -65.5, 0.06, F.dunkel, "SmoothPlastic", true)
-		k.light(innen, F.gluehWarm, 24, 1.2, false)
+		k.light(innen, F.gluehWarm, 26, 2, false)
 		-- Kleiner Packwagen im Nordwesten, der Riss in der Plane zeigt zum Lagerplatz
 		k.bauteil("Packwagen", lage(-76, 0, -51, pi), function()
 			w.kasten("PackwagenKasten", -82, -70, 1.2, 8.8, -55, -47, F.holzAlt, "Wood")

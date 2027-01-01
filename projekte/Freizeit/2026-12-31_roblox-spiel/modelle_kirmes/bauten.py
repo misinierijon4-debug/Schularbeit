@@ -271,7 +271,7 @@ def garderobe():
 
 
 def zaun():
-    """Bauzaun 20 lang, 14 hoch: rostiges Wellblech an Pfosten, alte Plakate, Stacheldraht."""
+    """Bauzaun 20 lang, 14 hoch: rostiges Wellblech an Pfosten, alte Plakate. Den Draht spannt die Karte."""
     s = Skulptur((-10.05, -0.75, 0), (10.05, 0.75, 15.7), 0.055)
 
     def blech(p):
@@ -286,12 +286,10 @@ def zaun():
         kiste(s, (x - 0.15, x + 0.15), (0.12, 0.45), (0, 15.3), EISEN)
     for z in (2, 7, 12):
         kiste(s, (-10, 10), (0.12, 0.36), (z - 0.12, z + 0.12), EISEN)
-    for z in (14.6, 15.1):
-        s.plus(stab((-10, 0.3, z), (10, 0.3, z), 0.06), EISEN)
     rnd = np.random.default_rng(3)
     for x, z, b, h, art in ((-6.2, 5.6, 1.1, 1.6, ZAHN), (-1.4, 5.1, 1.0, 1.5, ROSA), (0.9, 5.9, 1.1, 1.5, ZAHN), (6.4, 5.3, 1.2, 1.7, CREME)):
         w = rnd.uniform(-0.08, 0.08)
-        s.plus(frei(lambda p, x=x, z=z, b=b, h=h, w=w: np.maximum(np.maximum(np.abs((p[..., 0] - x) + w * (p[..., 2] - z)) - b, np.abs((p[..., 2] - z) - w * (p[..., 0] - x)) - h) + 0.25 * np.maximum(rauschen(p * [1, 0, 1], 0.5, 102) - 0.5, 0), np.abs(p[..., 1] + 0.2) - 0.08), (x - b - 0.3, -0.35, z - h - 0.3), (x + b + 0.3, 0, z + h + 0.3)), art)
+        s.plus(frei(lambda p, x=x, z=z, b=b, h=h, w=w: np.maximum(np.maximum(np.abs((p[..., 0] - x) + w * (p[..., 2] - z)) - b, np.abs((p[..., 2] - z) - w * (p[..., 0] - x)) - h), np.abs(p[..., 1] + 0.2) - 0.08), (x - b - 0.3, -0.35, z - h - 0.3), (x + b + 0.3, 0, z + h + 0.3)), art)
         s.bemale(lambda p, x=x, z=z, h=h: np.where((np.hypot((p[..., 0] - x) / 0.55, (p[..., 2] - z - 0.35) / 0.7) < 1) & (p[..., 1] < -0.22), ROT, np.where((np.abs(p[..., 2] - z + h * 0.62) < 0.18) & (np.abs(p[..., 0] - x) < 0.8) & (p[..., 1] < -0.22), DUNKEL, -1)), (x - b, -0.35, z - h), (x + b, 0, z + h))
     return s
 

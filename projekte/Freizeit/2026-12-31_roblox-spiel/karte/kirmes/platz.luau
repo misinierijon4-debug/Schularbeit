@@ -111,6 +111,10 @@ return function(k)
 				local p = part("Aussenzaun", 0, 0, 0, b, 14, 1.2, rgb(48, 36, 32), "CorrodedMetal")
 				p.CFrame = cf * C.new(0, 7, 0)
 			end, { b / 20, 1 + 0.02 * (i * 7 % 3), 1 })
+			for d = 0, 1 do
+				local draht = part("Stacheldraht", 0, 0, 0, b, 0.07, 0.07, F.eisen, "Metal", true)
+				draht.CFrame = cf * C.new(0, 14.7 + d * 0.5, 0.3) * C.Angles(0, 0, 0.012 * (i % 3 - 1))
+			end
 		end
 	end
 	zaun(0, -80, 181, 0) -- Nord

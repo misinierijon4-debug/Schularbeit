@@ -320,10 +320,12 @@ def fertigen(name, skulptur, palette, dreiecke, px, ziel, **wie):
     leeren()
     hoch = fein("Hoch", v, f, art, palette, skulptur.offenheit(v, wie.get("massstab", 1.0)))
     o = vereinfachen(hoch, name, dreiecke)
-    if len(o.data.polygons) > dreiecke * 1.1:
-        # Treppchen an scharfen Kanten halten das Vereinfachen auf: dann von einer leicht geglätteten Form ausgehen
+    for weich in (0.7, 1.5):
+        if len(o.data.polygons) <= dreiecke * 1.1:
+            break
+        # Treppchen an scharfen Kanten halten das Vereinfachen auf: dann von einer geglätteten Form ausgehen
         bpy.data.objects.remove(o)
-        v2, f2 = skulptur.glatt()
+        v2, f2 = skulptur.glatt(weich)
         roh = fein("Glatt", v2, f2, np.zeros(len(v2), int), palette, np.ones(len(v2)))
         o = vereinfachen(roh, name, dreiecke)
         bpy.data.objects.remove(roh)

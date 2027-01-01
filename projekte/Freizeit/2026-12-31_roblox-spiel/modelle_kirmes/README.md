@@ -13,6 +13,18 @@ deshalb gibt es auch keine Lizenzen zu beachten.
 | `Karusselldach.glb` | Dachfelder mit Sparren und Kurbelwelle, Krone, Giebelschilder, Lampenketten, Schriftzüge |
 | `Platzboden.glb` | Kopfsteinpflaster, Matsch mit Reifenspuren, Kies mit Pfützen |
 | `Platzsachen.glb` | Laub, Kabelbrücke, Fahrscheine, Luftballon, Lichtmast, drei Aufsteller |
+| `Bausatz.glb` | Wandfelder in Rot, Blau und Schwarz, Zierfries, Torbogen, Dachbinder, zwei Verstecke, Garderobe, Bauzaun |
+| `Puppen.glb` | stehende und sitzende Puppe, sparsame Masken („Fern“) und Pappgäste für die Ränge |
+| `Tafeln.glb` | elf Schilder, jedes auf Deutsch und Französisch |
+| `Haupttor.glb` | lachendes Maul als Torbogen, Torflügel |
+| `Kasse.glb` | Kassenhäuschen, Taschenlampe |
+| `Riesenrad.glb` | ein Zwölftel des Rades, Nabe, Stützbock, Gondel, Schaltpult |
+| `Geisterbahn.glb` | Schlund, Wagen, Gleis, Weichenhebel |
+| `Spiegelkabinett.glb` | Sonnengesicht, zwei Spiegel |
+| `Autoscooter.glb` | Wagen in Rot und Blau, Stromnetz |
+| `Budengasse.glb` | Bude, Zielreihe, Zuckerwattemaschine, Glücksrad, Stofftiere |
+| `Zirkuszelt.glb` | Dach, Zeltbahn, Manegenring, Rang, Scheinwerfer |
+| `Wagenburg.glb` | Hasans Wohnwagen, Packwagen, Feuerstelle, Kistenstapel, Gras, Maskenleine |
 
 Dreiecke und Maße jedes Teils stehen in `karte/kirmes/masse.luau`. Kein Teil hat mehr als 20.000 Dreiecke.
 
@@ -27,14 +39,14 @@ Den Tausch macht `src/server/Ausstattung.luau`. Nach dem Hochladen braucht jede 
 
 ```
 pip install bpy scipy scikit-image pillow
-python bauen.py <Zwischenordner>            # baut alles, was im Zwischenordner fehlt (etwa 45 Minuten)
+python bauen.py <Zwischenordner>            # baut alles, was im Zwischenordner fehlt (etwa 75 Minuten)
 python bauen.py <Zwischenordner> PferdA     # baut nur dieses Teil neu
 python bauen.py <Zwischenordner> packen     # schreibt die GLB-Dateien und karte/kirmes/masse.luau
 ```
 
 - `formwerk.py`: Schnitzen mit Abstandsfeldern (anleimen, abtragen, belegen)
 - `lack.py`: Lack, Grundierung, Holz, Rost, Staub und Wasserspuren; backt alles auf ein leichtes Teil
-- `pferde.py`, `masken.py`, `karussellteile.py`, `platzteile.py`: die Formen
+- `pferde.py`, `masken.py`, `karussellteile.py`, `platzteile.py`, `bauten.py`, `hallen.py`: die Formen
 - `teile.py`: Liste mit Farben, Dreiecken und Texturgröße
 
 Vorne ist in Blender -Y, das ist in Roblox +Z.

@@ -160,6 +160,7 @@ return function(k)
 		w.strecke("Lampenarm", 0, 5, -47.4, 0, 7.7, -46.5, 0.1, F.eisen, "Metal", true)
 		k.light(w.ei("Radlampe", 0, 7.5, -46.2, 0.4, 0.5, 0.4, F.gluehWarm, "Neon"), F.gluehWarm, 28, 0.9, false)
 		for _, x in { -14, 14 } do
+			w.strecke("Schildarm", x, 10.6, -48.1, x, 11.5, -47, 0.09, F.eisen, "Metal", true)
 			k.light(w.ei("Schildbirne", x, 11.2, -47, 0.3, 0.36, 0.3, F.gluehWarm, "Neon"), F.gluehWarm, 20, 0.5, false)
 		end
 	end

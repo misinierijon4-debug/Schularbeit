@@ -161,6 +161,8 @@ dazu("Radnabe", bt.radnabe, "Riesenrad", BAU, 1100, 512, saat=78, massstab=1.6)
 dazu("Radbock", bt.radbock, "Riesenrad", BAU, 1600, 1024, saat=79, massstab=2)
 dazu("Gondel", bt.gondel, "Riesenrad", BAU, 800, 1024, saat=80, faser=2)
 dazu("Schaltpult", bt.schaltpult, "Riesenrad", BAU, 1900, 1024, saat=81, faser=2)
+# Schilder: Lack weniger abgeplatzt und helle Buchstaben, damit man sie im Dunkeln lesen kann
+TAFELFARBE = [stoff((0.13, 0.014, 0.012), 0.45, 0, 0.36) if i == bt.ROT else stoff((0.62, 0.52, 0.34), 0.5, 0, 0.2) if i == bt.CREME else BAU[i] for i in range(19)]
 TAFELN = {
     "Kasse": ("KASSE", "CAISSE"), "Rad": ("RIESENRAD", "GRANDE ROUE"), "Geister": ("GEISTERBAHN", "TRAIN FANTÔME"), "Spiegel": ("SPIEGELKABINETT", "PALAIS DES GLACES"),
     "Scooter": ("AUTOSCOOTER", "AUTO-TAMPONNEUSES"), "Schiess": ("SCHIESSBUDE", "STAND DE TIR"), "Los": ("LOSBUDE", "LOTERIE"), "Zucker": ("ZUCKERWATTE", "BARBE À PAPA"),
@@ -168,7 +170,7 @@ TAFELN = {
 }  # fmt: skip
 for i_, (n_, t_) in enumerate(TAFELN.items()):
     for j_, sp_ in enumerate(("Deutsch", "Franz")):
-        dazu(f"Tafel{n_}{sp_}", lambda t=t_[j_]: bt.tafel(t), "Tafeln", BAU, 300, 1024, saat=90 + 2 * i_ + j_, faser=0)
+        dazu(f"Tafel{n_}{sp_}", lambda t=t_[j_]: bt.tafel(t), "Tafeln", TAFELFARBE, 300, 1024, saat=90 + 2 * i_ + j_, faser=0)
 
 import hallen as hl  # noqa: E402
 
