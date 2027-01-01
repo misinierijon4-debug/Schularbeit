@@ -1,0 +1,102 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000">
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","a/":"/three/examples/jsm/"}}</script>
+<script type="module">
+// Zeichnet ein Bild einer Szene aus ausgeben.luau. Gleiche Figur, gleiche Texturen wie in Studio/, aber nicht Roblox.
+import * as T from 'three';
+import {GLTFLoader} from 'a/loaders/GLTFLoader.js';
+const KERN = {Kopf:'Head',Glut:'Head',Kiefer:'Jaw',Rumpf:'Torso',Trophaeen:'Torso',Schoesse:'Coat',ArmL1:'LeftArm',ArmL2:'LeftForearm',ArmL3:'LeftHand',ArmR1:'RightArm',ArmR2:'RightForearm',BeinL1:'LeftLeg',BeinL2:'LeftShin',BeinR1:'RightLeg',BeinR2:'RightShin',FussL:'LeftFoot',FussR:'RightFoot'};
+const r = new T.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
+document.body.append(r.domElement);
+r.shadowMap.enabled = true; r.toneMapping = T.ACESFilmicToneMapping;
+let zufallszahl = 7; const zufall = () => (zufallszahl = (zufallszahl * 16807) % 2147483647) / 2147483647;
+const bild = (b, h, f) => { const c = document.createElement('canvas'); c.width=b; c.height=h; f(c.getContext('2d')); const t = new T.CanvasTexture(c); t.wrapS=t.wrapT=T.RepeatWrapping; t.colorSpace=T.SRGBColorSpace; return t; };
+const gl = await new GLTFLoader().loadAsync('/studio/Hasan.gltf');
+const figur = new T.Group(), kerne = {};
+const netze = []; gl.scene.traverse(o => o.isMesh && netze.push(o));
+for (const o of netze) {
+  const k = KERN[o.name]; if (!kerne[k]) { kerne[k] = new T.Group(); figur.add(kerne[k]); }
+  const halt = new T.Group(); halt.rotation.y = Math.PI; // glTF schaut nach +z, Roblox nach -z
+  halt.add(o); kerne[k].add(halt); o.castShadow = o.name !== 'Glut'; o.receiveShadow = true;
+  if (o.material.map) o.material.map.anisotropy = 4;
+}
+const glut = new T.PointLight(0xff6810, 1.2, 2.2); netze.find(o=>o.name==='Glut').add(glut); glut.position.z=.12;
+netze.find(o=>o.name==='Glut').material.emissiveIntensity = 4;
+
+// Die Kopie: eine einfache Spielerfigur als Platzhalter für den echten Mitspieler
+const kopie = new T.Group(); const farbe = (c) => new T.MeshStandardMaterial({color:c, roughness:.75});
+const kiste = (g, b,h,t,x,y,z,c) => { const m = new T.Mesh(new T.BoxGeometry(b,h,t), farbe(c)); m.position.set(x,y,z); m.castShadow=m.receiveShadow=true; g.add(m); return m; };
+kiste(kopie,.9,1.9,.9,-.5,.95,0,0x2b3550); kiste(kopie,.9,1.9,.9,.5,.95,0,0x2b3550);
+kiste(kopie,1.95,2,.95,0,2.92,0,0x3d7a5a); kiste(kopie,.85,2,.85,-1.43,2.9,0,0xd6a77a); kiste(kopie,.85,2,.85,1.43,2.9,0,0xd6a77a);
+const ko = new T.Mesh(new T.CylinderGeometry(.62,.62,1.15,24), farbe(0xd6a77a)); ko.position.y=4.55; ko.castShadow=true; kopie.add(ko);
+kiste(kopie,1.3,.4,1.25,0,5.12,.05,0x2a1a10);
+for (const x of [-.22,.22]) kiste(kopie,.12,.2,.04,x,4.65,-.62,0x111111);
+kiste(kopie,.4,.06,.04,0,4.3,-.62,0x111111);
+// Der Riss: dunkle Splitter im Zickzack, dahinter glüht es
+const riss = new T.Group(); kopie.add(riss);
+const zick = [[.16,5.1],[.02,4.82],[.15,4.7],[-.12,4.36],[.02,4.26],[-.1,4]];
+for (let i=0;i<zick.length-1;i++) for (const [b,c,z] of [[.09,0x0a0504,-.645],[.03,0xff7a1a,-.66]]) {
+  const [x1,y1]=zick[i],[x2,y2]=zick[i+1], m=new T.Mesh(new T.BoxGeometry(b,Math.hypot(x2-x1,y2-y1)+.05,.03), new T.MeshStandardMaterial({color:c,emissive:b<.05?c:0,emissiveIntensity:2}));
+  m.position.set((x1+x2)/2,(y1+y2)/2,z); m.rotation.z=-Math.atan2(x2-x1,y2-y1); riss.add(m); }
+const KON = [0xd8342c,0xe8b93a,0xe9e2d0,0x3f7fc0].map(c=>new T.MeshStandardMaterial({color:c,side:T.DoubleSide,roughness:.6}));
+const konfetti = [...Array(34)].map((_,i)=>{ const m=new T.Mesh(new T.PlaneGeometry(.16,.24),KON[i%4]); const a=zufall()*6.28, v=3+zufall()*7; m.userData={v:[Math.cos(a)*v,2+zufall()*9,Math.sin(a)*v], d:[zufall()*9,zufall()*9,zufall()*9], x:(zufall()-.5)*2.4, y:.8+zufall()*4}; return m; });
+const puff = bild(64,64,c=>{const g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(190,170,150,.55)');g.addColorStop(1,'rgba(190,170,150,0)');c.fillStyle=g;c.fillRect(0,0,64,64)});
+const staub = [...Array(6)].map((_,i)=>{const s=new T.Sprite(new T.SpriteMaterial({map:puff,transparent:true,depthWrite:false,color:0x887766}));s.userData={x:(zufall()-.5)*3,y:1+zufall()*3.5,z:(zufall()-.5)*1.5};return s;});
+
+const szene = new T.Scene(); szene.add(figur, kopie, ...konfetti, ...staub);
+const kamera = new T.PerspectiveCamera(70, 16/9, .1, 200);
+let lampe, daten;
+const mat = (o) => new T.MeshStandardMaterial(o);
+function nacht() {
+  szene.background = new T.Color(0x05060a); szene.fog = new T.Fog(0x05060a, 18, 95);
+  szene.add(new T.HemisphereLight(0x26304a, 0x0a0806, 1.1));
+  const pflaster = bild(512,512,c=>{c.fillStyle='#1b1714';c.fillRect(0,0,512,512);for(let y=0;y<16;y++)for(let x=0;x<8;x++){const h=46+zufall()*30;c.fillStyle=`rgb(${h+5},${h},${h-6})`;c.beginPath();c.roundRect(x*64+(y%2)*32-30+zufall()*3,y*32+2,58,27,9);c.fill();}});
+  pflaster.repeat.set(20,40); pflaster.anisotropy=8;
+  const b = new T.Mesh(new T.PlaneGeometry(120,240), mat({map:pflaster,roughness:.85})); b.rotation.x=-Math.PI/2; b.receiveShadow=true; szene.add(b);
+  const streifen = (c1,c2)=>bild(256,256,c=>{for(let i=0;i<8;i++){c.fillStyle=i%2?c1:c2;c.fillRect(i*32,0,32,256)}for(let i=0;i<900;i++){c.fillStyle=`rgba(10,6,4,${zufall()*.25})`;c.fillRect(zufall()*256,zufall()*256,2+zufall()*10,2+zufall()*34)}});
+  const tuch=[streifen('#7a1f1c','#a99f88'),streifen('#1f3a4a','#a8a08a'),streifen('#6b5a1e','#4a1a18')], holz=mat({color:0x3a2616,roughness:.9});
+  for (let i=0;i<9;i++) for (const s of [-1,1]) {
+    const g=new T.Group(), t=mat({map:tuch[(i+(s>0?1:0))%3],roughness:.95});
+    const add=(geo,m,x,y,z,rx=0)=>{const q=new T.Mesh(geo,m);q.position.set(x,y,z);q.rotation.x=rx;q.castShadow=q.receiveShadow=true;g.add(q);};
+    add(new T.BoxGeometry(7.5,3.4,.3),t,0,1.7,0); add(new T.BoxGeometry(8,.25,1.2),holz,0,3.45,.3);
+    for (const x of [-3.7,3.7]) add(new T.BoxGeometry(.3,9,.3),holz,x,4.5,0);
+    add(new T.BoxGeometry(8.4,.15,4.4),t,0,8.7,.6,.35); add(new T.BoxGeometry(7.6,9,.2),mat({color:0x0b0807}),0,4.5,-4);
+    g.position.set(s*9.5,0,-i*10+6); g.rotation.y=-s*Math.PI/2+ (zufall()-.5)*.12; szene.add(g);
+    for(let k=0;k<5;k++){const l=new T.Mesh(new T.SphereGeometry(.13,8,6),new T.MeshBasicMaterial({color:(k+i)%3?0xc98436:0x3a2a1a}));l.position.set(s*8.2,8.1-.5*Math.sin(k/4*Math.PI),-i*10+6+(k-2)*2);szene.add(l);}
+    if(i%3===1&&s>0){const p=new T.PointLight(0xd98a3a,26,17,1.8);p.position.set(s*6.5,7.2,-i*10+6);szene.add(p);}
+  }
+  lampe=new T.SpotLight(0xffeed0,80,90,.5,.6,.85); lampe.castShadow=true; lampe.shadow.mapSize.set(1024,1024); lampe.shadow.bias=-.002; lampe.shadow.camera.near=1; szene.add(lampe,lampe.target);
+}
+function hell() {
+  szene.background=new T.Color(0x8d949e); szene.fog=new T.Fog(0x8d949e,40,90);
+  szene.add(new T.HemisphereLight(0xffffff,0x777788,1.9));
+  lampe=new T.DirectionalLight(0xfff2e0,2.6); lampe.castShadow=true; lampe.shadow.mapSize.set(2048,2048); Object.assign(lampe.shadow.camera,{left:-8,right:8,top:11,bottom:-3}); lampe.shadow.bias=-.001; szene.add(lampe,lampe.target);
+  const k=bild(256,256,c=>{c.fillStyle='#6d7380';c.fillRect(0,0,256,256);c.fillStyle='#7f8694';c.fillRect(0,0,128,128);c.fillRect(128,128,128,128);}); k.repeat.set(60,60); k.magFilter=T.NearestFilter; k.anisotropy=8;
+  const b=new T.Mesh(new T.PlaneGeometry(240,240),mat({map:k,roughness:1})); b.rotation.x=-Math.PI/2; b.receiveShadow=true; szene.add(b); // ein Feld = 2 Studs
+}
+window.lade = async (name, b, h) => {
+  daten = await (await fetch(`/daten/${name}.json`)).json(); r.setSize(b,h); r.setPixelRatio(1); kamera.aspect=b/h;
+  daten.kamera==='auge' ? nacht() : hell(); r.toneMappingExposure = daten.kamera==='auge' ? 1.5 : .85;
+  return daten.bilder.length;
+};
+window.zeichne = (i, sicht) => {
+  const d=daten.bilder[i], [x,z,g]=d.wurzel;
+  figur.position.set(x,0,z); figur.rotation.y=g*Math.PI/180;
+  for (const [k,m] of Object.entries(kerne)) { const q=d.teile[k]; m.position.set(q[0],q[1],q[2]); m.quaternion.set(q[3],q[4],q[5],q[6]); }
+  const ent = d.zustand==='Enttarnt', zeit = i/daten.fps-daten.vor; // Zeit seit Beginn
+  const vorher = ent && zeit<.15-1e-6; kopie.visible=vorher; figur.visible=!vorher; kopie.position.copy(figur.position); kopie.rotation.copy(figur.rotation);
+  riss.visible = zeit>=.02-1e-6; const s=zeit-.15, da=ent&&s>=-1e-6;
+  for (const m of konfetti){ m.visible=da&&s<2.2; const u=m.userData, b=(1-Math.exp(-2.6*s))/2.6; m.position.set(x+u.x+u.v[0]*b, Math.max(.03,u.y+u.v[1]*b-3.2*s*s*(s<.6?1:.6/s)), z+u.v[2]*b); if(m.position.y>.03)m.rotation.set(u.d[0]*s*1.4,u.d[1]*s,u.d[2]); else m.rotation.set(Math.PI/2,0,u.d[2]); }
+  for (const m of staub){ m.visible=da&&s<.9; const u=m.userData; m.position.set(x+u.x*(1+s),u.y+s,z+u.z); m.scale.setScalar(2.2+4*s); m.material.opacity=Math.max(0,.75*(1-s/.9)); }
+  if (daten.kamera==='auge' && !sicht) {
+    const a=i/daten.fps; kamera.fov=52; kamera.position.set(.05*Math.sin(a*1.3),4.9+.04*Math.sin(a*1.9),0);
+    const nah=Math.max(-z,6); kamera.lookAt(x*.75,4.6,-nah);
+    lampe.position.copy(kamera.position).add(new T.Vector3(.7,-.7,0)); lampe.target.position.set(x*.95,4,-nah);
+  } else {
+    const w=(sicht?.winkel??90)*Math.PI/180, e=sicht?.abstand??17; kamera.fov=33;
+    kamera.position.set(x+e*Math.sin(w),sicht?.hoehe??4.6,z+e*Math.cos(w)); kamera.lookAt(x,sicht?.ziel??4,z);
+    if(lampe.isDirectionalLight){lampe.position.set(x+7,12,z+6);lampe.target.position.set(x,2,z);}
+  }
+  kamera.updateProjectionMatrix(); r.render(szene,kamera);
+};
+window.fertig = true;
+</script>
