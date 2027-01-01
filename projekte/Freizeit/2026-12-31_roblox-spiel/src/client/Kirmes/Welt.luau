@@ -109,12 +109,20 @@ function M.neu(karte)
 		})
 		return m
 	end
-	for _, o in karte:WaitForChild("Budengasse"):GetChildren() do
-		if o:GetAttribute("Ziel") then
-			table.insert(masken, maske(o))
+	-- Welche Masken mitspielen, sagt der Server erst, wenn der Akt beginnt
+	local gasse = karte:WaitForChild("Budengasse")
+	local function sammle()
+		for _, o in gasse:GetChildren() do
+			local m = o:GetAttribute("Ziel") and maske(o)
+			if m then
+				table.insert(masken, m)
+			end
 		end
 	end
 	local function blinzeln(dt, jetzt)
+		if #masken == 0 and (karte:GetAttribute("Station") or "") ~= "" then
+			sammle()
+		end
 		for nr, m in masken do
 			local an = m.modell:GetAttribute("Blinzelt") == true
 			-- Auf, auf, zu: Die Augen gehen kurz zu, jede Maske in ihrem eigenen Takt

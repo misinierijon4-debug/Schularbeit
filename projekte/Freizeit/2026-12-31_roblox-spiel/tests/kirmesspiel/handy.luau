@@ -150,6 +150,7 @@ local function spiele(name, o)
 		})
 	end
 	local seit = {}
+	local augen = false
 	local alterSatz, satzSeit, saetze = nil, 0, 0
 	local grusel, gruselZeit, gelesen = nil, 0, 0
 	local function dauert(was, an, zeit)
@@ -180,6 +181,11 @@ local function spiele(name, o)
 			return
 		end
 		local ziel, hinweis = schirm.Aufgabe.Ziel.Text, schirm.Hinweis.Text
+		if not augen and s.a("Station") == "Masken" then
+			for _, x in s.welt.workspace.KirmesHandy:GetChildren() do
+				augen = augen or x.Name == "Maskenauge" and x.Transparency == 0
+			end
+		end
 		-- In Geisterbahn und Spiegelkabinett ist jeder Satz ein eigener Bildschirm
 		local satz = s.a("Ort") ~= "Budengasse"
 				and (phase == "Fahrt" or phase == "Einlass")
@@ -236,6 +242,8 @@ local function spiele(name, o)
 	for _, was in o.braucht do
 		assert(gesehen[was], `{name}: Der Bildschirm „{was}“ kam nie vor. Gesehen: {table.concat(folge, " ")}`)
 	end
+	-- Die Masken müssen auf dem Handy wirklich geglüht haben, nicht nur auf dem Server
+	assert(o.akte or augen, "Auf dem Handy hat nie eine Maske geblinzelt")
 	-- Noch eine Runde
 	s.laufe(3)
 	schirm.Nochmal.Activated.feuere()
