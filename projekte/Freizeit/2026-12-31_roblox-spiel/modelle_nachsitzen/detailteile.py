@@ -903,7 +903,7 @@ LISTE = [
     (kunstbecken, (WEISS, "messing", HOLZ, ROT, BLAU, GRUEN), 512),
     (leinwandstapel, (HOLZ, "leinwand", "papier"), 512),
     (hocker, (HOLZ, ROT, BLAU, GELB), 512),
-    (schuhabdruck, ("farbe:0.05,0.04,0.045,0.3",), 256),
+    (schuhabdruck, ("farbe:0.62,0.56,0.42,0.45",), 256),
     (mikroskop, (DUNKEL, "messing", "glas_labor"), 512),
     (waage, ("holz_dunkel", "messing", "papier"), 512),
     (planetenmodell, ("holz_dunkel", "messing", GELB, "farbe:0.25,0.2,0.16", "farbe:0.3,0.2,0.1", "farbe:0.06,0.13,0.2", "farbe:0.25,0.07,0.04"), 512),

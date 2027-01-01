@@ -349,7 +349,17 @@ return function(map)
 	-- Versteck-Schrank / Spind (12 Stück, LookVector zeigt aus der Tür in den Raum)
 	function S.versteck(x, y, z, dreh, farbe, name)
 		local lage = C.new(x, y + 3.9, z) * C.Angles(0, dreh, 0)
-		local p = part(name or "VersteckSpind", 0, 0, 0, 4, 7.8, 3.4, farbe or S.SPIND_BLAU, "Metal")
+		local p = part(
+			name or "VersteckSpind",
+			0,
+			0,
+			0,
+			4,
+			7.8,
+			3.4,
+			farbe or S.SPIND_BLAU,
+			farbe == S.HOLZ_DUNKEL and "Wood" or "Metal"
+		)
 		p.CFrame = lage
 		p:AddTag("Versteck")
 		p:SetAttribute("Raum", room.Name)
@@ -361,7 +371,18 @@ return function(map)
 		scharnier.CFrame = lage * C.new(-1.85, 0, -1.78)
 		scharnier.Transparency = 1
 		m.PrimaryPart = scharnier
-		local tuer = part("Tür", 0, 0, 0, 3.7, 7.4, 0.22, farbe or S.SPIND_BLAU, "CorrodedMetal", true)
+		local tuer = part(
+			"Tür",
+			0,
+			0,
+			0,
+			3.7,
+			7.4,
+			0.22,
+			farbe or S.SPIND_BLAU,
+			farbe == S.HOLZ_DUNKEL and "Wood" or "CorrodedMetal",
+			true
+		)
 		tuer.CFrame = lage * C.new(0, 0, -1.78)
 		for j = 0, 2 do
 			local schlitz = part("Lüftung", 0, 0, 0, 2.2, 0.12, 0.06, S.DUNKEL, "Metal", true)

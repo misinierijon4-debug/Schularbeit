@@ -415,7 +415,7 @@ function M.naturwissenschaften(S)
 			local glas = pipe(v[2], v[3] + 0.46, v[4], 0.9, 0.62, "y", rgb(150, 170, 160))
 			glas.Name = "Becher"
 			glas.Material = E.Material.Glass
-			glas.Transparency = 0.62
+			glas.Transparency = 0.8
 			glas.CastShadow = false
 			S.ding("Glas", v[2], v[3] + 0.6, v[4], { Farbe = v[1] })
 		end)
@@ -464,7 +464,7 @@ function M.naturwissenschaften(S)
 	S.handschrift(S.tafel(49.5, 6.2, -33.24, 13.5, 4.8, "N", "Versuch 4:  Rot + Blau\nNICHT noch einmal machen!"))
 	S.haenge("Elementetafel", 34.66, 7.0, -17, "W", 0.9)
 	S.haenge("Mischtafel", 58.9, 7.9, -33.36, "N", 1.0)
-	S.haenge("Handtafel", 37.2, 6.6, -33.36, "N", 1.0)
+	S.haenge("Handtafel", 40.6, 6.8, -33.36, "N", 1.0)
 	part("Beistelltisch", 59.0, 1.45, -31.6, 3.4, 2.9, 2.9, rgb(70, 82, 74), "Metal")
 	S.stelle("Planetenmodell", 59.5, 2.91, -32.1, 0.4, 0.72)
 	S.haenge("Laborkittel", 61.34, 3.0, -21.1, "O", 1.0)
