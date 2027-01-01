@@ -306,6 +306,9 @@ def backen(hoch, o, px, saat=1.0, alter=0.0, massstab=1.0, faser=1, weit=0.05):
     for was in felder:
         felder[was] = felder[was][tuple(naechst)]
         felder[was][..., 3] = 1
+    # Bei dünnem Stoff trifft der Strahl manchmal die Rückseite, dann zeigt die Normale nach innen: umdrehen
+    innen = felder["Normal"][..., 2] < 0.5
+    felder["Normal"][innen, :3] = 1 - felder["Normal"][innen, :3]
     felder["Rau"][..., 2], felder["Rau"][..., 0] = felder["Metall"][..., 0], 1
     for was in ("Farbe", "Rau", "Normal"):
         fertig[was][1].pixels.foreach_set(felder[was].ravel())
