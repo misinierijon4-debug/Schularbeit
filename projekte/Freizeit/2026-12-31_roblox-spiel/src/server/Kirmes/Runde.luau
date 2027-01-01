@@ -11,6 +11,7 @@ local HasanKI = require(script.Parent.Hasan)
 local Besucher = require(script.Parent.Besucher)
 local Tricks = require(script.Parent.Tricks)
 local Anklage = require(script.Parent.Anklage)
+local Geisterbahn = require(script.Parent.Geisterbahn)
 local Stationen = require(script.Parent.Stationen)
 local Funde = require(script.Parent.Funde)
 local Grusel = require(script.Parent.Grusel)
@@ -41,7 +42,7 @@ function M.start(karte, opt)
 	local angebot -- { p, bis, ja }
 	local hasan, tricks, besucher, wahl, ordner
 	local masken = {}
-	local stationen, funde, grusel
+	local stationen, funde, grusel, bahn
 	local reihe, station, muenze = {}, 0, false -- Reihenfolge der drei Aufgaben, die laufende, Glücksmünze
 	local ente = { ort = Vector3.zero, da = false }
 	local uhr, treffer, ziel, fertig, trickzahl, rolle = 0, 0, 0, false, 0, nil
@@ -450,7 +451,9 @@ function M.start(karte, opt)
 				end
 			end
 		end
-		rueckschlag(1)
+		if was.art ~= "Weiche" then
+			rueckschlag(1)
+		end
 		rollen()
 	end
 	local function tausche()
@@ -509,6 +512,16 @@ function M.start(karte, opt)
 		then
 			return
 		end
+		if bahn then
+			if
+				Geisterbahn.drin(r.Position)
+				and ((r.Position - Zahlen.GEIST.hebel) * flach).Magnitude <= Zahlen.TRICK.nah
+				and bahn.trick()
+			then
+				trick({ art = "Weiche", ort = Zahlen.GEIST.hebel })
+			end
+			return
+		end
 		local was = tricks.ziel(r.Position, Zahlen.TRICK.nah)
 		if was then
 			trick(was)
@@ -562,15 +575,84 @@ function M.start(karte, opt)
 	local function einlass()
 		wechsle("Einlass", Zahlen.EINLASS.hoechstens)
 		while seit() < Zahlen.EINLASS.hoechstens do
-			local drin, liste = 0, sicht()
+			local links, drin, liste = 0, 0, sicht()
 			for _, s in liste do
+				links += Geisterbahn.drin(s.ort) and 1 or 0
 				drin += inGasse(s.ort) and 1 or 0
+			end
+			if seit() > Zahlen.EINLASS.mindestens and links > 0 and links == #liste then
+				return true
 			end
 			if seit() > Zahlen.EINLASS.mindestens and #liste > 0 and drin == #liste then
 				break
 			end
 			task.wait(0.1)
 		end
+	end
+	local function geisterfahrt()
+		local G = Zahlen.GEIST
+		station, reihe, ziel, uhr = 1, { "Geisterbahn" }, G.fahrten, 0
+		setze("Ziel", ziel)
+		setze("Station", "Geisterbahn")
+		if #alle() == 1 then
+			besucher = Besucher.neu(karte, { zufall = zufall, eltern = ordner, bahn = true })
+		end
+		bahn = Geisterbahn.neu(karte, {
+			eltern = ordner,
+			zufall = zufall,
+			sende = sende,
+			hasan = hasan,
+			zaehle = function(n)
+				treffer = n
+				setze("Treffer", n)
+			end,
+			stoeren = function(n)
+				-- Derselbe automatische Eingriff für jede Maske, einschließlich „Niemand“.
+				return taeter ~= nil
+					and trickzahl < Zahlen.TRICK.anzahl
+					and n >= 3 + 2 * trickzahl
+					and uhr - letzterTrick >= (trickzahl == 0 and Zahlen.TRICK.zuerst or Zahlen.TRICK.pause)
+			end,
+			spur = function()
+				trick({ art = "Weiche", ort = G.hebel })
+			end,
+		})
+		wechsle("Fahrt")
+		local schluss
+		while uhr < Zahlen.FAHRT.hoechstens do
+			local dt = task.wait(0.1)
+			uhr += dt
+			if not taeter and (treffer >= 1 or uhr >= Zahlen.TAUSCH.frueh) then
+				tausche()
+				continue
+			end
+			local liste = sicht()
+			if besucher then
+				local hinaus = {}
+				if tricks.spuren[1] then
+					for i in besucher.liste do
+						local wer = "b:" .. i
+						hinaus[i] = wer ~= taeter and table.find(tricks.spuren[1].zeugen, wer) ~= nil
+					end
+				end
+				besucher.schritt(hinaus, taeter and tonumber(string.match(taeter, "^b:(%d+)$")) or nil)
+			end
+			tricks.schritt(dt, liste)
+			if not fertig and bahn.schritt(dt, liste) then
+				fertig = true
+				setze("Fertig", true)
+			end
+			if fertig and not tricks.offen() then
+				schluss = schluss or uhr
+				setze("Alles", true)
+				if uhr - schluss >= Zahlen.FAHRT.nachklang then
+					break
+				end
+			end
+		end
+		bahn.ende()
+		bahn = nil
+		taeter = taeter or "niemand"
 	end
 	local function fahrt()
 		station, reihe = 0, Stationen.mische({ "Masken", "Rad", "Zucker" }, zufall)
@@ -804,9 +886,13 @@ function M.start(karte, opt)
 		end
 		wechsle("Ankunft")
 		zeige(0, { kurz = runde > 1 })
-		einlass()
+		local links = einlass()
 		zeige(1)
-		fahrt()
+		if links then
+			geisterfahrt()
+		else
+			fahrt()
+		end
 		zumZelt()
 		anklage()
 		schlussakt(fertig and 1 or 0)

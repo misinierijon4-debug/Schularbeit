@@ -2,6 +2,21 @@
 -- Strecken in Studs, Zeiten in Sekunden. Orte sind { x, z } in der Karte.
 return {
 	TEMPO = 13,
+	GEIST = {
+		innen = { { -63, -24 }, { -64, -19 }, { -60, -28 }, { -48, -29 }, { -47, -17 }, { -50, -15 }, { -55, -30 } },
+		aussen = { { -62, 4 }, { -52, 2 }, { -48, -4 } },
+		x = -58,
+		start = 1,
+		ende = -21,
+		fahrten = 6,
+		tempo = 2.4,
+		bremse = 5,
+		halten = 1.2,
+		stopp = 4,
+		hebel = Vector3.new(-54.6, 0, -22),
+		felder = { Vector3.new(-49, 0, -26), Vector3.new(-49, 0, -22), Vector3.new(-49, 0, -18) },
+		lichter = { Vector3.new(-66, 5, -20), Vector3.new(-66, 5, -3) },
+	},
 
 	-- Wie lange jeder Abschnitt höchstens dauert
 	EINLASS = { mindestens = 4, hoechstens = 50 }, -- vom Kassenhaus zur Budengasse
