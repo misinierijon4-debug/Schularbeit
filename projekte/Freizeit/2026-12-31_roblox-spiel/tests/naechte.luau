@@ -75,6 +75,8 @@ local function server(o)
 	s.fabrik = karte("Fabrik", V(0, 0, 0), welt.workspace)
 	local lager = welt.neu("Folder", { Name = "Karten" })
 	lager.Parent = welt.lager
+	s.kirmes = karte("Kirmes", V(-16, 0, 60), lager)
+	s.nachsitzen = karte("Nachsitzen", V(-48, 0, 16), lager)
 	s.kunst = karte("Kunststunde", V(-60, 0, 9), lager)
 
 	local function leise(pfad)
@@ -104,6 +106,18 @@ local function server(o)
 		start = function(k)
 			assert(k == welt.workspace:FindFirstChild("Kunststunde"))
 			table.insert(s.gestartet, "Kunststunde")
+		end,
+	})
+	welt.ersetze("src/server/Kirmes/Start", {
+		start = function(k)
+			assert(k == welt.workspace:FindFirstChild("Kirmes"))
+			table.insert(s.gestartet, "Kirmes")
+		end,
+	})
+	welt.ersetze("src/server/Nachsitzen/Start", {
+		start = function(k)
+			assert(k == welt.workspace:FindFirstChild("Nachsitzen"))
+			table.insert(s.gestartet, "Nachsitzen")
 		end,
 	})
 
@@ -143,7 +157,13 @@ local function server(o)
 	function s.nur(name)
 		local da = {}
 		for _, k in welt.workspace:GetChildren() do
-			if k.Name == "Fabrik" or k.Name == "Kunststunde" or k.Name == "Lobby" then
+			if
+				k.Name == "Fabrik"
+				or k.Name == "Kirmes"
+				or k.Name == "Nachsitzen"
+				or k.Name == "Kunststunde"
+				or k.Name == "Lobby"
+			then
 				table.insert(da, k.Name)
 			end
 		end
@@ -167,7 +187,7 @@ do
 	hof.stelle(a, hof.feld[1])
 	hof.stelle(b, hof.feld[1])
 	hof.stelle(c, hof.feld[5])
-	hof.stelle(d, hof.feld[3])
+	hof.stelle(d, hof.feld[4])
 	hof.laufe(1)
 	hof.laufe(29.4)
 	assert(#hof.abreisen == 1 and #hof.abreisen[1].liste == 2, "Zu zweit geht es nach 10 Sekunden los")

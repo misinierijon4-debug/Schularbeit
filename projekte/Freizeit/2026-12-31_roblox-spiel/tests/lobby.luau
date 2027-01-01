@@ -557,7 +557,13 @@ do
 		Ausstattung = { laden = function() end },
 		Speicher = {
 			stand = function()
-				return { geschafft = {}, stuecke = {}, sieg = false, klemmt = false, laedt = false }
+				return {
+					geschafft = { Fabrik = true, Kirmes = true, Nachsitzen = true },
+					stuecke = {},
+					sieg = true,
+					klemmt = false,
+					laedt = false,
+				}
 			end,
 		},
 		Stufenwahl = {

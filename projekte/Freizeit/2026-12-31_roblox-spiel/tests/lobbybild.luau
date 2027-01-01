@@ -145,13 +145,13 @@ do
 	laufe(4)
 	assert(teil.Anzeige2.Aufschrift.Text.Text == "LIBRE" and licht.Brightness == hell)
 	-- Geschlossene Aufzüge: Der Client fasst die Anzeige nicht an, auch wenn jemand Werte fälscht
-	local vorher = teil.Anzeige3.Aufschrift.Text.Text
-	lobby:SetAttribute("Zahl3", 2)
-	lobby:SetAttribute("Ende3", welt.zeit + 9)
+	local vorher = teil.Anzeige4.Aufschrift.Text.Text
+	lobby:SetAttribute("Zahl4", 2)
+	lobby:SetAttribute("Ende4", welt.zeit + 9)
 	laufe(0.3)
-	assert(teil.Anzeige3.Aufschrift.Text.Text == vorher)
-	lobby:SetAttribute("Zahl3", nil)
-	lobby:SetAttribute("Ende3", nil)
+	assert(teil.Anzeige4.Aufschrift.Text.Text == vorher)
+	lobby:SetAttribute("Zahl4", nil)
+	lobby:SetAttribute("Ende4", nil)
 	-- Hasans Hut steht still und dreht sich, sobald jemand näher kommt
 	local hut = teil.Hut
 	local ort, lage = ich.Character.PrimaryPart.CFrame, hut.CFrame
