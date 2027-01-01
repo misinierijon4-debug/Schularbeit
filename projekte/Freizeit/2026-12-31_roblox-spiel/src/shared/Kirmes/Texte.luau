@@ -31,7 +31,7 @@ M.FR = {
 	["Halte dieses Bild oben an."] = "Arrête cette image en haut.",
 	["Leuchte über die Masken. Eine blinzelt."] = "Éclaire les masques. L’un cligne.",
 	["Wirf auf die Maske, die blinzelt.  #/#"] = "Vise le masque qui cligne.  #/#",
-	["Such Säcke. Du siehst sie nur beim Rühren.  #/#"] = "Cherche les sacs, visibles si l’autre remue.  #/#",
+	["Such Säcke, solange gerührt wird.  #/#"] = "Cherche les sacs tant qu’on remue.  #/#",
 	["Jetzt tauscht ihr die Rollen."] = "Vous échangez les rôles.",
 	-- Geheimer Bildauftrag
 	["Stell dich heimlich allein an das Licht."] = "Va seul, en secret, près de la lumière.",
@@ -41,7 +41,7 @@ M.FR = {
 	["Ruf um Hilfe!"] = "Appelle à l’aide !",
 	["Hilfe rufen"] = "Appeler",
 	["HILFE"] = "À L’AIDE",
-	["Hasan hält jemanden fest. Lauf hin und leuchte!"] = "Hasan tient quelqu’un. Cours l’éclairer !",
+	["Hasan hält jemanden fest. Leuchte hin!"] = "Hasan tient quelqu’un. Éclaire-le !",
 	["Befreit!"] = "Libéré !",
 	["Geschafft! Sucht noch Spuren."] = "Réussi ! Cherchez encore des traces.",
 	["Alles gefunden. Gleich geht es ins Zelt."] = "Tout est trouvé. On va bientôt au chapiteau.",

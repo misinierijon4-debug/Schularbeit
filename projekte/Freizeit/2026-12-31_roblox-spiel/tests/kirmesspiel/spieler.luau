@@ -238,7 +238,8 @@ function M.neu(s, p, o)
 	function b.drehe(soll)
 		local jetzt = s.welt.zeit
 		if b.dreht and jetzt > b.dreht + 1 and not s.a("RadDreht") then
-			b.dreht = nil -- erwischt worden, der Griff ist weg: noch einmal drücken
+			b.dreht = nil -- erwischt worden, der Griff ist weg: loslassen und noch einmal drücken
+			s.sage(p, "Drehen", false)
 		elseif b.dreht and soll then
 			-- Loslassen, wenn das Bild nach dem Ausrollen oben steht, auf etwa eine Zehntelsekunde genau
 			local w = (s.a("RadWinkel") + R.tempo ^ 2 / (2 * R.bremse) + b.daneben) % 360

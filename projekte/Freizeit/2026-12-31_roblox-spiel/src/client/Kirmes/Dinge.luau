@@ -238,9 +238,9 @@ function M.neu(karte, ordner, teil)
 				local sack = o:FindFirstChild("Sack")
 				if sack then
 					sack.LocalTransparencyModifier = an and 0 or 1
-					local glimmen = sack:FindFirstChild("Schein")
+					local glanz = sack:FindFirstChild("Schein")
 						or neu("PointLight", "Schein", sack, { Range = 10, Brightness = 1.4, Color = ROSA })
-					glimmen.Enabled = an
+					glanz.Enabled = an
 				end
 			end
 			if o:GetAttribute("Fund") == "Automat" then

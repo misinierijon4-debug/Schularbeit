@@ -366,12 +366,14 @@ function M.start(karte)
 	local function rad(ort)
 		local am = amGeraet(ort, R)
 		local brett, weit = welt.dinge.nah("Bildtafel", ort)
-		local liest = not am and brett and weit <= R.lesen
+		-- Zu mehreren deckt der Server das Bild erst auf, wenn man die Tafel auch anschaut
+		local liest = not am and brett and weit <= R.lesen and brett:GetAttribute("Bilder") ~= ""
 		schirm.rufen(liest and zusammen() or false)
 		if zusammen() then
 			local dreht = am and not pausiert()
 			schirm.drehen(dreht, sag("Drehen"))
-			schirm.bilder(dreht and ruf and `1:{ruf}` or liest and brett:GetAttribute("Bilder") or nil)
+			schirm.gerufen(dreht and ruf or nil)
+			schirm.bilder(liest and brett:GetAttribute("Bilder") or nil)
 			if dreht then
 				return "GLÜCKSRAD", ruf and "Halte dieses Bild oben an." or "Warte, bis dir jemand ein Bild zuruft."
 			elseif liest then
@@ -405,7 +407,7 @@ function M.start(karte)
 		elseif ruehrt then
 			return "ZUCKERMASCHINE", `Folge dem Licht mit dem Daumen.  {fertig} %`
 		elseif zusammen() and da < ziel and (pausiert() or karte:GetAttribute("Ruehrt")) then
-			return "ZUCKERMASCHINE", `Such Säcke. Du siehst sie nur beim Rühren.  {da}/{ziel}`
+			return "ZUCKERMASCHINE", `Such Säcke, solange gerührt wird.  {da}/{ziel}`
 		elseif not zusammen() and da < ziel then
 			return "ZUCKERMASCHINE", `Sucht Zuckersäcke.  {da}/{ziel}`
 		elseif karte:GetAttribute("Ruehrt") then
@@ -435,6 +437,7 @@ function M.start(karte)
 			schirm.drehen(false, "")
 			schirm.bilder(nil)
 			schirm.rufen(false)
+			schirm.gerufen(nil)
 			ruf = nil
 		end
 		if station ~= "Zucker" then
@@ -480,6 +483,7 @@ function M.start(karte)
 		local fest = me:GetAttribute("Gefangen") == true
 		schirm.hilfe(fest and sag("Hilfe rufen") or nil)
 		if fest then
+			schirm.untersuchen(nil)
 			aus(nil)
 			schirm.trick(nil)
 			return "HASAN HÄLT DICH FEST", "Ruf um Hilfe!"
@@ -490,7 +494,7 @@ function M.start(karte)
 				local w = p.Character and p.Character.PrimaryPart
 				local ruft = workspace:GetServerTimeNow() - (p:GetAttribute("Ruft") or 0) < 5
 				return "HILFE",
-					"Hasan hält jemanden fest. Lauf hin und leuchte!",
+					"Hasan hält jemanden fest. Leuchte hin!",
 					nil,
 					ruft and w and w.Position + Vector3.new(0, 3, 0) or nil
 			end
