@@ -117,15 +117,91 @@ STEINE = [stoff((0.085, 0.082, 0.08), 0.5, 0, 0, tuch=1), stoff((0.12, 0.108, 0.
 GUMMI = [stoff((0.018, 0.018, 0.019), 0.6, 0, 0, tuch=1), stoff((0.3, 0.19, 0.02), 0.5, 0, 0.5), stoff((0.012, 0.012, 0.013), 0.4, 0, 0, tuch=1), EISEN]
 BLATT = [stoff(c, 0.38, 0, 0, tuch=1) for c in ((0.16, 0.05, 0.014), (0.2, 0.1, 0.025), (0.085, 0.04, 0.017), (0.12, 0.028, 0.012))]
 SCHEIN = [stoff(c, 0.8, 0, 0, tuch=1) for c in ((0.42, 0.33, 0.2), (0.38, 0.16, 0.12), (0.2, 0.28, 0.25), (0.06, 0.03, 0.025))]
-dazu("PflasterA", lambda: pt.pflaster(0), "Platzboden", STEINE, 2200, 2048, saat=41, massstab=1.5)
-dazu("PflasterB", lambda: pt.pflaster(1), "Platzboden", STEINE, 2200, 2048, saat=42, massstab=1.5)
-dazu("Matschspur", pt.matschspur, "Platzboden", STEINE, 2400, 2048, saat=43)
-dazu("Kiesfeld", pt.kiesfeld, "Platzboden", STEINE, 1800, 2048, saat=44)
-dazu("Laubhaufen", pt.laub, "Platzsachen", BLATT, 3000, 1024, saat=45, massstab=0.6)
+dazu("PflasterA", lambda: pt.pflaster(0), "Platzboden", STEINE, 1400, 2048, saat=41, massstab=1.5)
+dazu("PflasterB", lambda: pt.pflaster(1), "Platzboden", STEINE, 1400, 2048, saat=42, massstab=1.5)
+dazu("Matschspur", pt.matschspur, "Platzboden", STEINE, 1200, 2048, saat=43)
+dazu("Kiesfeld", pt.kiesfeld, "Platzboden", STEINE, 900, 2048, saat=44)
+dazu("Laubhaufen", pt.laub, "Platzsachen", BLATT, 1200, 1024, saat=45, massstab=0.6)
 dazu("Kabelbruecke", pt.kabelbruecke, "Platzsachen", GUMMI, 2200, 1024, saat=46)
-dazu("Fahrscheine", pt.karten, "Platzsachen", SCHEIN, 1500, 1024, saat=47, massstab=0.5)
+dazu("Fahrscheine", pt.karten, "Platzsachen", SCHEIN, 700, 1024, saat=47, massstab=0.5)
 dazu("Luftballon", pt.ballon, "Platzsachen", [stoff((0.3, 0.008, 0.01), 0.16, 0, 0, tuch=0), stoff((0.3, 0.27, 0.2), 0.9, 0, 0, tuch=1)], 1600, 1024, saat=48)
-dazu("Lichtmast", pt.laterne, "Platzsachen", [stoff((0.03, 0.045, 0.038), 0.45, 0.3, 0.55, rost=1), stoff((0.06, 0.08, 0.07), 0.45, 0.3, 0.6, rost=1), stoff((0.4, 0.36, 0.28), 0.4, 0, 0.5, rost=1)], 2000, 1024, saat=49, massstab=1.6)
+dazu("Lichtmast", pt.laterne, "Platzsachen", [stoff((0.03, 0.045, 0.038), 0.45, 0.3, 0.55, rost=1), stoff((0.06, 0.08, 0.07), 0.45, 0.3, 0.6, rost=1), stoff((0.4, 0.36, 0.28), 0.4, 0, 0.5, rost=1)], 1400, 1024, saat=49, massstab=1.6)
 PAPPE = [stoff(c, 0.6, 0, 0.5) for c in ((0.3, 0.24, 0.16), (0.14, 0.025, 0.02), (0.035, 0.06, 0.09), (0.4, 0.3, 0.2), (0.015, 0.012, 0.01), (0.25, 0.16, 0.05))] + [stoff((0.13, 0.085, 0.05), 0.75, 0, 0, roh=1)]
 for i_, n_ in enumerate(("PappMann", "PappFrau", "PappKind")):
     dazu(n_, lambda i=i_: pt.pappfigur(i), "Platzsachen", PAPPE, 900, 1024, saat=51 + i_, faser=2, alter=0.02)
+
+
+# ---------- Bausatz und Hingucker der anderen Bereiche (Farben in der Reihenfolge von bauten.py) ----------
+import bauten as bt  # noqa: E402
+
+BAU = [
+    stoff((0.17, 0.018, 0.015), 0.42, 0, 0.56), stoff((0.42, 0.34, 0.22), 0.46, 0, 0.56), stoff((0.03, 0.065, 0.12), 0.44, 0, 0.56), stoff((0.38, 0.23, 0.07), 0.38, 0.5, 0.55),
+    stoff((0.12, 0.078, 0.048), 0.78, 0, 0.3, roh=1), stoff((0.008, 0.006, 0.005), 0.85, 0, 0, tuch=1), stoff((0.075, 0.072, 0.07), 0.5, 0.7, 0.62, rost=1), stoff((0.05, 0.09, 0.062), 0.48, 0, 0.58),
+    stoff((0.46, 0.38, 0.25), 0.42, 0, 0.52), stoff((0.16, 0.02, 0.016), 0.88, 0, 0, tuch=1), stoff((0.34, 0.285, 0.19), 0.88, 0, 0, tuch=1), stoff((0.02, 0.025, 0.03), 0.07, 0.6, 0.25, rost=1),
+    MESSING, stoff((0.42, 0.28, 0.18), 0.5, 0, 0.4), stoff((0.3, 0.3, 0.3), 0.2, 0.9, 0.5, rost=1), stoff((0.02, 0.018, 0.018), 0.55, 0, 0.3),
+    stoff((0.014, 0.014, 0.015), 0.65, 0, 0, tuch=1), stoff((0.3, 0.26, 0.17), 0.12, 0, 0), stoff((0.42, 0.11, 0.08), 0.42, 0, 0.5),
+]  # fmt: skip
+for i_, n_ in enumerate(("WandRot", "WandBlau", "WandSchwarz")):
+    dazu(n_, lambda i=i_: bt.wand(i), "Bausatz", BAU, 300, 1024, saat=61 + i_, massstab=1.6, faser=2)
+dazu("Traufe", bt.traufe, "Bausatz", BAU, 480, 1024, saat=64, faser=0)
+dazu("Torbogen", bt.bogen, "Bausatz", BAU, 1500, 2048, saat=65, massstab=1.4, faser=2)
+dazu("Dachbinder", bt.binder, "Bausatz", BAU, 420, 512, saat=66, massstab=1.6)
+dazu("Garderobenschrank", lambda: bt.schrank(0), "Bausatz", BAU, 900, 1024, saat=67, faser=2)
+dazu("Umkleide", lambda: bt.schrank(1), "Bausatz", BAU, 900, 1024, saat=68, faser=2)
+dazu("Garderobe", bt.garderobe, "Bausatz", BAU, 1100, 1024, saat=69)
+dazu("Bauzaun", bt.zaun, "Bausatz", BAU, 400, 2048, saat=70, massstab=1.8, faser=2)
+dazu("Mantelpuppe", bt.mantelpuppe, "Puppen", [BAU[i] if i != bt.SCHWARZ else stoff((0.022, 0.02, 0.024), 0.9, 0, 0, tuch=1) for i in range(19)], 1700, 2048, saat=71)
+dazu("Sitzpuppe", bt.sitzpuppe, "Puppen", [BAU[i] if i not in (bt.SCHWARZ, bt.BLAU) else stoff(((0.03, 0.035, 0.05), (0.022, 0.02, 0.022))[i == bt.SCHWARZ], 0.88, 0, 0, tuch=1) for i in range(19)], 1700, 1024, saat=72)
+dazu("Maultor", bt.maultor, "Haupttor", BAU, 9500, 2048, saat=73, massstab=2.6, faser=2)
+dazu("Torblatt", bt.torblatt, "Haupttor", BAU, 2200, 1024, saat=74, massstab=1.5)
+dazu("Kassenbau", bt.kassenbau, "Kasse", BAU, 6500, 2048, saat=75, massstab=1.6, faser=2)
+dazu("Taschenlampe", bt.taschenlampe, "Kasse", BAU, 350, 512, saat=76, massstab=0.5)
+dazu("Radsegment", bt.radsegment, "Riesenrad", BAU, 750, 1024, saat=77, massstab=2)
+dazu("Radnabe", bt.radnabe, "Riesenrad", BAU, 1100, 512, saat=78, massstab=1.6)
+dazu("Radbock", bt.radbock, "Riesenrad", BAU, 1600, 1024, saat=79, massstab=2)
+dazu("Gondel", bt.gondel, "Riesenrad", BAU, 800, 1024, saat=80, faser=2)
+dazu("Schaltpult", bt.schaltpult, "Riesenrad", BAU, 1900, 1024, saat=81, faser=2)
+TAFELN = {
+    "Kasse": ("KASSE", "CAISSE"), "Rad": ("RIESENRAD", "GRANDE ROUE"), "Geister": ("GEISTERBAHN", "TRAIN FANTÔME"), "Spiegel": ("SPIEGELKABINETT", "PALAIS DES GLACES"),
+    "Scooter": ("AUTOSCOOTER", "AUTO-TAMPONNEUSES"), "Schiess": ("SCHIESSBUDE", "STAND DE TIR"), "Los": ("LOSBUDE", "LOTERIE"), "Zucker": ("ZUCKERWATTE", "BARBE À PAPA"),
+    "Zelt": ("ZIRKUSZELT", "CHAPITEAU"), "Wagen": ("WAGENBURG", "CAMPEMENT"), "Tor": ("HASANS KIRMES", "LA FÊTE FORAINE DE HASAN"),
+}  # fmt: skip
+for i_, (n_, t_) in enumerate(TAFELN.items()):
+    for j_, sp_ in enumerate(("Deutsch", "Franz")):
+        dazu(f"Tafel{n_}{sp_}", lambda t=t_[j_]: bt.tafel(t), "Tafeln", BAU, 300, 1024, saat=90 + 2 * i_ + j_, faser=0)
+
+import hallen as hl  # noqa: E402
+
+GRAS = [stoff((0.035, 0.05, 0.02), 0.8, 0, 0, tuch=1) if i == bt.GRUEN else stoff((0.12, 0.09, 0.04), 0.85, 0, 0, tuch=1) if i == bt.HOLZ else BAU[i] for i in range(19)]
+dazu("Schlund", hl.schlund, "Geisterbahn", BAU, 9000, 2048, saat=121, massstab=2)
+dazu("Geisterwagen", hl.geisterwagen, "Geisterbahn", BAU, 3200, 1024, saat=122)
+dazu("Gleis", hl.gleis, "Geisterbahn", BAU, 420, 1024, saat=123)
+dazu("Weichenhebel", hl.weichenhebel, "Geisterbahn", BAU, 900, 512, saat=124)
+dazu("SpiegelHeil", lambda: hl.spiegel(0), "Spiegelkabinett", BAU, 850, 1024, saat=125)
+dazu("SpiegelRiss", lambda: hl.spiegel(1), "Spiegelkabinett", BAU, 850, 1024, saat=126)
+dazu("Spiegelfront", hl.spiegelfront, "Spiegelkabinett", BAU, 6000, 2048, saat=127, massstab=1.5)
+dazu("Scooterwagen", hl.scooter, "Autoscooter", BAU, 3000, 2048, saat=128)
+dazu("ScooterBlau", hl.scooter, "Autoscooter", [BAU[bt.BLAU] if i == bt.ROT else BAU[i] for i in range(19)], 3000, 1024, saat=129)
+dazu("Stromnetz", hl.stromnetz, "Autoscooter", BAU, 700, 512, saat=130)
+dazu("Bude", hl.bude, "Budengasse", BAU, 2100, 2048, saat=131, massstab=1.6, faser=2)
+dazu("Zielreihe", hl.zielreihe, "Budengasse", BAU, 1000, 1024, saat=132)
+dazu("Zuckermaschine", hl.zuckermaschine, "Budengasse", BAU, 2800, 1024, saat=133)
+dazu("Gluecksrad", hl.gluecksrad, "Budengasse", BAU, 1500, 1024, saat=134)
+dazu("Teddys", hl.teddys, "Budengasse", BAU, 1800, 1024, saat=135)
+dazu("Zeltdach", hl.zeltdach, "Zirkuszelt", BAU, 4500, 2048, saat=136, massstab=3)
+dazu("Zeltbahn", hl.zeltbahn, "Zirkuszelt", BAU, 450, 2048, saat=137, massstab=2)
+dazu("Manegenring", hl.manegenring, "Zirkuszelt", BAU, 900, 1024, saat=138)
+dazu("Rang", hl.rang, "Zirkuszelt", BAU, 900, 1024, saat=139, faser=2)
+dazu("Strahler", hl.strahler, "Zirkuszelt", BAU, 1800, 1024, saat=140)
+dazu("Wohnwagen", hl.wohnwagen, "Wagenburg", BAU, 9500, 2048, saat=141, massstab=2, faser=2)
+dazu("Packwagen", hl.packwagen, "Wagenburg", BAU, 3800, 1024, saat=142, massstab=1.6, faser=2)
+dazu("Feuerstelle", hl.feuerstelle, "Wagenburg", BAU, 1600, 512, saat=143)
+dazu("Kistenstapel", hl.kistenstapel, "Wagenburg", BAU, 900, 1024, saat=144, faser=2)
+dazu("Grasbueschel", hl.gras, "Wagenburg", GRAS, 260, 512, saat=145)
+dazu("Maskenleine", hl.maskenleine, "Wagenburg", BAU, 2000, 1024, saat=146)
+
+# Sparsame Ausgaben für Stellen, die man nur von weitem oder in großer Zahl sieht
+for n_ in ("MaskeLacht", "MaskeWeint", "MaskeSchreit", "MaskeTeufel", "MaskeGreis"):
+    TEILE[n_ + "Fern"] = dict(TEILE[n_], datei="Puppen", dreiecke=600, px=512)
+for n_ in ("Mann", "Frau", "Kind"):
+    TEILE["Gast" + n_] = dict(TEILE["Papp" + n_], datei="Puppen", dreiecke=300, px=512)

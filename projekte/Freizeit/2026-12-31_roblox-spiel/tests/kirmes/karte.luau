@@ -82,6 +82,10 @@ local exakt = {
 	Maskenplatz = daten.Marken.Maskenplatz,
 	Lampenplatz = daten.Marken.Lampenplatz,
 	Zettelplatz = daten.Marken.Zettelplatz,
+	Anklageplatz = daten.Marken.Anklageplatz,
+	Logenplatz = daten.Marken.Logenplatz,
+	Besucherweg = daten.Marken.Besucherweg,
+	Szene = daten.Marken.Szene,
 }
 for tag, soll in exakt do
 	local ist = #(marken[tag] or {})
@@ -160,6 +164,8 @@ for _, tag in
 		"Lampenplatz",
 		"Zettelplatz",
 		"Fluchtpfeil",
+		"Anklageplatz",
+		"Besucherweg",
 	}
 do
 	for _, v in marken[tag] or {} do

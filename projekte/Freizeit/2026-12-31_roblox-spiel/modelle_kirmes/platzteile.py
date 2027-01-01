@@ -47,39 +47,57 @@ def pflaster(nr):
             w = -W8 + (i + 0.5 * (j % 2) + 0.25) * 2 * W8 / n
             rr = r + rnd.normal(0, 0.06)
             w += rnd.normal(0, 0.06) / r
-            pkt.append((np.sin(w) * rr, -np.cos(w) * rr))
+            if (W8 - abs(w)) * rr > 1.25:
+                pkt.append((np.sin(w) * rr, -np.cos(w) * rr))
+    # Steine auf der Naht: an beiden Rändern und in beiden Sorten dieselben, damit man die Naht nicht sieht
+    innen, gleich = len(pkt), np.random.default_rng(69)
+    naht = [(rr + gleich.normal(0, 0.07), d + gleich.normal(0, 0.07) + 0.42 * (j % 2)) for j, rr in enumerate(np.arange(15.2, 32.4, 0.78)) for d in (-1.26, -0.42, 0.42)]
+    for a in (-1, 1):
+        pkt += [(np.sin(a * W8 + d / rr) * rr, -np.cos(a * W8 + d / rr) * rr) for rr, d in naht]
     pkt = np.array(pkt)
     zelle = zellen(pkt)
     hoch = rnd.normal(0.085, 0.028, len(pkt))
     kippx, kippy = rnd.normal(0, 0.05, (2, len(pkt)))
     weg = rnd.random(len(pkt)) < 0.035
     hoch[weg] = -0.09
+    nummer = np.arange(len(pkt))
+    for j in range(2):
+        t = slice(innen + j * len(naht), innen + (j + 1) * len(naht))
+        hoch[t] = np.random.default_rng(68).normal(0.085, 0.028, len(naht))
+        kippx[t] = kippy[t] = 0
+        nummer[t] = np.arange(len(naht))
     saat = 71 + nr
 
     def karten(q):
         _, rand, i = zelle(q)
         p3 = flach(q)
+        r = np.hypot(q[..., 0], q[..., 1])
+        w = np.arctan2(q[..., 0], -q[..., 1])
+        d = (w - np.sign(w) * W8) * r  # Abstand zur Naht, läuft über die Naht hinweg stetig weiter
+        pn = flach(np.stack([d, r], -1))
+        rein = np.clip(np.abs(d) / 3, 0, 1) ** 2 * (3 - 2 * np.clip(np.abs(d) / 3, 0, 1))
+        rausch = lambda skala, saat_: rein * rauschen(p3, skala, saat_) + (1 - rein) * rauschen(pn, skala, int(skala * 1000) % 89 + 7)
+        sorte = nr * rein + 0.5 * (1 - rein)
         u = np.clip(rand / 0.2, 0, 1)
         kuppe = np.sqrt(np.clip(1 - (1 - u) ** 2.4, 0, 1))
         v = q - pkt[i]
-        stein = -0.07 + (hoch[i] + 0.07 + kippx[i] * v[..., 0] + kippy[i] * v[..., 1]) * kuppe + 0.012 * rauschen(p3, 1.6, 72)
-        r = np.hypot(q[..., 0], q[..., 1])
+        stein = -0.07 + (hoch[i] + 0.07 + kippx[i] * v[..., 0] + kippy[i] * v[..., 1]) * kuppe + 0.012 * rausch(1.6, 72)
         # Weg in der Mitte ausgetreten und zugeschlämmt
-        mulde = 0.05 * np.exp(-(((r - 23 + 1.5 * nr) / 3.4) ** 2))
-        schlamm = -0.03 + 0.055 * rauschen(p3, 0.075, saat) + 0.02 * rauschen(p3, 0.5, 74) - 0.02
+        mulde = 0.05 * np.exp(-(((r - 23 + 1.5 * sorte) / 3.4) ** 2))
+        schlamm = -0.03 + 0.055 * rausch(0.075, saat) + 0.02 * rausch(0.5, 74) - 0.02
         stein = stein - mulde
         h = np.maximum(stein, schlamm)
-        wasser = -0.012 - 0.02 * nr
-        senke = rauschen(p3, 0.06, saat + 5)
+        wasser = -0.012 - 0.02 * sorte
+        senke = rausch(0.06, saat + 5)
         h = h - 0.09 * np.clip(senke - 0.55, 0, 1)
         nass = (h < wasser) & (senke > 0.25)
-        art = np.where(schlamm > stein + 0.004, MATSCH, (zufall(i, 3) * 3).astype(int).clip(0, 2))
-        fuge = (rand < 0.055) & (rauschen(p3, 0.3, 75) > 0.1)
+        art = np.where(schlamm > stein + 0.004, MATSCH, (zufall(nummer[i], 3) * 3).astype(int).clip(0, 2))
+        fuge = (rand < 0.055) & (rausch(0.3, 75) > 0.1)
         art = np.where(fuge, MOOS, np.where(rand < 0.045, MATSCH, art))
         art = np.where(nass, WASSER, art)
         h = np.where(nass, wasser, h)
         rand8 = np.abs(np.arctan2(q[..., 0], -q[..., 1])) * r - r * W8
-        aus = np.maximum(np.maximum(15.55 - r, rand8 + 0.005), r - 30.6 - 0.35 * rauschen(p3, 0.35, 76))
+        aus = np.maximum(np.maximum(15.55 - r, rand8 + 0.005), r - 30.6 - 0.35 * rausch(0.35, 76))
         return np.where(aus > 0, -0.4, np.maximum(h, -0.085)), art  # nie bis unten durch
 
     speicher = {}

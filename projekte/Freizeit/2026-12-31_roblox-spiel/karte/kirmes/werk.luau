@@ -171,12 +171,16 @@ return function(map)
 		local alt = room
 		local m = MASSE[name]
 		assert(m, "3D-Teil ohne Maße: " .. name)
-		skal = skal or 1
+		-- eine Zahl oder drei (Breite, Höhe, Tiefe)
+		local sx, sy, sz = skal or 1, skal or 1, skal or 1
+		if type(skal) == "table" then
+			sx, sy, sz = table.unpack(skal)
+		end
 		local g = neuesModell(gruppenname or name, alt)
 		g:SetAttribute("Bauteil", name)
 		local s, o = m.groesse, m.mitte
-		local p = part("Platz", 0, 0, 0, s[1] * skal, s[2] * skal, s[3] * skal, FARBE.holzAlt, "Wood", true)
-		p.CFrame = lage * C.new(o[1] * skal, o[2] * skal, o[3] * skal)
+		local p = part("Platz", 0, 0, 0, s[1] * sx, s[2] * sy, s[3] * sz, FARBE.holzAlt, "Wood", true)
+		p.CFrame = lage * C.new(o[1] * sx, o[2] * sy, o[3] * sz)
 		p.Transparency = 1
 		p.CastShadow = false
 		if ersatz then
@@ -220,21 +224,105 @@ return function(map)
 		return g
 	end
 
-	-- Versteck-Häuschen / Schrank im Kirmes-Stil (immer mit Tag Versteck)
+	-- Versteck (immer mit Tag Versteck): Garderobenschrank oder Umkleide, abwechselnd.
+	-- Hier ist das feste Teil selbst das Bauteil, damit die Marke beim Tausch bleibt.
+	local schrankZahl = 0
 	local function versteck(name, x, z, dreh, farbe)
-		local alt = room
+		schrankZahl += 1
 		local lage = C.new(x, 0, z) * C.Angles(0, dreh or 0, 0)
 		local p = part(name or "Versteckbude", 0, 0, 0, 4.2, 7.6, 3.6, farbe or FARBE.rot, "Wood")
 		p.CFrame = lage * C.new(0, 3.8, 0)
 		p:AddTag("Versteck")
-		p:SetAttribute("Raum", alt and alt.Name or "")
-		-- Ziertür / Vorhang vorn
+		p:SetAttribute("Raum", room and room.Name or "")
+		p:SetAttribute("Bauteil", schrankZahl % 2 == 1 and "Garderobenschrank" or "Umkleide")
 		local tuer = part("Vorhang", 0, 0, 0, 3.4, 6.8, 0.2, FARBE.elfenbein, "Fabric", true)
 		tuer.CFrame = lage * C.new(0, 3.5, 1.85)
+		tuer.Parent = p
 		local dach = part("Dachkappe", 0, 0, 0, 4.8, 0.5, 4.2, FARBE.holzAlt, "Wood", true)
 		dach.CFrame = lage * C.new(0, 7.8, 0)
-		room = alt
+		dach.Parent = p
 		return p
+	end
+
+	local function lage(x, y, z, dreh)
+		return C.new(x, y, z) * C.Angles(0, dreh or 0, 0)
+	end
+
+	-- Ersatz in der Größe des 3D-Teils, nur Zierde
+	local function klotz(farbe, mat, kleiner)
+		return function(g)
+			local platz = g:FindFirstChild("Platz")
+			local p = part("Ersatz", 0, 0, 0, 1, 1, 1, farbe or FARBE.holzAlt, mat or "Wood", true)
+			p.Size = platz.Size * (kleiner or 0.9)
+			p.CFrame = platz.CFrame
+		end
+	end
+
+	-- Hallenwand aus Feldern von rund 10 Studs. Jedes Feld ist ein 3D-Teil mit einem festen Stück Mauer dahinter.
+	-- innen = Richtung der Schauseite (1 oder -1 auf der Querachse), offen = Durchgänge { m, b, h }
+	local function wand(art, achse, quer, von, bis, hoch, innen, offen)
+		local farbe = ({
+			WandRot = FARBE.rot,
+			WandBlau = FARBE.blauGrau,
+			WandSchwarz = FARBE.dunkel,
+			Zeltbahn = FARBE.rotHell,
+		})[art]
+		local dreh = achse == "x" and (innen > 0 and 0 or pi) or (innen > 0 and pi / 2 or -pi / 2)
+		local breitNormal, hochNormal = art == "Zeltbahn" and 8 or 10, art == "Zeltbahn" and 14 or 12
+		local function feld(name, a1, a2, y0, y1)
+			local m, b = (a1 + a2) / 2, a2 - a1
+			local cf = lage(achse == "x" and m or quer, y0, achse == "x" and quer or m, dreh)
+			bauteil(name, cf, function()
+				local q = part("Mauer", 0, 0, 0, b, y1 - y0, 1, farbe, "WoodPlanks")
+				q.CFrame = cf * C.new(0, (y1 - y0) / 2, 0)
+			end, { b / breitNormal, (y1 - y0) / hochNormal, 1 })
+		end
+		local function strecke(a1, a2)
+			local n = math.max(1, math.round((a2 - a1) / breitNormal))
+			for i = 1, n do
+				feld(art, a1 + (a2 - a1) * (i - 1) / n, a1 + (a2 - a1) * i / n, 0, hoch)
+			end
+		end
+		local a = von
+		for _, v in offen or {} do
+			strecke(a, v.m - v.b / 2)
+			feld(art == "Zeltbahn" and art or "WandSchwarz", v.m - v.b / 2, v.m + v.b / 2, v.h, hoch)
+			a = v.m + v.b / 2
+		end
+		strecke(a, bis)
+	end
+
+	-- Zettel mit einem Stück Geschichte, auf Tisch oder Boden
+	local function zettel(x, z, y, nr)
+		local p = part("Zettel", x, y or 0.14, z, 0.9, 0.04, 1.2, FARBE.elfenbein, "Fabric", true)
+		p.CFrame *= C.Angles(0, nr * 0.6, 0)
+		mark("Zettelplatz", x, z, (y or 0.14) + 1.4, { Nr = nr })
+		return p
+	end
+
+	-- Zwei Schilder, Deutsch und Französisch. Attribut Sprache, damit das Spiel später nur eines zeigt.
+	local function schildpaar(name, text, franz, lageDe, lageFr, skal)
+		for _, v in { { "Deutsch", "de", text, lageDe }, { "Franz", "fr", franz, lageFr } } do
+			local g = bauteil(`Tafel{name}{v[1]}`, v[4], function()
+				local s = type(skal) == "table" and skal or { skal or 1, skal or 1, 1 }
+				local p = part("Schild", 0, 0, 0, 10 * s[1], 2.1 * s[2], 0.24, FARBE.rot, "Wood", true)
+				p.CFrame = v[4]
+				sign(p, v[3], "Back", false, FARBE.elfenbein)
+			end, skal)
+			g:SetAttribute("Sprache", v[2])
+		end
+	end
+
+	local MASKEN = { "MaskeLachtFern", "MaskeWeintFern", "MaskeSchreitFern", "MaskeTeufelFern", "MaskeGreisFern" }
+	local function maske(nr, cf, skal)
+		return bauteil(MASKEN[(nr - 1) % #MASKEN + 1], cf, klotz(FARBE.maskeHolz), skal or 1.25)
+	end
+	-- Puppe mit vorgeschnallter Maske. Sitzend liegt der Ursprung auf der Sitzfläche.
+	local function puppe(sitzt, nr, cf, skal)
+		skal = skal or 1
+		bauteil(sitzt and "Sitzpuppe" or "Mantelpuppe", cf, klotz(FARBE.dunkel, "Fabric", 0.7), skal)
+		local kopf = sitzt and C.new(0, 2.6 * skal, 0.52 * skal) or C.new(0, 5.9 * skal, 0.5 * skal)
+		maske(nr, cf * kopf * C.Angles(0.06, 0, 0.1 * (nr % 3 - 1)), 1.28 * skal)
 	end
 
 	-- Fluchtpfeil auf dem Boden, unsichtbar bis zum Finale (die Spielregeln blenden ihn ein, Attribut Finale)
@@ -312,6 +400,13 @@ return function(map)
 		MASSE = MASSE,
 		pappfigur = pappfigur,
 		versteck = versteck,
+		lage = lage,
+		zettel = zettel,
+		klotz = klotz,
+		wand = wand,
+		schildpaar = schildpaar,
+		maske = maske,
+		puppe = puppe,
 		fluchtpfeil = fluchtpfeil,
 		holzmaske = holzmaske,
 		sin = sin,

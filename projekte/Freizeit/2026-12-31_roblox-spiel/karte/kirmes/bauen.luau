@@ -9,7 +9,10 @@ map.Name = "Kirmes"
 local k = require("./werk")(map)
 require("./platz")(k)
 require("./karussell")(k)
-require("./rohbau")(k)
+require("./eingang")(k)
+require("./hallen")(k)
+require("./gassen")(k)
+require("./marken")(k)
 
 fs.writeFile("karte/Kirmes.rbxm", r.serializeModel({ map }))
 print("Kirmes.rbxm gebaut.")

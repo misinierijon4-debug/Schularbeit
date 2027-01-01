@@ -98,7 +98,7 @@ return function(k)
 		end)
 		if i ~= 0 then -- alte Maske oben im Fries
 			k.bauteil(
-				({ "MaskePuppe", "MaskeGreis", "MaskeLacht" })[i % 3 + 1],
+				({ "MaskeWeintFern", "MaskeGreisFern", "MaskeLachtFern" })[i % 3 + 1],
 				achtel(0.88, i) * C.new(0, 9.98, 3.3) * C.Angles(0.12, 0, (i % 2 - 0.5) * 0.12),
 				ersatzMaske,
 				0.92

@@ -101,32 +101,23 @@ return function(k)
 	end)
 
 	-- Hoher umlaufender Zaun (X = +-90, Z = +-80, Höhe 14), Lücke nur am Haupttor (X -10..10, Z=80)
-	local function zaunStueck(x, z, len, quer, mitDraht)
-		local dick = 1.2
-		part("Aussenzaun", x, 7, z, quer and len or dick, 14, quer and dick or len, rgb(48, 36, 32), "CorrodedMetal")
-		if mitDraht then
-			for i = 0, 1 do
-				w.strecke(
-					"Stacheldraht",
-					quer and (x - len / 2) or x,
-					14.6 + i * 0.6,
-					quer and z or (z - len / 2),
-					quer and (x + len / 2) or x,
-					14.6 + i * 0.6,
-					quer and z or (z + len / 2),
-					0.1,
-					F.eisen,
-					"Metal",
-					true
-				)
-			end
+	-- Felder von rund 20 Studs aus altem Wellblech, abwechselnd leicht verschieden hoch. Die Schauseite zeigt nach innen.
+	local function zaun(x, z, len, dreh)
+		local n = math.round(len / 20)
+		for i = 1, n do
+			local b = len / n
+			local cf = C.new(x, 0, z) * C.Angles(0, dreh, 0) * C.new(-len / 2 + (i - 0.5) * b, 0, 0)
+			k.bauteil("Bauzaun", cf, function()
+				local p = part("Aussenzaun", 0, 0, 0, b, 14, 1.2, rgb(48, 36, 32), "CorrodedMetal")
+				p.CFrame = cf * C.new(0, 7, 0)
+			end, { b / 20, 1 + 0.02 * (i * 7 % 3), 1 })
 		end
 	end
-	zaunStueck(0, -80, 181, true, true) -- Nord
-	zaunStueck(-90, 0, 161, false, true) -- West
-	zaunStueck(90, 0, 161, false, true) -- Ost
-	zaunStueck(-50, 80, 80, true, true) -- Süd West (X -90..-10)
-	zaunStueck(50, 80, 80, true, true) -- Süd Ost (X 10..90)
+	zaun(0, -80, 181, 0) -- Nord
+	zaun(-90, 0, 161, k.pi / 2) -- West
+	zaun(90, 0, 161, -k.pi / 2) -- Ost
+	zaun(-50, 80, 80, k.pi) -- Süd West (X -90..-10)
+	zaun(50, 80, 80, k.pi) -- Süd Ost (X 10..90)
 
 	-- Eckpfosten
 	for _, x in { -90, 90 } do
@@ -223,10 +214,20 @@ return function(k)
 		k.mark("MonsterWeg", pt[1], pt[2], 3)
 	end
 
-	-- Schild neben dem Kassenhaus / Wegweiser? Kommt bei Haupttor/Kassenhaus.
-	-- Einfache Dekor-Kisten am Rand, weit weg von allen Laufwegen
-	for _, ks in { { -86, -42, 0.2 }, { 86, 12, -0.3 }, { 34, -76, 0.5 }, { -32, -74, -0.4 } } do
-		local b = part("Holzkiste", ks[1], 1.4, ks[2], 3.2, 2.8, 3.0, F.holzAlt, "WoodPlanks")
-		b.CFrame *= C.Angles(0, ks[3], 0)
+	-- Kistenstapel und Grasbüschel am Rand, weit weg von allen Laufwegen
+	for i, ks in { { -86, -42, 0.2 }, { 86, 12, -1.3 }, { 34, -76, 0.5 }, { -32, -74, -0.4 }, { 20, 66, 2.6 } } do
+		local cf = lage(ks[1], ks[2], ks[3], 0)
+		k.bauteil("Kistenstapel", cf, function()
+			local b = part("Holzkiste", 0, 0, 0, 3.6, 2.8, 3.0, F.holzAlt, "WoodPlanks")
+			b.CFrame = cf * C.new(0, 1.4, 0)
+		end, 0.88 + 0.06 * (i * 2 % 4))
+	end
+	for i = 1, 16 do
+		local seite, t = i % 4, (i * 37 % 100) / 100
+		local x = seite == 0 and -88.4 or seite == 1 and 88.4 or -86 + t * 172
+		local z = seite < 2 and -74 + t * 148 or seite == 2 and -78.4 or 78.4
+		if math.abs(x) > 17 or z < 0 then
+			k.bauteil("Grasbueschel", lage(x, z, i * 1.9, 0), nil, 0.8 + 0.15 * (i % 5))
+		end
 	end
 end
