@@ -3,10 +3,22 @@ local tags = game:GetService("CollectionService")
 local input = game:GetService("UserInputService")
 local shared = game:GetService("ReplicatedStorage")
 local binding = game:GetService("ContextActionService")
--- Zeigt die Lobby und kehrt erst zurück, wenn dieser Server das Spiel ist
-require(script:WaitForChild("Betriebsart")).start()
+-- Zeigt die Lobby und kehrt erst zurück, wenn auf diesem Server eine Nacht läuft
+local andere = require(script:WaitForChild("Betriebsart")).start()
+if andere then
+	-- Nicht die Fabrik: Taschenlampe, Anzeigen und Aufgaben von hier unten gibt es dort nicht
+	require(script:WaitForChild("Nacht"):WaitForChild(andere)).start()
+	return
+end
 local cfg = require(shared:WaitForChild("Shared"):WaitForChild("Config"))
 local t = require(shared.Shared:WaitForChild("Sprache")).t
+-- Der Server sagt kurz vor der ersten Runde, welche Schwierigkeit gilt
+local stufen = require(shared.Shared:WaitForChild("Schwierigkeit"))
+local function stufe()
+	stufen.anwenden(cfg, shared:GetAttribute("Schwierigkeit"))
+end
+shared:GetAttributeChangedSignal("Schwierigkeit"):Connect(stufe)
+stufe()
 local Lauf = require(shared.Shared:WaitForChild("Lauf"))
 local remote = shared:WaitForChild("Steuerung")
 local map = workspace:WaitForChild(cfg.Karte)
@@ -281,6 +293,7 @@ local function update()
 		alarm = alarm,
 		solo = map:GetAttribute("Solo") == true,
 		leben = me:GetAttribute("Leben") or cfg.Leben,
+		maxLeben = cfg.Leben,
 		team = table.concat(info, "\n"),
 		kraft = me:GetAttribute("Kraft") or 100,
 		hinweis = bild.hinweis(hinweis),

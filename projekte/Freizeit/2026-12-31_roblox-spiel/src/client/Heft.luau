@@ -11,10 +11,12 @@ local CREME, BERNSTEIN = Color3.fromRGB(243, 227, 200), Color3.fromRGB(240, 185,
 local WEITE = 16
 local M = {}
 
--- Die Seiten: vorn der Umschlag, dann die eigenen Zettel, bei allen acht noch eine Zeile von Otto
+local Naechte = require(shared:WaitForChild("Naechte"))
+
+-- Die Seiten: vorn der Umschlag, dann „Die Spur“ (vier Tafelfächer + Fundstücke), dann die eigenen Zettel
 function M.seiten(stand)
 	local eigene = {}
-	for _, nr in stand.zettel do
+	for _, nr in stand.zettel or {} do
 		if Zettel[nr] then
 			table.insert(eigene, { von = Zettel[nr].von, text = Zettel[nr].text })
 		end
@@ -26,14 +28,57 @@ function M.seiten(stand)
 	elseif anzahl == 0 then
 		vorn = "Noch leer. Die Zettel liegen in der Fabrik."
 	end
-	table.insert(eigene, 1, { von = "Ottos Heft", text = vorn, stempel = stand.sieg == true })
+	-- Seite „Die Spur“: vier Fächer der Schokoladentafel, Fundstücke und Ottos Sätze je geschaffter Nacht
+	local geschafft, stuecke = {}, {}
+	for _, k in stand.geschafft or {} do
+		geschafft[k] = true
+	end
+	for _, k in stand.stuecke or {} do
+		stuecke[k] = true
+	end
+	if stand.sieg then
+		geschafft.Fabrik = true
+		stuecke.Fabrik = true
+	end
+	local stueckZahl = 0
+	local spurZeilen = {}
+	local ottoSeiten = {}
+	for _, eintrag in Naechte.hauptnaechte() do
+		local n = eintrag.nacht :: any
+		local hatStueck = stuecke[n.schluessel] == true
+		local fertig = geschafft[n.schluessel] == true
+		if hatStueck then
+			stueckZahl += 1
+		end
+		local fach = hatStueck and "[■]" or "[ ]"
+		if fertig then
+			table.insert(spurZeilen, `{fach} {eintrag.nr}. {t(n.fundstueck)}`)
+			table.insert(ottoSeiten, { von = "Die Spur", text = n.otto })
+		else
+			table.insert(spurZeilen, `{fach} {eintrag.nr}. —`)
+		end
+	end
+	local alle = {
+		{ von = "Ottos Heft", text = vorn, stempel = stand.sieg == true },
+		{
+			von = "Die Spur",
+			text = `{t(`Tafel {stueckZahl}/4`)}\n` .. table.concat(spurZeilen, "\n"),
+			schonUebersetzt = true,
+		},
+	}
+	for _, s in ottoSeiten do
+		table.insert(alle, s)
+	end
+	for _, s in eigene do
+		table.insert(alle, s)
+	end
 	if anzahl == #Zettel then
-		table.insert(eigene, {
+		table.insert(alle, {
 			von = "Nachtwache Otto",
 			text = "Du hast alle meine Zettel gefunden. Dann hat mir wenigstens einer geglaubt.",
 		})
 	end
-	return eigene
+	return alle
 end
 
 local function neu(klasse, name, eltern, werte)
@@ -107,7 +152,8 @@ function M.neu(gui, me, modell)
 
 	local function zeige()
 		local s = seiten[seite]
-		von.Text, inhalt.Text = t(s.von), t(s.text)
+		von.Text = t(s.von)
+		inhalt.Text = s.schonUebersetzt and s.text or t(s.text)
 		stempel.Text = t("NACHT ÜBERSTANDEN")
 		stempel.Visible = s.stempel == true
 		nummer.Text = #seiten > 1 and `{seite}/{#seiten}` or ""

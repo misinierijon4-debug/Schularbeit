@@ -13,7 +13,12 @@ for _, o in echt:GetDescendants() do
 	local rolle = o:GetAttribute("Rolle")
 	if rolle then
 		local nr = o:GetAttribute("Nr")
-		local p = neu("Part", { Name = o.Name, Color = o.Color })
+		local p = neu("Part", { Name = o.Name })
+		if o:IsA("BasePart") then
+			p.Color, p.CFrame = o.Color, o.CFrame
+		elseif o.PrimaryPart then
+			p.CFrame = o.PrimaryPart.CFrame
+		end
 		p:SetAttribute("Rolle", rolle)
 		p:SetAttribute("Nr", nr)
 		if o:FindFirstChild("Hoflicht") then
@@ -46,9 +51,12 @@ ich.PlayerGui = gui
 ich.LocaleId = "fr-fr"
 ich.CameraMode = r.Enum.CameraMode.LockFirstPerson
 welt.dienste.Players.LocalPlayer = ich
+-- Aufzug 2 dient hier als Beispiel für einen offenen, 3 und 4 bleiben geschlossen
+local Naechte = welt.lade("src/shared/Naechte")
+Naechte.LISTE[2].offen = true
 local B = welt.lade("src/client/Betriebsart")
 -- Vorab laden: Das Lesen der Dateien würde sonst die künstliche Uhr anhalten
-for _, m in { "Reisebild", "Lobby", "Sprachwahl", "Nachrunde", "Heft" } do
+for _, m in { "Reisebild", "Lobby", "Sprachwahl", "Nachrunde", "Heft", "Stufenwahl" } do
 	welt.lade("src/client/" .. m)
 end
 local fertig = false
@@ -84,23 +92,82 @@ assert(not gui.Lobby:FindFirstChild("SpracheFenster"))
 assert(h.Text == "Entrez ensemble dans un ascenseur")
 laufe(11)
 assert(h.Text == "", "Bildschirm wieder frei")
-assert(teil.Anzeige2.Aufschrift.Text.Text == "LIBRE")
+assert(teil.Anzeige2.Aufschrift.Text.Text == "Terminez d'abord la nuit 1", teil.Anzeige2.Aufschrift.Text.Text)
+-- Ladefehler: „Fortschritt wird geladen“ statt „verriegelt“
+ich:SetAttribute("SpeicherKlemmt", true)
+laufe(0.3)
+assert(teil.Anzeige2.Aufschrift.Text.Text == "Chargement de la progression", teil.Anzeige2.Aufschrift.Text.Text)
+ich:SetAttribute("SpeicherKlemmt", false)
+-- Nacht 1 geschafft: Aufzug 2 wird frei, das Schokoladenschloss schmilzt weg
+ich:SetAttribute("Geschafft", "Fabrik")
+ich:SetAttribute("Stuecke", "Fabrik")
+laufe(4)
+assert(teil.Anzeige2.Aufschrift.Text.Text == "LIBRE", teil.Anzeige2.Aufschrift.Text.Text)
 lobby:SetAttribute("Zahl2", 2)
 lobby:SetAttribute("Ende2", welt.zeit + 10)
 ich:SetAttribute("Portal", 2)
 laufe(0.5)
 assert(string.find(h.Text, "Vous êtes 2") and string.find(teil.Anzeige2.Aufschrift.Text.Text, "2/4 · ", 1, true) == 1)
 assert(teil.Platz22.Color == teil.Rand2.Color and teil.Platz32.Color ~= teil.Rand2.Color)
+-- Schwierigkeit: nur im Aufzug zu sehen, groß genug für den Daumen, passt auf ein kleines Handy
+do
+	local s = gui.Lobby.Stufen
+	assert(s.Visible and s.Size.X.Offset <= 420 and s.Size.Y.Offset >= 44)
+	assert(s.Position.Y.Offset >= h.Position.Y.Offset + h.Size.Y.Offset, "Die Knöpfe verdecken die Zeile")
+	assert(s.Leicht.Text == "Facile" and s.Mittel.Text == "Moyen" and s.Schwer.Text == "Difficile")
+	local leer = s.Schwer.BackgroundColor3
+	assert(s.Leicht.BackgroundColor3 ~= leer, "Ohne Wahl gilt Leicht")
+	neu("RemoteEvent", { Name = "Stufenwahl" }).Parent = welt.shared
+	s.Schwer.Activated.feuere()
+	assert(welt.befehle[#welt.befehle].name == "Schwer")
+	ich:SetAttribute("Stufe", "Schwer")
+	laufe(0.3)
+	assert(s.Schwer.Text == "Difficile • 1" and s.Schwer.BackgroundColor3 ~= leer and s.Schwer.Rand.Thickness == 4)
+	assert(s.Leicht.BackgroundColor3 == leer)
+end
 ich:SetAttribute("Portal", nil)
 ich:SetAttribute("PortalVoll", 2)
 laufe(0.3)
-assert(string.find(h.Text, "plein"))
+assert(string.find(h.Text, "plein") and not gui.Lobby.Stufen.Visible)
 ich:SetAttribute("PortalVoll", nil)
+-- Abgefahren: Die Anzeige zählt bis zur Rückkehr, die Kabine ist dunkel
+do
+	local licht = teil.Kabine2:FindFirstChild("Hoflicht")
+	local hell = licht.Brightness
+	lobby:SetAttribute("Zahl2", 0)
+	lobby:SetAttribute("Ende2", nil)
+	lobby:SetAttribute("Zurueck2", welt.zeit + 4)
+	ich:SetAttribute("PortalVoll", 2)
+	laufe(0.5)
+	assert(teil.Anzeige2.Aufschrift.Text.Text == "RETOUR DANS 4 s", teil.Anzeige2.Aufschrift.Text.Text)
+	assert(string.find(h.Text, "revient dans 4 s", 1, true) and licht.Brightness < hell / 2)
+	ich:SetAttribute("PortalVoll", nil)
+	laufe(4)
+	assert(teil.Anzeige2.Aufschrift.Text.Text == "LIBRE" and licht.Brightness == hell)
+	-- Geschlossene Aufzüge: Der Client fasst die Anzeige nicht an, auch wenn jemand Werte fälscht
+	local vorher = teil.Anzeige3.Aufschrift.Text.Text
+	lobby:SetAttribute("Zahl3", 2)
+	lobby:SetAttribute("Ende3", welt.zeit + 9)
+	laufe(0.3)
+	assert(teil.Anzeige3.Aufschrift.Text.Text == vorher)
+	lobby:SetAttribute("Zahl3", nil)
+	lobby:SetAttribute("Ende3", nil)
+	-- Hasans Hut steht still und dreht sich, sobald jemand näher kommt
+	local hut = teil.Hut
+	local ort, lage = ich.Character.PrimaryPart.CFrame, hut.CFrame
+	laufe(1)
+	assert(hut.CFrame == lage, "Der Hut dreht sich nur, wenn jemand da ist")
+	ich.Character.PrimaryPart.CFrame = lage * r.CFrame.new(0, 0, 6)
+	laufe(1)
+	assert(hut.CFrame ~= lage and (hut.CFrame.Position - lage.Position).Magnitude < 0.01)
+	ich.Character.PrimaryPart.CFrame = ort
+	laufe(4)
+end
 lobby:SetAttribute("Zahl2", 0)
 lobby:SetAttribute("Ende2", nil)
 laufe(0.3)
 assert(h.Text == "")
--- Ottos Heft: nur die eigenen Zettel, Stempel nach dem Sieg, bei allen acht eine Zeile mehr
+-- Ottos Heft: Umschlag, Seite „Die Spur“, dann nur die eigenen Zettel, Stempel nach dem Sieg, bei allen acht eine Zeile mehr
 do
 	local Zettel = welt.lade("src/shared/Zettel")
 	local t = welt.lade("src/shared/Sprache").t
@@ -117,11 +184,11 @@ do
 	assert(h.Blatt.Von.Text == "Le carnet d’Otto" and h.Blatt.Inhalt.Text == "Notes 2/8", h.Blatt.Inhalt.Text)
 	assert(not h.Blatt.Stempel.Visible and not h.Zurueck.Visible and h.Weiter.Visible)
 	local gelesen = {}
-	for _ = 1, 5 do
+	for _ = 1, 6 do
 		h.Weiter.Activated.feuere()
 		gelesen[h.Blatt.Inhalt.Text] = true
 	end
-	assert(not h.Weiter.Visible and h.Zurueck.Visible and h.Blatt.Seite.Text == "3/3")
+	assert(not h.Weiter.Visible and h.Zurueck.Visible and h.Blatt.Seite.Text == "4/4", h.Blatt.Seite.Text)
 	for nr, z in Zettel do
 		assert(
 			(gelesen[t(z.text)] == true) == (nr == 2 or nr == 5),
@@ -134,8 +201,15 @@ do
 	assert(not h.Visible)
 	-- Weglaufen schließt es auch, und der Bildschirm ist wieder frei
 	oeffne({}, true)
-	assert(h.Blatt.Stempel.Visible and h.Blatt.Stempel.Text == "NUIT SURMONTÉE" and not h.Weiter.Visible)
+	assert(h.Blatt.Stempel.Visible and h.Blatt.Stempel.Text == "NUIT SURMONTÉE" and h.Weiter.Visible)
 	assert(string.find(h.Blatt.Inhalt.Text, "Encore vide", 1, true))
+	-- Seite 2 ist „Die Spur“ mit Stück 1 und Eintrittskarte, ohne spätere Nächte zu verraten
+	h.Weiter.Activated.feuere()
+	assert(h.Blatt.Von.Text == "La piste" and string.find(h.Blatt.Inhalt.Text, "Tablette 1/4", 1, true))
+	assert(
+		string.find(h.Blatt.Inhalt.Text, "Billet d'entrée", 1, true)
+			and not string.find(h.Blatt.Inhalt.Text, "Roan", 1, true)
+	)
 	ich.Character.PrimaryPart.CFrame = r.CFrame.new(40, 3, 0)
 	laufe(0.3)
 	assert(not h.Visible)
@@ -143,10 +217,10 @@ do
 	oeffne({}, false, true)
 	assert(string.find(h.Blatt.Inhalt.Text, "coincé", 1, true), "Ein Ladefehler sieht aus wie ein leeres Heft")
 	h.Zu.Activated.feuere()
-	-- Seiten zählen: Umschlag, eigene Zettel, Ottos Zusatz nur bei allen acht. Unbekannte Nummern stören nicht
-	assert(#seiten({ zettel = { 1, 2, 3, 4, 5, 6, 7 }, sieg = true }) == 8)
-	assert(#seiten({ zettel = { 1, 2, 3, 4, 5, 6, 7, 8, 99 }, sieg = true }) == 10)
-	assert(#seiten({ zettel = {}, sieg = true }) == 1)
+	-- Seiten zählen: Umschlag, Die Spur, Ottos Spur-Notizen, eigene Zettel, Ottos Zusatz nur bei allen acht
+	assert(#seiten({ zettel = { 1, 2, 3, 4, 5, 6, 7 }, sieg = true }) == 10)
+	assert(#seiten({ zettel = { 1, 2, 3, 4, 5, 6, 7, 8, 99 }, sieg = true }) == 12)
+	assert(#seiten({ zettel = {}, sieg = true }) == 3)
 	-- Passt auf ein kleines Handy (568 mal 320), Knöpfe groß genug für den Daumen
 	assert(h.Size.X.Offset <= 480 and h.Size.Y.Offset <= 240)
 	for _, name in { "Zurueck", "Weiter", "Zu" } do

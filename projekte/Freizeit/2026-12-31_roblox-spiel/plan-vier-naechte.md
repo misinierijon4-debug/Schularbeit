@@ -27,7 +27,7 @@ Hat jemand alle vier Stücke, öffnet sich in der Lobby ein **fünfter Aufzug**.
 Welten: Schokolade fließt durch die Schule, das Karussell steht in der Fabrik, und eine riesige Puppenhand hebt das
 Dach ab. Jede Ecke braucht eine andere Fähigkeit: schleichen, misstrauen, malen, umbauen. Gebaut wird sie ganz zum Schluss.
 
-Vorschlag für die Lobby: Die vier Aufzüge führen zu den vier Nächten, jeder für 1 bis 4 Spieler. Das entscheidet der Nutzer vor dem Einbau.
+Die Nächte werden nacheinander freigeschaltet, siehe `plan-freischalten.md`.
 
 ## Szenen mitten im Level
 

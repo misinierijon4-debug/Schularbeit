@@ -7,42 +7,13 @@ selene src
 lune run karte/bauen
 lune run karte/intro
 lune run karte/lobby
+lune run karte/kunststunde/bauen
 rojo build --output spiel.rbxlx
-lune run tests/positionen
-lune run tests/monsterposen
-lune run tests/spieldatei
-lune run tests/ablauf
-lune run tests/stimmung
-lune run tests/ausstattung
-lune run tests/riese
-lune run tests/anbau
-lune run tests/sprache
-lune run tests/lobby
-lune run tests/lobbybild
-lune run tests/regisseur
-lune run tests/rohrruf
-lune run tests/spieluhr
-lune run tests/luft
-lune run tests/lauf
-lune run tests/verfolgung
-lune run tests/flucht
-lune run tests/naehe
-lune run tests/dosen
-lune run tests/batterie
-lune run tests/bildschirm
-lune run tests/duobildschirm
-lune run tests/ganzerunde
-lune run tests/rufe
-lune run tests/hebetor
-lune run tests/tresor
-lune run tests/besonderheit
-lune run tests/schichtzettel
-lune run tests/kurbeln
-lune run tests/gruppe
-lune run tests/gefahren
-lune run tests/film
-lune run tests/filmkamera
-lune run tests/musik
-lune run tests/zettel
-lune run tests/speicher
-lune run tests/herausforderung
+# Die Tests lesen nur und hängen nicht voneinander ab, deshalb laufen vier gleichzeitig. Schlägt einer fehl, endet alles mit Fehler.
+tests=(
+	positionen monsterposen spieldatei ablauf stimmung ausstattung riese anbau sprache lobby lobbybild
+	naechte freischalten regisseur rohrruf spieluhr luft lauf verfolgung flucht naehe dosen batterie bildschirm
+	duobildschirm ganzerunde rufe hebetor tresor besonderheit schichtzettel kurbeln gruppe gefahren
+	film filmkamera schulfilm musik zettel speicher herausforderung schwierigkeit
+)
+printf '%s\n' "${tests[@]}" | xargs -P 4 -I{} lune run tests/{}

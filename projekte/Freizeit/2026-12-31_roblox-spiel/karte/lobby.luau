@@ -6,6 +6,7 @@ local fs = require("@lune/fs")
 local r = require("@lune/roblox")
 local werkzeug = require("./werkzeug")
 local raumwerk = require("./raumwerk")
+local Naechte = require("../src/shared/Naechte")
 local C, E, V, rgb = r.CFrame, r.Enum, r.Vector3.new, r.Color3.fromRGB
 local pi, sin, cos = math.pi, math.sin, math.cos
 local ORT = V(0, 0, 800)
@@ -109,21 +110,40 @@ local FZ = -30
 
 ------------------------------------------------------------------ Hof
 abschnitt("Hof")
-part("Pflaster", 0, -0.5, -2, 86, 1, 58, rgb(70, 70, 76), "Cobblestone")
--- Vor den Aufzügen liegen Platten, damit man den Weg gleich sieht
-for i = 0, 13 do
+local hof = {
+	part = part,
+	zier = zier,
+	pipe = pipe,
+	dreh = dreh,
+	neu = neu,
+	licht = licht,
+	rolle = rolle,
+	schrift = schrift,
+	raum = bau.raum,
+	zufall = zufall,
+	ton = ton,
+	ei = ei,
+	schmutz = schmutz,
+	w = w,
+	a = a,
+}
+local pflaster = require("./hof/pflaster")(hof)
+pflaster.boden(
+	{ -43, 43, -31, 27 },
+	{ { -20.5, -16.5, 11, 6.3 }, { -32.5, -12.5, 7, 4.2 }, { -7.5, -14.5, 5.4, 3.5 }, { 0.6, 5.5, 10.5, 6.6 } }
+)
+-- Vor den rechten Aufzügen liegen Platten, damit man den Weg gleich sieht
+for i = 7, 13 do
 	for k = 0, 1 do
 		local p = zier("Platte", -39 + i * 6, 0.03, -27 + k * 6, 5.9, 0.08, 5.9, ton(BETON, 0.14), "Concrete")
 		a.haut(p, "Bodenplatte")
 	end
 end
-for i = 0, 5 do -- Weg vom Startplatz zur Tür
+for _, i in { 0, 1, 2, 5 } do -- Weg vom Startplatz zur Tür, dazwischen steht das Wasser
 	local p = zier("Platte", 0, 0.03, -15 + i * 6, 5.9, 0.08, 5.9, ton(BETON, 0.14), "Concrete")
 	a.haut(p, "Bodenplatte")
 end
-for _, v in
-	{ { -18, -12, 9, 5 }, { 15, -8, 7, 6 }, { -31, 5, 8, 6 }, { 27, 12, 9, 7 }, { 6, 9, 5, 4 }, { -9, 17, 6, 4 } }
-do
+for _, v in { { 15, -8, 7, 6 }, { -31, 5, 8, 6 }, { 27, 12, 9, 7 }, { -9, 17, 6, 4 } } do
 	local p = ei("Pfütze", v[1], 0.02, v[2], v[3], 0.12, v[4], rgb(34, 40, 50), "Glass")
 	p.Reflectance = 0.35
 	p.CastShadow = false
@@ -189,6 +209,8 @@ for i = -3, 3 do
 		)
 		if hell then
 			rolle(glas, "Fenster")
+		elseif i == -1 or i == 1 or i == 3 then
+			rolle(glas, "FensterAlt", i)
 		end
 		for _, q in { -1, 1 } do
 			zier("Rahmen", x + q * 3.15, 20.6, FZ + 0.3, 0.4, 8.6, 0.5, DUNKEL)
@@ -227,6 +249,17 @@ end
 for _, i in { -1, 1 } do
 	local p = ei("Auge", i * 0.4, 21.5, FZ + 0.29, 0.24, 0.2, 0.06, rgb(20, 8, 6), "Neon")
 	rolle(p, "Auge")
+end
+-- In der Pfütze neben dem Weg sieht man vom Start aus sein Fenster
+do
+	local gespiegelt = {}
+	for _, o in raum:GetChildren() do
+		local rollenname = o:GetAttribute("Rolle")
+		if rollenname or o.Name == "Sprosse" and math.abs(o.CFrame.Position.X) < 4 then
+			table.insert(gespiegelt, o)
+		end
+	end
+	pflaster.spiegel(gespiegelt, true)
 end
 -- Leuchtschrift über dem Eingang
 for _, i in { -1, 1 } do
@@ -274,58 +307,21 @@ end
 
 ------------------------------------------------------------------ Vier Lastenaufzüge
 local HINTEN = FZ - TIEF
+local THEMEN = {
+	require("./hof/fabrik"),
+	require("./hof/kirmes"),
+	require("./hof/nachsitzen"),
+	require("./hof/puppenhaus"),
+}
+local gitter = require("./hof/gitter")
 for nr, x in AUFZUEGE do
 	local modell = abschnitt("Aufzug" .. nr)
 	part("Boden", x, -0.5, FZ - TIEF / 2, BREIT + 1, 1, TIEF + 1, rgb(70, 72, 72), "DiamondPlate")
 	part("Rückwand", x, HOCH / 2, HINTEN - 0.3, BREIT + 1.2, HOCH, 0.6, rgb(74, 66, 58), "CorrodedMetal")
 	part("Decke", x, HOCH + 0.4, FZ - TIEF / 2 - 0.4, BREIT + 1.2, 0.8, TIEF, rgb(46, 46, 44), "CorrodedMetal")
-	for k = -2, 2 do
-		zier("Wandrippe", x + k * 2.3, HOCH / 2, HINTEN + 0.1, 0.35, HOCH, 0.25, rgb(52, 48, 44), "Metal")
-	end
 	for _, i in { -1, 1 } do
 		local sx = x + i * (BREIT / 2 + 0.3)
 		part("Seitenwand", sx, HOCH / 2, FZ - TIEF / 2 - 0.8, 0.6, HOCH, TIEF - 1.4, rgb(66, 58, 52), "CorrodedMetal")
-		zier("Handlauf", sx - i * 0.5, 3.4, FZ - TIEF / 2 - 0.6, 0.2, 0.3, TIEF - 2, MESSING)
-		zier("Rammschutz", sx - i * 0.36, 1, FZ - TIEF / 2 - 0.6, 0.2, 1, TIEF - 2, rgb(76, 52, 34), "WoodPlanks")
-		-- Portalrahmen aus genietetem Stahl
-		local rx = x + i * (BREIT / 2 + 0.35)
-		zier("Rahmen", rx, HOCH / 2 + 0.3, FZ + 0.25, 0.9, HOCH + 0.6, 1, STAHL, "CorrodedMetal")
-		for k = 0, 4 do
-			local n = ei("Niete", rx, 1.4 + k * 2.3, FZ + 0.78, 0.3, 0.3, 0.2, MESSING, "Metal")
-			n.CastShadow = false
-		end
-		-- Offenes Scherengitter, zur Seite geschoben
-		for k = 0, 4 do
-			for _, s in { -1, 1 } do
-				local g = zier(
-					"Schere",
-					x + i * (BREIT / 2 - 0.55),
-					1.4 + k * 2,
-					FZ - 0.35 - (s + 1) * 0.06,
-					0.14,
-					2.1,
-					0.06,
-					rgb(92, 88, 78)
-				)
-				dreh(g, 0, 0, s * 0.35)
-			end
-		end
-		w.kette(x + i * (BREIT / 2 - 0.2), HOCH, FZ - 1.4, 1)
-	end
-	zier("Rahmen", x, HOCH + 0.35, FZ + 0.3, BREIT + 1.6, 0.9, 1.1, STAHL, "CorrodedMetal")
-	-- Warnstreifen an der Schwelle
-	for k = 0, 9 do
-		zier(
-			"Warnstreifen",
-			x - 4.5 + k,
-			0.06,
-			FZ + 0.35,
-			1,
-			0.1,
-			0.9,
-			k % 2 == 0 and rgb(196, 140, 40) or DUNKEL,
-			"Metal"
-		)
 	end
 	-- Leuchtfeld am Boden: Wer hier steht, zählt mit
 	local feld = rolle(zier("Feld", x, 0.05, FZ - TIEF / 2, 8, 0.1, 8.4, BERNSTEIN, "Neon"), "Feld", nr)
@@ -345,21 +341,58 @@ for nr, x in AUFZUEGE do
 	local lampe = zier("Kabinenlampe", x, HOCH - 0.5, FZ - 5, 2.1, 0.25, 0.8, rgb(255, 204, 140), "Neon")
 	rolle(lampe, "Kabine", nr)
 	licht(lampe, "PointLight", rgb(255, 186, 112), 1.5, 19)
-	-- Anzeige über der Tür: Zeit und vier Birnen für vier Plätze
-	zier("Kasten", x, 13.35, FZ + 0.55, 7.6, 2.7, 0.8, rgb(36, 44, 40), "CorrodedMetal")
-	local tafel = zier("Anzeigetafel", x, 13.75, FZ + 1, 6.8, 1.5, 0.12, rgb(12, 10, 8), "SmoothPlastic")
-	rolle(tafel, "Anzeige", nr)
-	schrift(tafel, "FREI", "Back", BERNSTEIN, true, "RobotoMono")
-	for k = 1, 4 do
-		local birne = ei("Birne", x - 4 + k * 1.6, 12.55, FZ + 1.05, 0.62, 0.62, 0.4, rgb(52, 36, 20), "Neon")
-		birne.CastShadow = false
-		rolle(birne, "Platz" .. k, nr)
+	hof.kabine = lampe
+	-- Anzeige: Name der Nacht, darunter Zahl und Zeit, dazu vier Birnen für vier Plätze
+	function hof.anzeige(o)
+		local tiefe = o.z
+		zier("Kasten", o.x, o.y, tiefe, o.breit, 3, 0.5, o.grund, o.stoff or "CorrodedMetal")
+		for _, i in { -1, 1 } do
+			zier("Kastenrand", o.x, o.y + i * 1.5, tiefe + 0.1, o.breit + 0.3, 0.22, 0.6, o.rand or STAHL, "Metal")
+			zier("Kastenrand", o.x + i * o.breit / 2, o.y, tiefe + 0.1, 0.22, 3.2, 0.6, o.rand or STAHL, "Metal")
+		end
+		local name =
+			zier("Nachtname", o.x, o.y + 0.75, tiefe + 0.28, o.breit - 0.5, 1.2, 0.1, o.grund, o.stoff or "Metal")
+		schrift(name, Naechte.LISTE[nr].name, "Back", o.schrift, true)
+		local tafel = zier(
+			"Anzeigetafel",
+			o.x,
+			o.y - 0.4,
+			tiefe + 0.3,
+			o.breit - 1.2,
+			0.95,
+			0.12,
+			rgb(12, 10, 8),
+			"SmoothPlastic"
+		)
+		rolle(tafel, "Anzeige", nr)
+		local offen = Naechte.offen(nr)
+		schrift(
+			tafel,
+			offen and "FREI" or "BALD GEÖFFNET",
+			"Back",
+			offen and BERNSTEIN or rgb(150, 110, 84),
+			true,
+			"RobotoMono"
+		)
+		for k = 1, 4 do
+			local birne =
+				ei("Birne", o.x - 2 + k * 0.8, o.y - 1.17, tiefe + 0.34, 0.36, 0.36, 0.26, rgb(52, 36, 20), "Neon")
+			birne.CastShadow = false
+			rolle(birne, "Platz" .. k, nr)
+		end
 	end
-	local schild = zier("Nummer", x - (BREIT / 2 + 0.35), 9.2, FZ + 0.86, 1.3, 1.3, 0.12, MESSING)
-	schrift(schild, tostring(nr), "Back", DUNKEL)
-	-- Umlenkrolle mit Seilen über dem Kasten
-	for _, i in { -1, 1 } do
-		pipe(x + i * 1.1, HOCH / 2 + 5.4, FZ - 5, 1, 0.12, "y", DUNKEL)
+	local spiegelbild = THEMEN[nr](hof, x, FZ)
+	lampe.Hoflicht.Brightness = lampe:GetAttribute("Hell") or 1.5
+	if not Naechte.offen(nr) then
+		gitter(hof, { x = x, z = FZ - 0.5, breit = BREIT, hoch = 9.6, schild = nr == 2 and { 1.9, 5.4 } or nil })
+		for _, o in modell:GetChildren() do
+			if o.Name == "Leuchtrand" or o.Name == "Feld" then
+				o.Transparency = 1
+			end
+		end
+	end
+	if spiegelbild then
+		pflaster.spiegel(spiegelbild)
 	end
 	modell:SetAttribute("Aufzug", nr)
 end
@@ -427,6 +460,9 @@ for _, i in { -1, 1 } do
 	zier("Mauersockel", i * 41.95, 1.2, -2, 0.4, 2.4, 57, BETON, "Concrete")
 	for k = 0, 3 do
 		local z = -23 + k * 15
+		if i == -1 and k == 2 and Naechte.offen(5) then
+			continue -- hier ist die Testtür
+		end
 		zier("Pfeiler", i * 41.9, 5, z, 0.9, 10, 2.2, ton(ZIEGEL, 0.12), "Brick")
 	end
 	for k = 0, 2 do
@@ -491,9 +527,15 @@ for i, v in { { -34, 36 }, { -19, 41 }, { 21, 38 }, { 37, 43 }, { 8, 52 }, { -47
 	end
 end
 
+------------------------------------------------------------------ Testtür in der linken Hofmauer, nur solange sie offen ist
+abschnitt("Testtür")
+if Naechte.offen(5) then
+	require("./hof/testtuer")(hof, 5, -42, 7.5)
+end
+
 ------------------------------------------------------------------ Laternen
 abschnitt("Laternen")
-for nr, v in { { -21.5, -10 }, { 21.5, -10 }, { -21.5, 16 }, { 21.5, 16 } } do
+for nr, v in { { -13.5, -10 }, { 13.5, -10 }, { -21.5, 16 }, { 21.5, 16 } } do
 	local x, z = v[1], v[2]
 	pipe(x, 0.5, z, 1, 1.5, "y", DUNKEL)
 	local mast = pipe(x, 6, z, 11, 0.45, "y", DUNKEL)
@@ -505,12 +547,13 @@ for nr, v in { { -21.5, -10 }, { 21.5, -10 }, { -21.5, 16 }, { 21.5, 16 } } do
 	local glas = ei("Laternenglas", x + arm, 10.7, z, 1.1, 1.2, 1.1, rgb(255, 210, 150), "Neon")
 	glas.CastShadow = false
 	rolle(glas, "Laterne", nr)
+	pflaster.spiegel({ glas })
 	licht(glas, "PointLight", rgb(255, 184, 110), 2.4, 34, { Shadows = nr <= 2 })
 end
 for _, i in { -1, 1 } do
-	a.kabel(i * 21.5, 12, -10, i * 21.5, 12, 16, 1.4, 0.12, 6)
+	a.kabel(i * 13.5, 12.2, -10, i * 21.5, 12, 16, 1.4, 0.12, 6)
 end
-a.kabel(-21.5, 12, -10, 21.5, 12, -10, 1.8, 0.12, 8)
+a.kabel(-13.5, 12, -10, 13.5, 12, -10, 1.8, 0.12, 8)
 local mond = zier("Mond", 26, 42, 20, 0.2, 0.2, 0.2, DUNKEL)
 mond.CFrame = C.lookAt(V(20, 31, 20), V(-4, 0, -12))
 mond.Transparency = 1
@@ -552,6 +595,10 @@ for i = 0, 6 do
 	p.CastShadow = false
 end
 
+-- Spuren, Details, fünfte Stelle und die drei Dinge beim Warten (Dose, Lichtschalter, Bank)
+abschnitt("Details")
+require("./hof/details")(hof, AUFZUEGE, FZ)
+
 ------------------------------------------------------------------ Startpunkte
 abschnitt("Start")
 for i = 0, 7 do
@@ -571,6 +618,6 @@ for _, p in lobby:GetDescendants() do
 		anzahl += 1
 	end
 end
-assert(anzahl <= 1200, anzahl .. " Teile sind zu viele")
+assert(anzahl <= 2500, anzahl .. " Teile sind zu viele")
 fs.writeFile("karte/Lobby.rbxm", r.serializeModel({ lobby }))
 print(anzahl, "Teile in der Lobby.")

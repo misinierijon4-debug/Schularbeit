@@ -6,11 +6,19 @@ local luau = require("@lune/luau")
 local r = require("@lune/roblox")
 local regeln = require("../src/shared/Portalregeln")
 local Sprache = require("../src/shared/Sprache")
+local stufen = require("../src/shared/Schwierigkeit")
 local cfg = require("../src/shared/Level/Fabrik")
 
 -- Lädt ein Modul aus dem Spiel und gibt ihm nachgebaute Dienste
 local function lade(pfad, umgebung)
 	return luau.load(luau.compile(fs.readFile(pfad)), { debugName = pfad, environment = umgebung or {} })()
+end
+
+-- Die echten Nächte und eine Fassung, in der alle offen sind (für die Regeln, die für jeden Aufzug gelten)
+local Naechte = require("../src/shared/Naechte")
+local AlleOffen = lade("src/shared/Naechte.luau")
+for _, nacht in AlleOffen.LISTE do
+	nacht.offen = true
 end
 
 ------------------------------------------------------------------ Künstliche Uhr
@@ -101,6 +109,23 @@ do
 	assert(#regeln.schritt(s, 10, { { "a" } }) == 0 and s[1].ende == 40, "Aussteigen startet die Zeit neu")
 	regeln.schritt(s, 12, {})
 	assert(s[1].ende == nil and #s[1].dabei == 0, "Leerer Aufzug beginnt von vorn")
+	-- Aussteigen im letzten Augenblick: Er fährt ohne den, der draußen steht
+	local knapp = regeln.neu()
+	regeln.schritt(knapp, 0, { { "a", "b" } })
+	assert(#regeln.schritt(knapp, 9.9, { { "a" } }) == 0 and knapp[1].ende > 30, "Zu zweit, einer springt ab")
+	regeln.schritt(knapp, 20, { { "a" } })
+	assert(#regeln.schritt(knapp, 39.9, { {} }) == 0 and knapp[1].ende == nil, "Allein und noch ausgestiegen")
+	-- Nach der Abfahrt ist er kurz unterwegs. Wer wartet, kommt danach als Erster hinein
+	local weg = regeln.neu(5)
+	assert(#weg == 5)
+	regeln.schritt(weg, 0, { [5] = { "a", "b", "c", "d" } })
+	assert(#regeln.schritt(weg, 5, { [5] = { "a", "b", "c", "d", "e" } })[1].gruppe == 4)
+	assert(weg[5].zurueck == 5 + regeln.RUECKKEHR and regeln.RUECKKEHR <= 5, "Die Wartezeit ist kurz")
+	regeln.schritt(weg, 6, { [5] = { "e" } })
+	assert(#weg[5].dabei == 0 and weg[5].voll[1] == "e" and not weg[5].ende, "Unterwegs steigt niemand ein")
+	regeln.schritt(weg, 8, { [5] = { "f", "g", "h", "i", "e" } })
+	regeln.schritt(weg, 9, { [5] = { "f", "g", "h", "i", "e" } })
+	assert(#weg[5].dabei == 4 and weg[5].dabei[1] == "e" and #weg[5].voll == 1 and not weg[5].zurueck)
 	regeln.schritt(s, 13, { { "a" } })
 	assert(s[1].ende == 43)
 	-- Zwei Aufzüge gleichzeitig
@@ -177,7 +202,29 @@ local function leeren()
 end
 
 ------------------------------------------------------------------ Mitgebrachte Daten (fälschbar)
-local Reisedaten = lade("src/server/Reisedaten.luau")
+local function reisedaten(naechte)
+	return lade("src/server/Reisedaten.luau", {
+		game = {
+			GetService = function()
+				return {
+					WaitForChild = function(_, name)
+						assert(name == "Shared")
+						return {
+							WaitForChild = function(_, k)
+								return k
+							end,
+						}
+					end,
+				}
+			end,
+		},
+		require = function(name)
+			assert(name == "Naechte")
+			return naechte
+		end,
+	})
+end
+local Reisedaten = reisedaten(Naechte)
 do
 	local a, b = mensch(11, { Sprache = "de" }), mensch(22, { Sprache = "fr" })
 	local daten = Reisedaten.packen({ a, b })
@@ -203,6 +250,24 @@ do
 		assert(sprache == nil and anzahl == 1, "Gefälschte Daten müssen abgelehnt werden")
 	end
 	assert(select(2, Reisedaten.lesen(nil, 7)) == 1)
+	-- Die Nacht: nur bekannte und offene, alles andere führt in die Fabrik
+	local function nacht(wert)
+		return (select(3, Reisedaten.lesen({ Anzahl = 1, Nacht = wert }, 7)))
+	end
+	for _, n in Naechte.LISTE do
+		assert(nacht(n.schluessel) == (n.offen and n.schluessel or "Fabrik"), n.schluessel)
+		assert(Reisedaten.packen({ a }, n.schluessel).Nacht == n.schluessel)
+	end
+	for _, boese in { "fabrik", "", "Lobby", "../Kirmes", 2, 5, true, { "Kunststunde" }, 0 / 0 } do
+		assert(nacht(boese) == "Fabrik", "Gefälschte Nacht")
+	end
+	assert(nacht(nil) == "Fabrik" and select(3, Reisedaten.lesen("x", 7)) == "Fabrik")
+	assert(Naechte.pruefe(nil).schluessel == "Fabrik" and Naechte.finde(Naechte.STANDARD).offen)
+	-- Die Schwierigkeit reist mit, nur bekannte Stufen zählen
+	assert(select(4, Reisedaten.lesen(Reisedaten.packen({ a }, "Fabrik", "Schwer"), 11)) == "Schwer")
+	for _, wert in { "schwer", "Albtraum", 3, true, {} } do
+		assert(stufen.pruefe(select(4, Reisedaten.lesen({ Anzahl = 1, Stufe = wert }, 7))) == nil)
+	end
 	assert(not Reisedaten.bereit(nil, 100, 0, 1) and not Reisedaten.bereit(0, 24, 1, 2))
 	assert(Reisedaten.bereit(0, 1, 2, 2) and Reisedaten.bereit(0, 25, 1, 2) and not Reisedaten.bereit(0, 25, 0, 2))
 	leeren()
@@ -340,6 +405,7 @@ end
 do
 	leeren()
 	local geschickt, unterwegs, fabrikWeg = {}, {}, false
+	local wohin = {}
 	local karten = {
 		Lobby = lobbyModell,
 		Fabrik = {
@@ -353,18 +419,38 @@ do
 	}
 	local module = {
 		Portalregeln = regeln,
+		Naechte = AlleOffen,
 		Reise = {
 			unterwegs = function(p)
 				return unterwegs[p]
 			end,
-			schicke = function(gruppe)
+			schicke = function(gruppe, ziel, nacht, stufe)
+				assert(ziel == "Spiel" and stufe == "Mittel", "Die gewählte Stufe fährt nicht mit")
 				table.insert(geschickt, gruppe)
+				table.insert(wohin, nacht)
 				for _, p in gruppe do
 					unterwegs[p] = true
 				end
 			end,
 		},
 		Ausstattung = { laden = function() end },
+		Speicher = {
+			stand = function()
+				return {
+					geschafft = { Fabrik = true, Kirmes = true, Nachsitzen = true, Puppenhaus = true },
+					stuecke = { Fabrik = true },
+					sieg = true,
+					klemmt = false,
+					laedt = false,
+				}
+			end,
+		},
+		Stufenwahl = {
+			fuer = function(gruppe)
+				assert(#gruppe > 0)
+				return "Mittel"
+			end,
+		},
 	}
 	local dienste = { Players = players, ReplicatedStorage = attribute() }
 	local Lobby = lade("src/server/Lobby.luau", {
@@ -381,12 +467,15 @@ do
 				return jetzt
 			end,
 		},
-		script = { Parent = { Reise = "Reise", Ausstattung = "Ausstattung" } },
+		script = {
+			Parent = { Reise = "Reise", Ausstattung = "Ausstattung", Speicher = "Speicher", Stufenwahl = "Stufenwahl" },
+		},
 		require = function(name)
 			return assert(module[name], name)
 		end,
 		task = task,
 		Vector3 = r.Vector3,
+		CFrame = r.CFrame,
 	})
 	local feld = {}
 	for _, o in lobbyModell:GetDescendants() do
@@ -421,6 +510,8 @@ do
 	assert(#geschickt == 0)
 	vor(2)
 	assert(#geschickt == 1 and #geschickt[1] == 1 and geschickt[1][1] == a)
+	assert(wohin[1] == AlleOffen.LISTE[2].schluessel, "Jeder Aufzug fährt in seine eigene Nacht")
+	assert(lobbyModell:GetAttribute("Zurueck2") > jetzt, "Die Anzeige weiß, wann er wieder da ist")
 	vor(1)
 	assert(a.werte.Portal == nil and lobbyModell:GetAttribute("Zahl2") == 0 and #geschickt == 1)
 	-- Wechsel gescheitert: Er steht wieder auf dem Hof und kann es noch einmal versuchen
@@ -442,6 +533,111 @@ do
 	leeren()
 end
 
+------------------------------------------------------------------ Die echten Nächte: geschlossen bleibt geschlossen
+do
+	leeren()
+	lobbyModell = r.deserializeModel(fs.readFile("karte/Lobby.rbxm"))[1]
+	local geschickt = {}
+	local unterwegs = {}
+	local module = {
+		Portalregeln = regeln,
+		Naechte = Naechte,
+		Reise = {
+			unterwegs = function(p)
+				return unterwegs[p]
+			end,
+			schicke = function(gruppe, ziel, nacht)
+				assert(ziel == "Spiel" and Naechte.finde(nacht).offen)
+				table.insert(geschickt, { nacht = nacht, gruppe = gruppe })
+				for _, p in gruppe do
+					unterwegs[p] = true
+				end
+			end,
+		},
+		Ausstattung = { laden = function() end },
+		Speicher = {
+			stand = function()
+				return { geschafft = {}, stuecke = {}, sieg = false, klemmt = false, laedt = false }
+			end,
+		},
+		Stufenwahl = {
+			fuer = function()
+				return "Leicht"
+			end,
+		},
+	}
+	local dienste = { Players = players, ReplicatedStorage = attribute() }
+	local karten = {
+		Lobby = lobbyModell,
+		Fabrik = {
+			GetDescendants = function()
+				return {}
+			end,
+			Destroy = function() end,
+		},
+	}
+	local Lobby = lade("src/server/Lobby.luau", {
+		game = {
+			GetService = function(_, name)
+				return dienste[name]
+			end,
+		},
+		workspace = {
+			WaitForChild = function(_, name)
+				return karten[name]
+			end,
+			GetServerTimeNow = function()
+				return jetzt
+			end,
+		},
+		script = {
+			Parent = { Reise = "Reise", Ausstattung = "Ausstattung", Speicher = "Speicher", Stufenwahl = "Stufenwahl" },
+		},
+		require = function(name)
+			return assert(module[name], name)
+		end,
+		task = task,
+		Vector3 = r.Vector3,
+		CFrame = r.CFrame,
+	})
+	local feld = {}
+	for _, o in lobbyModell:GetDescendants() do
+		local nr = o:GetAttribute("Portal")
+		if nr then
+			feld[nr] = o.CFrame.Position
+		end
+	end
+	starte(Lobby.start, false)
+	local leute = {}
+	for nr in Naechte.LISTE do
+		leute[nr] = mensch(nr, { Sprache = "de" })
+		leute[nr].Character.PrimaryPart.Position = feld[nr] or r.Vector3.new(0, 3, 800)
+	end
+	local zweiter = mensch(20, { Sprache = "fr" })
+	zweiter.Character.PrimaryPart.Position = feld[1]
+	vor(1)
+	for nr, n in Naechte.LISTE do
+		local p = leute[nr]
+		assert(p.werte.Portal == (n.offen and nr or nil) and p.werte.PortalVoll == nil, n.name)
+	end
+	vor(60)
+	-- Fabrik und Testtür sind gleichzeitig losgefahren, jede Gruppe für sich. Sonst niemand
+	local offen = 0
+	for nr, n in Naechte.LISTE do
+		if n.offen then
+			offen += 1
+		end
+		for _, g in geschickt do
+			assert((g.nacht == n.schluessel) == (table.find(g.gruppe, leute[nr]) ~= nil), n.name)
+		end
+	end
+	assert(#geschickt == offen, `{#geschickt} Abfahrten`)
+	for _, g in geschickt do
+		assert(#g.gruppe == (g.nacht == "Fabrik" and 2 or 1))
+	end
+	leeren()
+end
+
 ------------------------------------------------------------------ Ankunft: auf die Gruppe warten
 local function ankunft()
 	leeren()
@@ -454,8 +650,8 @@ local function ankunft()
 			end,
 		},
 		script = { Parent = { Reisedaten = 1 } },
-		require = function()
-			return Reisedaten
+		require = function(name)
+			return name == "Schwierigkeit" and stufen or Reisedaten
 		end,
 		task = task,
 		os = os,
@@ -473,7 +669,7 @@ do
 		end)
 		return stand
 	end
-	local zuZweit = { Sprachen = { ["1"] = "de", ["2"] = "fr" }, Anzahl = 2 }
+	local zuZweit = { Sprachen = { ["1"] = "de", ["2"] = "fr" }, Anzahl = 2, Stufe = "Mittel" }
 	-- Beide kommen an
 	local A, lager = ankunft()
 	local stand = warte(A)
@@ -487,7 +683,8 @@ do
 	vor(3)
 	assert(stand.los and a.werte.Reise == nil and b.werte.Reise == nil and b.werte.Sprache == "fr")
 	-- Ein Nachzügler sieht kein Wartebild mehr
-	local spaet = mensch(3, {}, nil)
+	local spaet = mensch(3, {}, { Anzahl = 1, Stufe = "Schwer" })
+	assert(A.stufe() == "Mittel", "Ein Nachzügler darf die Stufe nicht ändern")
 	assert(spaet.werte.Reise == nil and spaet.werte.Angekommen and spaet.werte.Sprache == nil)
 	-- Einer kommt nie an: nach 25 Sekunden trotzdem los
 	A = ankunft()
@@ -628,8 +825,9 @@ for _, o in lobbyModell:GetDescendants() do
 		rollen[rolle .. (o:GetAttribute("Nr") or "")] = o
 	end
 end
-assert(#teile <= 1200, `{#teile} Teile sind zu viele`)
-assert(#felder == 4 and #starts >= 4)
+-- Grenze aus lobby-detail.md für den neuen Hof (vorher 1200)
+assert(#teile <= 2500, `{#teile} Teile sind zu viele`)
+assert(#felder == (Naechte.offen(5) and 5 or 4) and #starts >= 4)
 local noetig = { "Fenster", "Schatten", "Auge", "Warnlicht", "Laterne2" }
 for i = 1, 4 do
 	for _, name in { "Anzeige", "Feld", "Rand", "Kabine", "Platz1", "Platz2", "Platz3", "Platz4" } do
@@ -645,6 +843,31 @@ for i = 1, 4 do
 	assert(felder[i].Size.X >= 7 and felder[i].Size.Z >= 7, "Vier Figuren brauchen Platz")
 end
 assert(rollen.Laterne2:FindFirstChild("Hoflicht"))
+if Naechte.offen(5) then
+	assert(rollen.Anzeige5.Aufschrift.Text:IsA("TextLabel") and rollen.Kabine5:FindFirstChild("Hoflicht"))
+	assert(rollen.Platz45 and rollen.Rand5 and rollen.Feld5)
+	assert(felder[5].Size.X >= 7 and felder[5].Size.Z >= 7, "Vier Figuren brauchen Platz")
+end
+do
+	local lichter, schatten = 0, 0
+	for _, o in lobbyModell:GetDescendants() do
+		if o:IsA("Light") then
+			lichter += 1
+			schatten += o.Shadows and 1 or 0
+		end
+	end
+	assert(lichter <= 20 and schatten <= 4, `{lichter} Lichter, {schatten} mit Schatten`)
+end
+-- Über jedem Aufzug steht der Name aus Naechte.luau, und nur geschlossene haben ein Gitter
+for i = 1, 4 do
+	local gitter, name = 0, false
+	for _, o in lobbyModell["Aufzug" .. i]:GetDescendants() do
+		gitter += o.Name == "Sperre" and 1 or 0
+		name = name or o:IsA("TextLabel") and o.Text == Naechte.LISTE[i].name
+	end
+	assert(name, "Der Name der Nacht fehlt: " .. i)
+	assert(gitter == (Naechte.offen(i) and 0 or 1), "Gitter passt nicht zu Naechte.luau: " .. i)
+end
 local breit = math.abs(felder[1].CFrame.Position.X - felder[2].CFrame.Position.X)
 assert(breit > felder[1].Size.X + 2 * regeln.RAND, "Aufzüge dürfen sich nicht überlappen")
 -- Zu Fuß: Vom Start kommt man in jeden Aufzug, aber nicht aus dem Hof hinaus
@@ -653,7 +876,59 @@ local spalten = gelaende.spalten(gelaende.teile(lobbyModell), 1)
 local wege = gelaende.laufen(spalten, starts[1].CFrame.Position, 5.5)
 for i, f in felder do
 	local ort = f.CFrame.Position
-	assert(wege.bei(ort.X, ort.Z, 0, 2), `Aufzug {i} ist nicht erreichbar`)
+	-- Vor jeden kommt man zu Fuß, hinein nur in die offenen
+	if i <= 4 then
+		assert(wege.bei(ort.X, ort.Z + f.Size.Z / 2 + 4, 0, 2), `Vor Aufzug {i} ist kein Platz`)
+	end
+	assert(
+		(wege.bei(ort.X, ort.Z, 0, 2) ~= nil) == Naechte.offen(i),
+		`Aufzug {i} ist {Naechte.offen(i) and "nicht erreichbar" or "nicht abgesperrt"}`
+	)
+end
+-- Vom Start sieht man jeden Aufzug: Zwischen den Augen und seinem Eingang steht nichts Großes
+do
+	local hindernis = {}
+	for _, p in teile do
+		local s = p.Size
+		if p.Transparency < 0.9 and s.Y > 1 and math.max(s.X, s.Z) > 0.6 then
+			table.insert(hindernis, p)
+		end
+	end
+	for _, s in starts do
+		local auge = s.CFrame.Position + r.Vector3.new(0, 5, 0)
+		for i = 1, 4 do
+			local f = felder[i]
+			local frei = 0
+			for _, dx in { -3, 0, 3 } do
+				for _, y in { 5, 9 } do
+					local ziel = f.CFrame.Position + r.Vector3.new(dx, 0, f.Size.Z / 2 + 3)
+					ziel = r.Vector3.new(ziel.X, y, ziel.Z)
+					local zu = false
+					for _, p in hindernis do
+						local a, b = p.CFrame:PointToObjectSpace(auge), p.CFrame:PointToObjectSpace(ziel)
+						local von, bis = 0, 1
+						for _, k in { "X", "Y", "Z" } do
+							local o, d, h = (a :: any)[k], (b :: any)[k] - (a :: any)[k], (p.Size :: any)[k] / 2
+							if math.abs(d) < 1e-6 then
+								if math.abs(o) > h then
+									bis = -1
+								end
+							else
+								local t1, t2 = (-h - o) / d, (h - o) / d
+								von, bis = math.max(von, math.min(t1, t2)), math.min(bis, math.max(t1, t2))
+							end
+						end
+						if von <= bis then
+							zu = true
+							break
+						end
+					end
+					frei += zu and 0 or 1
+				end
+			end
+			assert(frei >= 3, `Aufzug {i} ist vom Startpunkt {s.CFrame.Position} verdeckt ({frei}/6)`)
+		end
+	end
 end
 for _, s in starts do
 	assert(wege.bei(s.CFrame.Position.X, s.CFrame.Position.Z, 0, 2), "Startpunkt ist verstellt")
@@ -703,7 +978,7 @@ local Anzeige = lade("src/client/Lobby.luau", {
 	script = { Parent = stumm },
 	Color3 = farbe,
 	require = function(name)
-		return name == "Sprache" and Sprache or name == "Portalregeln" and regeln or {}
+		return name == "Sprache" and Sprache or name == "Portalregeln" and regeln or name == "Naechte" and Naechte or {}
 	end,
 })
 local anzahl = 0
@@ -721,6 +996,31 @@ for zahl = 1, 4 do
 end
 assert(Anzeige.hinweis(0, nil, false) == nil)
 franzoesisch(Anzeige.hinweis(0, nil, true))
+-- Voll oder unterwegs: Die Anzeige sagt, wann er wieder da ist
+assert(Anzeige.tafel(4, 5) == `VOLL · {5 + regeln.RUECKKEHR} s` and Anzeige.tafel(0, nil, 3) == "WIEDER DA IN 3 s")
+franzoesisch((Anzeige.tafel(0, nil, 3)), "RETOUR DANS 3 s")
+franzoesisch((Anzeige.tafel(4, 5)), "COMPLET · 9 s")
+for _, tuer in { false, true } do
+	franzoesisch(Anzeige.hinweis(0, 5, true, nil, tuer))
+	franzoesisch(Anzeige.hinweis(0, nil, true, 3, tuer))
+end
+assert(string.find(Anzeige.hinweis(0, 5, true), "In 9 s ist er wieder da", 1, true))
+-- Die Zeile oben passt auf ein kleines Handy quer (568 breit): 56 % davon bei der kleinsten Schrift von 11 Punkten
+for _, text in
+	{
+		Anzeige.hinweis(1, 30, false),
+		Anzeige.hinweis(4, 30, false),
+		Anzeige.hinweis(0, 30, true),
+		Anzeige.hinweis(0, 30, true, nil, true),
+		Anzeige.hinweis(0, nil, true, 3),
+		Anzeige.hinweis(0, nil, true, 3, true),
+		Anzeige.hinweis(0, nil, true),
+	}
+do
+	for _, wort in { text, (Sprache.franzoesisch(text)) } do
+		assert((utf8.len(wort) :: number) * 11 * 0.6 <= 568 * 0.56, "Zu lang fürs Handy: " .. wort)
+	end
+end
 franzoesisch("Geht zusammen in einen Aufzug")
 franzoesisch("Warte auf deine Freunde 1/2", "On attend tes amis 1/2")
 -- Alle festen Texte des Fensters nach der Runde stehen auch in der Übersetzung
