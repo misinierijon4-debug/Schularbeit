@@ -3,12 +3,17 @@ local Welt = require("./welt")
 local V = require("@lune/roblox").Vector3.new
 local namen = { "Anna", "Ben", "Cleo", "Dani" }
 local function spiel(n, faul)
+	local handy = n == 2 and not faul
 	local s = Welt.neu({ table.unpack(namen, 1, n) }, {
+		handy = handy,
+		sprache = "fr",
 		tausch = function()
 			return false, 0
 		end,
 	})
 	local G = s.welt.lade("src/shared/Kirmes/Zahlen").GEIST
+	local ordner = require("@lune/process").args[1]
+	local bilder = {}
 	local vorher, stopps, tricks, wechsel = false, 0, 0, 0
 	local alt, start
 	s.empfang = function(p, name, d)
@@ -26,6 +31,24 @@ local function spiel(n, faul)
 	s.laufe(410, function()
 		local a = s.a
 		local phase = a("Phase")
+		if handy then
+			local me = s.leute[1]
+			local cam = s.welt.workspace.CurrentCamera
+			cam.CFrame = me.Character.PrimaryPart.CFrame * require("@lune/roblox").CFrame.new(0, 2, 0)
+			if phase == "Fahrt" and a("BahnNr") then
+				local typ = if a("BahnHalt")
+					then "Halt"
+					elseif a("BahnKontakt") then "Kontakt"
+					elseif a("BahnFehler") then "Fehler"
+					elseif a("BahnBild") > 0 and a("BahnHebel") then "Bild"
+					else "Wagen"
+				local name = typ .. me:GetAttribute("Bahndienst")
+				if ordner and not bilder[name] then
+					bilder[name] = true
+					require("./bild").speichere(s, ordner .. "/" .. name .. ".json")
+				end
+			end
+		end
 		if phase == "Ende" then
 			return true
 		end

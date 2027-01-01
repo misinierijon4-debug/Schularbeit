@@ -11,6 +11,7 @@ return {
 		fahrten = 6,
 		tempo = 2.4,
 		bremse = 5,
+		senden = 2.4,
 		halten = 1.2,
 		stopp = 4,
 		hebel = Vector3.new(-54.6, 0, -22),

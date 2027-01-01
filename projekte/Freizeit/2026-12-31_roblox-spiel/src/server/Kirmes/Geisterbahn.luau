@@ -21,10 +21,21 @@ function M.neu(karte, o)
 			local sitzt = teil:IsDescendantOf(wagen)
 			-- Die neun Wandmasken bleiben an der Wand. Die drei vorgeschnallten Gesichter drehen um den Hals.
 			if sitzt or platz.Position.Z < -28 or platz.Position.Z > 7 then
+				local schimmer = Instance.new("PointLight")
+				schimmer.Color = Color3.fromRGB(138, 186, 219)
+				schimmer.Enabled = false
+				schimmer.Brightness, schimmer.Range = 0.7, 7
+				schimmer.Parent = teil.Platz
 				local hals = platz * CFrame.new(0, 0, sitzt and -0.47 or -0.52)
 				table.insert(
 					koepfe,
-					{ modell = teil, hals = hals, lokal = hals:ToObjectSpace(teil:GetPivot()), sitzt = sitzt }
+					{
+						licht = schimmer,
+						modell = teil,
+						hals = hals,
+						lokal = hals:ToObjectSpace(teil:GetPivot()),
+						sitzt = sitzt,
+					}
 				)
 			end
 		elseif teil:IsA("PointLight") then
@@ -54,8 +65,10 @@ function M.neu(karte, o)
 	anschlag.Transparency, anschlag.CanCollide = 1, true
 	local nr, z, richtung = 0, G.start, -1
 	local team, rollen = {}, {}
+	local kontakt = 0
 	local bild, wahl, signal, gezogen, feld, zeit, gestoert
 	local licht, laedt = {}, {}
+	local schreckfahrt = math.floor(o.zufall(3, 4.999))
 	local halt, schreck, ort = 0, false, nil
 	local function drehe(i)
 		wahl = i
@@ -84,6 +97,9 @@ function M.neu(karte, o)
 			p:SetAttribute("Bahndienst", rolle)
 		end
 		setze("Solo", #team == 1)
+		setze("Helfer", math.max(0, #team - 2))
+		kontakt = 0
+		setze("Kontakt", false)
 		gezogen, feld, zeit = false, 0, 0
 		setze("Hebel", false)
 		licht, laedt = {}, {}
@@ -112,18 +128,23 @@ function M.neu(karte, o)
 		return M.drin(p) and math.abs(p.X - G.x) < 2.35 and d >= 2.8 and d < 5.7
 	end
 	function api.trick()
-		if halt > 0 or wahl ~= bild or gestoert then
+		if not signal or halt > 0 or wahl ~= bild or gestoert then
 			return false
 		end
 		gestoert = true
 		drehe(bild % 3 + 1)
+		for i = 1, 2 do
+			licht[i], laedt[i] = false, 0
+			setze("Licht" .. i, false)
+		end
 		gezogen, feld, zeit = false, 0, 0
 		setze("Hebel", false)
 		setze("Fehler", true)
 		return true
 	end
 	local function stelle(s, dt)
-		if not signal or wahl == bild or not M.drin(s.ort) then
+		if wahl == bild or not M.drin(s.ort) then
+			zeit = 0
 			return
 		end
 		local p = s.ort * flach
@@ -137,7 +158,7 @@ function M.neu(karte, o)
 				hier = i
 			end
 		end
-		if not gezogen or hier == 0 or feld ~= hier then
+		if not signal or not gezogen or hier == 0 or feld ~= hier then
 			feld, zeit = hier, 0
 			return
 		end
@@ -153,6 +174,7 @@ function M.neu(karte, o)
 			-- Falsche Stellung: Wagen rollt zum Ausgangspunkt, neues Bild gegen Durchprobieren.
 			fahre(richtung < 0 and G.start or G.ende)
 			signal = false
+			kontakt = 0
 			bild = (bild + math.floor(o.zufall(1, 2.999)) - 1) % 3 + 1
 			setze("Bild", 0)
 			drehe(0)
@@ -165,7 +187,9 @@ function M.neu(karte, o)
 			if laedt[i] >= G.halten and not licht[i] then
 				licht[i] = true
 				setze("Licht" .. i, true)
-				o.sende("Bahnwarnung", { nr = i })
+				if gestoert then
+					o.sende("Bahnwarnung", { nr = i })
+				end
 			end
 		else
 			laedt[i] = 0
@@ -173,6 +197,9 @@ function M.neu(karte, o)
 	end
 	local function dunkel(an)
 		setze("Halt", an)
+		for _, k in koepfe do
+			k.licht.Enabled = an
+		end
 		for l, aktiv in lampen do
 			l.Enabled = aktiv and not an
 		end
@@ -227,6 +254,27 @@ function M.neu(karte, o)
 			o.spur()
 		end
 		if not schieber or not amGriff(schieber.ort) or schieber.blick.Z * richtung < 0.68 then
+			if kontakt > 0 then
+				kontakt = 0
+				setze("Kontakt", false)
+			end
+			return
+		end
+		if not signal and weg() >= G.bremse - 0.01 then
+			if kontakt == 0 then
+				-- Nur am Griff erscheint das Bild zuerst. Beim Halten wird es zur Weiche übertragen.
+				o.sende("Wagenbild", nil, function(p)
+					return { bild = p == schieber.p and bild or 0 }
+				end)
+				setze("Kontakt", true)
+			end
+			kontakt += dt
+			if kontakt >= G.senden or #team == 1 then
+				signal = true
+				setze("Kontakt", false)
+				setze("Fehler", false)
+				setze("Bild", bild)
+			end
 			return
 		end
 		local frei = wahl == bild and (not rollen[3] or licht[1]) and (not rollen[4] or licht[2])
@@ -237,12 +285,8 @@ function M.neu(karte, o)
 			return
 		end
 		fahre(z + richtung * schub)
-		if not signal and weg() >= G.bremse - 0.01 then
-			signal = true
-			setze("Fehler", false)
-			setze("Bild", bild)
-		end
-		if not schreck and nr == 3 and weg() >= 11 then
+
+		if not schreck and nr == schreckfahrt and weg() >= 11 then
 			schreck, halt = true, G.stopp
 			ort = V(G.x, 0, math.clamp(schieber.ort.Z - richtung * 8, -30, 10))
 			dunkel(true)
@@ -260,6 +304,9 @@ function M.neu(karte, o)
 	function api.ende()
 		dunkel(false)
 		blicke(0)
+		for _, k in koepfe do
+			k.licht:Destroy()
+		end
 		anschlag:Destroy()
 		wagen:PivotTo(basis)
 		hebel:PivotTo(null)

@@ -192,6 +192,13 @@ function M.start(karte)
 		end
 		tricks = d.tricks
 	end
+	local wagenbild = 0
+	function post.Wagenbild(d)
+		wagenbild = d.bild
+	end
+	function post.Bahnwarnung()
+		schirm.warne(sag("Lichtsignal! Prüft die Weiche."), 2, true)
+	end
 	function post.Ball(d)
 		welt.ball(d, workspace:GetServerTimeNow())
 	end
@@ -202,7 +209,11 @@ function M.start(karte)
 	function post.Trick(d)
 		spuren += 1
 		welt.trick(d, workspace:GetServerTimeNow())
-		schirm.warne(sag("Die Pappfiguren klatschen. Sucht die Spur!"), 5)
+		if d.art == "Weiche" then
+			schirm.warne(sag("Die Weiche ist verstellt!"), 2, true)
+		else
+			schirm.warne(sag("Die Pappfiguren klatschen. Sucht die Spur!"), 5)
+		end
 	end
 	function post.Zugriff(d)
 		Geraeusch.spiele("Schreck", d.ort, 0.9, 1, 120)
@@ -287,6 +298,90 @@ function M.start(karte)
 		return bester
 	end
 	-- Ergebnis: Überschrift, Aufgabe, Hinweis, Wegweiser
+	local function geisterbahn(ort, jetzt)
+		local b = Zahlen.GEIST
+		local function a(k)
+			return karte:GetAttribute("Bahn" .. k)
+		end
+		local nr = a("Nr") or 1
+		local rolle = me:GetAttribute("Bahndienst") or 1
+		local bild = a("Bild") or 0
+		local richtig = bild > 0 and bild == a("Wahl")
+		local spur, weit, anteil = welt.spur(ort)
+		local nah = spur and weit <= Zahlen.SPUR.nah
+		schirm.untersuchen(nah and anteil or nil)
+		local fertig = karte:GetAttribute("Fertig")
+		local kann = not fertig
+			and not a("Halt")
+			and richtig
+			and tricks > 0
+			and jetzt >= trickAb
+			and ((ort - b.hebel) * flach).Magnitude <= Zahlen.TRICK.nah
+		schirm.trick(kann and sag("Weiche verstellen") or nil)
+		schirm.verdeckeBeweis(a("Halt"))
+		gefahr = a("Halt") and 0.65 or 0
+		local function ziel(text, p)
+			return `GEISTERBAHN  {nr}/{b.fahrten}`, text, nil, p
+		end
+		if a("Halt") then
+			return ziel("Wem schauen sie nach?")
+		end
+		if fertig then
+			if spur then
+				return ziel("Schau dir die Spur genau an.", spur)
+			end
+			return ziel("Alles gefunden. Gleich geht es ins Zelt.")
+		end
+		if ort.X >= -44 or ort.X <= -68 then
+			return ziel("Geh zum Wagen.", Vector3.new(-44, 4, 2))
+		end
+		if rolle >= 3 then
+			local i = rolle - 2
+			if not a("Licht" .. i) then
+				return ziel("Leuchte auf die markierte Maske.", b.lichter[i])
+			end
+			if spur then
+				return ziel("Schau dir die Spur genau an.", spur)
+			end
+			return ziel("Behalte den Hebel im Blick.", b.hebel + Vector3.new(0, 3, 0))
+		end
+		if rolle == 2 or a("Solo") and bild > 0 and not richtig then
+			if richtig then
+				if spur then
+					return ziel("Schau dir die Spur genau an.", spur)
+				end
+				return ziel("Weiche steht. Achte auf Hasan.", b.hebel + Vector3.new(0, 3, 0))
+			end
+			if bild > 0 then
+				schirm.fahrkarte(bild)
+			end
+			if not a("Hebel") then
+				return ziel("Geh zum Weichenhebel.", b.hebel + Vector3.new(0, 3, 0))
+			end
+			if bild == 0 then
+				return ziel("Warte auf das Bild vom Wagen.")
+			end
+			return ziel("Bleib auf dem passenden Bild stehen.", b.felder[2] + Vector3.new(0, 3, 0))
+		end
+		local griff = Vector3.new(b.x, 3, (a("Z") or b.start) + (nr % 2 == 1 and 4 or -4))
+		if a("Kontakt") then
+			schirm.fahrkarte(wagenbild)
+			return ziel("Bleib am Griff und sende das Bild.", griff)
+		end
+		if bild > 0 and not richtig then
+			schirm.fahrkarte(bild)
+			return ziel("Zeig deinem Team das Bild.", griff)
+		end
+		for i = 1, a("Helfer") or 0 do
+			if richtig and not a("Licht" .. i) then
+				return ziel("Noch fehlt Licht an der Wand.", b.lichter[i])
+			end
+		end
+		if a("Fehler") then
+			return ziel("Falsches Bild! Schieb noch mal an.", griff)
+		end
+		return ziel("Lauf vom Punkt aus gegen den Wagen.", griff)
+	end
 	local function fahrt(ort, jetzt)
 		local kamera = workspace.CurrentCamera.CFrame
 		local hinweis
@@ -346,9 +441,17 @@ function M.start(karte)
 			schirm.beweis(nil)
 		end
 		local kopf, aufgabe, hinweis, marke
+		local bahn = phase == "Fahrt" and karte:GetAttribute("Station") == "Geisterbahn"
+		welt.bahn(bahn)
+		schirm.fahrkarte(nil)
 		if phase == "Einlass" then
-			kopf, aufgabe = "AUFGABE", "Geht nach rechts in die Budengasse."
+			kopf, aufgabe = "AUFGABE", "Links zur Geisterbahn, rechts zu den Buden."
 			marke = Vector3.new(G.x1 + 3, 5, (G.z1 + G.z2) / 2)
+			if ort.X < -22 then
+				marke = Vector3.new(-44, 4, 2)
+			end
+		elseif bahn then
+			kopf, aufgabe, hinweis, marke = geisterbahn(ort, jetzt)
 		elseif phase == "Fahrt" then
 			kopf, aufgabe, hinweis, marke = fahrt(ort, jetzt)
 		end

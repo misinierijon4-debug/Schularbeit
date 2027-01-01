@@ -4,13 +4,30 @@ local Sprache = require(script.Parent.Parent.Sprache)
 local M = {}
 
 M.FR = {
+	["GEISTERBAHN  #/#"] = "TRAIN FANTÔME  #/#",
+	["Lichtsignal! Prüft die Weiche."] = "Signal lumineux ! Vérifiez l’aiguillage.",
+	["Die Weiche ist verstellt!"] = "L’aiguillage a bougé !",
+	["Weiche verstellen"] = "Dévier le wagon",
+	["Wem schauen sie nach?"] = "Qui suivent-elles du regard ?",
+	["Geh zum Wagen."] = "Va au wagon.",
+	["Leuchte auf die markierte Maske."] = "Éclaire le masque indiqué.",
+	["Behalte den Hebel im Blick."] = "Surveille le levier.",
+	["Weiche steht. Achte auf Hasan."] = "Voie libre. Attention à Hasan.",
+	["Geh zum Weichenhebel."] = "Va au levier d’aiguillage.",
+	["Warte auf das Bild vom Wagen."] = "Attends l’image du wagon.",
+	["Bleib auf dem passenden Bild stehen."] = "Reste sur la bonne image.",
+	["Bleib am Griff und sende das Bild."] = "Reste à la poignée pour envoyer l’image.",
+	["Zeig deinem Team das Bild."] = "Montre l’image à ton équipe.",
+	["Noch fehlt Licht an der Wand."] = "Il faut éclairer le mur.",
+	["Falsches Bild! Schieb noch mal an."] = "Mauvaise image ! Pousse à nouveau.",
+	["Lauf vom Punkt aus gegen den Wagen."] = "Depuis le point, pousse le wagon.",
 	-- Überschriften über dem Satz
 	["AUFGABE"] = "MISSION",
 	["BUDENGASSE"] = "ALLÉE DES STANDS",
 	["ZIRKUSZELT"] = "CHAPITEAU",
 	["NUR DU SIEHST DAS"] = "TOI SEUL VOIS ÇA",
 	-- Aufgaben
-	["Geht nach rechts in die Budengasse."] = "Allez à droite, dans l’allée des stands.",
+	["Links zur Geisterbahn, rechts zu den Buden."] = "Train fantôme à gauche, stands à droite.",
 	["Hol dir Bälle aus dem Korb."] = "Prends des balles dans le panier.",
 	["Triff Masken, die blinzeln.  #/#"] = "Touche les masques qui clignent.  #/#",
 	["Geschafft! Sucht noch Spuren."] = "Réussi ! Cherchez encore des traces.",

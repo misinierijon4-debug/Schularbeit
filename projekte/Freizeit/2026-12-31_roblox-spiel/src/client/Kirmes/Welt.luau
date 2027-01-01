@@ -72,7 +72,7 @@ function M.neu(karte)
 				continue
 			end
 			for _, licht in l.lichter do
-				licht.Enabled = jetzt >= (dunkelBis[p] or 0)
+				licht.Enabled = not karte:GetAttribute("BahnHalt") and jetzt >= (dunkelBis[p] or 0)
 			end
 		end
 	end
@@ -355,6 +355,36 @@ function M.neu(karte)
 	end
 
 	------------------------------------------------------------------ Wegweiser: ein kleiner Punkt dort, wo es weitergeht
+	local tafeln = {}
+	function api.bahn(an)
+		if not an then
+			for _, p in tafeln do
+				p:Destroy()
+			end
+			table.clear(tafeln)
+		elseif #tafeln == 0 then
+			for i, ort in Zahlen.GEIST.felder do
+				local p = teil(ordner, "Weichenbild", Vector3.one * 0.1)
+				p.CFrame = CFrame.new(ort + Vector3.new(0, 1.45, 0))
+				p.Transparency = 1
+				local gui = neu(
+					"BillboardGui",
+					"Bild",
+					p,
+					{ Size = UDim2.fromScale(2.6, 2.6), LightInfluence = 0, AlwaysOnTop = true, MaxDistance = 26 }
+				)
+				local rahmen = neu(
+					"Frame",
+					"Tafel",
+					gui,
+					{ Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(32, 21, 17) }
+				)
+				rund(rahmen)
+				Zeichen.bild(Anzeige.bau, rahmen, i, 0.8)
+				tafeln[i] = p
+			end
+		end
+	end
 	local pfahl = teil(ordner, "Wegweiser", Vector3.one * 0.1)
 	pfahl.Transparency = 1
 	local schild = neu("BillboardGui", "Punkt", pfahl, {
