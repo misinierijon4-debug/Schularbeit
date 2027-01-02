@@ -1,3 +1,5 @@
+> **Überholt.** Es gilt `plan-hasan-show.md`. Die Karussell-Fassung mit der Blickregel war den Spielern zu langweilig.
+
 # Hasans Kirmes, neuer Ablauf: „Nicht wegschauen“ (Entwurf 01.01.2027)
 
 Grund: Die drei Akte in Revision 30 versteht man nicht, sie sind weder spannend noch gruselig (Urteil der Spieler: 0 von 10).

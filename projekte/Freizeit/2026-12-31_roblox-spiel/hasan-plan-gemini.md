@@ -1,3 +1,5 @@
+> **Überholt.** Es gilt `plan-hasan-show.md`. Die Karussell-Fassung mit der Blickregel war den Spielern zu langweilig.
+
 # Hasans Kirmes (Level 2) – Erweiterter Spielplan: „Nicht wegschauen“
 
 **Kurz gesagt:** Vier dunkle Fahrgeschäfte einschalten, Hasan mit dem Blick festnageln – bis am Ende das Licht ausgeht und die Regel nicht mehr gilt.
