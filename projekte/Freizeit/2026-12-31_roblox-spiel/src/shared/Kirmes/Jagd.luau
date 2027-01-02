@@ -52,7 +52,7 @@ return {
 		kreis = 9, -- so nah an der eigenen alten Spur vorbei zählt als Kreis
 		stille = 17, -- passiert so lange nichts, tut er etwas
 	},
-	VERSTECK = { nah = 6, ende = 20, warnung = 15, sperre = 15 },
+	VERSTECK = { nah = 7, ende = 20, warnung = 15, sperre = 15 },
 	FANG = {
 		retten = 3, -- so lange hält der Freund den Knopf
 		nah = 8,

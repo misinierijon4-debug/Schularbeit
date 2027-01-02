@@ -192,6 +192,9 @@ assert(s.kam("Ton", "Umfallen"), "Figur fällt nicht")
 s.weg()
 -- Versteck: Hasan steht davor. Wer die Luft anhält, bleibt unentdeckt
 local spind = s.runde.spinde[1]
+for _, x in s.runde.spinde do
+	spind = ((x.ort - x.vorn) * flach).Magnitude < 5 and x or spind -- zwei stehen schräg hinter Kisten
+end
 local function hinein()
 	s.r.karte.verliere()
 	s.r.karte.stelle(1e9)
