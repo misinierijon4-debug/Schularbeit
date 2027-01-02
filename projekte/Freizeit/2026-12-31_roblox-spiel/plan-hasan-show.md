@@ -2,6 +2,41 @@
 
 Stand 02.01.2027. Dieser Plan gilt. Er ersetzt `hasan-neu-plan.md` und `hasan-plan-gemini.md`.
 
+## Ergänzung nach Astras Vorschlägen (geht vor, wo es unten anders steht)
+
+**Die schwarze Karte ist Fluch und Vorteil.** Genau zwei Vorteile, damit man sie ohne Erklärung versteht:
+- Wer sie trägt, kann Hasans verschlossene Türen öffnen, das sind Abkürzungen durch Buden und Hallen.
+- Wer sie behält, bis sie verbrannt ist, bekommt einen Ball. Weitergeben ist sicher, Behalten lohnt sich.
+- Kein schnelleres Fahrgeschäft durch die Karte, sonst spielt nur noch einer. Die Weitergabe merkt der andere sofort an Rascheln und Kälte, aber ohne Text.
+
+**Gegen Im-Kreis-Rennen:** Eine Jagd dauert höchstens 25 Sekunden. Hasan schneidet den Weg ab, statt nur hinterherzulaufen. Läuft jemand zweimal dieselbe Runde, steht er am nächsten Ausgang.
+Der Gejagte kommt unterwegs an lohnenden Dingen vorbei (Türen, Bälle, Verstecke). Danach geht die Karte zuerst an den anderen.
+
+**Hasan ist der Gastgeber, kein zweiter Alan.** Ihm gehört die Kirmes, ihr seid Gäste und Spielzeug.
+- Er klatscht langsam, wenn ihr einen Chip gewinnt. Er sitzt als Verkäufer in einer Bude. Er winkt aus einer Gondel. Er tut so, als hätte er euch nicht gesehen.
+- Selten, höchstens einmal je Runde, lässt er euch absichtlich laufen und verbeugt sich.
+- Durchsagen über die Lautsprecher: Gong, dann ein kurzer Satz, Deutsch und Französisch. Zuerst als Untertitel, eine aufgenommene Stimme später.
+
+**Fahrgeschäfte, 45 bis 70 Sekunden:**
+- Autoscooter: Beide sitzen in einem Wagen, einer lenkt, einer wirft. Hasan rammt. Allein lenkt man nur und rammt.
+- Wurfbude: Die umgeworfenen Puppen stehen am Ende hinter euch.
+- Geisterbahn: Nach dem Halt fährt der Wagen los, und neben einem von euch sitzt Hasan. Die Lampe auf ihn, dann ist er weg.
+- Riesenrad: Von oben sieht man Hasan direkt hinter dem Freund. Der Scheinwerfer rettet ihn.
+- Spiegelkabinett: Ein einziges Mal bleibt dein Spiegelbild stehen, obwohl du weitergehst. Das Heraustreten nur, wenn es technisch gut aussieht.
+
+**Ereignisse auf dem Platz:** ein bis zwei je Runde, nie während eines Fahrgeschäfts. Zuerst *Stromausfall* (nur ein Fahrgeschäft leuchtet noch) und *leere Kirmes* (alles still, alle Puppen weg, dann stehen sie vor einem Ausgang).
+Später die *Parade* (Hasan läuft zwischen Holzpuppen mit). Der Fotoautomat ist Bonus.
+
+**Gefangen:** Pappfigur wechseln und klappern. Beim Klappern leuchtet die Figur kurz auf, das lockt Hasan und zeigt dem Freund den Weg. Mehr Knöpfe gibt es nicht. Allein hat man drei Leben.
+
+**Finale:** Die Kirmes wird golden, Hasan verbeugt sich auf dem Karussell. Bei jeder Musikpause steht er näher, beim letzten Mal direkt vor euch.
+Nach dem Schlüssel: „Die Vorstellung ist noch nicht vorbei.“ Dann Flucht, Buden klappen zu und Puppen versperren Wege. Es bleibt immer ein sichtbarer Weg offen.
+
+**Dauer: 6 bis 8 Minuten** statt 9 bis 12. Ankunft 45 s, erste Begegnung 30 s, drei Fahrgeschäfte je 45 bis 70 s, Jagd und Wege etwa 2 Minuten, Stopptanz 35 s, Flucht 40 s.
+
+**Verteilung auf die Schritte:** 1 Jagd, Karte mit beiden Vorteilen, Wurfbude, Klatschen, Durchsagen als Untertitel, Flucht · 2 Autoscooter, Stromausfall · 3 Finale ·
+4 Geisterbahn, Riesenrad, leere Kirmes · 5 Spiegel, falscher Freund, Parade · 6 Stimme, Fotoautomat, Feinschliff. Nicht vorgreifen.
+
 ## Was schiefging
 
 | Fassung | Urteil der Spieler | Lehre |
@@ -44,7 +79,7 @@ Meistens sieht man ihn nicht, man hört ihn: Holzschuhe, Kichern, eine verstimmt
 
 ## Die Fahrgeschäfte
 
-Pro Runde sind **drei von fünf** offen, ausgelost. Die Reihenfolge wählen die Spieler. Jedes dauert **60 bis 90 Sekunden**,
+Pro Runde sind **drei von fünf** offen, ausgelost. Die Reihenfolge wählen die Spieler. Jedes dauert **45 bis 70 Sekunden**,
 spielt sich völlig anders und lässt sich unterbrechen, wenn Hasan kommt. Fortschritt bleibt erhalten.
 
 1. **Autoscooter: „Ramm sie um!“** Ihr fahrt wirklich. In der dunklen Halle stehen Masken-Puppen auf Federn, rammt sechs davon um.
@@ -76,7 +111,7 @@ Jeder kennt Stopptanz. Deshalb braucht es keine Erklärung.
 Man sitzt als Holzpuppe auf der Bühne am Zirkuszelt, kann aber weiterspielen: Man steuert eine **Pappfigur** auf dem Platz, sieht durch ihre Augen und lenkt Hasan einmal mit Geklapper ab.
 Der Freund befreit einen in 3 Sekunden. Nach 20 Sekunden kommt man selbst frei. Sind alle gefangen, ist die Runde verloren.
 
-## Ablauf einer Runde, 9 bis 12 Minuten
+## Ablauf einer Runde (Zeiten siehe Ergänzung oben)
 
 | Zeit | Was passiert |
 |---|---|
@@ -106,11 +141,11 @@ Nach jedem Schritt spielt ihr. Die Frage ist immer dieselbe: **„Wollt ihr sofo
 | Schritt | Was gebaut wird | Was ihr testet | Dauer der Testrunde |
 |---|---|---|---|
 | **1. Die Jagd** | Ganze Kirmes offen, Hasan jagt wie Alan, 12 Verstecke, schwarze Karte, Fangen und Retten. Dazu die Wurfbude mit Bällen als Waffe und ein Chip, dann Flucht zum Tor | Ist Weglaufen und Karte-Weitergeben lustig und gruselig? | etwa 4 Minuten |
-| **2. Fahren** | Autoscooter, zwei Chips nötig, Trick „Vorhang“ | Macht Fahren auf dem Handy Spaß? | etwa 6 Minuten |
-| **3. Das Finale** | Stopptanz am Karussell, Flucht, Gewinn- und Verlustszene | Ist das Ende spannend? | etwa 7 Minuten |
-| **4. Zu zweit im Dunkeln** | Geisterbahn und Riesenrad, drei Chips, Tricks „Puppen“ und „Fäden“ | Braucht ihr einander wirklich? | 9 bis 12 Minuten |
-| **5. Der Kopf spielt mit** | Spiegelkabinett, „Falscher Freund“, Auslosen drei aus fünf | Ist jede Runde anders? | 9 bis 12 Minuten |
-| **6. Feinschliff** | Kleinigkeiten zwischendurch, Töne, leichter oder schwerer, Extras fürs Wiederspielen | Alles zusammen | 9 bis 12 Minuten |
+| **2. Fahren** | Autoscooter, zwei Chips nötig, Trick „Vorhang“ | Macht Fahren auf dem Handy Spaß? | etwa 5 Minuten |
+| **3. Das Finale** | Stopptanz am Karussell, Flucht, Gewinn- und Verlustszene | Ist das Ende spannend? | etwa 6 Minuten |
+| **4. Zu zweit im Dunkeln** | Geisterbahn und Riesenrad, drei Chips, Tricks „Puppen“ und „Fäden“ | Braucht ihr einander wirklich? | 6 bis 8 Minuten |
+| **5. Der Kopf spielt mit** | Spiegelkabinett, „Falscher Freund“, Auslosen drei aus fünf | Ist jede Runde anders? | 6 bis 8 Minuten |
+| **6. Feinschliff** | Kleinigkeiten zwischendurch, Töne, leichter oder schwerer, Extras fürs Wiederspielen | Alles zusammen | 6 bis 8 Minuten |
 
 ## Technik
 
