@@ -1,5 +1,8 @@
 # Hasans Kirmes: „Die schwarze Karte“
 
+> **Stand 2. Januar 2027:** Schritt 1 ist gebaut (Jagd, schwarze Karte, Bälle, Wurfbude, Pappfiguren, Geheimtüren, Flucht), siehe `schritt1-schnittstelle.md`.
+> Geprüft mit Testspielern in der Nachbildung und im echten Roblox-Server, noch nicht von Menschen gespielt. Schritt 2 beginnt erst nach dem Urteil der Spieler.
+
 Stand 02.01.2027. Dieser Plan gilt. Er ersetzt `hasan-neu-plan.md` und `hasan-plan-gemini.md`.
 
 ## Ergänzung nach Astras Vorschlägen (geht vor, wo es unten anders steht)
