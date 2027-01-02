@@ -1,0 +1,179 @@
+<!doctype html>
+<meta charset="utf-8" />
+<style>body { margin: 0; background: #000 }</style>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+const q = new URLSearchParams(location.search);
+const B = +q.get("breite"), H = Math.round((B * 9) / 16), NUR = q.get("nur");
+const sichten = NUR ? [NUR] : ["lampe", "seite"];
+const daten = await (await fetch("/szene.json")).json();
+// Leere Tabellen kommen aus Luau als {} an
+for (const k of ["puppen", "waende"]) daten[k] = Object.values(daten[k]);
+for (const b of daten.bilder) { b.striche = Object.values(b.striche); b.luft = Object.values(b.luft); }
+const MASS = 2.2;
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setSize(B, H * sichten.length);
+r.shadowMap.enabled = true;
+r.shadowMap.type = THREE.PCFShadowMap;
+r.toneMapping = THREE.ACESFilmicToneMapping;
+r.autoClear = false;
+r.setScissorTest(true);
+document.body.append(r.domElement);
+const s = new THREE.Scene();
+
+// ---------------------------------------------------------------- Flur: Boden, Wände, Spinde, Decke
+function muster(b, h, malen, wx, wy) {
+	const c = document.createElement("canvas");
+	c.width = b; c.height = h;
+	malen(c.getContext("2d"), b, h);
+	const t = new THREE.CanvasTexture(c);
+	t.wrapS = t.wrapT = THREE.RepeatWrapping;
+	t.repeat.set(wx, wy);
+	t.colorSpace = THREE.SRGBColorSpace;
+	t.anisotropy = 8;
+	return t;
+}
+let saat = 7;
+const z = () => ((saat = (saat * 16807) % 2147483647) / 2147483647);
+const korn = (g, b, h, n, a) => { for (let i = 0; i < n; i++) { const v = z() < 0.5 ? 0 : 255; g.fillStyle = `rgba(${v},${v},${v},${a * z()})`; g.fillRect(z() * b, z() * h, 1 + z() * 3, 1 + z() * 3); } };
+const LANG = 120;
+const boden = muster(512, 512, (g, b, h) => { for (let x = 0; x < 2; x++) for (let y = 0; y < 2; y++) { g.fillStyle = (x + y) % 2 ? "#6b675c" : "#4c5249"; g.fillRect((x * b) / 2, (y * h) / 2, b / 2, h / 2); g.strokeStyle = "#22221f"; g.lineWidth = 3; g.strokeRect((x * b) / 2, (y * h) / 2, b / 2, h / 2); } korn(g, b, h, 9000, 0.12); }, 4, LANG / 4);
+const putz = muster(1024, 512, (g, b, h) => { g.fillStyle = "#8d8a78"; g.fillRect(0, 0, b, h); g.fillStyle = "#4f6253"; g.fillRect(0, h * 0.72, b, h * 0.28); g.fillStyle = "#2f3a32"; g.fillRect(0, h * 0.71, b, 6); korn(g, b, h, 16000, 0.1); for (let i = 0; i < 24; i++) { g.strokeStyle = `rgba(20,20,15,${0.1 + 0.2 * z()})`; g.beginPath(); let x = z() * b, y = z() * h; g.moveTo(x, y); for (let k = 0; k < 6; k++) g.lineTo((x += (z() - 0.5) * 40), (y += z() * 30)); g.stroke(); } }, LANG / 24, 1);
+const stoff = (o) => new THREE.MeshStandardMaterial({ roughness: 0.85, ...o });
+const teil = (geo, mat, x, y, zz, eltern = s) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, zz); m.castShadow = m.receiveShadow = true; eltern.add(m); return m; };
+teil(new THREE.BoxGeometry(30, 1, LANG), stoff({ map: boden, roughness: 0.6 }), 0, -0.5, 0);
+const nurLampe = new THREE.Group();
+s.add(nurLampe);
+const rechts = daten.waende.length ? daten.waende[0][0] : 7;
+const wandR = teil(new THREE.BoxGeometry(1, 12, LANG), stoff({ map: putz }), rechts + 0.5, 6, 0);
+teil(new THREE.BoxGeometry(1, 12, LANG), stoff({ map: putz }), -7.5, 6, 0, nurLampe);
+teil(new THREE.BoxGeometry(30, 1, LANG), stoff({ color: 0x55534a }), 0, 12.5, 0, nurLampe);
+teil(new THREE.BoxGeometry(30, 12, 1), stoff({ color: 0x4a4c42 }), 0, 6, 46, nurLampe);
+for (let k = 0; k < 8; k++) for (let i = 0; i < 4; i++) { const m = teil(new THREE.BoxGeometry(0.9, 7, 1.85), stoff({ color: [0x3f5b57, 0x4b5f4e, 0x39504f][(k + i) % 3], roughness: 0.5, metalness: 0.4 }), -6.5, 3.5, -38 + k * 11 + i * 1.95, nurLampe); teil(new THREE.BoxGeometry(0.05, 0.4, 0.1), stoff({ color: 0x999988 }), -6.02, 3.7, m.position.z + 0.6, nurLampe); }
+// Puppen stehen für Spieler: 5 Studs hoch
+const puppen = [];
+for (const [x, zz] of daten.puppen) { const m = stoff({ color: 0x7c8794 }); puppen.push({ x, zz, m }); teil(new THREE.BoxGeometry(2, 2, 1), m, x, 3, zz); teil(new THREE.BoxGeometry(0.95, 2, 0.95), m, x - 0.5, 1, zz); teil(new THREE.BoxGeometry(0.95, 2, 0.95), m, x + 0.5, 1, zz); teil(new THREE.SphereGeometry(0.62, 20, 14), m, x, 4.6, zz); }
+
+// ---------------------------------------------------------------- Licht
+const lampe = new THREE.SpotLight(0xfff0d8, 300, 90, 0.5, 0.7, 1.35);
+lampe.castShadow = true; lampe.shadow.mapSize.set(2048, 2048); lampe.shadow.bias = -0.0006; lampe.shadow.camera.near = 1; lampe.shadow.radius = 3;
+s.add(lampe, lampe.target);
+const rest = new THREE.AmbientLight(0x8890a8, 0.05);
+const himmel = new THREE.HemisphereLight(0xe8eef8, 0x8a8680, 3.6);
+const sonne = new THREE.DirectionalLight(0xffffff, 4.2);
+sonne.castShadow = true; sonne.shadow.mapSize.set(2048, 2048); sonne.shadow.bias = -0.0008;
+Object.assign(sonne.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 60 });
+s.add(rest, himmel, sonne, sonne.target);
+
+// ---------------------------------------------------------------- Roan
+const gltf = await new GLTFLoader().loadAsync("/roan.glb");
+const halter = new THREE.Group();
+halter.scale.setScalar(MASS); halter.rotation.y = Math.PI;
+halter.add(gltf.scene); s.add(halter);
+s.updateMatrixWorld(true);
+const name = (x) => x.userData.name || x.name;
+const netze = {}, knochen = {};
+gltf.scene.traverse((x) => {
+	const n = name(x).replace(/_\d+$/, "");
+	if (x.isSkinnedMesh) { netze[n] = x; x.castShadow = x.receiveShadow = true; x.frustumCulled = false; x.material.sheen = 0; if (x.material.name === "augenglut") { x.material = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 0.78, 0.25), fog: false }); x.castShadow = false; } }
+	if (x.isBone) knochen[x.userData.name || x.name] = { b: x, ruhe: x.matrixWorld.clone() };
+});
+const finde = (n) => knochen[n] || knochen[n.replace(/\./g, "")];
+window.netze = Object.keys(netze);
+for (const k of Object.values(knochen)) k.b.matrixWorldAutoUpdate = false;
+s.matrixWorldAutoUpdate = false;
+const felder = ["AugeL", "AugeR", "BraueL", "BraueR", "Nase", "Mund1", "Mund2", "Mund3", "Mund4"];
+const arten = ["laecheln", "strich", "runde_augen", "wisch", "jagd"];
+const wurzel = new THREE.Matrix4(), lage = new THREE.Matrix4();
+
+// ---------------------------------------------------------------- Kreide: Striche und Staub
+const kreide = stoff({ color: 0xf1eee2, roughness: 1 });
+const striche = new THREE.Group(); s.add(striche);
+const staub = [];
+const flocke = new THREE.SpriteMaterial({ map: muster(64, 64, (g) => { const v = g.createRadialGradient(32, 32, 0, 32, 32, 32); v.addColorStop(0, "rgba(255,255,255,.75)"); v.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = v; g.fillRect(0, 0, 64, 64); }, 1, 1), color: 0xcfcabc, transparent: true, depthWrite: false });
+function wolke(p, n, gr, t, tempo = 1) { for (let i = 0; i < n; i++) staub.push({ p: p.slice(), v: [(z() - 0.5) * tempo, z() * 0.5 * tempo, (z() - 0.5) * tempo], t, gr: gr * (0.6 + z()), d: 0.5 + 0.5 * z() }); }
+function balken(a, b, d) { const l = Math.max(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), 0.02); const m = new THREE.Mesh(new THREE.BoxGeometry(d, d, l), kreide); m.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); m.lookAt(b[0], b[1], b[2]); striche.add(m); }
+
+const kam = { lampe: new THREE.PerspectiveCamera(70, 16 / 9, 0.1, 200), seite: new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 200) };
+function stelle(n) {
+	const b = daten.bilder[n], t = n / 30;
+	wurzel.makeRotationY(b.wurzel[2]).setPosition(b.wurzel[0], 0, b.wurzel[1]);
+	for (const [g, m] of Object.entries(b.w)) {
+		const k = finde(g); if (!k) continue;
+		const [x, y, zz, ...d] = m;
+		lage.set(d[0], d[1], d[2], x, d[3], d[4], d[5], y, d[6], d[7], d[8], zz, 0, 0, 0, 1);
+		k.b.matrixWorld.copy(wurzel).multiply(lage).multiply(k.ruhe);
+	}
+	const um = b.platte > 95;
+	for (const f of felder) for (const a of arten) { const m = netze[`${f}_${a}`]; if (m) m.visible = !um && b.gesicht[f] === a; }
+	for (const sei of ["L", "R"]) for (const a of arten) { const m = netze[`Glut${sei}_${a}`]; if (m) m.visible = a === "jagd" ? b.platte > 1 : !um && b.gesicht[`Auge${sei}`] === a; }
+	netze.Gesicht_grund.visible = !um;
+	netze.Gesicht_jagd.visible = Math.abs(b.klappe) > 1 || b.platte > 1;
+	netze.Krawatte_jagd.visible = false;
+	// Kreide
+	striche.clear();
+	for (const [a, e] of b.striche) balken(a, e, 0.09);
+	for (let i = 1; i < b.luft.length; i++) balken(b.luft[i - 1], b.luft[i], 0.07);
+	staub.length = 0; saat = 11;
+	for (let i = Math.max(0, n - 30); i <= n; i++) {
+		const c = daten.bilder[i], v = daten.bilder[i - 1]; if (!v) continue;
+		if (c.striche.length && c.zustand === "Wandstrich") wolke(c.striche.at(-1)[1], 1, 0.16, t - i / 30, 0.7);
+		if (c.luft.length > v.luft.length) wolke(c.luft.at(-1), 6, 0.3, t - i / 30, 0.9);
+		const fl = (x, y) => Math.floor(x / 3.3 + 0.06) !== Math.floor(y / 3.3 + 0.06);
+		const gr = c.zustand === "Jagd" ? 0.7 : 0.35;
+		if (c.schritt > v.schritt && fl(c.schritt, v.schritt)) wolke([c.wurzel[0], 0.1, c.wurzel[1] - 1.5], 5, gr, t - i / 30, 1.6);
+		if (JSON.stringify(c.gesicht) !== JSON.stringify(v.gesicht)) { const k = c.w.Platte, p = new THREE.Vector3(0, 7.07, -0.85).applyMatrix4(lage.set(k[3], k[4], k[5], k[0], k[6], k[7], k[8], k[1], k[9], k[10], k[11], k[2], 0, 0, 0, 1)); p.applyMatrix4(new THREE.Matrix4().makeRotationY(c.wurzel[2]).setPosition(c.wurzel[0], 0, c.wurzel[1])); wolke([p.x, p.y - 0.3, p.z], 3, 0.3, t - i / 30, 0.9); }
+	}
+	s.children.filter((x) => x.isSprite).forEach((x) => s.remove(x));
+	for (const f of staub) { const a = f.t / f.d; if (a >= 1) continue; const m = new THREE.Sprite(flocke.clone()); m.material.opacity = 0.34 * (1 - a); m.scale.setScalar(f.gr * (0.5 + 1.2 * a)); m.position.set(f.p[0] + f.v[0] * f.t, f.p[1] + f.v[1] * f.t - 0.9 * f.t * f.t, f.p[2] + f.v[2] * f.t); s.add(m); }
+	s.matrixWorldAutoUpdate = true;
+	for (const k of Object.values(knochen)) k.b.matrixWorldNeedsUpdate = false;
+	s.updateMatrixWorld();
+	s.matrixWorldAutoUpdate = false;
+}
+window.zeichne = (n) => {
+	stelle(n);
+	const b = daten.bilder[n];
+	sichten.forEach((art, i) => {
+		const k = daten.kamera[art], c = kam[art];
+		const mz = k.folgt ? b.wurzel[1] : 0;
+		// fahrt: { Sekunde, Öffnung in Grad, Blickhöhe }, dazwischen weich
+		let lupe = k.lupe || (art === "lampe" ? 50 : 40), hoch = k.blick[1];
+		if (k.fahrt) {
+			const t = n / 30, j = k.fahrt.findIndex((x) => x[0] > t), q = k.fahrt[j < 0 ? k.fahrt.length - 1 : j], p = k.fahrt[Math.max((j < 0 ? k.fahrt.length : j) - 1, 0)];
+			let u = q === p ? 1 : (t - p[0]) / (q[0] - p[0]); u = u * u * (3 - 2 * u);
+			lupe = p[1] + (q[1] - p[1]) * u; hoch = p[2] + (q[2] - p[2]) * u;
+		}
+		c.fov = lupe; k.hoch = hoch;
+		c.updateProjectionMatrix();
+		c.position.set(k.ort[0], k.ort[1], k.ort[2] + mz);
+		const bz = k.blick[2] + (k.folgt || k.schaut ? b.wurzel[1] : 0);
+		c.lookAt(k.blick[0], hoch, bz);
+		c.updateMatrixWorld();
+		const hell = art === "seite";
+		nurLampe.visible = !hell;
+		for (const p of puppen) p.m.visible = Math.hypot(p.x - c.position.x, p.zz - c.position.z) > 2; // nicht im eigenen Kopf
+		wandR.visible = !hell || k.ort[0] < rechts;
+		himmel.visible = sonne.visible = hell;
+		lampe.visible = rest.visible = !hell;
+		lampe.position.copy(c.position).add(new THREE.Vector3(0.5, -0.6, 0));
+		lampe.intensity = 300 * Math.min(2.6, (Math.hypot(c.position.x - b.wurzel[0], c.position.z - b.wurzel[1]) / 15) ** 1.35 + 0.05);
+		lampe.angle = Math.min(0.5, c.fov * Math.PI / 180 * 1.1); // beim Heranholen wird der Lichtkegel enger
+		lampe.target.position.set(k.blick[0], k.hoch, bz);
+		sonne.position.set(Math.sign(k.ort[0]) * 9, 15, b.wurzel[1] - 12); sonne.target.position.set(0, 3, b.wurzel[1]);
+		for (const l of [lampe, lampe.target, sonne, sonne.target]) l.updateMatrixWorld();
+		s.background = new THREE.Color(hell ? 0x9aa4ab : 0x000000);
+		s.fog = hell ? null : new THREE.FogExp2(0x020203, 0.022);
+		r.toneMappingExposure = hell ? 0.85 : 1.1;
+		const y = H * (sichten.length - 1 - i);
+		r.setViewport(0, y, B, H); r.setScissor(0, y, B, H);
+		r.clear();
+		r.render(s, c);
+	});
+	return r.domElement.toDataURL("image/jpeg", 0.92).split(",")[1];
+};
+window.bereit = true;
+</script>

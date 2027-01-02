@@ -1,0 +1,50 @@
+{
+  "name": "RoansNachsitzen",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": { "$path": "src/shared" }
+    },
+    "ServerScriptService": {
+      "Schule": { "$path": "src/server/Schule" },
+      "Server": { "$path": "karte/nachsitzen/start/Server.server.luau" }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "Schule": { "$path": "src/client/Schule" },
+        "Handy": { "$path": "karte/nachsitzen/start/Handy.client.luau" }
+      },
+      "$properties": {
+        "CameraMode": "LockFirstPerson",
+        "CharacterUseJumpPower": false,
+        "CharacterJumpHeight": 0
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "ClockTime": 3.0,
+        "Brightness": 0,
+        "GlobalShadows": true,
+        "Technology": "Future",
+        "EnvironmentDiffuseScale": 0,
+        "EnvironmentSpecularScale": 0.18,
+        "Ambient": [0.016, 0.017, 0.02],
+        "OutdoorAmbient": [0.014, 0.016, 0.024]
+      },
+      "Dunst": {
+        "$className": "Atmosphere",
+        "$properties": {
+          "Density": 0.4,
+          "Haze": 1.15,
+          "Glare": 0,
+          "Color": [0.026, 0.028, 0.032],
+          "Decay": [0.018, 0.02, 0.024]
+        }
+      }
+    },
+    "Workspace": {
+      "$properties": { "StreamingEnabled": false },
+      "Nachsitzen": { "$path": "karte/Nachsitzen.rbxm" }
+    }
+  }
+}

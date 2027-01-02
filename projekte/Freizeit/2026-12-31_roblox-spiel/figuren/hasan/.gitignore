@@ -1,0 +1,6 @@
+/Studio/messung.json
+/Studio/Hasan-Nacht.glb
+/werkstatt/posen.json
+/werkstatt/*.png
+!/werkstatt/Gesicht.png
+__pycache__/

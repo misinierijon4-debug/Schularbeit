@@ -1,0 +1,78 @@
+{
+  "name": "HasansKirmes",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": {
+        "$className": "Folder",
+        "Sprache": { "$path": "src/shared/Sprache.luau" },
+        "Toene": { "$path": "src/shared/Toene.luau" },
+        "ToeneZeiten": { "$path": "src/shared/ToeneZeiten.luau" },
+        "MusikZeiten": { "$path": "src/shared/MusikZeiten.luau" },
+        "HasanPosen": { "$path": "src/shared/HasanPosen.luau" },
+        "Kirmes": { "$path": "src/shared/Kirmes" },
+        "Level": {
+          "$className": "Folder",
+          "Kirmes": { "$path": "src/shared/Level/Kirmes.luau" },
+          "KirmesTexte": { "$path": "src/shared/Level/KirmesTexte.luau" },
+          "KirmesFilm": { "$path": "src/shared/Level/KirmesFilm.luau" },
+          "KirmesFilmTexte": { "$path": "src/shared/Level/KirmesFilmTexte.luau" },
+          "HasanBewegung": { "$path": "src/shared/Level/HasanBewegung.luau" }
+        }
+      }
+    },
+    "ServerScriptService": {
+      "Server": { "$className": "Folder", "Kirmes": { "$path": "src/server/Kirmes" } },
+      "KirmesStart": { "$path": "karte/kirmes/start/Server.server.luau" }
+    },
+    "StarterPlayer": {
+      "$properties": {
+        "CameraMode": "LockFirstPerson",
+        "CharacterUseJumpPower": false,
+        "CharacterJumpHeight": 0,
+        "CharacterWalkSpeed": 13
+      },
+      "StarterPlayerScripts": {
+        "Client": {
+          "$className": "Folder",
+          "Monster": { "$className": "Folder", "Hasan": { "$path": "src/client/Monster/Hasan.luau" } },
+          "Sprachwahl": { "$path": "src/client/Sprachwahl.luau" },
+          "Anzeige": { "$path": "src/client/Anzeige.luau" },
+          "Zusatzanzeige": { "$path": "src/client/Zusatzanzeige.luau" },
+          "Zeichen": { "$path": "src/client/Zeichen.luau" },
+          "Geraeusch": { "$path": "src/client/Geraeusch.luau" },
+          "FilmKirmes": { "$path": "src/client/FilmKirmes" },
+          "Kirmes": { "$path": "src/client/Kirmes" }
+        },
+        "KirmesStart": { "$path": "karte/kirmes/start/Handy.client.luau" }
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "ClockTime": 3.4,
+        "Brightness": 0.8,
+        "ColorShift_Top": [0.5, 0.68, 1],
+        "GlobalShadows": true,
+        "Technology": "Future",
+        "EnvironmentDiffuseScale": 0,
+        "EnvironmentSpecularScale": 0.2,
+        "Ambient": [0.015, 0.014, 0.018],
+        "OutdoorAmbient": [0.016, 0.021, 0.034]
+      },
+      "Dunst": {
+        "$className": "Atmosphere",
+        "$properties": {
+          "Density": 0.44,
+          "Haze": 1.3,
+          "Glare": 0,
+          "Color": [0.034, 0.044, 0.066],
+          "Decay": [0.02, 0.026, 0.04]
+        }
+      }
+    },
+    "Workspace": {
+      "$properties": { "StreamingEnabled": false },
+      "Kirmes": { "$path": "karte/Kirmes.rbxm" }
+    }
+  }
+}
