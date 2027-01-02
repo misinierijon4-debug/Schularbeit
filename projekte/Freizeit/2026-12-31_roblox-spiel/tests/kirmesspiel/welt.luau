@@ -167,6 +167,7 @@ function M.neu(namen, o)
 		s.runde = {}
 	else
 		s.runde = welt.lade("src/server/Kirmes/Runde").start(s.karte, {
+			Wurfbude = o.Wurfbude,
 			geschafft = function(gut)
 				table.insert(s.geschafft, gut)
 			end,
@@ -252,22 +253,13 @@ function M.neu(namen, o)
 		end
 		assert(
 			s.laufe(2, function()
-				return s.a("Phase") == "Fahrt"
+				return s.a("Phase") == "Nacht"
 			end),
 			"Intro hängt"
 		)
 	end
 	function s.hasan()
 		return s.welt.workspace.Hasan.PrimaryPart.Position
-	end
-	function s.halte(p, was, dauer)
-		local ab = 0
-		s.laufe(dauer, function()
-			if s.welt.zeit >= ab then
-				s.sage(p, "Halten", was)
-				ab = s.welt.zeit + 0.15
-			end
-		end)
 	end
 	return s
 end

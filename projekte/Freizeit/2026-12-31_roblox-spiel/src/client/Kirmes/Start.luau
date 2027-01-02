@@ -10,10 +10,13 @@ local Filmtexte = require(Shared:WaitForChild("Level"):WaitForChild("KirmesFilmT
 local Client = script.Parent.Parent
 local Film = require(Client:WaitForChild("FilmKirmes"))
 local Sprachwahl = require(Client:WaitForChild("Sprachwahl"))
-local Sicht = require(script.Parent:WaitForChild("Lichter"))
-local Knopf = require(script.Parent:WaitForChild("Knopf"))
+local J = require(Shared:WaitForChild("Kirmes"):WaitForChild("Jagd"))
+local Nachtschirm = require(script.Parent:WaitForChild("Nachtschirm"))
+local Nachtlicht = require(script.Parent:WaitForChild("Nachtlicht"))
+local Nachtklang = require(script.Parent:WaitForChild("Nachtklang"))
+local Wurfbude = require(script.Parent:WaitForChild("Wurfbude"))
+local Blick = require(script.Parent:WaitForChild("Blick"))
 local Hasan = require(Client:WaitForChild("Monster"):WaitForChild("Hasan"))
-local Musik = require(script.Parent:WaitForChild("Musik"))
 local M = {}
 function M.start(karte)
 	local me = Players.LocalPlayer
@@ -21,9 +24,11 @@ function M.start(karte)
 	local remote = ReplicatedStorage:WaitForChild("Kirmes")
 	local figur = workspace:WaitForChild("Hasan")
 	local root = figur:WaitForChild("HumanoidRootPart")
-	local spiel = Sicht.neu(karte, figur)
-	local schirm = Knopf.neu(gui, me, remote)
-	local musik = Musik.neu()
+	local k = { karte = karte, figur = figur, me = me, gui = gui, remote = remote }
+	local blick = Blick.neu(k)
+	local schirm = Nachtschirm.neu(k)
+	-- Der Blick zuerst: Die anderen richten sich nach der Kamera
+	local teile = { blick, schirm, Nachtlicht.neu(k), Nachtklang.neu(k), Wurfbude.neu(k) }
 	local gang = Hasan.neu(figur)
 	local film, stopp
 	me.CameraMode = Enum.CameraMode.LockFirstPerson
@@ -116,60 +121,71 @@ function M.start(karte)
 			filmAn(d)
 		elseif name == "FilmAus" and stopp then
 			stopp()
-		elseif name == "Ton" then
-			spiel.klang(d)
+		elseif name ~= "FilmAus" then
+			for _, teil in teile do
+				teil.post(name, d)
+			end
 		end
 	end)
-	local schritt
-	RunService.PreSimulation:Connect(function()
-		local zeit = figur:GetAttribute("Schrittzeit")
-		if not zeit or film or zeit == schritt then
+
+	------------------------------------------------------------------ Hasan: Der Server sagt, wo er ist, hier geht er weich dorthin
+	local ort, tempo = nil :: CFrame?, Vector3.zero
+	local function hasan(dt)
+		local lage = figur:GetAttribute("Lage")
+		if not lage then
 			return
 		end
-		local delta = math.clamp(zeit - (schritt or 0), 0.001, 0.25)
-		schritt = zeit
-		gang:schritt(delta, zeit, figur:GetAttribute("Gang") or Vector3.zero, 0)
+		if not ort or (ort.Position - lage.Position).Magnitude > 10 then
+			ort, tempo = lage, Vector3.zero
+		else
+			local neu = ort:Lerp(lage, 1 - math.exp(-13 * dt))
+			tempo = tempo:Lerp((neu.Position - ort.Position) / math.max(dt, 0.001), 1 - math.exp(-9 * dt))
+			ort = neu
+		end
+		root.CFrame = ort
+	end
+	RunService.PreSimulation:Connect(function(dt)
+		if film or not ort or figur:GetAttribute("Da") ~= true then
+			return
+		end
+		local weit = (workspace.CurrentCamera.CFrame.Position - root.Position).Magnitude
+		gang:schritt(dt, workspace:GetServerTimeNow(), tempo, weit)
 	end)
-	local naechster, vorher = 0, nil
+
+	------------------------------------------------------------------ Das Haupttor schwingt nach außen auf
+	local fluegel = {}
+	for name, seite in { TorfluegelLinks = 1, TorfluegelRechts = -1 } do
+		local m = karte:FindFirstChild(name, true)
+		if m then
+			table.insert(fluegel, { modell = m, zu = m:GetPivot(), seite = seite })
+		end
+	end
+	local offen = 0
+	local function tor(jetzt)
+		local seit = karte:GetAttribute("TorSeit")
+		local a = seit and math.clamp((jetzt - seit) / J.FLUCHT.oeffnen, 0, 1) or 0
+		if a ~= offen then
+			offen = a
+			for _, f in fluegel do
+				f.modell:PivotTo(f.zu * CFrame.Angles(0, f.seite * math.rad(100) * a, 0))
+			end
+		end
+	end
+
 	RunService.RenderStepped:Connect(function(dt)
 		local phase = karte:GetAttribute("Phase")
 		if not phase then
 			return
 		end
 		local jetzt = workspace:GetServerTimeNow()
-		local t = jetzt - (karte:GetAttribute("Beginn") or jetzt)
-		local ende = jetzt - (karte:GetAttribute("Schluss") or jetzt)
-		local dunkel = karte:GetAttribute("Dunkel") == true
-		local kamera = workspace.CurrentCamera
-		local fahrt = phase == "Fahrt" and not film and karte:GetAttribute("Beginn") ~= nil
-		if fahrt then
-			if vorher ~= karte:GetAttribute("Beginn") then
-				vorher = karte:GetAttribute("Beginn")
-				if t < 3 and root.Position.Y > 0 then
-					kamera.CFrame = CFrame.lookAt(kamera.CFrame.Position, root.Position + Vector3.new(0, 2, 0))
-				end
-			end
-			if jetzt >= naechster then
-				remote:FireServer("Blick", kamera.CFrame.LookVector)
-				naechster = jetzt + 0.065
-			end
-			local holz = me.Character and me.Character:FindFirstChild("Holzmaske")
-			if holz then
-				for _, o in holz:GetChildren() do
-					o.LocalTransparencyModifier = 1
-				end
-			end
+		if not film then
+			hasan(dt)
 		end
-		local weit = fahrt and (root.Position - kamera.CFrame.Position).Magnitude or nil
-		musik.schritt(
-			dt,
-			film and 0 or nil,
-			phase,
-			weit and weit < 25 and weit or nil,
-			dunkel or (fahrt and (t < 5 or karte:GetAttribute("Pause")))
-		)
-		schirm.bild(karte, phase, t, ende, dunkel)
-		spiel.bild(dt, phase, t, dunkel)
+		tor(jetzt)
+		local t = jetzt - (karte:GetAttribute("Beginn") or jetzt)
+		for _, teil in teile do
+			teil.bild(dt, phase, t)
+		end
 	end)
 	remote:FireServer("Bereit")
 end

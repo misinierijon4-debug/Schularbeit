@@ -1,30 +1,89 @@
--- Die Testfahrt endet nach genau einem Fahrgeschäft. Die früheren Akte bleiben separat im Projekt.
+-- Eine Nacht auf Hasans Kirmes: Bälle sammeln, Wurfbude, Chip, Flucht. Dazwischen jagt Hasan, und die schwarze Karte wandert.
+-- Hier laufen alle Teile zusammen. Was Server und Handy einander sagen, steht in schritt1-schnittstelle.md.
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
-local K = require(RS.Shared.Kirmes.Karussell)
+local tags = game:GetService("CollectionService")
+local J = require(RS.Shared.Kirmes.Jagd)
 local Film = require(RS.Shared.Level.KirmesFilm)
 local Figur = require(script.Parent.Figur)
-local Blick = require(script.Parent.Blick)
-local Karussell = require(script.Parent.Karussell)
-local Sattel = require(script.Parent.Sattel)
-local Waechter = require(script.Parent.Waechter)
+local Netz = require(script.Parent.Netz)
+local Tueren = require(script.Parent.Tueren)
+local Baelle = require(script.Parent.Baelle)
+local Karte = require(script.Parent.Karte)
+local Gefangen = require(script.Parent.Gefangen)
+local Jaeger = require(script.Parent.Jaeger)
+local Wurfbude = require(script.Parent.Wurfbude)
 local M = {}
 local V = Vector3.new
+local flach = V(1, 0, 1)
 local function jetzt()
 	return workspace:GetServerTimeNow()
 end
 local function alle()
 	return Players:GetPlayers()
 end
+local function zufall(a, b)
+	return a + (b - a) * math.random()
+end
+local function weite(a, b)
+	return ((a - b) * flach).Magnitude
+end
+local function punkt(x)
+	return V(x[1], 0, x[2])
+end
 
 function M.start(karte, opt)
 	opt = opt or {}
 	local function set(name, wert)
-		karte:SetAttribute(name, wert)
+		if karte:GetAttribute(name) ~= wert then
+			karte:SetAttribute(name, wert)
+		end
 	end
-	local drehen = Karussell.bauen(karte)
-	drehen(0)
-	local frei = Blick.strahl(karte)
+	------------------------------------------------------------------ Die Karte vorbereiten
+	local tueren = opt.tueren or Tueren.bauen(karte)
+	for _, p in karte.Karussell:GetDescendants() do
+		if p:IsA("BasePart") and (string.match(p.Name, "^Pferdestange_") or p.Name == "Gondelkoerper") then
+			p.CanCollide, p.CanQuery = false, false -- es dreht sich nur auf dem Handy
+		end
+	end
+	local netz = Netz.neu(karte)
+	-- Die Torflügel schwingen nur auf dem Handy. Halten tut die unsichtbare Sperre, sie geht erst auf, wenn das Tor offen ist
+	for _, p in karte:GetDescendants() do
+		if
+			p:IsA("BasePart") and (p:FindFirstAncestor("TorfluegelLinks") or p:FindFirstAncestor("TorfluegelRechts"))
+		then
+			p.CanCollide = false
+		end
+	end
+	local ordner = Instance.new("Folder")
+	ordner.Name = "KirmesSpiel"
+	ordner.Parent = workspace
+	local sperre = Instance.new("Part")
+	sperre.Name = "Torsperre"
+	sperre.Size, sperre.CFrame = V(21, 16, 1), CFrame.new(0, 8, 77.5)
+	sperre.Anchored, sperre.Transparency, sperre.CanQuery = true, 1, false
+	sperre.Parent = ordner
+	local spinde, figuren = {}, {}
+	for _, p in tags:GetTagged("Versteck") do
+		if p:IsDescendantOf(karte) then
+			table.insert(
+				spinde,
+				{ teil = p, ort = p.Position, vorn = netz.nah((p.CFrame * CFrame.new(0, 0, 4.5)).Position) }
+			)
+		end
+	end
+	for _, p in tags:GetTagged("Pappfigur") do
+		if p:IsDescendantOf(karte) then
+			table.insert(
+				figuren,
+				{ nr = p:GetAttribute("Nr"), ort = p.Position * flach, teil = p, ruhe = p.Parent:GetPivot() }
+			)
+		end
+	end
+	table.sort(figuren, function(a, b)
+		return a.nr < b.nr
+	end)
+
 	local remote = Instance.new("RemoteEvent")
 	remote.Name = "Kirmes"
 	local function sende(was, d)
@@ -35,29 +94,83 @@ function M.start(karte, opt)
 	local function ton(name, ort)
 		sende("Ton", { name = name, ort = ort })
 	end
-	local stand, nummer, phase = {}, 0, "Start"
-	local k, film, start, nochmal, kurbel
-	local function ablegen(s)
-		if k and k.traeger == s then
-			k.traeger = nil
-			set("Traeger", "")
-			ton("Klack", K.fundorte[k.fund])
-		end
-	end
+	local phase, nummer, film, nochmal, start = "Start", 0, nil, false, 0
+	local stand = {} -- Spieler -> alles, was die Runde über ihn weiß
+	local r -- die laufende Runde
 	local function wechsle(name)
 		phase = name
-		set("Phase", phase)
+		set("Phase", name)
 	end
+
+	------------------------------------------------------------------ Spieler
 	local function neu(p)
-		local s = { p = p, chancen = 3, lampe = true, hilfe = 0 }
+		local s = { p = p, kraft = J.AUSDAUER, hilfe = 0, blick = V(0, 0, -1) }
 		stand[p] = s
-		p:SetAttribute("Lampe", true)
-		p:SetAttribute("Flackert", false)
-		p:SetAttribute("AmPult", false)
-		p:SetAttribute("Gefangen", false)
-		p:SetAttribute("Aktion", "")
-		p:SetAttribute("Hilfe", 0)
+		for name, wert in
+			{
+				Tempo = "Schritt",
+				Rennwunsch = false,
+				Kraft = 1,
+				Baelle = 0,
+				AmStand = false,
+				Versteckt = false,
+				Lauscht = false,
+				Gefangen = false,
+				Leben = r and r.leben or J.FANG.leben,
+				Karte = false,
+				Draussen = false,
+				Aktion = "",
+				Hilfe = 0,
+			}
+		do
+			p:SetAttribute(name, wert)
+		end
 		return s
+	end
+	local function raus(s)
+		local sp = s.versteckt
+		if not sp then
+			return
+		end
+		s.versteckt = nil
+		sp.besetzt = nil
+		sp.sperre = jetzt() + J.VERSTECK.sperre
+		sp.teil:SetAttribute("Besetzt", false)
+		s.p:SetAttribute("Versteckt", false)
+		s.p:SetAttribute("Lauscht", false)
+		if s.w and s.w.Parent and s.w.Parent == s.p.Character then
+			s.p.Character:PivotTo(sp.teil.CFrame * CFrame.new(0, -0.8, 4.3) * CFrame.Angles(0, math.pi, 0))
+			s.w.Anchored = false
+		end
+		ton("Spindtuer", sp.ort)
+	end
+	local function hinein(s, sp)
+		sp.besetzt = s
+		s.versteckt, s.seit = sp, jetzt()
+		sp.teil:SetAttribute("Besetzt", true)
+		s.p:SetAttribute("Versteckt", true)
+		s.p:SetAttribute("VersteckEnde", s.seit + J.VERSTECK.ende)
+		s.w.AssemblyLinearVelocity = Vector3.zero
+		s.w.Anchored = true
+		s.p.Character:PivotTo(sp.teil.CFrame * CFrame.new(0, -0.8, 0) * CFrame.Angles(0, math.pi, 0))
+		ton("Spindtuer", sp.ort)
+	end
+	local function legeChip(ort)
+		set("Chip", "Bude")
+		set("ChipOrt", ort)
+	end
+	-- Alles, was jemand in der Hand hat, fällt herunter
+	local function verliere(s)
+		if not r then
+			return
+		end
+		raus(s)
+		r.baelle.verliere(s.p, s.ort)
+		r.karte.verliere(s.p)
+		if karte:GetAttribute("Chip") == s.p.Name then
+			local q = netz.nah(s.ort or Vector3.zero) or V(0, 0, 30)
+			legeChip(q + V(0, 1.6, 0))
+		end
 	end
 	local function liste()
 		local da = {}
@@ -67,66 +180,137 @@ function M.start(karte, opt)
 			local w = c and c.PrimaryPart
 			local hum = c and c:FindFirstChildOfClass("Humanoid")
 			if s.w and (s.w ~= w or not hum or hum.Health <= 0) then
-				ablegen(s)
-				Sattel.frei(s, k.winkel)
-				s.w, s.blick, s.angebot, s.aktion = nil, nil, nil, nil
+				verliere(s)
+				if s.sitz then
+					r.gefangen.frei(s, true)
+				end
+				s.w = nil
 			end
 			if w and hum and hum.Health > 0 then
 				if not s.w then
 					s.w = w
-					hum.WalkSpeed, hum.JumpHeight, hum.JumpPower = 13, 0, 0
+					s.tempo = nil
+					hum.JumpHeight, hum.JumpPower = 0, 0
 					w.AssemblyLinearVelocity = Vector3.zero
-					local pos = V(0.6 + ((i - 1) % 2) * 3.6, 3.2, 55 + math.floor((i - 1) / 2) * 3.5)
-					c:PivotTo(CFrame.lookAt(pos, V(0, 3.2, 22)))
+					local ort = V(0.6 + ((i - 1) % 2) * 3.6, 3.2, 55 + math.floor((i - 1) / 2) * 3.5)
+					c:PivotTo(CFrame.lookAt(ort, V(0, 3.2, 22)))
 					w.Anchored = phase == "Ankunft"
 				end
+				s.hum = hum
+				s.ort = w.Position
+				s.blick = w.CFrame.LookVector
 				table.insert(da, s)
 			end
 		end
 		return da
 	end
-	local function angebot(s, da, t)
-		if s.sitz then
-			return "Glocke"
-		end
-		local ort = s.w.Position
-		local nah, ziel = 8.5, nil
-		for _, q in da do
-			if q.sitz then
-				local d = (q.w.Position - ort).Magnitude
-				if d < nah then
-					nah, ziel = d, q
-				end
+
+	------------------------------------------------------------------ Was der eine Knopf gerade kann
+	local function versteckNah(s)
+		local bester, weit = nil, J.VERSTECK.nah
+		for _, sp in spinde do
+			local d = weite(sp.ort, s.ort)
+			if d < weit and not sp.besetzt and jetzt() >= (sp.sperre or 0) then
+				bester, weit = sp, d
 			end
 		end
-		if ziel then
-			return "Retten", ziel
-		end
-		if t < 9 or t < k.pause or t < k.ausBis then
-			return ""
-		end
-		if #da == 1 and (t >= 45 or k.viertel > 0) and t >= k.strahlBis and t >= k.ausBis then
-			for i, x in K.strahler do
-				if not k.verbraucht[i] and (ort - x).Magnitude < 4.2 then
-					return "Licht", i
-				end
-			end
-		end
-		local nahDran = ort.Z >= 16.4 and (ort - K.pult).Magnitude < 5.7
-		if k.fund then
-			if not k.traeger and (ort - K.fundorte[k.fund]).Magnitude < 5 then
-				return "Holen"
-			end
-			if k.traeger == s and nahDran then
-				return "Einsetzen"
-			end
-			return ""
-		end
-		if (not kurbel or kurbel == s) and nahDran then
-			return "Kurbeln"
-		end
-		return ""
+		return bester
 	end
+	local function angebot(s, da)
+		if s.draussen then
+			return ""
+		elseif s.sitz then
+			return "Klappern"
+		elseif s.versteckt then
+			return s.luft and "Luft" or "Raus"
+		elseif r.gefangen.nah(s, da) then
+			return "Retten"
+		end
+		local chip = karte:GetAttribute("Chip")
+		if chip == s.p.Name then
+			if weite(punkt(J.FLUCHT.automat), s.ort) < J.FLUCHT.nah then
+				return "Tor"
+			end
+		elseif chip == "Bude" and weite(karte:GetAttribute("ChipOrt"), s.ort) < 8 then
+			return "Chip"
+		end
+		if r.karte.kann(s, da) then
+			return "Karte"
+		end
+		local zu = karte:GetAttribute("Bude") == "Zu"
+		if zu and r.baelle.hat(s.p) > 0 and weite(punkt(J.KORB.ort), s.ort) < J.KORB.nah then
+			return "Korb"
+		end
+		local spind = r.karte.bei ~= s.p and versteckNah(s)
+		local eilig = workspace:GetServerTimeNow() - (s.p:GetAttribute("Entdeckt") or -99) < 14
+		if spind and eilig then
+			return "Verstecken"
+		elseif r.baelle.greifbar(s.p, s.ort) then
+			return "Ball"
+		end
+		return spind and "Verstecken" or ""
+	end
+	local function oeffneBude()
+		r.bude.oeffne()
+		r.ansage("BudeAuf")
+	end
+	local function drueck(s, da)
+		local was = angebot(s, da)
+		if was ~= s.angebot then
+			return -- das Handy meinte noch etwas anderes
+		end
+		if was == "Klappern" then
+			r.gefangen.klappere(s)
+		elseif was == "Raus" then
+			raus(s)
+		elseif was == "Karte" then
+			r.karte.weiter(s, da)
+		elseif was == "Ball" then
+			r.baelle.nimm(s.p, s.ort)
+		elseif was == "Korb" then
+			local n = math.min(r.baelle.hat(s.p), r.ziel - r.korb)
+			r.baelle.gib(s.p, -n)
+			if r.korb == 0 then
+				r.ansage("Ball")
+			end
+			r.korb += n
+			set("Korb", r.korb)
+			ton("Ballkorb", punkt(J.KORB.ort) + V(0, 3, 0))
+			r.hasan.merke()
+			if r.korb >= r.ziel then
+				oeffneBude()
+			end
+		elseif was == "Verstecken" then
+			local sp = versteckNah(s)
+			if sp then
+				hinein(s, sp)
+			end
+		elseif was == "Chip" then
+			set("Chip", s.p.Name)
+			ton("ChipNimm", s.ort)
+			if phase == "Nacht" then
+				r.karte.verliere()
+				set("FluchtSeit", jetzt())
+				wechsle("Flucht")
+				r.ansage("Flucht")
+				r.hasan.ruhe(4.5)
+				for _, f in figuren do
+					r.dreheFigur(f, s.ort)
+				end
+			end
+		elseif was == "Tor" then
+			set("Chip", "Tor")
+			r.torSeit = jetzt()
+			set("TorSeit", r.torSeit)
+			ton("ChipRein", s.ort)
+			ton("TorAuf", V(0, 8, 78))
+			r.ansage("Tor")
+			r.hasan.ruhe(2.5)
+		end
+		s.angebot = angebot(s, da)
+		s.p:SetAttribute("Aktion", s.angebot)
+	end
+
 	remote.OnServerEvent:Connect(function(p, name, wert)
 		if not p.Parent then
 			return
@@ -137,47 +321,52 @@ function M.start(karte, opt)
 				film.gesehen[p] = true
 				remote:FireClient(p, "Film", film.daten)
 			end
+			return
 		elseif name == "Weiter" and film then
 			film.stimmen[p] = true
-		elseif name == "Nochmal" and phase == "Ende" and jetzt() - start >= 3 then
-			nochmal = true
-		elseif phase == "Fahrt" then
-			local s = stand[p]
-			if not s or not s.w then
-				return
+			return
+		elseif name == "Nochmal" then
+			if phase == "Ende" and jetzt() - start >= 3 then
+				nochmal = true
 			end
-			local t = jetzt() - start
-			if name == "Blick" then
-				Blick.melde(s, wert, t)
-			elseif name == "Lampe" and (not s.schalter or t - s.schalter > 0.2) then
-				s.schalter, s.lampe = t, not s.lampe
-				p:SetAttribute("Lampe", s.lampe)
-			elseif name == "Los" and (s.aktion == "Retten" or s.aktion == "Kurbeln") then
-				s.aktion = nil
-			elseif name == "Halten" and typeof(wert) == "string" and wert ~= "" and wert == s.angebot then
-				if s.taste and t - s.taste < 0.04 then
-					return
-				end
-				s.taste = t
-				s.aktion, s.bis = wert, t + 0.55
+			return
+		end
+		local s = stand[p]
+		if not r or not s or not s.w or (phase ~= "Nacht" and phase ~= "Flucht") then
+			return
+		end
+		if name == "Rennen" then
+			s.wunsch = wert == true
+			p:SetAttribute("Rennwunsch", s.wunsch)
+		elseif name == "Halten" then
+			s.haelt = wert == true and (s.angebot == "Luft" or s.angebot == "Retten") and s.angebot or nil
+		elseif name == "Druck" and wert == s.angebot and jetzt() - (s.druck or -9) > 0.15 then
+			s.druck = jetzt()
+			drueck(s, liste())
+		elseif name == "Werfen" and not s.sitz and not s.versteckt and not s.draussen then
+			if p:GetAttribute("AmStand") and typeof(wert) == "Vector3" and wert.Z < 0 then
+				r.bude.wirf(p, wert)
+			else
+				r.baelle.wirf(p, s.w.Position + V(0, 1.6, 0), s.w.CFrame.LookVector, wert)
 			end
+		elseif name == "Figur" then
+			r.gefangen.blaettere(s, wert)
 		end
 	end)
 	Players.PlayerRemoving:Connect(function(p)
 		local s = stand[p]
 		if s then
-			ablegen(s)
-			if s.sitz then
-				Sattel.frei(s, k.winkel)
-			end
-			if kurbel == s then
-				kurbel = nil
+			verliere(s)
+			if s.sitz and r then
+				r.gefangen.frei(s, true)
 			end
 			stand[p] = nil
 		end
 	end)
 	wechsle("Start")
 	remote.Parent = RS
+
+	------------------------------------------------------------------ Der Film am Anfang
 	local function intro()
 		wechsle("Ankunft")
 		local gaeste = {}
@@ -195,9 +384,7 @@ function M.start(karte, opt)
 		while jetzt() < d.start + (d.kurz and Film.kurz or Film.dauer) do
 			local weiter = true
 			for _, p in alle() do
-				if not film.stimmen[p] then
-					weiter = false
-				end
+				weiter = weiter and film.stimmen[p] == true
 			end
 			if weiter then
 				break
@@ -208,189 +395,337 @@ function M.start(karte, opt)
 		sende("FilmAus", {})
 		for _, s in liste() do
 			s.w.Anchored = false
-			-- Selbst mit voll gedrücktem Stick bleibt der erste Schritt auf dem Südweg im Bild.
-			s.p.Character.Humanoid.WalkSpeed = 2.4
-			s.schleicht = true
 		end
 	end
 
-	local function eingabe(da, t, hasan)
-		local sitze = 0
-		for _, s in da do
+	------------------------------------------------------------------ Eine Runde
+	local function beginne(figur)
+		local n = math.clamp(#alle(), 1, 4)
+		r = { korb = 0, ziel = J.BALL.ziel[n], torSeit = nil, leben = J.FANG.leben }
+		local ansagen = {}
+		function r.ansage(satz)
+			local t = jetzt()
+			if string.find(satz, "^Locken") and t - (ansagen.zuletzt or -99) < 14 then
+				return
+			end
+			ansagen.zuletzt = t
+			sende("Ansage", { satz = satz })
+			if r.hasan then
+				r.hasan.merke()
+			end
+		end
+		function r.dreheFigur(f, zu)
+			local hin = (zu - f.ort) * flach
+			if hin.Magnitude > 1 and not f.liegt then
+				-- Die Vorderseite der Pappfiguren zeigt nach hinten (+Z)
+				local m = f.teil.Parent
+				local soll = CFrame.lookAt(f.teil.Position, f.teil.Position - hin)
+				m:PivotTo(soll * f.teil.CFrame:Inverse() * m:GetPivot())
+			end
+		end
+		local function falle(f)
+			f.liegt = true
+			local m = f.teil.Parent
+			local fuss = f.teil.CFrame
+			m:PivotTo(fuss * CFrame.Angles(math.rad(84), 0, 0) * fuss:Inverse() * m:GetPivot())
+			ton("Umfallen", f.ort + V(0, 2, 0))
+		end
+		for _, f in figuren do
+			f.liegt = nil
+			f.teil.Parent:PivotTo(f.ruhe)
+		end
+		r.tueren = Tueren.neu(tueren, netz, sende, ton)
+		r.tueren.zu()
+		r.gefangen = Gefangen.neu({
+			karte = karte,
+			jetzt = jetzt,
+			ton = ton,
+			sende = sende,
+			figuren = figuren,
+			lockruf = function(ort)
+				r.hasan.laerm(ort, true)
+			end,
+		})
+		r.hasan = Jaeger.neu(figur, {
+			netz = netz,
+			zufall = zufall,
+			jetzt = jetzt,
+			ton = ton,
+			sende = sende,
+			ansage = r.ansage,
+			spinde = spinde,
+			fang = function(s, art)
+				local da = liste()
+				local allein = #da == 1
+				verliere(s)
+				r.gefangen.fange(s, da, allein)
+				sende("Fang", { wer = s.p.Name, art = art })
+				if not r.gesagt then
+					r.gesagt = true
+					r.ansage("Gefangen")
+				end
+			end,
+			koepfe = function(s)
+				local zahl = 0
+				for _, f in figuren do
+					local hin = (f.ort - s.ort) * flach
+					if
+						hin.Magnitude > 7
+						and hin.Magnitude < 45
+						and (s.blick * flach).Unit:Dot(hin.Unit) < 0.4
+						and netz.sicht(s.ort + V(0, 1.5, 0), f.ort + V(0, 5, 0))
+					then
+						r.dreheFigur(f, s.ort)
+						zahl += 1
+						if zahl == 1 then
+							ton("Kichern", f.ort + V(0, 4, 0))
+						end
+					end
+				end
+				return zahl > 0
+			end,
+		})
+		r.baelle = Baelle.neu({
+			eltern = ordner,
+			netz = netz,
+			zufall = zufall,
+			jetzt = jetzt,
+			ton = ton,
+			sende = sende,
+			hasan = r.hasan.mitte,
+			laerm = r.hasan.laerm,
+			treffer = function(ort, p)
+				if r.hasan.getroffen() then
+					sende("Getroffen", { ort = ort, wer = p.Name })
+					return true
+				end
+				return false
+			end,
+		})
+		r.karte = Karte.neu({
+			zufall = zufall,
+			jetzt = jetzt,
+			setze = set,
+			sende = sende,
+			figuren = figuren,
+			neu = function(p, nr)
+				if nr == 1 then
+					r.ansage("KarteNeu")
+				end
+				r.hasan.karte(stand[p], nr)
+			end,
+			umgelenkt = function(p)
+				r.hasan.umgelenkt(stand[p])
+			end,
+			gelockt = function(f)
+				r.hasan.locke(f.ort, function()
+					falle(f)
+				end)
+			end,
+			weg = function()
+				r.hasan.ruhe()
+			end,
+			belohne = function(p)
+				r.baelle.gib(p, 1)
+				ton("Ballnahme", stand[p].ort)
+			end,
+		})
+		r.bude = (opt.Wurfbude or Wurfbude).neu({
+			karte = karte,
+			eltern = ordner,
+			zufall = zufall,
+			jetzt = jetzt,
+			sende = sende,
+			ton = ton,
+			setze = set,
+			alle = function()
+				local frei = {}
+				for p, s in stand do
+					if s.w and not s.sitz and not s.draussen and not s.versteckt then
+						table.insert(frei, p)
+					end
+				end
+				return frei
+			end,
+			wurzel = function(p)
+				local s = stand[p]
+				return s and s.w
+			end,
+			laerm = function(ort)
+				r.hasan.laerm(ort, true)
+			end,
+			hasanZeig = function(cf, zustand)
+				r.karte.verliere()
+				r.hasan.zeig(cf, zustand, nil, true)
+			end,
+			hasanWeg = function()
+				r.hasan.ruhe(6)
+			end,
+			fertig = function(ort)
+				legeChip(ort)
+				r.ansage("Chip")
+				-- Hasan steht in der Gasse und klatscht langsam
+				local west, ost = V(35, 0, 44), V(73, 0, 44)
+				local nah = { [west] = 99, [ost] = 99 }
+				for _, s in stand do
+					for o2, d in nah do
+						nah[o2] = s.ort and math.min(d, weite(s.ort, o2)) or d
+					end
+				end
+				local wo = nah[west] > nah[ost] and west or ost
+				r.hasan.zeig(CFrame.lookAt(wo, V(58, 0, 33)), "Beifall", 4.5)
+				ton("Klatschen", wo + V(0, 5, 0))
+			end,
+		})
+	end
+
+	local function raeumeAuf()
+		for _, s in stand do
+			raus(s)
 			if s.sitz then
-				sitze += 1
+				r.gefangen.frei(s, true)
 			end
-			if s.schleicht and t >= 7.5 then
-				s.p.Character.Humanoid.WalkSpeed = 13
-				s.schleicht = nil
-			end
-			if s.aktion and t > s.bis then
-				s.aktion = nil
-			end
+			s.p:SetAttribute("Aktion", "")
+			s.p:SetAttribute("AmStand", false)
+			s.haelt = nil
 		end
-		kurbel = nil
-		for _, s in da do
-			local was, ziel = angebot(s, da, t)
-			if
-				s.aktion == "Retten"
-				and s.rettet
-				and s.rettet.sitz
-				and (s.w.Position - s.rettet.w.Position).Magnitude <= 10
-			then
-				was, ziel = "Retten", s.rettet
-			end
-			if was ~= s.aktion then
-				s.aktion = nil
-			end
-			local schaut = was == "Kurbeln" and Blick.amPult(s, K.pult, hasan, t)
-			s.p:SetAttribute("AmPult", schaut)
-			if s.aktion == "Kurbeln" and schaut then
-				kurbel = s
-			elseif s.aktion == "Holen" then
-				k.traeger = s
-				set("Traeger", s.p.Name)
-				ton("Raste", s.w.Position)
-				s.aktion = nil
-			elseif s.aktion == "Einsetzen" then
-				k.fund, k.traeger = nil, nil
-				set("Fund", 0)
-				set("Traeger", "")
-				ton("Raste", K.pult)
-				s.aktion = nil
-			elseif s.aktion == "Glocke" and (not s.glocke or t - s.glocke > 2) then
-				s.glocke = t
-				ton("Glocke", s.w.Position)
-				s.aktion = nil
-			elseif s.aktion == "Licht" then
-				k.verbraucht[ziel] = true
-				k.licht, k.strahlBis = K.strahler[ziel], t + 5
-				set("Strahler", ziel)
-				set("Licht" .. ziel, false)
-				ton("Strom", k.licht)
-				s.aktion = nil
-			end
-			if was == "Retten" and s.rettet ~= ziel then
-				s.hilfe = 0
-			end
-			s.rettet = was == "Retten" and ziel or nil
-			s.angebot = was
-			s.p:SetAttribute("Aktion", was)
-			s.p:SetAttribute("Chancen", s.chancen)
-		end
-
-		if t >= k.strahlBis or #da > 1 then
-			k.strahlBis = 0
-			set("Strahler", 0)
-		end
-		set("Allein", #da == 1)
-		set("Rettung", sitze > 0)
-		set("Kurbelt", kurbel ~= nil)
-		return sitze
+		r.karte.ende()
+		r.baelle.ende()
+		r.bude.ende()
+		r.hasan.ende()
+		r.tueren.zu()
 	end
 
+	local function laufen(s, dt)
+		local bewegt = (s.w.AssemblyLinearVelocity * flach).Magnitude > 3
+		s.bewegt = bewegt and not s.sitz and not s.versteckt
+		if s.wunsch and bewegt and not s.matt then
+			s.kraft -= dt
+			s.matt = s.kraft <= 0
+			s.rennt = true
+		else
+			s.kraft = math.min(J.AUSDAUER, s.kraft + J.ERHOLUNG * dt)
+			s.matt = s.matt and s.kraft < J.AUSDAUER * J.WEITER
+			s.rennt = false
+		end
+		local tempo = s.wunsch and not s.matt and J.RENNEN or J.SCHRITT
+		if s.tempo ~= tempo then
+			s.tempo = tempo
+			s.hum.WalkSpeed = tempo
+			s.p:SetAttribute("Tempo", tempo == J.RENNEN and "Rennen" or "Schritt")
+		end
+		local kraft = math.clamp(math.floor(s.kraft / J.AUSDAUER * 20 + 0.5) / 20, 0, 1)
+		if s.p:GetAttribute("Kraft") ~= kraft then
+			s.p:SetAttribute("Kraft", kraft)
+		end
+	end
+
+	-- Liefert true (jemand ist entkommen), false (verloren) oder nil (alle weg)
 	local function spiele(figur)
 		nummer += 1
-		stand, k, kurbel, nochmal = {}, Karussell.neu(), nil, false
+		stand, nochmal = {}, false
 		set("Runde", nummer)
-		set("Fund", 0)
-		set("Traeger", "")
-		set("Pause", false)
-		set("Begonnen", false)
-		set("Kurbler", "")
-		set("Dunkel", false)
 		set("Gut", false)
-		set("Licht1", true)
-		set("Licht2", true)
-		set("Strahler", 0)
-		set("Winkel", 0)
-		set("Viertel", 0)
-		set("Stand", 0)
-		drehen(0)
-		figur:PivotTo(CFrame.new(0, -60, 0))
+		set("Korb", 0)
+		set("KorbZiel", J.BALL.ziel[math.clamp(#alle(), 1, 4)])
+		set("Chip", "")
+		set("BudeStand", 0)
+		karte:SetAttribute("TorSeit", nil)
+		karte:SetAttribute("FluchtSeit", nil)
+		sperre.CanCollide = true
+		beginne(figur)
 		intro()
-		local h = Waechter.neu(figur, frei, ton, Blick.strahl(karte, true), function(s)
-			remote:FireClient(s.p, "Ton", { name = "Warnung" })
-		end)
+		-- Im Film kann jemand gegangen sein
+		r.ziel = J.BALL.ziel[math.clamp(#alle(), 1, 4)]
+		set("KorbZiel", r.ziel)
 		start = jetzt()
+		r.karte.stelle(start)
+		r.hasan.beginn()
 		set("Beginn", start)
-		wechsle("Fahrt")
-		ton("Rolltor", V(0, 4, 69))
-		local takt, letzter, sitzeAlt = 0, 0, 0
+		wechsle("Nacht")
+		local begruesst = false
 		while #alle() > 0 do
-			local dt = math.min(task.wait(0.05), 0.12)
-			local t, da = jetzt() - start, liste()
+			local dt = math.min(task.wait(0.05), 0.15)
+			local t, da = jetzt(), liste()
 			if #da == 0 then
 				continue
 			end
-			if k.viertel == 2 and t >= k.pause and not k.abgesprungen then
-				k.abgesprungen = true
-				k.fund = math.random(1, #K.fundorte)
-				set("Fund", k.fund)
-				ton("Platzen", K.pult)
-				ton("Klack", K.fundorte[k.fund])
+			set("Allein", #da == 1)
+			if not begruesst and t - start > 2.5 then
+				begruesst = true
+				r.ansage("Willkommen")
 			end
-			if k.viertel == 3 and t >= k.pause and not k.aus then
-				k.aus = true
-				ton("Aus", K.pult)
-			end
-			local sitze = eingabe(da, t, figur.PrimaryPart.Position)
-			if sitze == #da and (#da > 1 or da[1].chancen == 0) then
-				return false
-			end
-			if Karussell.drehe(k, dt, t, kurbel, sitze > 0, #da) then
-				set("Viertel", k.viertel)
-				ton("Raste", K.pult)
-				kurbel = nil
-				set("Kurbelt", false)
-			end
-			set("Begonnen", k.begonnen == true)
-			set("Kurbler", kurbel and kurbel.p.Name or "")
-			set("Pause", t < k.pause)
-			if k.winkel ~= letzter or sitze ~= sitzeAlt then
-				local besetzt = {}
-				for _, s in da do
-					if s.sitz then
-						besetzt[s.sitz] = true
+			local orte, draussen, sitzen, hand = {}, 0, 0, 0
+			for _, s in da do
+				laufen(s, dt)
+				s.frei = not s.sitz and not s.versteckt and not s.draussen
+				if s.frei then
+					table.insert(orte, s.ort)
+				end
+				hand += r.baelle.hat(s.p)
+				if s.versteckt and t - s.seit > J.VERSTECK.ende and not s.luft then
+					raus(s)
+				end
+				if r.torSeit and t - r.torSeit >= J.FLUCHT.oeffnen and s.frei then
+					if s.ort.Z > J.FLUCHT.draussen and math.abs(s.ort.X) < 14 then
+						s.draussen = true
+						s.p:SetAttribute("Draussen", true)
+						s.w.Anchored = true
 					end
 				end
-				sitzeAlt = sitze
-				drehen(k.winkel, besetzt, k.viertel >= 1)
-				set("Winkel", k.winkel)
-				letzter = k.winkel
+				draussen += s.draussen and 1 or 0
+				sitzen += s.sitz and 1 or 0
 			end
-			set("Stand", math.floor(1000 * k.stand) / 1000)
-			if k.viertel == 4 then
-				for _, s in da do
-					if s.sitz then
-						Sattel.frei(s, k.winkel)
-					end
-					s.p:SetAttribute("Aktion", "")
-					s.p:SetAttribute("Flackert", false)
-				end
-				task.wait(10)
+			if r.torSeit and t - r.torSeit >= J.FLUCHT.oeffnen and sperre.CanCollide then
+				sperre.CanCollide = false
+			end
+			------------------------------------------ Ende?
+			if draussen == #da then
 				return true
-			end
-			Sattel.schritt(da, k, t, dt, ton)
-			local dunkel, fang = h.tick(t, dt, k, da, kurbel)
-			set("Dunkel", dunkel)
-			if fang then
-				ablegen(fang)
-				Sattel.fange(karte, fang, da, k, t, #da == 1)
-				ton("Fang", fang.w.Position)
-				h.rueckzug(t, #da)
-				if fang == kurbel then
-					kurbel = nil
+			elseif sitzen == #da then
+				-- Alle zugleich gefangen: Das kostet die Gruppe ein Leben, dann geht es bald weiter
+				if not r.alleGefangen then
+					r.alleGefangen = true
+					r.leben -= 1
+					for _, s in da do
+						s.p:SetAttribute("Leben", r.leben)
+						s.freiAb = math.min(s.freiAb, t + J.FANG.allein)
+						s.p:SetAttribute("FreiAb", s.freiAb)
+					end
+					if r.leben <= 0 then
+						return false
+					end
 				end
+			else
+				r.alleGefangen = nil
 			end
-			if t >= takt and t >= k.pause and not dunkel then
-				if takt > 0 then
-					local name = if t < 13 or math.random(1, 3) == 1
-						then "Kichern2"
-						elseif h.fest then "Atem"
-						else "Statue"
-					ton(name, h.ort + V(0, 4, 0))
+			if r.torSeit and t - r.torSeit > J.FLUCHT.oeffnen + J.FLUCHT.warten then
+				return draussen > 0
+			end
+			------------------------------------------ Alle Teile einen Schritt weiter
+			local bude = karte:GetAttribute("Bude")
+			local offen = bude == "Zu" and math.max(0, r.ziel - r.korb - hand) + J.BALL.mehr or J.BALL.mehr
+			r.baelle.fuelle(offen, orte)
+			r.baelle.schritt()
+			r.bude.schritt(dt)
+			r.karte.schritt(da, phase == "Nacht" and bude ~= "Fertig" and r.hasan.modus() ~= "Buehne")
+			local traeger = r.karte.bei
+			r.tueren.schritt(t, traeger and stand[traeger] and stand[traeger].ort, orte)
+			r.hasan.schritt(dt, da, { phase = phase, karte = traeger, anzahl = #da })
+			r.gefangen.schritt(da, dt)
+			for _, s in da do
+				local amStand = not s.sitz and not s.versteckt and not s.draussen and r.bude.amStand(s.p, s.ort)
+				if s.p:GetAttribute("AmStand") ~= amStand then
+					s.p:SetAttribute("AmStand", amStand)
 				end
-				takt = t + math.random(48, 88) / 10
+				local was = angebot(s, da)
+				if was ~= s.angebot then
+					s.angebot = was
+					if was ~= "Luft" and was ~= "Retten" then
+						s.haelt = nil
+					end
+					s.p:SetAttribute("Aktion", was)
+				end
 			end
 		end
 		return nil
@@ -401,6 +736,8 @@ function M.start(karte, opt)
 		figur.PrimaryPart.Anchored = true
 		figur.PrimaryPart.CanCollide = false
 		figur:PivotTo(CFrame.new(0, -60, 0))
+		figur:SetAttribute("Lage", CFrame.new(0, -60, 0))
+		figur:SetAttribute("Da", false)
 		figur.Parent = workspace
 		while true do
 			while #alle() == 0 do
@@ -420,15 +757,14 @@ function M.start(karte, opt)
 				task.wait(0.1)
 			end
 			local gut = spiele(figur)
-			for _, s in stand do
-				if s.sitz then
-					Sattel.frei(s, k.winkel)
-				end
-				s.p:SetAttribute("Aktion", "")
+			raeumeAuf()
+			if gut then
+				r.hasan.abschied(V(0, 0, 58), V(0, 0, 80))
+			elseif gut == false then
+				local b = J.FANG.buehne
+				r.hasan.abschied(V(b[1] - 3, 0, b[2] + 14), V(b[1] - 1, 0, b[2]))
 			end
-			set("Dunkel", false)
 			set("Gut", gut == true)
-			set("Kurbelt", false)
 			start = jetzt()
 			set("Schluss", start)
 			wechsle("Ende")
@@ -438,7 +774,22 @@ function M.start(karte, opt)
 			while not nochmal and #alle() > 0 do
 				task.wait(0.15)
 			end
+			for _, s in stand do
+				if s.w then
+					s.w.Anchored = false
+				end
+				s.w = nil -- alle stehen wieder am Kassenhaus
+			end
 		end
 	end)
+	return {
+		netz = netz,
+		figuren = figuren,
+		spinde = spinde,
+		runde = function()
+			return r
+		end,
+	}
 end
+
 return M
