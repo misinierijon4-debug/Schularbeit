@@ -116,6 +116,11 @@ local function server(o)
 		end,
 	})
 	welt.ersetze("src/server/Kirmes/Buden", { oeffne = function() end })
+	welt.ersetze("src/server/Kirmes/Tueren", {
+		bauen = function()
+			return {}
+		end,
+	})
 	welt.ersetze("src/server/Kirmes/Runde", {
 		start = function(k)
 			assert(k == welt.workspace:FindFirstChild("Kirmes"))
