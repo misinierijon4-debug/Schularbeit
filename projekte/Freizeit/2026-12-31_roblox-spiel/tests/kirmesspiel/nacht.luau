@@ -1,7 +1,7 @@
 -- Die Nacht so, wie das fertige Spiel sie starten würde: server/Nacht/Kirmes.luau und client/Nacht/Kirmes.luau, dazu
 -- „Zur Lobby“. Nur Reise, Speicher, Ankunft und die 3D-Teile sind Ersatz. Start: lune run tests/kirmesspiel/nacht
 local Welt = require("./welt")
-local V = require("@lune/roblox").Vector3.new
+math.randomseed(318)
 local gespeichert, gewartet, geladen, reisen = {}, 0, 0, {}
 local fabrik = {}
 local s = Welt.neu({ "Mika" }, {
@@ -82,17 +82,9 @@ assert(s.laufe(3, function()
 	return s.a("Phase") == "Ankunft"
 end))
 s.start()
-s.laufe(14)
-s.setze(me, V(0, 3, 19), V(0, 0, -1))
-s.laufe(0.3)
-assert(s.laufe(100, function()
-	if s.a("Phase") == "Ende" then
-		return true
-	end
-	s.hin(me, s.hasan() + V(0, 2, 0))
-	s.welt.workspace.CurrentCamera.CFrame = me.Character.PrimaryPart.CFrame
-	s.sage(me, "Halten", "Kurbeln")
-end))
+local fahrt = require("./fahrt")
+fahrt.sicht(s)
+fahrt.spiele(s, true)
 assert(s.a("Gut"))
 s.laufe(3.5)
 assert(#gespeichert == 1 and gespeichert[1][1] == me and gespeichert[1][2] == "Kirmes", "Genau einmal gespeichert")

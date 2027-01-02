@@ -37,6 +37,13 @@ function M.start(karte, opt)
 	end
 	local stand, nummer, phase = {}, 0, "Start"
 	local k, film, start, nochmal, kurbel
+	local function ablegen(s)
+		if k and k.traeger == s then
+			k.traeger = nil
+			set("Traeger", "")
+			ton("Klack", K.fundorte[k.fund])
+		end
+	end
 	local function wechsle(name)
 		phase = name
 		set("Phase", phase)
@@ -45,6 +52,8 @@ function M.start(karte, opt)
 		local s = { p = p, chancen = 3, lampe = true, hilfe = 0 }
 		stand[p] = s
 		p:SetAttribute("Lampe", true)
+		p:SetAttribute("Flackert", false)
+		p:SetAttribute("AmPult", false)
 		p:SetAttribute("Gefangen", false)
 		p:SetAttribute("Aktion", "")
 		p:SetAttribute("Hilfe", 0)
@@ -58,6 +67,7 @@ function M.start(karte, opt)
 			local w = c and c.PrimaryPart
 			local hum = c and c:FindFirstChildOfClass("Humanoid")
 			if s.w and (s.w ~= w or not hum or hum.Health <= 0) then
+				ablegen(s)
 				Sattel.frei(s, k.winkel)
 				s.w, s.blick, s.angebot, s.aktion = nil, nil, nil, nil
 			end
@@ -92,17 +102,27 @@ function M.start(karte, opt)
 		if ziel then
 			return "Retten", ziel
 		end
-		if t < 13 then
+		if t < 9 or t < k.pause or t < k.ausBis then
 			return ""
 		end
-		if #da == 1 and t >= 55 and t >= k.strahlBis and t >= k.ausBis then
+		if #da == 1 and (t >= 45 or k.viertel > 0) and t >= k.strahlBis and t >= k.ausBis then
 			for i, x in K.strahler do
 				if not k.verbraucht[i] and (ort - x).Magnitude < 4.2 then
 					return "Licht", i
 				end
 			end
 		end
-		if (not kurbel or kurbel == s) and ort.Z >= 16.4 and (ort - K.pult).Magnitude < 5.7 then
+		local nahDran = ort.Z >= 16.4 and (ort - K.pult).Magnitude < 5.7
+		if k.fund then
+			if not k.traeger and (ort - K.fundorte[k.fund]).Magnitude < 5 then
+				return "Holen"
+			end
+			if k.traeger == s and nahDran then
+				return "Einsetzen"
+			end
+			return ""
+		end
+		if (not kurbel or kurbel == s) and nahDran then
 			return "Kurbeln"
 		end
 		return ""
@@ -146,6 +166,7 @@ function M.start(karte, opt)
 	Players.PlayerRemoving:Connect(function(p)
 		local s = stand[p]
 		if s then
+			ablegen(s)
 			if s.sitz then
 				Sattel.frei(s, k.winkel)
 			end
@@ -193,7 +214,7 @@ function M.start(karte, opt)
 		end
 	end
 
-	local function eingabe(da, t)
+	local function eingabe(da, t, hasan)
 		local sitze = 0
 		for _, s in da do
 			if s.sitz then
@@ -207,9 +228,7 @@ function M.start(karte, opt)
 				s.aktion = nil
 			end
 		end
-		if kurbel and (not table.find(da, kurbel) or kurbel.aktion ~= "Kurbeln") then
-			kurbel = nil
-		end
+		kurbel = nil
 		for _, s in da do
 			local was, ziel = angebot(s, da, t)
 			if
@@ -223,8 +242,21 @@ function M.start(karte, opt)
 			if was ~= s.aktion then
 				s.aktion = nil
 			end
-			if s.aktion == "Kurbeln" then
+			local schaut = was == "Kurbeln" and Blick.amPult(s, K.pult, hasan, t)
+			s.p:SetAttribute("AmPult", schaut)
+			if s.aktion == "Kurbeln" and schaut then
 				kurbel = s
+			elseif s.aktion == "Holen" then
+				k.traeger = s
+				set("Traeger", s.p.Name)
+				ton("Raste", s.w.Position)
+				s.aktion = nil
+			elseif s.aktion == "Einsetzen" then
+				k.fund, k.traeger = nil, nil
+				set("Fund", 0)
+				set("Traeger", "")
+				ton("Raste", K.pult)
+				s.aktion = nil
 			elseif s.aktion == "Glocke" and (not s.glocke or t - s.glocke > 2) then
 				s.glocke = t
 				ton("Glocke", s.w.Position)
@@ -245,9 +277,7 @@ function M.start(karte, opt)
 			s.p:SetAttribute("Aktion", was)
 			s.p:SetAttribute("Chancen", s.chancen)
 		end
-		if kurbel and not kurbel.aktion then
-			kurbel = nil
-		end
+
 		if t >= k.strahlBis or #da > 1 then
 			k.strahlBis = 0
 			set("Strahler", 0)
@@ -262,6 +292,11 @@ function M.start(karte, opt)
 		nummer += 1
 		stand, k, kurbel, nochmal = {}, Karussell.neu(), nil, false
 		set("Runde", nummer)
+		set("Fund", 0)
+		set("Traeger", "")
+		set("Pause", false)
+		set("Begonnen", false)
+		set("Kurbler", "")
 		set("Dunkel", false)
 		set("Gut", false)
 		set("Licht1", true)
@@ -273,39 +308,73 @@ function M.start(karte, opt)
 		drehen(0)
 		figur:PivotTo(CFrame.new(0, -60, 0))
 		intro()
-		local h = Waechter.neu(figur, frei, ton, Blick.strahl(karte, true))
+		local h = Waechter.neu(figur, frei, ton, Blick.strahl(karte, true), function(s)
+			remote:FireClient(s.p, "Ton", { name = "Warnung" })
+		end)
 		start = jetzt()
 		set("Beginn", start)
 		wechsle("Fahrt")
 		ton("Rolltor", V(0, 4, 69))
-		local takt, letzter = 0, 0
+		local takt, letzter, sitzeAlt = 0, 0, 0
 		while #alle() > 0 do
 			local dt = math.min(task.wait(0.05), 0.12)
 			local t, da = jetzt() - start, liste()
 			if #da == 0 then
 				continue
 			end
-			local sitze = eingabe(da, t)
+			if k.viertel == 2 and t >= k.pause and not k.abgesprungen then
+				k.abgesprungen = true
+				k.fund = math.random(1, #K.fundorte)
+				set("Fund", k.fund)
+				ton("Platzen", K.pult)
+				ton("Klack", K.fundorte[k.fund])
+			end
+			if k.viertel == 3 and t >= k.pause and not k.aus then
+				k.aus = true
+				ton("Aus", K.pult)
+			end
+			local sitze = eingabe(da, t, figur.PrimaryPart.Position)
 			if sitze == #da and (#da > 1 or da[1].chancen == 0) then
 				return false
 			end
 			if Karussell.drehe(k, dt, t, kurbel, sitze > 0, #da) then
 				set("Viertel", k.viertel)
-				ton(k.viertel == 3 and "Aus" or "Raste", K.pult)
+				ton("Raste", K.pult)
+				kurbel = nil
+				set("Kurbelt", false)
 			end
-			if k.winkel ~= letzter then
-				drehen(k.winkel)
+			set("Begonnen", k.begonnen == true)
+			set("Kurbler", kurbel and kurbel.p.Name or "")
+			set("Pause", t < k.pause)
+			if k.winkel ~= letzter or sitze ~= sitzeAlt then
+				local besetzt = {}
+				for _, s in da do
+					if s.sitz then
+						besetzt[s.sitz] = true
+					end
+				end
+				sitzeAlt = sitze
+				drehen(k.winkel, besetzt, k.viertel >= 1)
 				set("Winkel", k.winkel)
 				letzter = k.winkel
 			end
 			set("Stand", math.floor(1000 * k.stand) / 1000)
 			if k.viertel == 4 then
+				for _, s in da do
+					if s.sitz then
+						Sattel.frei(s, k.winkel)
+					end
+					s.p:SetAttribute("Aktion", "")
+					s.p:SetAttribute("Flackert", false)
+				end
+				task.wait(10)
 				return true
 			end
 			Sattel.schritt(da, k, t, dt, ton)
 			local dunkel, fang = h.tick(t, dt, k, da, kurbel)
 			set("Dunkel", dunkel)
 			if fang then
+				ablegen(fang)
 				Sattel.fange(karte, fang, da, k, t, #da == 1)
 				ton("Fang", fang.w.Position)
 				h.rueckzug(t, #da)
@@ -313,11 +382,15 @@ function M.start(karte, opt)
 					kurbel = nil
 				end
 			end
-			if t >= takt then
+			if t >= takt and t >= k.pause and not dunkel then
 				if takt > 0 then
-					ton(t < 13 and "Kichern2" or (h.fest and "Atem" or "Statue"), h.ort + V(0, 4, 0))
+					local name = if t < 13 or math.random(1, 3) == 1
+						then "Kichern2"
+						elseif h.fest then "Atem"
+						else "Statue"
+					ton(name, h.ort + V(0, 4, 0))
 				end
-				takt = t + 6.2
+				takt = t + math.random(48, 88) / 10
 			end
 		end
 		return nil

@@ -151,6 +151,11 @@ local function erreichbarInNaehe(laeufer, p, radius, bodenSpiel)
 	return nil
 end
 
+local K = require("../attrappe").neu().lade("src/shared/Kirmes/Karussell")
+for i, ort in K.fundorte do
+	pruefe(erreichbarInNaehe(spieler, V(ort.X, 3, ort.Z), 0, 1) ~= nil, "Kurbel unerreichbar: " .. i)
+end
+
 for _, tag in
 	{
 		"SpielerStart",

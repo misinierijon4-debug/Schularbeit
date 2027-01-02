@@ -44,7 +44,8 @@ end
 -- `v` ist die Geschwindigkeit der Wurzel in Studs je Sekunde.
 function Hasan.schritt(self, dt: number, jetzt: number, v: Vector3, entfernung: number)
 	local zustand = self.modell:GetAttribute("Zustand") or "Streife"
-	local zeit = self.modell:GetAttribute("Schrittzeit")
+	local zeit = self.modell:GetAttribute("Posenzeit")
+		or self.modell:GetAttribute("Schrittzeit")
 		or math.max(0, jetzt - (self.modell:GetAttribute("ZustandSeit") or jetzt))
 	if zustand ~= self.zustand then
 		self.vorher = self.haltung -- aus der letzten Haltung weich in die neue

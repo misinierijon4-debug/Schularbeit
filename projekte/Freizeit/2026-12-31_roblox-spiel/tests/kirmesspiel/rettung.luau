@@ -3,7 +3,7 @@ local V = require("@lune/roblox").Vector3.new
 local function starten(n)
 	local s = Welt.neu({ table.unpack({ "A", "B", "C", "D" }, 1, n) })
 	s.start()
-	s.laufe(59.9)
+	s.laufe(44.9)
 	for _, p in s.leute do
 		assert(not p:GetAttribute("Gefangen"))
 	end
@@ -79,7 +79,7 @@ allein.laufe(0.2)
 assert(allein.a("Phase") == "Ende" and not allein.a("Gut"))
 local licht = Welt.neu({ "A" })
 licht.start()
-licht.laufe(55.2)
+licht.laufe(45.1)
 local a = licht.leute[1]
 licht.setze(a, V(-8, 3, 17), V(0, 0, -1))
 licht.laufe(0.2)

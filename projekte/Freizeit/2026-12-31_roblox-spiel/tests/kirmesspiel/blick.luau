@@ -38,7 +38,10 @@ s.welt.blockiert = function(_, _, filter)
 		return { Instance = s.karte }
 	end
 end
-s.laufe(0.42, hin)
+s.laufe(0.06, hin)
+local sprung = (ort - s.hasan()).Magnitude
+assert(sprung >= 2 and sprung <= 4, "Ein einzelner Sichtschatten muss reichen")
+s.laufe(0.36, hin)
 assert((ort - s.hasan()).Magnitude > 3, "Kein Vorrücken im Sichtschatten")
 s.welt.blockiert = nil
 s.laufe(0.15, hin)
@@ -46,7 +49,11 @@ local cf, zeit = h.PrimaryPart.CFrame, h:GetAttribute("Schrittzeit")
 s.laufe(0.45, hin)
 assert(h:GetAttribute("Still") and h.PrimaryPart.CFrame == cf and h:GetAttribute("Schrittzeit") == zeit)
 s.laufe(2, hin)
-assert(s.hasan().Z > 36 and not s.a("Dunkel"), "Lampe hat die Lektion verfehlt")
+assert(h.PrimaryPart.CFrame == cf and not s.a("Dunkel"), "Kein Zwangsschritt bei der Lampe")
+s.laufe(1.6, function()
+	s.hin(p, V(0, 4, 70))
+end)
+assert(s.hasan().Z > 36, "Wegschauen zeigt die Regel")
 -- Gegen die wirklich gebauten Sichtkörper: Strahl am Südrand durch den Bauch des ersten Pferdes.
 local werk = s.karte.Karussell.Kurbelwerk
 local function verdeckt()
@@ -69,7 +76,10 @@ assert(verdeckt())
 s.laufe(6.2)
 s.setze(p, V(0, 3, 19), V(0, 0, -1))
 s.laufe(0.12)
-s.halte(p, "Kurbeln", 0.9)
+s.laufe(0.9, function()
+	s.hin(p, V(0, 3, 15.8))
+	s.sage(p, "Halten", "Kurbeln")
+end)
 assert(not verdeckt() and s.a("Winkel") > 0.34)
 local anzahl = 0
 for _, teil in s.karte:GetDescendants() do

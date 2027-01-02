@@ -1,5 +1,12 @@
 -- Gemeinsame Maße für die sichtbare Fahrt, Sättel und die Sichtprüfung.
 local M = {
+	-- Freie Enden der Wege, außerhalb von Reling, Buden und Laternen.
+	fundorte = {
+		Vector3.new(-30, 1, -8),
+		Vector3.new(30, 1, -8),
+		Vector3.new(-20, 1, 28),
+		Vector3.new(20, 1, 28),
+	},
 	pult = Vector3.new(0, 3, 15.8),
 	strahler = { Vector3.new(-8, 3, 17), Vector3.new(8, 3, 17) },
 	hoehen = { 3.25, 4.35, 3.7, 4.55, 3.2, 4.3, 3.75, 4.5 },

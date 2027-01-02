@@ -5,6 +5,12 @@ local M = { aktuell = "de", SPRACHEN = { "de", "fr" } }
 
 local FR = {
 	-- Hasans Karussell
+	["Kurbel nehmen"] = "Prendre la manivelle",
+	["Kurbel einsetzen"] = "Fixer la manivelle",
+	["Zum Pult schauen"] = "Regarde le pupitre",
+	["Wechselt euch ab!"] = "Changez de rôle !",
+	["Zurück zum Pult!"] = "Retour au pupitre !",
+	["Die Kurbel!"] = "La manivelle !",
 	["Halten · Kurbeln"] = "Maintiens · Tourner",
 	["Halten · Retten"] = "Maintiens · Sauver",
 	["Glocke"] = "Sonner",

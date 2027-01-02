@@ -9,7 +9,14 @@ local M = {}
 local gold = Color3.fromRGB(255, 193, 96)
 local dunkel = Color3.fromRGB(26, 16, 14)
 local creme = Color3.fromRGB(255, 239, 203)
-local worte = { Kurbeln = "Halten · Kurbeln", Retten = "Halten · Retten", Licht = "Strahler", Glocke = "Glocke" }
+local worte = {
+	Holen = "Kurbel nehmen",
+	Einsetzen = "Kurbel einsetzen",
+	Kurbeln = "Halten · Kurbeln",
+	Retten = "Halten · Retten",
+	Licht = "Strahler",
+	Glocke = "Glocke",
+}
 
 function M.neu(gui, me, remote)
 	local hinter = neu(
@@ -150,12 +157,17 @@ function M.neu(gui, me, remote)
 	local function bild(karte, phase, zeit, ende, dunkelheit)
 		local fahrt = phase == "Fahrt" and karte:GetAttribute("Beginn") ~= nil
 		local gefangen = fahrt and me:GetAttribute("Gefangen") == true
-		schwarz.Visible = fahrt and dunkelheit
+		local matt = me:GetAttribute("Flackert") == true
+		schwarz.Visible = fahrt and (dunkelheit or matt)
+		schwarz.BackgroundTransparency = dunkelheit and 0 or 0.17
 		augen(gefangen and 0.95 or 0)
 		local neuWas = fahrt and me:GetAttribute("Aktion") or ""
 		if neuWas ~= was then
 			los()
 			was = neuWas
+		end
+		if finger and was == "Kurbeln" and not me:GetAttribute("AmPult") then
+			los()
 		end
 		if finger and os.clock() >= erneuern then
 			remote:FireServer("Halten", was)
@@ -163,7 +175,8 @@ function M.neu(gui, me, remote)
 		end
 		aktion.Visible = worte[was] ~= nil
 		if aktion.Visible then
-			aktion.Text = t(worte[was])
+			aktion.Text =
+				t(if was == "Kurbeln" and not me:GetAttribute("AmPult") then "Zum Pult schauen" else worte[was])
 			balken.Visible = was == "Kurbeln" or was == "Retten"
 			fuellung.Size =
 				UDim2.fromScale((was == "Kurbeln" and karte:GetAttribute("Stand") or me:GetAttribute("Hilfe")) or 0, 1)
@@ -177,13 +190,23 @@ function M.neu(gui, me, remote)
 		local hinweis = ""
 		if phase == "Ende" and ende >= 1.2 then
 			hinweis = karte:GetAttribute("Gut") and "Diesmal lacht niemand." or "Die Vorstellung endet nie."
-		elseif fahrt and zeit >= 60 and not gefangen then
+		elseif fahrt and not gefangen then
+			local traeger = karte:GetAttribute("Traeger") or ""
 			if karte:GetAttribute("Rettung") then
 				hinweis = "Hol mich vom Pferd!"
-			elseif karte:GetAttribute("Kurbelt") then
-				hinweis = "Schau Hasan an!"
-			else
+			elseif karte:GetAttribute("Pause") then
+				if karte:GetAttribute("Viertel") == 2 and not karte:GetAttribute("Allein") then
+					hinweis = "Wechselt euch ab!"
+				end
+			elseif (karte:GetAttribute("Fund") or 0) > 0 then
+				hinweis = if traeger == me.Name
+					then "Zurück zum Pult!"
+					elseif traeger == "" then "Die Kurbel!"
+					else "Schau Hasan an!"
+			elseif zeit >= 12 and not karte:GetAttribute("Begonnen") then
 				hinweis = "Dreh das Karussell an."
+			elseif karte:GetAttribute("Kurbelt") and karte:GetAttribute("Kurbler") ~= me.Name then
+				hinweis = "Schau Hasan an!"
 			end
 		end
 		if hinweis ~= vorher then

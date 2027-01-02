@@ -161,7 +161,13 @@ function M.start(karte)
 			end
 		end
 		local weit = fahrt and (root.Position - kamera.CFrame.Position).Magnitude or nil
-		musik.schritt(dt, film and 0 or nil, phase, weit and weit < 25 and weit or nil, dunkel or (fahrt and t < 5))
+		musik.schritt(
+			dt,
+			film and 0 or nil,
+			phase,
+			weit and weit < 25 and weit or nil,
+			dunkel or (fahrt and (t < 5 or karte:GetAttribute("Pause")))
+		)
 		schirm.bild(karte, phase, t, ende, dunkel)
 		spiel.bild(dt, phase, t, dunkel)
 	end)

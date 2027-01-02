@@ -30,7 +30,8 @@ function M.neu(karte, figur)
 	local werk = modell:WaitForChild("Kurbelwerk")
 	local kurbel, griff = werk:WaitForChild("Kurbel"), werk:WaitForChild("Griff")
 	local birne = werk:WaitForChild("Birne")
-	local w, winkel = 0, 0
+	local w, winkel, griffwinkel = 0, 0, 0
+	local spur
 	local startwinkel = achse.CFrame
 	local kreise, weg, strahler = {}, {}, {}
 	-- Glühbirnen an der festen Traufe: vier Bögen à acht Birnen, ohne zusätzliche Lichtquellen.
@@ -71,6 +72,7 @@ function M.neu(karte, figur)
 	for _, o in karte:GetDescendants() do
 		sammle(o)
 	end
+	local heim = licht(werk:WaitForChild("Pult"), 16)
 	local puls, platz = licht(griff, 17), licht(birne, 23)
 	local glut = figur:WaitForChild("Glut")
 	local glanz = glut:WaitForChild("PointLight")
@@ -95,6 +97,7 @@ function M.neu(karte, figur)
 				taschen[p] = { lampe() }
 			end
 			local l = taschen[p]
+			l[2].Brightness = p:GetAttribute("Flackert") and 0.18 or 4.4
 			l[2].Enabled = an and root ~= nil and p:GetAttribute("Lampe") == true
 			if root then
 				l[1].CFrame = if p == me
@@ -112,13 +115,22 @@ function M.neu(karte, figur)
 
 	local function klang(d)
 		local name, ort = d.name, d.ort
-		if name == "Platzen" then
+		if name == "Warnung" then
+			Ton.spiele("Schalter", nil, 0.68, 1.25)
+		elseif name == "Holz" then
+			Ton.spiele("Knopf", ort, 0.76, 0.64, 66)
+		elseif name == "Kichern2" then
+			Ton.spiele(name, ort, 0.29, 0.88, 80, 2.6)
+		elseif name == "Platzen" then
 			Ton.spiele("Schalter", ort, 0.95, 1.5)
 			Ton.spiele("Statue", ort, 0.45, 1.65)
 		elseif name == "Schritt" then
 			Ton.spiele("Schritt" .. math.random(1, 4), ort, 0.85, 0.92, 60)
 		elseif name == "Klack" then
-			klack = os.clock() + 0.32
+			if os.clock() < klack + 0.6 then
+				return
+			end
+			klack = os.clock() + 0.65
 			Ton.spiele("Knopf", ort, 0.65, 0.7)
 		elseif name == "Glocke" then
 			blitz = os.clock() + 1.1
@@ -147,6 +159,12 @@ function M.neu(karte, figur)
 		local ende = phase == "Ende" and karte:GetAttribute("Gut")
 		local n = karte:GetAttribute("Viertel") or 0
 		local aktiv = karte:GetAttribute("Kurbelt")
+		local pause = fahrt and karte:GetAttribute("Pause")
+		local nacht = fahrt and n == 3 and not pause
+		local fund = fahrt and K.fundorte[karte:GetAttribute("Fund") or 0]
+		local name = karte:GetAttribute("Traeger") or ""
+		local traeger = fund and name ~= "" and Players:FindFirstChild(name)
+		local hand = traeger and traeger.Character and traeger.Character.PrimaryPart
 		local ziel = karte:GetAttribute("Winkel") or 0
 		if ziel == 0 or math.abs(ziel - w) > 0.2 then
 			w = ziel
@@ -157,7 +175,20 @@ function M.neu(karte, figur)
 			winkel = w
 			scheibe:PivotTo(CFrame.Angles(0, w, 0) * startwinkel)
 		end
-		local cf = CFrame.new(K.pult) * CFrame.new(0, -0.4, 0.78) * CFrame.Angles(0, 0, -w * 7)
+		if not fahrt then
+			griffwinkel = 0
+		elseif aktiv then
+			griffwinkel += dt * 4.1
+		end
+		local cf = CFrame.new(K.pult) * CFrame.new(0, -0.4, 0.78) * CFrame.Angles(0, 0, -griffwinkel)
+		if hand then
+			cf = hand.CFrame * CFrame.new(1.5, 0, -0.85) * CFrame.Angles(0, 0, -0.48)
+		elseif fund then
+			cf = CFrame.new(fund + V(0, 0.12 * math.sin(t * 2.6), 0))
+				* CFrame.Angles(0, t * 1.3, 0)
+				* CFrame.Angles(0, 0, 0.9)
+		end
+		kurbel.Material = fund and Enum.Material.Neon or Enum.Material.Metal
 		kurbel.CFrame = cf
 		griff.CFrame = cf * CFrame.new(0, 0.72, 0.27)
 		leuchte(fahrt and not dunkel)
@@ -169,21 +200,26 @@ function M.neu(karte, figur)
 		else
 			ruflicht.Brightness = 0
 		end
-		glanz.Brightness = if not fahrt or dunkel then 0 elseif os.clock() < klack then 4 else 0.68
+		local nachleuchten = math.clamp((klack - os.clock()) / 0.65, 0, 1)
+		glanz.Brightness = if not fahrt or dunkel then 0 else 0.68 + math.sin(nachleuchten * math.pi) * 1.7
 		for l, d in lampen do
 			if not l.Parent then
 				lampen[l] = nil
 				continue
 			end
-			l.Enabled = not dunkel and (ende or (fahrt and (n >= d.nr or (d.sued and t >= 9))))
+			l.Enabled = not dunkel and not nacht and (pause or ende or (fahrt and (n >= d.nr or (d.sued and t >= 9))))
 			l.Color = gold
-			l.Brightness = d.hell * (ende and 2.6 or 1) + ruf * 2
+			l.Brightness = d.hell * (ende and 2.6 or (pause and 1.7 or 1)) + ruf * 2
 		end
 		local an = fahrt and t >= 9 and not dunkel
 		local fortschritt = (karte:GetAttribute("Stand") or 0) * 32
 		for i, p in kranz do
 			local hell = ende
-				or (an and (i <= fortschritt or (n == 0 and not aktiv and math.abs((i - 4.5)) < 1.5 + math.cos(4 * t))))
+				or (
+					an
+					and not nacht
+					and (i <= fortschritt or (n == 0 and not aktiv and math.abs((i - 4.5)) < 1.5 + math.cos(4 * t)))
+				)
 			p.Material = hell and Enum.Material.Neon or Enum.Material.Glass
 			p.Color = hell and gold or aus
 		end
@@ -193,9 +229,13 @@ function M.neu(karte, figur)
 		if not fahrt and orgel.IsPlaying then
 			orgel:Stop()
 		end
-		orgel.Volume = an and (aktiv and 0.64 or 0.44) or 0
-		orgel.PlaybackSpeed = aktiv and 0.94 or 0.8
-		puls.Brightness = ende and 3 or (an and (1.8 + math.sin(t * 4) * 0.65 + ruf * 4) or 0)
+		orgel.Volume = if pause then 0.22 elseif an then (aktiv and 0.64 or 0.44) else 0
+		orgel.PlaybackSpeed = if pause then 0.75 elseif aktiv then ({ 0.92, 1.13, 0.96, 1.19 })[n + 1] or 1 else 0.8
+		heim.Brightness = if pause or hand then 3.5 + math.sin(t * 3) else 0
+		puls.Brightness = if fund
+			then (hand and 0.7 or 5 + math.sin(t * 3) * 1.5)
+			elseif nacht then 0.24
+			else ende and 3 or (an and (1.8 + math.sin(t * 4) * 0.65 + ruf * 4) or 0)
 		platz.Brightness = fahrt and (t < 4.7 and 0.6 or (t < 5.05 and 6 or 0)) or 0
 		birne.Color = t < 5.05 and gold or aus
 		birne.Transparency = if fahrt and t >= 5.05 then 1 else 0
@@ -204,13 +244,37 @@ function M.neu(karte, figur)
 			p.Material = hell and Enum.Material.Neon or Enum.Material.Metal
 			p.Color = hell and gold or aus
 		end
+		-- Bis zur Kurbel und auf dem Rückweg dieselbe Spur. Die Knickstelle
+		-- führt um die Reling herum, die Lampen wechseln nur die Laufrichtung.
+		if fund ~= spur then
+			spur = fund
+			for p, i in weg do
+				local seite = p:GetAttribute("Seite") or math.sign(p.Position.X)
+				p:SetAttribute("Seite", seite)
+				if fund then
+					local von, zum, anteil = V(0, 0.16, 19), V(fund.X, 0.16, fund.Z), i / 7
+					if fund.Z < 0 then
+						local ecke = V(math.sign(fund.X) * 20, 0.16, 18)
+						if i <= 3 then
+							zum, anteil = ecke, i / 3
+						else
+							von, anteil = ecke, (i - 3) / 4
+						end
+					end
+					p.CFrame = CFrame.lookAt(von, zum) * CFrame.new(seite * 0.55, 0, -anteil * (zum - von).Magnitude)
+				else
+					p.CFrame = CFrame.new(seite * 3.6, 0.16, 51 - (i - 1) * 6) * CFrame.Angles(0, -seite * 0.5, 0)
+				end
+			end
+		end
 		for p, i in weg do
-			p.Color = (ende or (an and (t * 2.8 - i) % 6 < 1.7)) and gold or aus
+			local lauf = if fund and hand then 7 - i else i
+			p.Color = (ende or (an and not nacht and (t * 2.8 - lauf) % 6 < 1.7)) and gold or aus
 		end
 		for i, p in strahler do
 			local aktivHier = karte:GetAttribute("Strahler") == i
 			local sichtbar = fahrt
-				and t >= 55
+				and (t >= 45 or n > 0)
 				and karte:GetAttribute("Allein")
 				and (aktivHier or karte:GetAttribute("Licht" .. i))
 			p[1].Transparency = sichtbar and 0 or 1
