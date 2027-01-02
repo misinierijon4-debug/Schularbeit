@@ -1,5 +1,5 @@
 -- Ganze Runden mit Testspielern: Wie lange dauert eine Runde, wie oft fängt Hasan jemanden, und ist es irgendwann langweilig?
--- Start: lune run tests/kirmesspiel/jagd <Spieler> [Art] [Läufe] [laut|-] [erste Saat]
+-- Start: lune run tests/kirmesspiel/jagd <Spieler> [Art] [Läufe] [laut|echt|-] [erste Saat]
 local args = require("@lune/process").args
 local Welt = require("./welt")
 local Spieler = require("./spieler")
@@ -9,7 +9,10 @@ local erste = tonumber(args[5]) or 1 -- so lassen sich Läufe auf mehrere Kerne 
 local summe = { dauer = 0, gut = 0, fang = 0, stille = 0 }
 for saat = erste, erste + laeufe - 1 do
 	math.randomseed(saat * 97 + zahl)
-	local s = Welt.neu(table.move({ "A", "B", "C", "D" }, 1, zahl, 1, {}), { Wurfbude = Spieler.bude() })
+	local s = Welt.neu(
+		table.move({ "A", "B", "C", "D" }, 1, zahl, 1, {}),
+		{ Wurfbude = args[4] ~= "echt" and Spieler.bude() or nil }
+	)
 	for i, p in s.leute do
 		p.UserId = i
 	end

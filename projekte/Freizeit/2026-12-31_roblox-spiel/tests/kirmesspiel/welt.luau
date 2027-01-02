@@ -185,6 +185,8 @@ function M.neu(namen, o)
 		me:SetAttribute("Sprache", o.sprache or "de")
 		welt.shared.Sprachwahl = welt.neu("RemoteEvent", { Name = "Sprachwahl" })
 		welt.shared.Sprachwahl.Parent = welt.shared
+		welt.workspace.CurrentCamera.Parent = welt.workspace
+		welt.workspace.CurrentCamera.CameraType = r.Enum.CameraType.Custom -- merkt sich der Film
 		local film = "src/client/FilmKirmes"
 		for _, name in { "Buehne", "Runde" } do
 			welt.ersetze(`{film}/init/{name}`, welt.lade(`{film}/{name}`))

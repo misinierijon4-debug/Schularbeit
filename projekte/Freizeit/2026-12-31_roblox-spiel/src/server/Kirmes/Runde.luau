@@ -48,11 +48,12 @@ function M.start(karte, opt)
 	end
 	local netz = Netz.neu(karte)
 	-- Die Torflügel schwingen nur auf dem Handy. Halten tut die unsichtbare Sperre, sie geht erst auf, wenn das Tor offen ist
-	for _, p in karte:GetDescendants() do
-		if
-			p:IsA("BasePart") and (p:FindFirstAncestor("TorfluegelLinks") or p:FindFirstAncestor("TorfluegelRechts"))
-		then
-			p.CanCollide = false
+	for _, name in { "TorfluegelLinks", "TorfluegelRechts" } do
+		local m = karte:FindFirstChild(name, true)
+		for _, p in m and m:GetDescendants() or {} do
+			if p:IsA("BasePart") then
+				p.CanCollide = false
+			end
 		end
 	end
 	local ordner = Instance.new("Folder")
@@ -446,6 +447,20 @@ function M.start(karte, opt)
 				r.hasan.laerm(ort, true)
 			end,
 		})
+		local function fange(s, art)
+			local da = liste()
+			local allein = #da == 1
+			verliere(s)
+			r.gefangen.fange(s, da, allein)
+			sende("Fang", { wer = s.p.Name, art = art })
+			if not r.gesagt then
+				r.gesagt = true
+				r.ansage("Gefangen")
+			end
+		end
+		function r.fange(p) -- für die Prüfung
+			fange(stand[p])
+		end
 		r.hasan = Jaeger.neu(figur, {
 			netz = netz,
 			zufall = zufall,
@@ -454,17 +469,7 @@ function M.start(karte, opt)
 			sende = sende,
 			ansage = r.ansage,
 			spinde = spinde,
-			fang = function(s, art)
-				local da = liste()
-				local allein = #da == 1
-				verliere(s)
-				r.gefangen.fange(s, da, allein)
-				sende("Fang", { wer = s.p.Name, art = art })
-				if not r.gesagt then
-					r.gesagt = true
-					r.ansage("Gefangen")
-				end
-			end,
+			fang = fange,
 			koepfe = function(s)
 				local zahl = 0
 				for _, f in figuren do

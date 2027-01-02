@@ -63,7 +63,7 @@ function M.neu(figur, o)
 		end
 	end
 	local function pause()
-		return zufall(H.ruhe[1], H.ruhe[2]) * (lage.anzahl == 1 and H.ruheAllein or 1)
+		return zufall(H.ruhe[1], H.ruhe[2]) * H.pausen[math.clamp(lage.anzahl, 1, 4)]
 	end
 	function h.merke()
 		h.zuletzt = o.jetzt()
@@ -393,6 +393,11 @@ function M.neu(figur, o)
 	end
 	function h.modus()
 		return modus
+	end
+	-- Für die Prüfung: Er hat hier gerade jemanden verloren und sieht in den Verstecken nach
+	function h.probe(ort)
+		erscheine(netz.nah(ort), ort)
+		suchePlatz(h.ort)
 	end
 	-- Nach der Runde: Er klatscht, am Tor oder vor der Bühne mit seinem neuen Publikum
 	function h.abschied(ort, schauZu)

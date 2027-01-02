@@ -15,6 +15,10 @@ local Nachtschirm = require(script.Parent:WaitForChild("Nachtschirm"))
 local Nachtlicht = require(script.Parent:WaitForChild("Nachtlicht"))
 local Nachtklang = require(script.Parent:WaitForChild("Nachtklang"))
 local Wurfbude = require(script.Parent:WaitForChild("Wurfbude"))
+local Musik = require(script.Parent:WaitForChild("Musik"))
+local Laufgefuehl = require(Client:WaitForChild("Laufgefuehl"))
+local Sichtfeld = require(Client:WaitForChild("Sichtfeld"))
+local Fabrik = require(Shared:WaitForChild("Level"):WaitForChild("Fabrik"))
 local Blick = require(script.Parent:WaitForChild("Blick"))
 local Hasan = require(Client:WaitForChild("Monster"):WaitForChild("Hasan"))
 local M = {}
@@ -28,7 +32,17 @@ function M.start(karte)
 	local blick = Blick.neu(k)
 	local schirm = Nachtschirm.neu(k)
 	-- Der Blick zuerst: Die anderen richten sich nach der Kamera
-	local teile = { blick, schirm, Nachtlicht.neu(k), Nachtklang.neu(k), Wurfbude.neu(k) }
+	local bude = Wurfbude.neu(k)
+	k.wurf = bude.wurf
+	local teile = { blick, schirm, Nachtlicht.neu(k), Nachtklang.neu(k), bude }
+	-- Rennen fühlt sich an wie in der Fabrik: Wippen, Atem, eigene Schritte
+	local sicht = Sichtfeld.neu()
+	local lauf = Laufgefuehl.neu({
+		me = me,
+		sicht = sicht,
+		cfg = { Wippen = Fabrik.Wippen, Rennen = J.RENNEN, Schritt = J.SCHRITT, Ausdauer = J.AUSDAUER },
+	})
+	local musik = Musik.neu() -- nur für den Film, in der Nacht spielt Nachtklang
 	local gang = Hasan.neu(figur)
 	local film, stopp
 	me.CameraMode = Enum.CameraMode.LockFirstPerson
@@ -182,9 +196,20 @@ function M.start(karte)
 			hasan(dt)
 		end
 		tor(jetzt)
+		musik.schritt(dt, film and 0 or nil, phase, nil, not film)
 		local t = jetzt - (karte:GetAttribute("Beginn") or jetzt)
 		for _, teil in teile do
 			teil.bild(dt, phase, t)
+		end
+		if not film then
+			local kamera = workspace.CurrentCamera
+			lauf.schritt(dt, kamera)
+			sicht.schritt(dt, kamera)
+			local hum = me.Character and me.Character:FindFirstChildOfClass("Humanoid")
+			if hum then
+				local x, y = lauf.versatz()
+				hum.CameraOffset = Vector3.new(x, y, 0)
+			end
 		end
 	end)
 	remote:FireServer("Bereit")

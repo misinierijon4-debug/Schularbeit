@@ -32,7 +32,7 @@ return {
 	},
 	HASAN = {
 		streife = { 8, 8, 8.2, 8.4 },
-		jagd = { 14.6, 15.5, 15.8, 16 },
+		jagd = { 14.4, 15.1, 15.8, 16 },
 		flucht = { 14.8, 16.5, 16.8, 17 },
 		sicht = 40,
 		spueren = 7,
@@ -43,7 +43,7 @@ return {
 		gedaechtnis = 4, -- so lange sucht er am letzten Ort weiter
 		jagdEnde = { 17, 25, 25, 25 }, -- länger dauert keine Jagd
 		ruhe = { 9, 14 }, -- danach
-		ruheAllein = 1.4, -- so viel länger, wenn man allein ist
+		pausen = { 1.4, 1.3, 1, 1 }, -- so viel länger bei kleinen Gruppen
 		benommen = 4,
 		zaeh = 3,
 		gesehen = 0.7, -- wer sich so kurz nach seinem letzten Blick versteckt, wird herausgezogen

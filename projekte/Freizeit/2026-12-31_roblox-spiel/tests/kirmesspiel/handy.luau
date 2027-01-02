@@ -1,77 +1,100 @@
-local process = require("@lune/process")
+-- Eine ganze Nacht mit dem echten Handy-Teil: Film, Jagd, Karte, Wurfbude, Gefangen, Flucht, Ende und zweite Runde.
+-- Spielt Testspieler gegen Hasan und sieht in jedem Bild nach, ob Kamera, Knöpfe und Hasan stimmen.
+-- Start: lune run tests/kirmesspiel/handy <de|fr> [Ordner für Bilder]
+local args = require("@lune/process").args
 local r = require("@lune/roblox")
-local sprache, ordner = process.args[1], process.args[2]
-local s = require("./welt").neu({ "A", "B" }, { handy = true, sprache = sprache })
-local p = s.leute[1]
-local gui = s.h.gui.Kirmes
+local Welt = require("./welt")
+local Spieler = require("./spieler")
 local V = r.Vector3.new
-local function bild(name)
-	s.h.pruefeKnoepfe(gui)
-	if ordner then
-		require("./bild").speichere(s, ordner .. "/" .. sprache .. name .. ".json")
-	end
-end
+local sprache, ordner = args[1] or "de", args[2]
+math.randomseed(11)
+local s = Welt.neu({ "A", "B" }, { handy = true, sprache = sprache })
+local a, b = s.leute[1], s.leute[2]
+a.UserId, b.UserId = 1, 2
 local kamera = s.welt.workspace.CurrentCamera
-local function schau(pos, hin)
-	s.setze(p, pos, hin)
-	kamera.CFrame = p.Character.PrimaryPart.CFrame * r.CFrame.new(0, 1.5, 0)
-end
-local finger = { UserInputType = r.Enum.UserInputType.Touch }
-local function los()
-	s.welt.dienste.UserInputService.InputEnded.feuere(finger)
-end
 s.laufe(1.2)
-assert(s.a("Phase") == "Ankunft" and not gui.Aktion.Visible and s.welt.workspace.KirmesFilm, "Film fehlt")
+assert(s.a("Phase") == "Ankunft" and s.welt.workspace.KirmesFilm, "Film fehlt")
 s.start()
 s.laufe(0.2)
 assert(not s.welt.workspace.KirmesFilm, "Film liegt über der Runde")
-schau(V(0, 3, 52), V(0, 0, -1))
-s.laufe(2)
-assert(not gui.Aktion.Visible and gui.Lampe.Visible and gui.Satz.Text == "")
-bild("Ankunft")
-gui.Lampe.Activated.feuere()
-s.laufe(0.3)
-assert(not p:GetAttribute("Lampe") and not gui.Lampe.Form3.Visible)
-gui.Lampe.Activated.feuere()
-s.laufe(9.1)
-assert(gui.Satz.Text == "")
-s.laufe(0.6)
-assert(gui.Satz.Text == (sprache == "fr" and "Lance le carrousel." or "Dreh das Karussell an."))
-s.laufe(1.8)
-schau(V(0, 3, 20), V(0, 0, -1))
-s.laufe(0.3)
-assert(gui.Aktion.Visible and gui.Aktion.Text == (sprache == "fr" and "Maintiens · Tourner" or "Halten · Kurbeln"))
-local vorher = s.karte.Karussell.KarussellScheibe.Pferd_1.Platz.Position
-gui.Aktion.InputBegan.feuere(finger)
-s.laufe(1.2)
-assert(s.a("Stand") > 0 and (vorher - s.karte.Karussell.KarussellScheibe.Pferd_1.Platz.Position).Magnitude > 2)
-assert(gui.Satz.Text == "")
-bild("Kurbel")
-los()
-s.laufe(0.3)
-assert(not s.a("Kurbelt"))
-schau(V(0, 3, 20), V(0, 0, -1))
-s.setze(s.leute[2], V(0, 3, 17.9), V(0, 0, 1))
-local gefangen = s.laufe(55, function()
-	if s.welt.zeit - s.a("Beginn") < 45 then
-		assert(gui.Satz.Text == "")
+local z = Welt.zufall(3)
+local bots = { Spieler.neu(s, a, "gut", z), Spieler.neu(s, b, "gut", z) }
+local gesehen, vor = {}, s.welt.zeit
+local hasan = s.welt.workspace.Hasan
+local figuren = {}
+for _, f in s.runde.figuren do
+	figuren[f.nr] = f.teil
+end
+local weg = 0
+local function bild(name)
+	if gesehen[name] then
+		return
 	end
-	return p:GetAttribute("Gefangen")
+	gesehen[name] = s.welt.zeit
+	for _, gui in s.h.gui:GetChildren() do
+		if gui.ClassName == "ScreenGui" then
+			s.h.pruefeKnoepfe(gui)
+			if ordner and gui.Name ~= "Nachtblick" then
+				require("./bild").speichere(s, `{ordner}/{sprache}{name}.json`)
+			end
+		end
+	end
+end
+local fertig = s.laufe(540, function()
+	local t = s.welt.zeit
+	if t > vor then
+		for _, bot in bots do
+			bot.schritt(t - vor)
+		end
+	end
+	vor = t
+	local phase = s.a("Phase")
+	if phase == "Ende" then
+		return true
+	end
+	-- Was man sieht, passt zu dem, was der Server sagt
+	local lage = hasan:GetAttribute("Lage")
+	local fehler = (hasan.PrimaryPart.Position - lage.Position).Magnitude
+	weg = fehler > 4 and weg + 1 or 0
+	assert(weg < 12, "Hasan steht auf dem Handy woanders")
+	local subjekt = kamera.CameraSubject
+	if kamera.CameraType == r.Enum.CameraType.Scriptable then
+		bild("Fang")
+	elseif a:GetAttribute("Gefangen") then
+		local f = figuren[a:GetAttribute("Figur")]
+		if subjekt and subjekt.Name == "Fremdblick" then
+			assert((subjekt.Position - f.Position).Magnitude < 7, "Auge nicht an der Pappfigur")
+			bild("Gefangen")
+		end
+	elseif a:GetAttribute("Versteckt") then
+		bild("Versteck")
+	else
+		if gesehen.Gefangen and subjekt and not a:GetAttribute("Draussen") then
+			gesehen.frei = gesehen.frei or t
+		end
+		if a:GetAttribute("Karte") then
+			bild("Karte")
+		elseif a:GetAttribute("AmStand") then
+			bild("Bude")
+		elseif phase == "Flucht" then
+			bild(s.a("TorSeit") and "Tor" or "Flucht")
+		end
+	end
+	return false
 end)
-assert(gefangen)
-s.laufe(1)
-assert(gui.Aktion.Visible and not gui.Lampe.Visible and gui.Aktion.Text == (sprache == "fr" and "Sonner" or "Glocke"))
-bild("Maske")
-gui.Aktion.InputBegan.feuere(finger)
-s.laufe(0.25)
-los()
-assert(s.laufe(14, function()
-	return s.a("Phase") == "Ende"
-end))
-s.laufe(3.2)
+assert(fertig, "Runde endet nicht")
+s.laufe(3.4)
+assert(kamera.CameraType ~= r.Enum.CameraType.Scriptable, "Kamera hängt")
+assert(not kamera.CameraSubject or kamera.CameraSubject.Name ~= "Fremdblick", "Auge hängt")
+assert(hasan:GetAttribute("Da") and hasan:GetAttribute("Zustand") == "Beifall", "Kein Abschied")
 bild("Ende")
-assert(gui.Nochmal.Visible and not gui.Aktion.Visible and gui.Satz.Text ~= "")
-gui.Nochmal.Activated.feuere()
+for _, name in { "Fang", "Gefangen", "Karte", "Bude", "Flucht", "Tor", "frei" } do
+	assert(gesehen[name], "Nicht vorgekommen: " .. name)
+end
+s.sage(b, "Nochmal")
 s.laufe(0.8)
-assert(s.a("Phase") == "Ankunft" and s.a("Runde") == 2 and not gui.Nochmal.Visible)
-print("Handy: Intro, Licht, Halten und Loslassen, Maske, Glocke, Ende, Neustart", sprache)
+assert(s.a("Phase") == "Ankunft" and s.a("Runde") == 2 and s.a("TorSeit") == nil)
+s.start()
+s.laufe(3)
+assert(s.a("Phase") == "Nacht" and not a:GetAttribute("Draussen"))
+print(`Handy: ganze Nacht, alle Ansichten in Ordnung, zweite Runde läuft ({sprache})`)

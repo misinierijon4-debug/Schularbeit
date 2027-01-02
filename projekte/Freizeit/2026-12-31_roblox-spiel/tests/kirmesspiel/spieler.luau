@@ -40,6 +40,39 @@ function M.bude()
 	}
 end
 
+-- Wohin zielt man an der echten Wurfbude? Ein mittelmäßiger Werfer, sechs von zehn sitzen
+function M.zielen(s, pos, zufall)
+	local bude = s.welt.workspace.KirmesSpiel:FindFirstChild("Wurfbude")
+	if not bude then
+		return V(0, 0.2, -1).Unit
+	end
+	local W = s.welt.lade("src/shared/Kirmes/Wurf")
+	local akt, t, ziel = bude:GetAttribute("Akt"), s.welt.zeit - 0.12, nil
+	if akt == "Gesicht" or akt == "Letzte" then
+		ziel = W.LOCH
+	elseif akt == "Welle" then
+		for _, m in bude:GetChildren() do
+			local art = m.Name == "Ziel" and m:GetAttribute("Art")
+			if (art == "Gross" or art == "Klein") and not m:GetAttribute("Wucht") then
+				local z = { Art = art }
+				for _, name in { "Reihe", "X", "Weite", "Takt", "Seit", "Auf", "Ab" } do
+					z[name] = m:GetAttribute(name)
+				end
+				if t > z.Auf + 0.4 and t < z.Ab and (not ziel or zufall() < 0.5) then
+					ziel = W.lage(z, t).Position
+				end
+			end
+		end
+	end
+	if not ziel then
+		return nil
+	end
+	if zufall() > 0.6 then
+		ziel += V(0, 3.4, 0)
+	end
+	return (ziel - pos - V(0, W.KOPF, 0)).Unit
+end
+
 -- art: "gut" (flieht und versteckt sich), "stur" (sammelt einfach weiter), "kreis" (läuft nur um das Karussell)
 function M.neu(s, p, art, zufall)
 	local b = { p = p, weg = nil, ziel = nil, neu = 0, gesehen = nil, wurf = 0, druck = 0, strecke = 0 }
@@ -195,7 +228,10 @@ function M.neu(s, p, art, zufall)
 			if p:GetAttribute("AmStand") then
 				if t > b.wurf then
 					b.wurf = t + 1.1 + zufall() * 0.4
-					s.sage(p, "Werfen", V(0, 0.2, -1).Unit)
+					local hin = M.zielen(s, pos, zufall)
+					if hin then
+						s.sage(p, "Werfen", hin)
+					end
 				end
 				return
 			end
