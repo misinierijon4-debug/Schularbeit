@@ -162,12 +162,19 @@ function M.neu(namen, o)
 		table.remove(s.leute, table.find(s.leute, p))
 	end
 
+	for _, name in { "Scooter", "Geist", "Rad", "Stopptanz" } do
+		if not require("@lune/fs").isFile(`src/server/Kirmes/{name}.luau`) then
+			welt.ersetze(`src/server/Kirmes/{name}`, {}) -- noch im Bau
+		end
+	end
 	if o.nacht then -- wie im fertigen Spiel über src/server/Nacht/Kirmes.luau
 		o.nacht(s)
 		s.runde = {}
 	else
 		s.runde = welt.lade("src/server/Kirmes/Runde").start(s.karte, {
-			Wurfbude = o.Wurfbude,
+			Fahrten = o.ersatz and require("./spieler").fahrten(s) or nil,
+			Stopptanz = o.ersatz and require("./spieler").tanz() or nil,
+			fehlt = o.fehlt,
 			geschafft = function(gut)
 				table.insert(s.geschafft, gut)
 			end,

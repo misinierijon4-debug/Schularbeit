@@ -55,7 +55,7 @@ function M.neu(k)
 	function api.bild()
 		local kamera = workspace.CurrentCamera
 		local phase = karte:GetAttribute("Phase")
-		local spielt = phase == "Nacht" or phase == "Flucht"
+		local spielt = phase == "Nacht" or phase == "Finale" or phase == "Flucht"
 		local seit = os.clock() - fang
 		local was = ""
 		if phase == "Ende" then

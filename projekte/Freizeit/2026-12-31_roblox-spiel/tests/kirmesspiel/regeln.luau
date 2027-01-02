@@ -1,13 +1,12 @@
 -- Die Regeln der Nacht einzeln: Bälle, Korb, schwarze Karte, Türen, Verstecke, Gefangene, Flucht und Unsinn vom Handy.
 local r = require("@lune/roblox")
 local Welt = require("./welt")
-local Spieler = require("./spieler")
 local V = r.Vector3.new
 local flach = V(1, 0, 1)
 
 local function neu(namen)
 	math.randomseed(5)
-	local s = Welt.neu(namen, { Wurfbude = Spieler.bude() })
+	local s = Welt.neu(namen, { ersatz = true, fehlt = "Rad" })
 	s.start()
 	s.r = s.runde.runde()
 	function s.weg() -- Hasan bleibt weg und hat auch keine Ideen
@@ -158,12 +157,14 @@ s.laufe(3)
 assert(not a:GetAttribute("Gefangen"))
 -- Alle zugleich gefangen kostet ein Leben, beim dritten Mal ist Schluss
 for leben = 2, 0, -1 do
+	s.r.karte.verliere()
+	s.weg()
 	fange(s, a)
 	fange(s, b)
 	s.laufe(0.2)
 	assert(b:GetAttribute("Leben") == leben, "Leben")
 	if leben > 0 then
-		s.laufe(5)
+		s.laufe(4.3)
 		assert(not a:GetAttribute("Gefangen") and not b:GetAttribute("Gefangen"))
 	end
 end
@@ -192,6 +193,9 @@ s.weg()
 -- Versteck: Hasan steht davor. Wer die Luft anhält, bleibt unentdeckt
 local spind = s.runde.spinde[1]
 local function hinein()
+	s.r.karte.verliere()
+	s.r.karte.stelle(1e9)
+	s.weg()
 	s.stell(a, spind.vorn.X, spind.vorn.Z)
 	s.druck(a, "Verstecken")
 	assert(a:GetAttribute("Versteckt"))
@@ -248,28 +252,41 @@ s.stell(a, 20, 0)
 s.laufe(0.3)
 s.stell(a, 58, 34)
 s.druck(a, "Chip")
-assert(s.a("Phase") == "Flucht" and s.a("Chip") == "A")
-s.weg()
--- Wer gefangen wird, verliert den Chip, aber er liegt wieder an einem erreichbaren Ort
-s.stell(a, 0, 0)
-fange(s, a)
-assert(s.a("Chip") == "Bude")
-s.laufe(5)
-local chip = s.a("ChipOrt")
-s.stell(a, chip.X, chip.Z)
-s.druck(a, "Chip")
+assert(s.a("Phase") == "Nacht" and s.a("Chip") == "" and s.a("Chips") == 1)
+-- Kurz bleiben alle Fahrgeschäfte zu, dann steigt man ein
+s.stell(a, -38, 46)
+s.laufe(0.3)
+assert(s.a("Scooter") == "Offen" and a:GetAttribute("Aktion") == "", "Fahrgeschäft sofort nach dem Chip offen")
+for i, fahrt in { "Scooter", "Geist" } do
+	s.r.zuBis = 0
+	s.r.karte.verliere()
+	s.r.karte.stelle(1e9)
+	s.weg()
+	local ort = s.welt.lade("src/shared/Kirmes/Jagd").FAHRTEN[fahrt].ort
+	s.stell(a, ort[1], ort[2])
+	s.druck(a, fahrt .. "Rein")
+	s.r.karte.stelle(s.welt.zeit - 99)
+	assert(a:GetAttribute("Fahrt") == fahrt and a:GetAttribute("Aktion") == "")
+	s.laufe(30)
+	assert(a:GetAttribute("Karte") == false, "Karte während der Fahrt")
+	s.laufe(21)
+	assert(a:GetAttribute("Fahrt") == "" and s.a(fahrt) == "Fertig" and s.a("Chip") == "Liegt")
+	s.druck(a, "Chip")
+	assert(s.a("Chips") == i + 1)
+end
+assert(s.a("Rad") == "Aus")
 s.stell(a, 0, 76)
-s.laufe(0.5)
-assert(not a:GetAttribute("Draussen"), "Ohne Chip hinaus")
-s.stell(a, 0, -40)
-s.druck(a, "Tor")
+s.laufe(3.5)
+assert(s.a("Phase") == "Finale" and not a:GetAttribute("Draussen"), "Ohne Schlüssel hinaus")
+s.stell(a, 0, 14)
+s.laufe(11)
+assert(s.a("Phase") == "Flucht" and s.a("TorSeit"))
 s.weg()
-assert(s.a("Chip") == "Tor" and s.a("TorSeit"))
 local sperre = s.welt.workspace.KirmesSpiel.Torsperre
 s.stell(a, 0, 76)
 s.laufe(5)
 assert(sperre.CanCollide and not a:GetAttribute("Draussen"), "Tor zu früh offen")
-s.laufe(8)
+s.laufe(8.5)
 assert(not sperre.CanCollide and a:GetAttribute("Draussen") and s.a("Phase") == "Ende" and s.a("Gut"))
 assert(s.geschafft[1] == true)
 
@@ -290,4 +307,50 @@ s.laufe(2)
 s.kommt("D")
 s.laufe(1)
 assert(s.a("Phase") == "Ankunft", "Neue Gruppe bekommt keine Runde")
-print("Regeln: Bälle, Karte, Türen, Verstecke, Gefangene, Flucht, Weggehen und Unsinn vom Handy in Ordnung")
+-------------------------------------------------- Ereignisse: Stromausfall, leere Kirmes, falsche Hasans
+s = neu({ "A", "B" })
+a = s.leute[1]
+s.stell(a, 0, 40)
+s.stell(s.leute[2], 6, 40)
+local function kommt(art)
+	s.r.karte.verliere()
+	s.weg()
+	s.r.ereignis.erzwinge(art)
+	s.laufe(0.2)
+	assert(s.r.ereignis.art() == art, art .. " kommt nicht")
+end
+kommt("Strom")
+assert(s.a("Strom") > s.welt.zeit)
+s.r.ereignis.abbruch()
+assert(s.a("Strom") == 0)
+kommt("Leer")
+assert(s.runde.figuren[3].teil.Position.Y < -30)
+s.r.karte.verliere()
+s.laufe(9.2)
+local nah = 0
+for _, f in s.runde.figuren do
+	nah += f.teil.Position.Y > 0 and (f.teil.Position * flach - V(0, 0, 40)).Magnitude < 30 and 1 or 0
+end
+assert(nah >= 8, "Die Pappfiguren kommen nicht wieder")
+s.r.ereignis.abbruch()
+for _, f in s.runde.figuren do
+	assert((f.teil.Parent:GetPivot().Position - f.ruhe.Position).Magnitude < 0.01, "Figur steht falsch")
+end
+kommt("Puppen")
+local da = {}
+for _, m in s.welt.workspace.KirmesSpiel:GetChildren() do
+	if m.Name == "Hasanpuppe" and m:GetAttribute("Da") then
+		table.insert(da, m:GetAttribute("Lage").Position)
+	end
+end
+assert(#da >= 3 and s.r.hasan.modus() == "Buehne", "Zu wenige Puppen")
+assert(s.r.ereignis.treffer(da[1]), "Ball trifft die Puppe nicht")
+assert(
+	s.r.ereignis.treffer(s.r.hasan.ort + V(0, 3, 0)) and s.r.hasan.modus() == "Benommen",
+	"Der echte bleibt verborgen"
+)
+s.laufe(0.2)
+assert(s.r.ereignis.art() == nil)
+print(
+	"Regeln: Bälle, Karte, Türen, Verstecke, Gefangene, drei Fahrten, Finale, Flucht, Ereignisse, Weggehen und Unsinn vom Handy in Ordnung"
+)

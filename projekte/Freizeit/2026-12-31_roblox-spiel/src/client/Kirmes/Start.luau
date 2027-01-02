@@ -44,6 +44,7 @@ function M.start(karte)
 	})
 	local musik = Musik.neu() -- nur für den Film, in der Nacht spielt Nachtklang
 	local gang = Hasan.neu(figur)
+	local puppen = {}
 	local film, stopp
 	me.CameraMode = Enum.CameraMode.LockFirstPerson
 	------------------------------------------------------------------ Sprache: Schilder gibt es doppelt, gezeigt wird eins
@@ -164,6 +165,17 @@ function M.start(karte)
 		end
 		local weit = (workspace.CurrentCamera.CFrame.Position - root.Position).Magnitude
 		gang:schritt(dt, workspace:GetServerTimeNow(), tempo, weit)
+		-- Seine Doppelgänger nehmen einmal dieselbe Haltung an und erstarren. Nur der echte atmet
+		local ordner = workspace:FindFirstChild("KirmesSpiel")
+		for _, m in ordner and ordner:GetChildren() or {} do
+			if m.Name == "Hasanpuppe" and m:GetAttribute("Da") and not puppen[m] then
+				puppen[m] = true
+				local starr = Hasan.neu(m)
+				for _ = 1, 20 do
+					starr:schritt(0.05, m:GetAttribute("ZustandSeit") or 0, Vector3.zero, 0)
+				end
+			end
+		end
 	end)
 
 	------------------------------------------------------------------ Das Haupttor schwingt nach außen auf

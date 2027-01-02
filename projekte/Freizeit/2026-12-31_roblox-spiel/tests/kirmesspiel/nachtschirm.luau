@@ -166,7 +166,12 @@ schau(V(0, 3, 52), V(0.25, 0, -1))
 laufe(1)
 assert(gui.Rennen.Visible and sichtbareKnoepfe() == 1, "Am Anfang gibt es nur Rennen")
 assert(gui.Satz.Visible and gui.Satz.Text == satz("Sammeln"))
-assert(gui.Ziel.Visible and gui.Ziel.Zahl.Text == "2/5" and not gui.Leben.Visible)
+assert(gui.Chips.Visible and not gui.Ziel.Visible and not gui.Leben.Visible)
+setze(ich, { Baelle = 1 })
+laufe(0.1)
+assert(gui.Ziel.Visible and gui.Ziel.Zahl.Text == "2/5", "Mit Ball in der Hand sieht man den Korb")
+setze(ich, { Baelle = 0 })
+laufe(0.1)
 bild("Nacht")
 laufe(4)
 assert(not gui.Satz.Visible, "Der Satz bleibt stehen")
@@ -350,10 +355,10 @@ assert(gui.Leben.Visible, "Ein verlorenes Leben sieht man kurz")
 laufe(3)
 assert(not gui.Leben.Visible)
 
------------------------------------------------------------------- Wurfbude, Chip, Automat, Tor
+------------------------------------------------------------------ Fahrgeschäfte, Chip, Finale, Tor
 karte:SetAttribute("Bude", "Offen")
 laufe(1)
-assert(gui.Satz.Text == satz("Masken") and not gui.Ziel.Visible)
+assert(gui.Satz.Text == satz("Chips") and not gui.Ziel.Visible and gui.Chips.Visible)
 for name in { Aufprall = 1, Kichern = 1, TorAuf = 1, Starren = 1, Stimme = 1, Unbekannt = 1 } do
 	post("Ton", { name = name, ort = V(0, 3, 0) })
 end
@@ -364,20 +369,31 @@ assert(welt.workspace.Flugball.Position.Z < 30)
 post("Getroffen", { ort = V(50, 3, 20), wer = "A" })
 laufe(1)
 assert(welt.workspace.Flugball.Position.Y < -50)
-setze(karte, { Bude = "Fertig", Chip = "Bude", ChipOrt = V(58, 4, 31) })
+setze(karte, { Bude = "Fertig", Chip = "Liegt", ChipOrt = V(58, 4, 31) })
 laufe(1)
 assert(gui.Satz.Text == satz("Chip") and (welt.workspace.Goldchip.Position - V(58, 5, 31)).Magnitude < 1)
-setze(karte, { Phase = "Flucht", Chip = "A", FluchtSeit = welt.zeit, ChipOrt = "nichts" })
+setze(karte, { Chip = "", Chips = 2, ZuBis = 0 })
+laufe(0.5)
+local voll = 0
+for _, x in gui.Chips:GetChildren() do
+	voll += x.Name == "Platz" and x.Muenze.Visible and 1 or 0
+end
+assert(voll == 2, "Chipreihe zeigt nicht zwei")
+bild("ChipsZwei")
+-- Während der Fahrt ist der Bildschirm frei für das Fahrgeschäft
+setze(ich, { Fahrt = "Scooter" })
+laufe(0.3)
+assert(not gui.Chips.Visible and sichtbareKnoepfe() == 0)
+setze(ich, { Fahrt = "" })
+setze(karte, { Phase = "Finale", Chips = 3 })
 schau(V(20, 3, 20), V(1, 0, 0))
 laufe(1.5)
-assert(gui.Satz.Text == satz("Automat") and gui.Goldchip.Visible and gui.Pfeil.Visible and gui.Pfeil.Text == "‹")
+assert(gui.Satz.Text == satz("Finale") and gui.Pfeil.Visible)
 local pfeil = dienste.CollectionService:GetTagged("Fluchtpfeil")[1]
-assert(pfeil.Transparency == 1, "Der Weg ist schon vor dem Chip golden")
-bild("ChipTraegt")
-setze(karte, { Chip = "Tor", TorSeit = welt.zeit })
+setze(karte, { Phase = "Flucht", FluchtSeit = welt.zeit, TorSeit = welt.zeit })
 schau(V(0, 3, 30), V(0, 0, 1))
 laufe(3)
-assert(gui.Satz.Text == satz("Tor") and not gui.Goldchip.Visible and gui.Torbalken.Visible)
+assert(gui.Satz.Text == satz("Tor") and not gui.Chips.Visible and gui.Torbalken.Visible)
 assert(pfeil.Transparency < 0.8, "Der Weg zum Tor leuchtet nicht")
 setze(ich, { Tempo = "Rennen", Kraft = 0.4 })
 laufe(0.1)
@@ -470,7 +486,20 @@ gezeigt.Shift = true -- nur am Rechner
 for de in Nachttexte.FR do
 	assert(gezeigt[de], "Übrig in Nachttexte.luau: " .. de)
 end
-local SCHLUESSEL = { "Willkommen", "Ball", "KarteNeu", "BudeAuf", "Chip", "Flucht", "Tor", "Gefangen", "Laufen" }
+local SCHLUESSEL = {
+	"Willkommen",
+	"Ball",
+	"KarteNeu",
+	"BudeAuf",
+	"Chip",
+	"ChipLetzter",
+	"Strom",
+	"Puppen",
+	"Finale",
+	"Flucht",
+	"Gefangen",
+	"Laufen",
+}
 for i = 1, 5 do
 	table.insert(SCHLUESSEL, "Locken" .. i)
 end

@@ -215,6 +215,16 @@ function M.neu(k)
 	local ziellicht = punktlicht(ziel, 30, GOLD)
 	local zielfleck = fleck(ziel, 11, GOLD)
 	local zielstaerke = 0
+	-- Jedes offene Fahrgeschäft leuchtet in seiner eigenen Farbe in die Ferne
+	local leuchten = {}
+	for name, f in J.FAHRTEN do
+		local farbe = Color3.fromRGB(f.farbe[1], f.farbe[2], f.farbe[3])
+		local p = teil("Fahrtschein", Vector3.one * 0.2)
+		p.CFrame = CFrame.new(f.ort[1], 10, f.ort[2])
+		leuchten[name] = { licht = punktlicht(p, 34, farbe), fleck = fleck(p, 13, farbe), wert = 0, ort = p.Position }
+	end
+	local strom = 1
+	local stille, schwung = 0, 1 -- Stopptanz: wie dunkel es ist und wie schnell das Karussell fährt
 	local klapper = teil("Klapperschein", Vector3.one * 0.2)
 	local klapperlicht = punktlicht(klapper, 20, WARM)
 	local klapperfleck = fleck(klapper, 8, WARM)
@@ -309,7 +319,9 @@ function M.neu(k)
 			local wert = spielt and d.anteil * (d.teil.Name == "Lichtquelle" and besetzt and 3 or 1) or 0
 			-- Alte Birnen: sehr langsames Atmen, nie ein Blitz
 			wert *= (0.9 + 0.1 * math.sin(t * 0.9 + d.versatz)) * matt
+			wert *= strom
 			wert = math.max(wert, gold * 1.5, schluss and d.anteil * 0.5 or 0)
+			wert *= 1 - 0.94 * stille
 			if math.abs(wert - d.wert) > 0.01 then
 				local an = wert > 0.01
 				if an ~= d.an then
@@ -333,12 +345,18 @@ function M.neu(k)
 			return
 		end
 		local uhr, jetzt = os.clock(), workspace:GetServerTimeNow()
-		local spielt = phase == "Nacht" or phase == "Flucht"
+		local spielt = phase == "Nacht" or phase == "Finale" or phase == "Flucht"
 		local ende = phase == "Ende"
 		local hier = kamera.CFrame.Position
 		local wo = karte:GetAttribute("Chip") or ""
-		local frei = (phase == "Flucht" and wo == "Tor") or (ende and karte:GetAttribute("Gut") == true)
+		local frei = phase == "Flucht" or phase == "Finale" or (ende and karte:GetAttribute("Gut") == true)
 		gold = math.clamp(gold + (frei and dt / 3 or -dt / 1.5), 0, 1)
+		-- Finale: Hört die Orgel auf, geht das Licht aus und das Karussell bleibt stehen
+		local tanz = phase == "Finale" and karte:GetAttribute("Tanz") or nil
+		local finster = tanz == "Stottern" and 0.5 or (tanz == "Stille" or tanz == "") and 1 or 0
+		stille += math.clamp(finster - stille, -dt / 0.6, dt / 0.35)
+		local schub = tanz == nil and 1 or finster > 0.9 and 0 or 2
+		schwung += math.clamp(schub - schwung, -dt * 7, dt * 2)
 
 		-- Hasan ganz nah: Das Licht sackt zweimal langsam ab und erholt sich. Danach lange nicht mehr
 		local h = figur and (figur.PrimaryPart or figur:FindFirstChild("HumanoidRootPart"))
@@ -371,7 +389,7 @@ function M.neu(k)
 				findeScheibe()
 			end
 		elseif spielt or ende then
-			winkel = (winkel + dt * DREHEN * (1 + 0.35 * math.sin(t * 0.37)) * (1 + 2 * gold)) % (2 * math.pi)
+			winkel = (winkel + dt * DREHEN * (1 + 0.35 * math.sin(t * 0.37)) * (1 + 2 * gold) * schwung) % (2 * math.pi)
 			seitDrehung += dt
 			if seitDrehung > 1 / 31 and hier.Magnitude < 95 then
 				seitDrehung = 0
@@ -394,12 +412,9 @@ function M.neu(k)
 
 		-- Goldener Chip: auf dem Tresen oder über dem, der ihn trägt
 		local chipOrt
-		if spielt and wo == "Bude" then
+		if spielt and wo == "Liegt" then
 			chipOrt = karte:GetAttribute("ChipOrt")
 			chipOrt = typeof(chipOrt) == "Vector3" and chipOrt + V(0, 0.9 + 0.15 * math.sin(t * 2), 0) or nil
-		elseif spielt and wo ~= "" and wo ~= "Tor" and wo ~= me.Name then
-			local wer = wurzel(Players:FindFirstChild(wo))
-			chipOrt = wer and wer.Position + V(0, name == wo and 7 or 4.4, 0) or nil
 		end
 		if chipOrt then
 			chip.CFrame = CFrame.new(chipOrt) * CFrame.Angles(0, t * 1.8, 0)
@@ -410,14 +425,24 @@ function M.neu(k)
 		chiplicht.Brightness = chipOrt and 2.4 + 0.5 * math.sin(t * 2.6) or 0
 		chipfleck(chipOrt and (chipOrt - hier).Magnitude > 9 and 0.8 or 0)
 
-		-- Ein einziger Leuchtpunkt in der Ferne zeigt, wohin es geht: Wurfbude, Automat, Tor
+		-- Offene Fahrgeschäfte. Beim Stromausfall sind sie das einzige Licht auf dem Platz
+		local aus = (karte:GetAttribute("Strom") or 0) > jetzt and spielt
+		strom = math.clamp(strom + (aus and -dt / 0.5 or dt / 2.5), 0, 1)
+		local zu = (karte:GetAttribute("ZuBis") or 0) > jetzt
+		for fahrt, l in leuchten do
+			local wie = karte:GetAttribute(fahrt)
+			local soll = phase == "Nacht" and not zu and (wie == "Zu" or wie == "Offen" or wie == "Laeuft") and 1 or 0
+			l.wert = math.clamp(l.wert + (soll - l.wert > 0 and dt / 1.5 or -dt / 1.5), 0, 1)
+			if soll == 1 and l.wert > 0.98 then
+				l.wert = 1
+			end
+			l.licht.Brightness = l.wert * (1.9 + (1 - strom) * 1.2 + 0.35 * math.sin(t * 1.2 + l.ort.X))
+			l.fleck(l.wert * math.clamp(((l.ort - hier).Magnitude - 16) / 30, 0, 0.85))
+		end
+		-- Auf der Flucht zeigt ein einziger Leuchtpunkt zum Tor
 		local hin
-		if phase == "Nacht" and karte:GetAttribute("Bude") ~= "Fertig" then
-			hin = V(J.KORB.ort[1], 9.6, J.KORB.ort[2] + 2.5)
-		elseif phase == "Flucht" and wo == "Tor" then
+		if phase == "Flucht" then
 			hin = V(J.FLUCHT.tor[1], 9, J.FLUCHT.tor[2] - 1)
-		elseif phase == "Flucht" then
-			hin = V(J.FLUCHT.automat[1], 7.5, J.FLUCHT.automat[2] + 2)
 		end
 		if hin and (ziel.Position - hin).Magnitude > 0.5 then
 			zielstaerke = math.max(0, zielstaerke - dt * 3)
@@ -460,7 +485,7 @@ function M.neu(k)
 			for p, weit in pfeile do
 				if not p.Parent then
 					pfeile[p] = nil
-				elseif gold > 0 then
+				elseif gold > 0 and not tanz then
 					local welle = 0.5 + 0.5 * math.sin(t * 3 + weit * 0.16)
 					p.Material = Enum.Material.Neon
 					p.Transparency = 1 - gold * (0.45 + 0.5 * welle)

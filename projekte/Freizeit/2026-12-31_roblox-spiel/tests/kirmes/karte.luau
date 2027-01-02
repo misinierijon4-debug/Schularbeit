@@ -151,10 +151,13 @@ local function erreichbarInNaehe(laeufer, p, radius, bodenSpiel)
 	return nil
 end
 
--- Was man in der Nacht erreichen muss: Bälle, Korb, Automat und Tor
+-- Was man in der Nacht erreichen muss: Bälle, Korb, Fahrgeschäfte und Tor
 local J = require("../attrappe").neu().lade("src/shared/Kirmes/Jagd")
 local Baelle = require("@lune/fs").readFile("src/server/Kirmes/Baelle.luau")
-local orte = { Korb = J.KORB.ort, Automat = J.FLUCHT.automat, Tor = J.FLUCHT.tor }
+local orte = { Korb = J.KORB.ort, Tor = J.FLUCHT.tor }
+for name, f in J.FAHRTEN do
+	orte[name] = f.ort
+end
 for x, z in string.gmatch(string.match(Baelle, "PLAETZE = (%b{})"), "{ (%-?%d+), (%-?%d+) }") do
 	orte[`Ball {x}/{z}`] = { tonumber(x), tonumber(z) }
 end

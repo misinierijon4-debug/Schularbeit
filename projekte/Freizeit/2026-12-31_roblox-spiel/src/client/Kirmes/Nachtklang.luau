@@ -264,7 +264,7 @@ function M.neu(k)
 
 	function api.bild(dt, phase, t)
 		local uhr, jetzt = os.clock(), workspace:GetServerTimeNow()
-		local spielt = phase == "Nacht" or phase == "Flucht"
+		local spielt = phase == "Nacht" or phase == "Finale" or phase == "Flucht"
 		local da = spielt and figur ~= nil and figur:GetAttribute("Da") ~= false
 		local still = uhr < stillBis
 		local ort = schritte(dt, jetzt, da)
@@ -273,7 +273,7 @@ function M.neu(k)
 		local jagt = da and figur:GetAttribute("Zustand") == "Jagd"
 
 		-- Die Orgel eiert: Das Tempo schwankt langsam, näher an ihm leiert sie stärker
-		blende(orgel, da and not still and not jagt and 0.5 or 0, dt, still and 14 or 1.5)
+		blende(orgel, da and not still and not jagt and phase ~= "Finale" and 0.5 or 0, dt, still and 14 or 1.5)
 		local naehe = math.clamp(1 - weit / 60, 0, 1)
 		orgel.PlaybackSpeed = 0.72 + (0.018 + 0.03 * naehe) * math.sin(uhr * 1.9) + 0.012 * math.sin(uhr * 5.3)
 
@@ -281,7 +281,7 @@ function M.neu(k)
 		local laut
 		laut, jagdBis = Musikwahl.wahl({
 			art = "Spiel",
-			still = still or not spielt,
+			still = still or not spielt or phase == "Finale", -- dort spielt Stopptanz.luau die Orgel
 			aktiv = true,
 			phase = phase,
 			gefangen = me:GetAttribute("Gefangen") == true,

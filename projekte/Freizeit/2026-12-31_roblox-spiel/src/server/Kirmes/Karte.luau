@@ -117,6 +117,10 @@ function M.neu(o)
 		end
 		return true
 	end
+	-- Nach einem gewonnenen Chip will er sofort Revanche
+	function api.bald(sekunden)
+		naechste = math.min(naechste, o.jetzt() + sekunden)
+	end
 	-- Gefangen, weggegangen oder die Jagd ist vorbei
 	function api.verliere(p)
 		if api.bei and (not p or api.bei == p) then

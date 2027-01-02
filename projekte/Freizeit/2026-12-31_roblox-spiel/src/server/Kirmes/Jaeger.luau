@@ -99,7 +99,7 @@ function M.neu(figur, o)
 		return false
 	end
 	local function jagdbar(s)
-		return not s.sitz and not s.draussen and o.jetzt() >= (s.schutz or 0)
+		return not s.sitz and not s.draussen and not s.faehrt and o.jetzt() >= (s.schutz or 0)
 	end
 
 	------------------------------------------------------------------ Gehen
@@ -365,6 +365,13 @@ function M.neu(figur, o)
 		h.merke()
 		return true
 	end
+	-- Einer seiner falschen Auftritte ist durchschaut: ein Ball trifft den echten
+	function h.enttarnt()
+		if buehne then
+			buehne.fest = false
+		end
+		return h.getroffen()
+	end
 	function h.ruhe(dauer)
 		if modus ~= "Fang" then
 			verschwinde(dauer or pause())
@@ -373,18 +380,48 @@ function M.neu(figur, o)
 		end
 	end
 	-- Steht irgendwo und tut etwas vor. fest: bis die Wurfbude ihn wieder gehen lässt
-	function h.zeig(cf, name, dauer, fest, nah)
-		losgelassen()
+	function h.zeig(cf, name, dauer, fest, nah, still)
+		local weiter = modus == "Buehne" and buehne.fest and zustand == name -- er wird nur weitergeschoben
+		if not weiter then
+			losgelassen()
+			halt()
+			h.merke()
+		end
 		modus, jagd, suche, bis = "Buehne", nil, nil, o.jetzt() + (dauer or 999)
 		buehne = { fest = fest, nah = nah }
 		h.ort = cf.Position
 		h.blick = (cf.LookVector * flach).Unit
-		halt()
 		da(true)
 		stelle(cf + V(0, M.HOEHE, 0))
-		zeige(name, true)
-		licht.Enabled = true
-		h.merke()
+		zeige(name, not weiter)
+		licht.Enabled = not still
+	end
+	-- Die Bühne gehört wieder ihm: Entweder jagt er gleich los, oder er verschwindet
+	function h.freigabe(s)
+		if modus ~= "Buehne" then
+			return
+		end
+		h.ort = netz.nah(h.ort * flach) or h.ort * flach
+		if s and jagdbar(s) and not s.versteckt then
+			hinstellen()
+			jage(s, 1.4)
+		else
+			verschwinde(pause())
+		end
+	end
+	-- Er hat jemandem beim Gewinnen zugesehen und klatscht langsam
+	function h.applaus(ort)
+		local unten = netz.nah(ort * flach) or ort * flach
+		for _ = 1, 60 do
+			local p = netz.zufall(zufall)
+			local d = weite(p, unten)
+			if d > 13 and d < 34 and netz.sicht(unten + V(0, 4, 0), p + BRUST) then
+				h.zeig(CFrame.lookAt(p, V(unten.X, p.Y, unten.Z)), "Beifall", 4.5)
+				o.ton("Klatschen", p + BRUST)
+				return
+			end
+		end
+		verschwinde(pause())
 	end
 	function h.mitte()
 		if not h.da then

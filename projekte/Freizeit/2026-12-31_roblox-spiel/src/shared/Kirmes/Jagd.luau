@@ -9,7 +9,7 @@ return {
 
 	-- Bälle liegen auf der ganzen Kirmes. Genug davon in den Korb, dann geht die Wurfbude auf. Oder man wirft sie auf Hasan
 	BALL = {
-		ziel = { 5, 7, 9, 10 },
+		ziel = { 4, 5, 6, 7 },
 		tragen = 2,
 		mehr = 3, -- so viele liegen mehr da, als der Korb noch braucht
 		nah = 6.5,
@@ -63,11 +63,17 @@ return {
 		klappern = 3, -- Pause zwischen zwei Klapperern
 		buehne = { 58, -62 },
 	},
+	CHIPS = { ziel = 3, nah = 8, pause = 14 },
+	-- Hier leuchtet ein Fahrgeschäft in die Ferne, solange es offen ist, und dorthin zeigt auch der Pfeil
+	FAHRTEN = {
+		Bude = { ort = { 58, 31.6 }, farbe = { 255, 176, 84 } },
+		Scooter = { ort = { -38, 46 }, farbe = { 104, 196, 255 } },
+		Geist = { ort = { -40, -10 }, farbe = { 120, 232, 140 } },
+		Rad = { ort = { 0, -43 }, farbe = { 226, 130, 255 } },
+	},
 	FLUCHT = {
-		automat = { 0, -43 }, -- Kassenautomat am Riesenrad: Hier kommt der Chip hinein, am anderen Ende der Kirmes
-		nah = 8,
 		tor = { 0, 72 },
-		oeffnen = 12, -- so lange braucht das Tor, sobald der Chip drin ist
+		oeffnen = 12, -- so lange braucht das Tor, sobald der Schlüssel geholt ist
 		draussen = 75, -- ab diesem Z ist man gerettet
 		warten = 50, -- so lange bleibt es offen
 	},

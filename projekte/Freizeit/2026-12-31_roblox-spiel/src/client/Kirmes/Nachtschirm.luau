@@ -381,6 +381,24 @@ function M.neu(k)
 	bilder.Klappern = form("Klappern", function(f)
 		pappe(f, 0, DUNKEL)
 	end)
+	bilder.TanzLicht = form("TanzLicht", function(f)
+		kreis("Birne", f, 0, -3, 22, DUNKEL)
+		ecke(flaeche("Sockel", f, 0, 12, 10, 8, DUNKEL), 2)
+	end)
+	bilder.TanzSchluessel = form("TanzSchluessel", function(f)
+		local r = kreis("Ring", f, -9, 0, 11, DUNKEL)
+		r.BackgroundTransparency = 1
+		neu("UIStroke", "Rand", r, { Color = DUNKEL, Thickness = 4 })
+		flaeche("Schaft", f, 6, 0, 20, 4, DUNKEL)
+		flaeche("Bart", f, 8, 4, 3, 7, DUNKEL)
+		flaeche("Bart", f, 14, 4, 4, 9, DUNKEL)
+	end)
+	bilder.ScooterRein = form("Wagen", function(f)
+		ecke(flaeche("Wanne", f, 0, 3, 28, 11, DUNKEL), 5)
+		flaeche("Stange", f, 9, -7, 2, 14, DUNKEL)
+		kreis("Kopf", f, -2, -6, 8, DUNKEL)
+	end)
+	bilder.ScooterRaus = bilder.Raus
 	local taste = label("Taste", scheibe, 19, DUNKEL)
 	taste.Size, taste.Text, taste.Visible = UDim2.fromScale(1, 1), "E", not touch
 	local tat = label("Tat", aktion, 18)
@@ -614,7 +632,7 @@ function M.neu(k)
 	------------------------------------------------------------------ Oben: Ballreihe, Chip, Torbalken und ein kurzer Satz
 	local oben = neu("Frame", "Ziel", vorn, {
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 12),
+		Position = UDim2.new(0.5, 0, 0, 44),
 		Size = UDim2.fromOffset(200, 22),
 		BackgroundTransparency = 1,
 		Visible = false,
@@ -649,9 +667,34 @@ function M.neu(k)
 		zahl.Size = UDim2.fromOffset(44, 18)
 		zahl.Text = korb .. "/" .. ziel
 	end
-	local chip = muenze(vorn, 0, 0, 30)
-	chip.Name, chip.AnchorPoint, chip.Position, chip.Visible =
-		"Goldchip", Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 10), false
+	-- Drei Plätze für die goldenen Chips
+	local chips = neu("Frame", "Chips", vorn, {
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 10),
+		Size = UDim2.fromOffset(110, 28),
+		BackgroundTransparency = 1,
+		Visible = false,
+	})
+	local plaetze, chipsVorher = {}, nil
+	for i = 1, J.CHIPS.ziel do
+		local leer = kreis("Platz", chips, (i - (J.CHIPS.ziel + 1) / 2) * 34, 0, 24, DUNKEL)
+		leer.BackgroundTransparency = 0.5
+		neu("UIStroke", "Rand", leer, { Color = GOLD, Transparency = 0.45, Thickness = 1.4 })
+		plaetze[i] = { voll = muenze(leer, 0, 0, 24), masse = neu("UIScale", "Druck", leer, {}) }
+	end
+	local function zeigeChips(n)
+		if n == chipsVorher then
+			return
+		end
+		for i, x in plaetze do
+			x.voll.Visible = i <= n
+			if chipsVorher and i <= n and i > chipsVorher then
+				x.masse.Scale = 2
+				sanft(x.masse, 0.6, { Scale = 1 })
+			end
+		end
+		chipsVorher = n
+	end
 	local tor = neu("Frame", "Torbalken", vorn, {
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 20),
@@ -666,7 +709,7 @@ function M.neu(k)
 	rund(torgold)
 
 	local satz = label("Satz", vorn, 23)
-	satz.AnchorPoint, satz.Position, satz.Size = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 46), UDim2.new(0.7, 0, 0, 30)
+	satz.AnchorPoint, satz.Position, satz.Size = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 70), UDim2.new(0.7, 0, 0, 30)
 	satz.TextStrokeTransparency = 0.25
 	local satzBis, satzWas = 0, nil
 	local function sprich(text, dauer)
@@ -804,25 +847,40 @@ function M.neu(k)
 				return "Freund", S.Freund, punktVon(J.FANG.buehne)
 			end
 		end
-		if me:GetAttribute("Karte") then
+		if (me:GetAttribute("Fahrt") or "") ~= "" then
+			return "Fahrt", nil, nil -- das Fahrgeschäft sagt selbst, was zu tun ist
+		elseif me:GetAttribute("Karte") then
 			return "Karte", allein and S.KarteAllein or S.Karte, nil
-		end
-		local wo = karte:GetAttribute("Chip") or ""
-		if wo == "Bude" then
+		elseif phase == "Flucht" then
+			return "Tor", S.Tor, punktVon(J.FLUCHT.tor)
+		elseif phase == "Finale" then
+			return "Finale", S.Finale, punktVon({ 0, 0 })
+		elseif karte:GetAttribute("Chip") == "Liegt" then
 			return "Chip", S.Chip, karte:GetAttribute("ChipOrt")
-		elseif phase == "Flucht" or wo ~= "" then
-			if wo == "Tor" then
-				return "Tor", S.Tor, punktVon(J.FLUCHT.tor)
-			end
-			return "Automat", S.Automat, punktVon(J.FLUCHT.automat)
-		elseif karte:GetAttribute("Bude") == "Offen" then
-			return "Masken", S.Masken, punktVon(J.KORB.ort)
-		elseif (me:GetAttribute("Baelle") or 0) >= J.BALL.tragen then
+		end
+		local bude, baelle = karte:GetAttribute("Bude"), me:GetAttribute("Baelle") or 0
+		if bude == "Zu" and baelle >= J.BALL.tragen then
 			return "Voll", S.Voll, punktVon(J.KORB.ort)
 		end
-		return "Sammeln",
-			allein and S.SammelnAllein or S.Sammeln,
-			(me:GetAttribute("Baelle") or 0) > 0 and punktVon(J.KORB.ort) or nil
+		-- Sonst zeigt der Pfeil zum nächsten offenen Fahrgeschäft
+		local ich = me.Character and me.Character.PrimaryPart
+		local ort, weit
+		for name, f in J.FAHRTEN do
+			local zustand = karte:GetAttribute(name)
+			if ich and (zustand == "Offen" or zustand == "Laeuft") then
+				local p = punktVon(f.ort)
+				local d = (p - ich.Position).Magnitude
+				if not weit or d < weit then
+					ort, weit = p, d
+				end
+			end
+		end
+		if ort then
+			return "Chips", allein and S.ChipsAllein or S.Chips, ort
+		elseif bude == "Zu" then
+			return "Sammeln", allein and S.SammelnAllein or S.Sammeln, baelle > 0 and punktVon(J.KORB.ort) or nil
+		end
+		return "Nichts", nil, nil
 	end
 
 	local gesagt, runde, zuletzt, zuletztAb = {}, nil, nil, 0
@@ -845,12 +903,13 @@ function M.neu(k)
 			runde = karte:GetAttribute("Runde")
 			gesagt, zuletzt, satzBis, fang, kalt = {}, nil, 0, -10, 0
 		end
-		local spielt = phase == "Nacht" or phase == "Flucht"
+		local spielt = phase == "Nacht" or phase == "Finale" or phase == "Flucht"
 		local ende = phase == "Ende"
 		local draussen = me:GetAttribute("Draussen") == true
 		local gefangen = spielt and me:GetAttribute("Gefangen") == true
 		local versteckt = spielt and not gefangen and me:GetAttribute("Versteckt") == true
-		local aktiv = spielt and not gefangen and not versteckt and not draussen
+		local faehrt = spielt and (me:GetAttribute("Fahrt") or "") ~= ""
+		local aktiv = spielt and not gefangen and not versteckt and not draussen and not faehrt
 
 		-- Fang: erst der Schreck, dann kurz schwarz, dann der Blick durch die Pappfigur
 		local f = uhrzeit - fang
@@ -884,14 +943,14 @@ function M.neu(k)
 
 		-- Oben
 		local bude = karte:GetAttribute("Bude")
-		local wo = karte:GetAttribute("Chip") or ""
 		local seitTor = karte:GetAttribute("TorSeit") and jetzt - karte:GetAttribute("TorSeit") or -1
-		oben.Visible = aktiv and wo == "" and bude ~= "Offen" and bude ~= "Fertig" and phase == "Nacht"
+		oben.Visible = aktiv and bude == "Zu" and phase == "Nacht" and baelle > 0
 		if oben.Visible then
 			ballreihe(karte:GetAttribute("Korb") or 0, karte:GetAttribute("KorbZiel") or J.BALL.ziel[1])
 		end
-		chip.Visible = aktiv and wo == me.Name
-		tor.Visible = aktiv and wo == "Tor" and seitTor >= 0 and seitTor < J.FLUCHT.oeffnen
+		chips.Visible = aktiv and phase == "Nacht"
+		zeigeChips(karte:GetAttribute("Chips") or 0)
+		tor.Visible = aktiv and phase == "Flucht" and seitTor >= 0 and seitTor < J.FLUCHT.oeffnen
 		torgold.Size = UDim2.fromScale(math.clamp(seitTor / J.FLUCHT.oeffnen, 0, 1), 1)
 
 		-- Ziel: ein Satz nur beim Wechsel, danach höchstens noch der Pfeil
@@ -904,7 +963,7 @@ function M.neu(k)
 			end
 			if zuletztAb and uhrzeit >= zuletztAb then
 				zuletztAb = nil
-				if schluessel == "Freund" or not gesagt[schluessel] then
+				if text and (schluessel == "Freund" or not gesagt[schluessel]) then
 					gesagt[schluessel] = true
 					sprich(text)
 				end

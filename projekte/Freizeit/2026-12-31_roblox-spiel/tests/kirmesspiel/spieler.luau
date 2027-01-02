@@ -40,6 +40,101 @@ function M.bude()
 	}
 end
 
+-- Ersatz für ein Fahrgeschäft: einsteigen, 50 Sekunden fahren, der Chip liegt am Eingang
+function M.fahrt(name)
+	return {
+		neu = function(o)
+			local J = o.J
+			local api, drin, seit = {}, {}, nil
+			local p = J[name]
+			o.setze(name, "Zu")
+			function api.oeffne()
+				o.setze(name, "Offen")
+			end
+			function api.angebot(wer, ort)
+				local da = o.karte:GetAttribute(name)
+				if drin[wer] or da ~= "Offen" and da ~= "Laeuft" or ((ort - p) * flach).Magnitude > 8 then
+					return ""
+				end
+				return name .. "Rein"
+			end
+			function api.druck(wer)
+				drin[wer] = true
+				seit = seit or o.jetzt()
+				o.setze(name, "Laeuft")
+			end
+			function api.dabei(wer)
+				return drin[wer] == true
+			end
+			function api.verlasse(wer)
+				drin[wer] = nil
+			end
+			function api.schritt()
+				if seit and o.karte:GetAttribute(name) == "Laeuft" then
+					o.setze(name .. "Stand", math.min(1, (o.jetzt() - seit) / 50))
+					if o.jetzt() - seit > 50 then
+						drin = {}
+						o.setze(name, "Fertig")
+						o.fertig(p + V(0, 3, 0))
+					end
+				end
+			end
+			function api.ende()
+				drin = {}
+				o.setze(name, "Zu")
+			end
+			return api
+		end,
+	}
+end
+-- Alle Ersatzteile auf einmal
+function M.fahrten(s)
+	local J = {}
+	for name, f in s.welt.lade("src/shared/Kirmes/Jagd").FAHRTEN do
+		J[name] = V(f.ort[1], 0, f.ort[2])
+	end
+	local alle = { Bude = M.bude() }
+	for _, name in { "Scooter", "Geist", "Rad" } do
+		local f = M.fahrt(name)
+		alle[name] = {
+			neu = function(o)
+				o.J = J
+				return f.neu(o)
+			end,
+		}
+	end
+	return alle
+end
+-- Ersatz für den Stopptanz: Zehn Sekunden am Karussell genügen
+function M.tanz()
+	return {
+		neu = function(o)
+			local zeit = 0
+			local api = {
+				start = function() end,
+				verlasse = function() end,
+				ende = function() end,
+				druck = function() end,
+			}
+			function api.angebot()
+				return ""
+			end
+			function api.schritt(dt)
+				for _, p in o.alle() do
+					if (o.wurzel(p).Position * flach).Magnitude < 17 then
+						zeit += dt
+						if zeit > 10 then
+							o.geschafft()
+						end
+						return
+					end
+				end
+			end
+			return api
+		end,
+	}
+end
+
 -- Wohin zielt man an der echten Wurfbude? Ein mittelmäßiger Werfer, sechs von zehn sitzen
 function M.zielen(s, pos, zufall)
 	local bude = s.welt.workspace.KirmesSpiel:FindFirstChild("Wurfbude")
@@ -158,7 +253,7 @@ function M.neu(s, p, art, zufall)
 			druecke()
 			return
 		end
-		if was == "Ball" or was == "Korb" or was == "Chip" or was == "Tor" then
+		if was == "Ball" or was == "Korb" or was == "Chip" or string.find(was, "Rein$") then
 			druecke()
 		end
 		if art == "gut" and b.gesehen and t - b.gesehen > 0.6 then
@@ -215,16 +310,43 @@ function M.neu(s, p, art, zufall)
 				return
 			end
 		end
-		local chip = s.a("Chip")
-		if chip == p.Name then
-			gehe(V(0, 0, -41), dt, true)
-		elseif chip == "Bude" then
-			gehe(s.a("ChipOrt"), dt, true)
-		elseif chip == "Tor" then
+		if (p:GetAttribute("Fahrt") or "") ~= "" then
+			if M.faehrt then
+				M.faehrt(s, p, b, dt, zufall)
+			end
+			return
+		elseif s.a("Phase") == "Flucht" then
 			gehe(V(0, 0, 76.5), dt, true)
-		elseif chip ~= "" then
-			gehe(V(0, 0, 40), dt, false)
-		elseif s.a("Bude") == "Offen" then
+			return
+		elseif s.a("Phase") == "Finale" then
+			if M.tanzt then
+				M.tanzt(s, p, b, dt, zufall, gehe)
+			else
+				gehe(V(0, 0, 14), dt, true)
+			end
+			return
+		elseif s.a("Chip") == "Liegt" then
+			gehe(s.a("ChipOrt"), dt, true)
+			return
+		end
+		-- Zum nächsten offenen Fahrgeschäft, außer man trägt die Karte oder schon Bälle
+		if not p:GetAttribute("Karte") and not p:GetAttribute("AmStand") then
+			local J, ort, weit = s.welt.lade("src/shared/Kirmes/Jagd"), nil, nil
+			for name, f in J.FAHRTEN do
+				if name ~= "Bude" and (s.a(name) == "Offen" or s.a(name) == "Laeuft") then
+					local q = V(f.ort[1], 0, f.ort[2])
+					local d = ((q - pos) * flach).Magnitude
+					if d < (weit or 999) then
+						ort, weit = q, d
+					end
+				end
+			end
+			if ort then
+				gehe(ort, dt, (p:GetAttribute("Kraft") or 1) > 0.4)
+				return
+			end
+		end
+		if s.a("Bude") == "Offen" then
 			if p:GetAttribute("AmStand") then
 				if t > b.wurf then
 					b.wurf = t + 1.1 + zufall() * 0.4
@@ -236,7 +358,7 @@ function M.neu(s, p, art, zufall)
 				return
 			end
 			gehe(V(56 + (p.UserId or 0) % 3 * 2, 0, 33.5), dt, false)
-		else
+		elseif s.a("Bude") == "Zu" then
 			local hat = p:GetAttribute("Baelle") or 0
 			if hat >= 2 or (hat > 0 and s.a("KorbZiel") - s.a("Korb") <= hat) then
 				gehe(V(58, 0, 34), dt, true)

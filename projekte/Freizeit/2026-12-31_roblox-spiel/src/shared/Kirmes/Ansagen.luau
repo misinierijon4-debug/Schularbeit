@@ -62,29 +62,39 @@ M.SAETZE = {
 			fr = "Gagné ! Ce n’était pas arrivé depuis des années.",
 		},
 	},
-	Flucht = {
+	ChipLetzter = {
 		{
-			de = "Sie gehen schon? Das Riesenrad möchte noch Tschüss sagen.",
-			fr = "Vous partez déjà ? La grande roue veut vous dire adieu.",
+			de = "Der letzte Chip. Dann spielen wir jetzt MEIN Spiel.",
+			fr = "Le dernier jeton. Alors jouons maintenant à MON jeu.",
 		},
+		{ de = "Alle drei? So war das nicht geplant.", fr = "Tous les trois ? Ce n’était pas prévu." },
+	},
+	Finale = {
+		{ de = "Darf ich bitten? Wer wackelt, der bleibt.", fr = "Vous dansez ? Qui bouge reste ici." },
 		{
-			de = "Der Automat am Riesenrad wartet auf Sie. Ich auch.",
-			fr = "L’automate de la grande roue vous attend. Moi aussi.",
-		},
-		{
-			de = "Ein Chip bringt Sie weit. Aber nicht unbedingt hinaus.",
-			fr = "Un jeton mène loin. Mais pas forcément dehors.",
+			de = "Meine Damen und Herren: der letzte Tanz!",
+			fr = "Mesdames et messieurs : la dernière danse !",
 		},
 	},
-	Tor = {
+	Strom = {
+		{ de = "Nanu. Wer hat denn das Licht ausgemacht? Ich.", fr = "Tiens. Qui a éteint la lumière ? Moi." },
 		{
-			de = "Das Tor geht auf. Ganz langsam, so wie ich es mag.",
-			fr = "Le portail s’ouvre. Tout doucement, comme je l’aime.",
+			de = "Stromausfall. Bitte bleiben Sie, wo ich Sie finde.",
+			fr = "Panne de courant. Restez où je peux vous trouver.",
 		},
-		{ de = "Das Tor klemmt immer ein wenig. Ich nicht.", fr = "Le portail coince toujours un peu. Pas moi." },
+	},
+	Puppen = {
+		{ de = "Fünfmal ich. Raten Sie mal, wer atmet.", fr = "Cinq fois moi. Devinez lequel respire." },
+		{ de = "Heute gibt es mich im Sonderangebot.", fr = "Ce soir, je suis en promotion." },
+	},
+	Flucht = {
 		{
-			de = "Bitte nicht zum Ausgang rennen. Das macht mir zu viel Spaß.",
-			fr = "Ne courez pas vers la sortie. Cela m’amuse beaucoup trop.",
+			de = "Die Vorstellung ist noch nicht vorbei!",
+			fr = "Le spectacle n’est pas encore fini !",
+		},
+		{
+			de = "Ohne Applaus lässt man mich nicht stehen!",
+			fr = "On ne me quitte pas sans applaudir !",
 		},
 	},
 	Gefangen = {
@@ -103,6 +113,26 @@ M.SAETZE = {
 		{
 			de = "Laufen Sie ruhig. Hier führt jeder Weg zu mir.",
 			fr = "Courez donc. Ici, tous les chemins mènent à moi.",
+		},
+	},
+	ScooterHasan = {
+		{
+			de = "Rutschen Sie mal, meine Puppe. Jetzt fahre ich.",
+			fr = "Pousse-toi, ma poupée. C’est moi qui conduis.",
+		},
+		{
+			de = "Rempeln ist erlaubt. Ich habe die Regeln gemacht.",
+			fr = "On a le droit de foncer. C’est moi qui fais les règles.",
+		},
+	},
+	ScooterLeer = {
+		{
+			de = "Wagen drei ist leer. Warum fährt er dann?",
+			fr = "La voiture trois est vide. Alors pourquoi roule-t-elle ?",
+		},
+		{
+			de = "Bitte beachten Sie den Wagen ohne Fahrer. Er beachtet Sie.",
+			fr = "Attention à la voiture sans pilote. Elle vous a vus.",
 		},
 	},
 	Locken1 = {

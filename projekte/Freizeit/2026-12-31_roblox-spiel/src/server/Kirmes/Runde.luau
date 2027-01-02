@@ -1,5 +1,6 @@
--- Eine Nacht auf Hasans Kirmes: Bälle sammeln, Wurfbude, Chip, Flucht. Dazwischen jagt Hasan, und die schwarze Karte wandert.
--- Hier laufen alle Teile zusammen. Was Server und Handy einander sagen, steht in schritt1-schnittstelle.md.
+-- Eine Nacht auf Hasans Kirmes: drei Fahrgeschäfte, drei Chips, Stopptanz am Karussell, Flucht.
+-- Dazwischen jagt Hasan, und die schwarze Karte wandert.
+-- Hier laufen alle Teile zusammen. Was Server und Handy einander sagen, steht in schritt1-schnittstelle.md und schritt2-schnittstelle.md.
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local tags = game:GetService("CollectionService")
@@ -12,7 +13,15 @@ local Baelle = require(script.Parent.Baelle)
 local Karte = require(script.Parent.Karte)
 local Gefangen = require(script.Parent.Gefangen)
 local Jaeger = require(script.Parent.Jaeger)
-local Wurfbude = require(script.Parent.Wurfbude)
+local Ereignisse = require(script.Parent.Ereignisse)
+local FAHRTEN = { "Bude", "Scooter", "Geist", "Rad" }
+local BAUEN = {
+	Bude = require(script.Parent.Wurfbude),
+	Scooter = require(script.Parent.Scooter),
+	Geist = require(script.Parent.Geist),
+	Rad = require(script.Parent.Rad),
+}
+local Stopptanz = require(script.Parent.Stopptanz)
 local M = {}
 local V = Vector3.new
 local flach = V(1, 0, 1)
@@ -120,6 +129,7 @@ function M.start(karte, opt)
 				Leben = r and r.leben or J.FANG.leben,
 				Karte = false,
 				Draussen = false,
+				Fahrt = "",
 				Aktion = "",
 				Hilfe = 0,
 			}
@@ -156,9 +166,32 @@ function M.start(karte, opt)
 		s.p.Character:PivotTo(sp.teil.CFrame * CFrame.new(0, -0.8, 0) * CFrame.Angles(0, math.pi, 0))
 		ton("Spindtuer", sp.ort)
 	end
+	local function spielt()
+		return phase == "Nacht" or phase == "Finale" or phase == "Flucht"
+	end
+	-- Ein Chip zählt sofort für alle, egal wer ihn aufhebt
+	local function nimmChip(ort)
+		r.chips += 1
+		set("Chips", r.chips)
+		set("Chip", "")
+		ton("ChipNimm", ort)
+		r.hasan.merke()
+		r.ereignis.chip()
+		r.karte.bald(zufall(3, 5))
+		-- Kurz sind alle Fahrgeschäfte dunkel: Jetzt ist Hasan dran
+		r.zuBis = jetzt() + J.CHIPS.pause
+		set("ZuBis", r.zuBis)
+		if r.chips >= J.CHIPS.ziel then
+			r.finaleAb = jetzt() + 3
+			r.karte.verliere()
+		end
+	end
 	local function legeChip(ort)
-		set("Chip", "Bude")
+		if karte:GetAttribute("Chip") == "Liegt" then
+			nimmChip(ort) -- der vorige liegt noch: Er geht nicht verloren
+		end
 		set("ChipOrt", ort)
+		set("Chip", "Liegt")
 	end
 	-- Alles, was jemand in der Hand hat, fällt herunter
 	local function verliere(s)
@@ -168,10 +201,14 @@ function M.start(karte, opt)
 		raus(s)
 		r.baelle.verliere(s.p, s.ort)
 		r.karte.verliere(s.p)
-		if karte:GetAttribute("Chip") == s.p.Name then
-			local q = netz.nah(s.ort or Vector3.zero) or V(0, 0, 30)
-			legeChip(q + V(0, 1.6, 0))
+		for _, f in r.fahrten do
+			if f.verlasse then
+				f.verlasse(s.p)
+			end
 		end
+		r.tanz.verlasse(s.p)
+		s.faehrt = nil
+		s.p:SetAttribute("Fahrt", "")
 	end
 	local function liste()
 		local da = {}
@@ -224,19 +261,26 @@ function M.start(karte, opt)
 			return "Klappern"
 		elseif s.versteckt then
 			return s.luft and "Luft" or "Raus"
+		elseif s.faehrt then
+			return r.fahrten[s.faehrt].angebot(s.p, s.ort)
 		elseif r.gefangen.nah(s, da) then
 			return "Retten"
-		end
-		local chip = karte:GetAttribute("Chip")
-		if chip == s.p.Name then
-			if weite(punkt(J.FLUCHT.automat), s.ort) < J.FLUCHT.nah then
-				return "Tor"
-			end
-		elseif chip == "Bude" and weite(karte:GetAttribute("ChipOrt"), s.ort) < 8 then
+		elseif karte:GetAttribute("Chip") == "Liegt" and weite(karte:GetAttribute("ChipOrt"), s.ort) < J.CHIPS.nah then
 			return "Chip"
-		end
-		if r.karte.kann(s, da) then
+		elseif phase == "Finale" then
+			return r.tanz.angebot(s.p, s.ort)
+		elseif r.karte.kann(s, da) then
 			return "Karte"
+		end
+		-- Fahren ist kein Versteck: Wen er gerade hetzt, der kommt nicht hinein
+		local gehetzt = r.hasan.modus() == "Jagd" and weite(r.hasan.ort, s.ort) < 40
+		if phase == "Nacht" and r.karte.bei ~= s.p and not gehetzt and jetzt() >= r.zuBis then
+			for _, f in r.fahrten do
+				local was = f.angebot and f.angebot(s.p, s.ort) or ""
+				if was ~= "" then
+					return was
+				end
+			end
 		end
 		local zu = karte:GetAttribute("Bude") == "Zu"
 		if zu and r.baelle.hat(s.p) > 0 and weite(punkt(J.KORB.ort), s.ort) < J.KORB.nah then
@@ -252,7 +296,7 @@ function M.start(karte, opt)
 		return spind and "Verstecken" or ""
 	end
 	local function oeffneBude()
-		r.bude.oeffne()
+		r.fahrten.Bude.oeffne()
 		r.ansage("BudeAuf")
 	end
 	local function drueck(s, da)
@@ -287,26 +331,19 @@ function M.start(karte, opt)
 				hinein(s, sp)
 			end
 		elseif was == "Chip" then
-			set("Chip", s.p.Name)
-			ton("ChipNimm", s.ort)
-			if phase == "Nacht" then
-				r.karte.verliere()
-				set("FluchtSeit", jetzt())
-				wechsle("Flucht")
-				r.ansage("Flucht")
-				r.hasan.ruhe(4.5)
-				for _, f in figuren do
-					r.dreheFigur(f, s.ort)
+			nimmChip(s.ort)
+			r.baelle.gib(s.p, 1) -- als Andenken ein Ball gegen Hasan
+		elseif was ~= "" then
+			if phase == "Finale" then
+				r.tanz.druck(s.p, was)
+			else
+				for name, f in r.fahrten do
+					if f.druck and (s.faehrt == name or not s.faehrt and f.angebot(s.p, s.ort) == was) then
+						f.druck(s.p, was)
+						break
+					end
 				end
 			end
-		elseif was == "Tor" then
-			set("Chip", "Tor")
-			r.torSeit = jetzt()
-			set("TorSeit", r.torSeit)
-			ton("ChipRein", s.ort)
-			ton("TorAuf", V(0, 8, 78))
-			r.ansage("Tor")
-			r.hasan.ruhe(2.5)
 		end
 		s.angebot = angebot(s, da)
 		s.p:SetAttribute("Aktion", s.angebot)
@@ -333,7 +370,7 @@ function M.start(karte, opt)
 			return
 		end
 		local s = stand[p]
-		if not r or not s or not s.w or (phase ~= "Nacht" and phase ~= "Flucht") then
+		if not r or not s or not s.w or not spielt() then
 			return
 		end
 		if name == "Rennen" then
@@ -341,12 +378,19 @@ function M.start(karte, opt)
 			p:SetAttribute("Rennwunsch", s.wunsch)
 		elseif name == "Halten" then
 			s.haelt = wert == true and (s.angebot == "Luft" or s.angebot == "Retten") and s.angebot or nil
+			if s.faehrt and r.fahrten[s.faehrt].halten then
+				r.fahrten[s.faehrt].halten(p, wert == true)
+			end
+		elseif name == "Fahrt" and s.faehrt then
+			if r.fahrten[s.faehrt].eingabe then
+				r.fahrten[s.faehrt].eingabe(p, wert)
+			end
 		elseif name == "Druck" and wert == s.angebot and jetzt() - (s.druck or -9) > 0.15 then
 			s.druck = jetzt()
 			drueck(s, liste())
-		elseif name == "Werfen" and not s.sitz and not s.versteckt and not s.draussen then
+		elseif name == "Werfen" and not s.sitz and not s.versteckt and not s.draussen and not s.faehrt then
 			if p:GetAttribute("AmStand") and typeof(wert) == "Vector3" and wert.Z < 0 then
-				r.bude.wirf(p, wert)
+				r.fahrten.Bude.wirf(p, wert)
 			else
 				r.baelle.wirf(p, s.w.Position + V(0, 1.6, 0), s.w.CFrame.LookVector, wert)
 			end
@@ -402,7 +446,7 @@ function M.start(karte, opt)
 	------------------------------------------------------------------ Eine Runde
 	local function beginne(figur)
 		local n = math.clamp(#alle(), 1, 4)
-		r = { korb = 0, ziel = J.BALL.ziel[n], torSeit = nil, leben = J.FANG.leben }
+		r = { korb = 0, ziel = J.BALL.ziel[n], chips = 0, zuBis = 0, leben = J.FANG.leben, fahrten = {} }
 		local ansagen = {}
 		function r.ansage(satz)
 			local t = jetzt()
@@ -448,6 +492,9 @@ function M.start(karte, opt)
 			end,
 		})
 		local function fange(s, art)
+			if s.sitz then
+				return
+			end
 			local da = liste()
 			local allein = #da == 1
 			verliere(s)
@@ -500,6 +547,9 @@ function M.start(karte, opt)
 			hasan = r.hasan.mitte,
 			laerm = r.hasan.laerm,
 			treffer = function(ort, p)
+				if r.ereignis.treffer(ort) then
+					return true
+				end
 				if r.hasan.getroffen() then
 					sende("Getroffen", { ort = ort, wer = p.Name })
 					return true
@@ -535,53 +585,108 @@ function M.start(karte, opt)
 				ton("Ballnahme", stand[p].ort)
 			end,
 		})
-		r.bude = (opt.Wurfbude or Wurfbude).neu({
-			karte = karte,
-			eltern = ordner,
+		r.ereignis = Ereignisse.neu({
+			netz = netz,
 			zufall = zufall,
 			jetzt = jetzt,
-			sende = sende,
 			ton = ton,
+			sende = sende,
 			setze = set,
-			alle = function()
-				local frei = {}
-				for p, s in stand do
-					if s.w and not s.sitz and not s.draussen and not s.versteckt then
-						table.insert(frei, p)
-					end
-				end
-				return frei
-			end,
-			wurzel = function(p)
-				local s = stand[p]
-				return s and s.w
-			end,
-			laerm = function(ort)
-				r.hasan.laerm(ort, true)
-			end,
-			hasanZeig = function(cf, zustand)
-				r.karte.verliere()
-				r.hasan.zeig(cf, zustand, nil, true)
-			end,
-			hasanWeg = function()
-				r.hasan.ruhe(6)
-			end,
-			fertig = function(ort)
-				legeChip(ort)
-				r.ansage("Chip")
-				-- Hasan steht in der Gasse und klatscht langsam
-				local west, ost = V(35, 0, 44), V(73, 0, 44)
-				local nah = { [west] = 99, [ost] = 99 }
-				for _, s in stand do
-					for o2, d in nah do
-						nah[o2] = s.ort and math.min(d, weite(s.ort, o2)) or d
-					end
-				end
-				local wo = nah[west] > nah[ost] and west or ost
-				r.hasan.zeig(CFrame.lookAt(wo, V(58, 0, 33)), "Beifall", 4.5)
-				ton("Klatschen", wo + V(0, 5, 0))
-			end,
+			ansage = r.ansage,
+			hasan = r.hasan,
+			figur = figur,
+			eltern = ordner,
+			figuren = figuren,
 		})
+		local leiher -- welches Fahrgeschäft Hasan gerade ausgeliehen hat
+		local function frei()
+			local m = r.hasan.modus()
+			return not leiher and m ~= "Jagd" and m ~= "Fang" and m ~= "Buehne"
+		end
+		r.ruhig = function()
+			return frei() and not r.karte.bei and r.hasan.modus() ~= "Benommen"
+		end
+		-- Was jedes Fahrgeschäft von der Runde bekommt
+		local function werkzeug(name)
+			return {
+				karte = karte,
+				eltern = ordner,
+				netz = netz,
+				zufall = zufall,
+				jetzt = jetzt,
+				sende = sende,
+				ton = ton,
+				setze = set,
+				alle = function()
+					local da = {}
+					for p, s in stand do
+						if s.w and not s.sitz and not s.draussen and not s.versteckt then
+							table.insert(da, p)
+						end
+					end
+					return da
+				end,
+				wurzel = function(p)
+					local s = stand[p]
+					return s and s.w
+				end,
+				laerm = function(ort)
+					if r.hasan.modus() ~= "Buehne" then
+						r.hasan.laerm(ort, true)
+					end
+				end,
+				hasanFrei = frei,
+				hasanZeig = function(cf, zustand)
+					if leiher and leiher ~= name or r.hasan.modus() == "Fang" then
+						return
+					end
+					if leiher ~= name then
+						r.ereignis.abbruch()
+						r.karte.verliere()
+						leiher = name
+					end
+					r.hasan.zeig(cf, zustand, nil, true)
+				end,
+				hasanWeg = function()
+					if leiher == name then
+						leiher = nil
+						r.hasan.ruhe(6)
+					end
+				end,
+				fang = function(p)
+					local s = stand[p]
+					if s and s.w and not s.sitz and not s.draussen then
+						fange(s, name)
+					end
+				end,
+				fertig = function(ort)
+					legeChip(ort)
+					r.ansage(r.chips >= J.CHIPS.ziel - 1 and "ChipLetzter" or "Chip")
+					if leiher == name then
+						leiher = nil
+					end
+					if r.hasan.modus() ~= "Fang" and not leiher then
+						r.ereignis.abbruch()
+						r.hasan.applaus(ort)
+					end
+				end,
+				geschafft = function()
+					r.geholt = true
+				end,
+			}
+		end
+		-- Drei der vier Fahrgeschäfte sind in dieser Nacht dabei
+		local bauen = opt.Fahrten or BAUEN
+		local fehlt = opt.fehlt or FAHRTEN[math.clamp(math.floor(zufall(1, #FAHRTEN + 0.999)), 1, #FAHRTEN)]
+		for _, name in FAHRTEN do
+			set(name .. "Stand", 0)
+			if name == fehlt then
+				set(name, "Aus")
+			else
+				r.fahrten[name] = bauen[name].neu(werkzeug(name))
+			end
+		end
+		r.tanz = (opt.Stopptanz or Stopptanz).neu(werkzeug("Finale"))
 	end
 
 	local function raeumeAuf()
@@ -592,19 +697,25 @@ function M.start(karte, opt)
 			end
 			s.p:SetAttribute("Aktion", "")
 			s.p:SetAttribute("AmStand", false)
+			s.p:SetAttribute("Fahrt", "")
+			s.faehrt = nil
 			s.haelt = nil
 		end
 		r.karte.ende()
 		r.baelle.ende()
-		r.bude.ende()
+		for _, f in r.fahrten do
+			f.ende()
+		end
+		r.tanz.ende()
+		r.ereignis.ende()
 		r.hasan.ende()
 		r.tueren.zu()
 	end
 
 	local function laufen(s, dt)
 		local bewegt = (s.w.AssemblyLinearVelocity * flach).Magnitude > 3
-		s.bewegt = bewegt and not s.sitz and not s.versteckt
-		if s.wunsch and bewegt and not s.matt then
+		s.bewegt = bewegt and not s.sitz and not s.versteckt and not s.faehrt
+		if s.wunsch and s.bewegt and not s.matt then
 			s.kraft -= dt
 			s.matt = s.kraft <= 0
 			s.rennt = true
@@ -634,7 +745,9 @@ function M.start(karte, opt)
 		set("Korb", 0)
 		set("KorbZiel", J.BALL.ziel[math.clamp(#alle(), 1, 4)])
 		set("Chip", "")
-		set("BudeStand", 0)
+		set("Chips", 0)
+		set("ZuBis", 0)
+		set("ChipsZiel", J.CHIPS.ziel)
 		karte:SetAttribute("TorSeit", nil)
 		karte:SetAttribute("FluchtSeit", nil)
 		sperre.CanCollide = true
@@ -647,6 +760,11 @@ function M.start(karte, opt)
 		r.karte.stelle(start)
 		r.hasan.beginn()
 		set("Beginn", start)
+		for name, f in r.fahrten do
+			if name ~= "Bude" then
+				f.oeffne()
+			end
+		end
 		wechsle("Nacht")
 		local begruesst = false
 		while #alle() > 0 do
@@ -662,8 +780,23 @@ function M.start(karte, opt)
 			end
 			local orte, draussen, sitzen, hand = {}, 0, 0, 0
 			for _, s in da do
+				local faehrt
+				for name, f in r.fahrten do
+					if f.dabei and f.dabei(s.p) then
+						faehrt = name
+					end
+				end
+				if s.faehrt ~= faehrt then
+					s.faehrt, s.haelt = faehrt, nil
+					s.p:SetAttribute("Fahrt", faehrt or "")
+					if faehrt then
+						r.karte.verliere(s.p)
+					else
+						s.schutz = math.max(s.schutz or 0, t + J.FANG.schutz)
+					end
+				end
 				laufen(s, dt)
-				s.frei = not s.sitz and not s.versteckt and not s.draussen
+				s.frei = not s.sitz and not s.versteckt and not s.draussen and not s.faehrt
 				if s.frei then
 					table.insert(orte, s.ort)
 				end
@@ -709,17 +842,57 @@ function M.start(karte, opt)
 			end
 			------------------------------------------ Alle Teile einen Schritt weiter
 			local bude = karte:GetAttribute("Bude")
-			local offen = bude == "Zu" and math.max(0, r.ziel - r.korb - hand) + J.BALL.mehr or J.BALL.mehr
+			local offen = phase ~= "Nacht" and 0
+				or bude == "Zu" and math.max(0, r.ziel - r.korb - hand) + J.BALL.mehr
+				or J.BALL.mehr
 			r.baelle.fuelle(offen, orte)
 			r.baelle.schritt()
-			r.bude.schritt(dt)
-			r.karte.schritt(da, phase == "Nacht" and bude ~= "Fertig" and r.hasan.modus() ~= "Buehne")
+			for _, f in r.fahrten do
+				f.schritt(dt)
+			end
+			if phase == "Nacht" then
+				local draus = {}
+				for _, s in da do
+					if s.frei then
+						table.insert(draus, s)
+					end
+				end
+				r.ereignis.schritt(draus, r.ruhig())
+				if r.finaleAb and t >= r.finaleAb and r.hasan.modus() ~= "Fang" then
+					r.ereignis.abbruch()
+					r.karte.verliere()
+					for _, s in da do
+						raus(s)
+					end
+					r.hasan.ruhe(9999) -- bis zur Flucht gehört er dem Stopptanz
+					wechsle("Finale")
+					r.ansage("Finale")
+					r.tanz.start()
+				end
+			elseif phase == "Finale" then
+				r.tanz.schritt(dt)
+				if r.geholt then
+					r.tanz.ende()
+					set("Strom", 0)
+					r.torSeit = t
+					set("FluchtSeit", t)
+					set("TorSeit", t)
+					wechsle("Flucht")
+					r.ansage("Flucht")
+					ton("TorAuf", V(0, 8, 78))
+					r.hasan.ruhe(4.5)
+					for _, f in figuren do
+						r.dreheFigur(f, V(0, 0, 0))
+					end
+				end
+			end
+			r.karte.schritt(da, phase == "Nacht" and not r.finaleAb and r.hasan.modus() ~= "Buehne")
 			local traeger = r.karte.bei
 			r.tueren.schritt(t, traeger and stand[traeger] and stand[traeger].ort, orte)
 			r.hasan.schritt(dt, da, { phase = phase, karte = traeger, anzahl = #da })
 			r.gefangen.schritt(da, dt)
 			for _, s in da do
-				local amStand = not s.sitz and not s.versteckt and not s.draussen and r.bude.amStand(s.p, s.ort)
+				local amStand = s.frei and r.fahrten.Bude ~= nil and r.fahrten.Bude.amStand(s.p, s.ort)
 				if s.p:GetAttribute("AmStand") ~= amStand then
 					s.p:SetAttribute("AmStand", amStand)
 				end

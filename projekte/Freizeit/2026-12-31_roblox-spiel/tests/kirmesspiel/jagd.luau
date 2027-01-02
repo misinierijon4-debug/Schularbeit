@@ -1,5 +1,5 @@
 -- Ganze Runden mit Testspielern: Wie lange dauert eine Runde, wie oft fängt Hasan jemanden, und ist es irgendwann langweilig?
--- Start: lune run tests/kirmesspiel/jagd <Spieler> [Art] [Läufe] [laut|echt|-] [erste Saat]
+-- Start: lune run tests/kirmesspiel/jagd <Spieler> [Art] [Läufe] [laut|echt|-] [erste Saat] [Fahrgeschäft, das fehlt]
 local args = require("@lune/process").args
 local Welt = require("./welt")
 local Spieler = require("./spieler")
@@ -9,10 +9,8 @@ local erste = tonumber(args[5]) or 1 -- so lassen sich Läufe auf mehrere Kerne 
 local summe = { dauer = 0, gut = 0, fang = 0, stille = 0 }
 for saat = erste, erste + laeufe - 1 do
 	math.randomseed(saat * 97 + zahl)
-	local s = Welt.neu(
-		table.move({ "A", "B", "C", "D" }, 1, zahl, 1, {}),
-		{ Wurfbude = args[4] ~= "echt" and Spieler.bude() or nil }
-	)
+	local s =
+		Welt.neu(table.move({ "A", "B", "C", "D" }, 1, zahl, 1, {}), { ersatz = args[4] ~= "echt", fehlt = args[6] })
 	for i, p in s.leute do
 		p.UserId = i
 	end
@@ -25,7 +23,7 @@ for saat = erste, erste + laeufe - 1 do
 	local beginn, vor, gelesen = s.welt.zeit, s.welt.zeit, 0
 	local zaehler, zuletzt, stille, stilleBei, arten = {}, s.welt.zeit, 0, 0, {}
 	local modus
-	local ok = s.laufe(600, function()
+	local ok = s.laufe(900, function()
 		local t = s.welt.zeit
 		local dt = t - vor
 		vor = t
@@ -35,6 +33,16 @@ for saat = erste, erste + laeufe - 1 do
 			end
 		end
 		local h = s.runde.runde().hasan
+		-- Ersatzfahrten sind stumm: Sind alle unterwegs, zählt das nicht als Stille
+		if args[4] ~= "echt" then
+			local draussen = s.a("Phase") == "Finale"
+			for _, p in s.leute do
+				draussen = draussen or (p:GetAttribute("Fahrt") or "") == ""
+			end
+			if not draussen or s.a("Phase") == "Finale" then
+				zuletzt = t
+			end
+		end
 		if laut and h.modus() ~= modus then
 			modus = h.modus()
 			print(string.format("%5.1f  Hasan %s bei %.0f,%.0f", t - beginn, modus, h.ort.X, h.ort.Z))
