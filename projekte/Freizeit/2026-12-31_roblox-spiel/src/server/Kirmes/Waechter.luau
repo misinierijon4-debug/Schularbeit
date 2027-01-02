@@ -140,7 +140,7 @@ function M.neu(figur, frei, ton, weg, warnen)
 			if #liste == 1 and not liste[1].sitz and not pause then
 				h.kontakt = (h.kontakt or 0) + dt
 				if h.kontakt >= 0.3 then
-					h.soloBis = t + 4.1
+					h.soloBis = t + 3.2
 				end
 			end
 		else
