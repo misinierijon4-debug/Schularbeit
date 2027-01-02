@@ -25,6 +25,7 @@ return {
 	KARTE = {
 		erste = { 34, 44 }, -- Sekunden nach dem Film
 		pause = { 20, 30 }, -- zwischen zwei Karten
+		pauseAllein = 1.5, -- so viel länger, wenn man allein ist
 		dauer = 40,
 		sperre = 6, -- so lange kann der Beschenkte sie nicht zurückgeben
 		nah = 8, -- so nah muss man zum Weitergeben heran

@@ -81,19 +81,29 @@ local me = s.leute[1]
 assert(s.laufe(3, function()
 	return s.a("Phase") == "Ankunft"
 end))
+s.runde = { netz = s.welt.lade("src/server/Kirmes/Netz").neu(s.karte) }
 s.start()
-local fahrt = require("./fahrt")
-fahrt.sicht(s)
-fahrt.spiele(s, true)
-assert(s.a("Gut"))
+-- Ein Testspieler spielt die Nacht, bis sie vorbei ist
+local bot = require("./spieler").neu(s, me, "gut", Welt.zufall(4))
+local vor = s.welt.zeit
+assert(
+	s.laufe(540, function()
+		if s.welt.zeit > vor then
+			bot.schritt(s.welt.zeit - vor)
+		end
+		vor = s.welt.zeit
+		return s.a("Phase") == "Ende"
+	end),
+	"Runde endet nicht"
+)
 s.laufe(3.5)
 assert(#gespeichert == 1 and gespeichert[1][1] == me and gespeichert[1][2] == "Kirmes", "Genau einmal gespeichert")
 assert(gespeichert[1][3] == s.a("Gut"))
 -- Am Ende liegen „Zur Lobby“ und „Noch einmal“ übereinander, ohne sich zu berühren
 local gui = s.h.gui
-assert(gui.Heimweg.Lobby.Visible and gui.Kirmes.Nochmal.Visible)
+assert(gui.Heimweg.Lobby.Visible and gui.Nacht.Nochmal.Visible)
 s.h.groesse(844, 390)
-local oben, unten, zahl = gui.Heimweg.Lobby, gui.Kirmes.Nochmal, gui.Kirmes.Satz
+local oben, unten, zahl = gui.Heimweg.Lobby, gui.Nacht.Nochmal, gui.Nacht.Satz
 assert(oben.AbsolutePosition.Y + oben.AbsoluteSize.Y <= unten.AbsolutePosition.Y)
 assert(zahl.AbsolutePosition.Y + zahl.AbsoluteSize.Y <= oben.AbsolutePosition.Y, "Die Worte liegen auf „Zur Lobby“")
 if require("@lune/process").args[1] then

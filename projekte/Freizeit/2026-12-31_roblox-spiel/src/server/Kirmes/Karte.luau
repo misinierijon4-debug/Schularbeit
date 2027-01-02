@@ -9,7 +9,7 @@ local M = {}
 --    neu(p): Hasan kommt, umgelenkt(p), gelockt(ort), weg(): Ruhe, belohne(p)
 function M.neu(o)
 	local api = { bei = nil :: any }
-	local seit, sperre, letzter, zahl = 0, 0, nil, 0
+	local seit, sperre, letzter, zahl, allein = 0, 0, nil, 0, false
 	local naechste = math.huge
 	local benutzt = {}
 
@@ -31,12 +31,13 @@ function M.neu(o)
 	local function schluss(art, wer)
 		letzter = api.bei or letzter
 		gib(nil)
-		naechste = o.jetzt() + o.zufall(K.pause[1], K.pause[2])
+		naechste = o.jetzt() + o.zufall(K.pause[1], K.pause[2]) * (allein and K.pauseAllein or 1)
 		o.sende("Karte", { art = art, wer = wer })
 	end
 	-- leute: { p, ort, frei } (frei: nicht gefangen, nicht versteckt, nicht draußen)
 	function api.schritt(leute, darf)
 		local t = o.jetzt()
+		allein = #leute == 1
 		if api.bei then
 			if t - seit >= K.dauer then
 				local p = api.bei

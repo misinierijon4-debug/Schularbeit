@@ -151,9 +151,15 @@ local function erreichbarInNaehe(laeufer, p, radius, bodenSpiel)
 	return nil
 end
 
-local K = require("../attrappe").neu().lade("src/shared/Kirmes/Karussell")
-for i, ort in K.fundorte do
-	pruefe(erreichbarInNaehe(spieler, V(ort.X, 3, ort.Z), 0, 1) ~= nil, "Kurbel unerreichbar: " .. i)
+-- Was man in der Nacht erreichen muss: Bälle, Korb, Automat und Tor
+local J = require("../attrappe").neu().lade("src/shared/Kirmes/Jagd")
+local Baelle = require("@lune/fs").readFile("src/server/Kirmes/Baelle.luau")
+local orte = { Korb = J.KORB.ort, Automat = J.FLUCHT.automat, Tor = J.FLUCHT.tor }
+for x, z in string.gmatch(string.match(Baelle, "PLAETZE = (%b{})"), "{ (%-?%d+), (%-?%d+) }") do
+	orte[`Ball {x}/{z}`] = { tonumber(x), tonumber(z) }
+end
+for name, ort in orte do
+	pruefe(erreichbarInNaehe(spieler, V(ort[1], 3, ort[2]), 5, 1) ~= nil, "Unerreichbar: " .. name)
 end
 
 for _, tag in

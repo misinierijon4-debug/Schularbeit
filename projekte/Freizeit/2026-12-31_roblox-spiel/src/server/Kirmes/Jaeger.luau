@@ -287,6 +287,7 @@ function M.neu(figur, o)
 		dreh(s.ort - h.ort, 1)
 		hinstellen()
 		zeige("Fang", true)
+		licht.Enabled = true -- sein Gesicht von unten beleuchtet, sonst sieht man im Dunkeln nichts
 		h.merke()
 		o.fang(s, art)
 	end

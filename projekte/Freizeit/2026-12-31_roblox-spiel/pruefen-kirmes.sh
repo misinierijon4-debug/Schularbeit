@@ -13,15 +13,17 @@ rojo build kirmes.project.json --output "$bau/kirmes.rbxlx"
 xargs -P 4 -I{} sh -c 'lune run tests/{}' <<'LISTE'
 kirmes/karte
 kirmesspiel/texte
-kirmesspiel/blick
-kirmesspiel/wache
+kirmesspiel/netz
+kirmesspiel/wurfbude
+kirmesspiel/nachtschirm de
+kirmesspiel/nachtschirm fr
+kirmesspiel/regeln
 kirmesspiel/nacht
-kirmesspiel/runde 1
-kirmesspiel/runde 2
-kirmesspiel/runde 3
-kirmesspiel/runde 4
 kirmesspiel/handy de
 kirmesspiel/handy fr
-kirmesspiel/gehen
-kirmesspiel/rettung
+kirmesspiel/jagd 1 gut 1 echt 8
+kirmesspiel/jagd 2 gut 1 echt 1
+kirmesspiel/jagd 4 gut 1 echt 1
+kirmesspiel/jagd 1 kreis 1 - 1
+kirmesspiel/jagd 2 stur 1 - 2
 LISTE
